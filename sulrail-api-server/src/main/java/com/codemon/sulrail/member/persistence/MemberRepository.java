@@ -8,7 +8,7 @@ import java.util.Optional;
 
 @Repository
 public interface MemberRepository extends JpaRepository<Member, Long> {
-    Optional<Member> findByUsername(String username);
+    Optional<Member> findByUsernameAndIsDeletedIsFalse(String username);
 
-    Optional<Member> findByNickname(String nickname);
+    Optional<Member> findByNicknameAndIsDeletedIsFalse(String nickname);
 }

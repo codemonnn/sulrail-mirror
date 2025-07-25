@@ -28,7 +28,7 @@ public class MemberService {
             return new CheckUsernameUniquenessResult(true);
         }
 
-        Optional<Member> member = memberRepository.findByUsername(command.username());
+        Optional<Member> member = memberRepository.findByUsernameAndIsDeletedIsFalse(command.username());
         if (member.isPresent()) {
             return new CheckUsernameUniquenessResult(false);
         }
@@ -41,7 +41,7 @@ public class MemberService {
 
     @Transactional(readOnly = true)
     public CheckNicknameUniquenessResult checkNicknameUniqueness(String nickname) {
-        Optional<Member> member = memberRepository.findByNickname(nickname);
+        Optional<Member> member = memberRepository.findByNicknameAndIsDeletedIsFalse(nickname);
         if (member.isPresent()) {
             return new CheckNicknameUniquenessResult(false);
         }
