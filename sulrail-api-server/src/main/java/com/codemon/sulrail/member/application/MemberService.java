@@ -39,6 +39,7 @@ public class MemberService {
         return new CheckUsernameUniquenessResult(true);
     }
 
+    @Transactional(readOnly = true)
     public CheckNicknameUniquenessResult checkNicknameUniqueness(String nickname) {
         Optional<Member> member = memberRepository.findByNickname(nickname);
         if (member.isPresent()) {
