@@ -37,6 +37,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
 	testImplementation 'org.springframework.security:spring-security-test'
+    implementation 'net.nurigo:sdk:4.3.2'
 
 	// Test
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
