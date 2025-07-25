@@ -1,0 +1,13 @@
+services:
+  codemon-sulrail-api:
+    container_name:   codemon-sulrail-api
+    image:            codemon-sulrail-api:latest
+    restart: always
+    env_file:
+      - .env
+    networks:
+      - codemon-bridge
+
+networks:
+  codemon-bridge:
+    external: true
