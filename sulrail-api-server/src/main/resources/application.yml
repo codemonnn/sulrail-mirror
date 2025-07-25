@@ -21,3 +21,9 @@ spring:
     redis:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
+
+message:
+  sender: ${COOL_SMS_SENDER}
+  key: ${COOL_SMS_KEY}
+  secret: ${COOL_SMS_SECRET}
+  domain: ${COOL_SMS_DOMAIN}
