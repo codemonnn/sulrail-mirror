@@ -1,4 +1,4 @@
-package com.codemon.sulrail.auth.security;
+package com.codemon.sulrail.security.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
