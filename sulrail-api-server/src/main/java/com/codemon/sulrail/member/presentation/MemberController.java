@@ -1,0 +1,29 @@
+package com.codemon.sulrail.member.presentation;
+
+import com.codemon.sulrail.member.application.MemberService;
+import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
+import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
+import com.codemon.sulrail.member.presentation.response.CheckUsernameUniquenessResponse;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+@RequestMapping("/user")
+public class MemberController {
+    private final MemberService memberService;
+
+    @GetMapping("/username/uniqueness")
+    public ResponseEntity<CheckUsernameUniquenessResponse> checkUsernameUniqueness(@RequestParam String key, @RequestParam String username) {
+        CheckUsernameUniquenessResult result = memberService.checkUsernameUniqueness(
+                new CheckUsernameUniquenessCommand(key, username)
+        );
+
+        return ResponseEntity.ok(new CheckUsernameUniquenessResponse(true, result.isUnique()));
+    }
+}
