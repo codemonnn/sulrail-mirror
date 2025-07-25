@@ -1,6 +1,7 @@
 package com.codemon.sulrail.member.application;
 
 import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
+import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.domain.UsernameIdempotentKey;
 import com.codemon.sulrail.member.persistence.MemberRepository;
@@ -21,20 +22,20 @@ public class MemberService {
     private final MemberRepository memberRepository;
     private final UsernameIdempotentKeyRepository usernameIdempotentKeyRepository;
 
-    public Boolean checkUsernameUniqueness(CheckUsernameUniquenessCommand command) {
+    public CheckUsernameUniquenessResult checkUsernameUniqueness(CheckUsernameUniquenessCommand command) {
         if (isAlreadyRequest(command.key(), command.username())) {
-            return true;
+            return new CheckUsernameUniquenessResult(true);
         }
 
         Optional<Member> member = memberRepository.findByUsername(command.username());
         if (member.isPresent()) {
-            return false;
+            return new CheckUsernameUniquenessResult(false);
         }
 
         usernameIdempotentKeyRepository.save(
                 new UsernameIdempotentKey(command.key(), command.username())
         );
-        return true;
+        return new CheckUsernameUniquenessResult(true);
     }
 
     private Boolean isAlreadyRequest(String key, String username) {

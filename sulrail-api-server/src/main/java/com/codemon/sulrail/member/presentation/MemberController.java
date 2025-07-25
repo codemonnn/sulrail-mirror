@@ -2,6 +2,7 @@ package com.codemon.sulrail.member.presentation;
 
 import com.codemon.sulrail.member.application.MemberService;
 import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
+import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
 import com.codemon.sulrail.member.presentation.response.CheckUsernameUniquenessResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -19,10 +20,10 @@ public class MemberController {
 
     @GetMapping("/username/uniqueness")
     public ResponseEntity<CheckUsernameUniquenessResponse> checkUsernameUniqueness(@RequestParam String key, @RequestParam String username) {
-        Boolean isUnique = memberService.checkUsernameUniqueness(
+        CheckUsernameUniquenessResult result = memberService.checkUsernameUniqueness(
                 new CheckUsernameUniquenessCommand(key, username)
         );
 
-        return ResponseEntity.ok(new CheckUsernameUniquenessResponse(true, isUnique));
+        return ResponseEntity.ok(new CheckUsernameUniquenessResponse(true, result.isUnique()));
     }
 }
