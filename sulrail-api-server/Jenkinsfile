@@ -2,6 +2,10 @@ node {
   def IMAGE_NAME = "codemon-sulrail-api"
   def IMAGE_TAG  = "latest"
 
+  stage('Checkout') {
+    checkout scm
+  }
+  
   dir('sulrail-api-server') {
 
     stage('Generate .env file') {
