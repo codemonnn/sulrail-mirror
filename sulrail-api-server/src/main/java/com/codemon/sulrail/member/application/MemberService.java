@@ -1,6 +1,7 @@
 package com.codemon.sulrail.member.application;
 
 import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
+import com.codemon.sulrail.member.application.result.CheckNicknameUniquenessResult;
 import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.domain.UsernameIdempotentKey;
@@ -36,6 +37,15 @@ public class MemberService {
                 new UsernameIdempotentKey(command.key(), command.username())
         );
         return new CheckUsernameUniquenessResult(true);
+    }
+
+    public CheckNicknameUniquenessResult checkNicknameUniqueness(String nickname) {
+        Optional<Member> member = memberRepository.findByNickname(nickname);
+        if (member.isPresent()) {
+            return new CheckNicknameUniquenessResult(false);
+        }
+
+        return new CheckNicknameUniquenessResult(true);
     }
 
     private Boolean isAlreadyRequest(String key, String username) {
