@@ -2,7 +2,9 @@ package com.codemon.sulrail.member.presentation;
 
 import com.codemon.sulrail.member.application.MemberService;
 import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
+import com.codemon.sulrail.member.application.result.CheckNicknameUniquenessResult;
 import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
+import com.codemon.sulrail.member.presentation.response.CheckNicknameUniquenessResponse;
 import com.codemon.sulrail.member.presentation.response.CheckUsernameUniquenessResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -25,5 +27,12 @@ public class MemberController {
         );
 
         return ResponseEntity.ok(new CheckUsernameUniquenessResponse(true, result.isUnique()));
+    }
+
+    @GetMapping("/nickname/uniqueness")
+    public ResponseEntity<CheckNicknameUniquenessResponse> checkNicknameUniqueness(@RequestParam String nickname) {
+        CheckNicknameUniquenessResult result = memberService.checkNicknameUniqueness(nickname);
+
+        return ResponseEntity.ok(new CheckNicknameUniquenessResponse(true, result.isUnique()));
     }
 }

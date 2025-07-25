@@ -1,16 +1,17 @@
 package com.codemon.sulrail.member.application;
 
 import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
+import com.codemon.sulrail.member.application.result.CheckNicknameUniquenessResult;
 import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.domain.UsernameIdempotentKey;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.member.persistence.UsernameIdempotentKeyRepository;
-import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -27,7 +28,7 @@ public class MemberService {
             return new CheckUsernameUniquenessResult(true);
         }
 
-        Optional<Member> member = memberRepository.findByUsername(command.username());
+        Optional<Member> member = memberRepository.findByUsernameAndIsDeletedIsFalse(command.username());
         if (member.isPresent()) {
             return new CheckUsernameUniquenessResult(false);
         }
@@ -36,6 +37,16 @@ public class MemberService {
                 new UsernameIdempotentKey(command.key(), command.username())
         );
         return new CheckUsernameUniquenessResult(true);
+    }
+
+    @Transactional(readOnly = true)
+    public CheckNicknameUniquenessResult checkNicknameUniqueness(String nickname) {
+        Optional<Member> member = memberRepository.findByNicknameAndIsDeletedIsFalse(nickname);
+        if (member.isPresent()) {
+            return new CheckNicknameUniquenessResult(false);
+        }
+
+        return new CheckNicknameUniquenessResult(true);
     }
 
     private Boolean isAlreadyRequest(String key, String username) {
