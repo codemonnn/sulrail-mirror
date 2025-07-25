@@ -7,7 +7,7 @@ node {
     stage('Generate .env file') {
       withCredentials([file(credentialsId: 'sulrail-env-file', variable: 'ENV_FILE')]) {
         sh '''
-          chmod u+w .env
+          rm -f .env
           cp "$ENV_FILE" .env
         '''
       }
