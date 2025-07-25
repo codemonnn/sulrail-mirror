@@ -1,5 +1,6 @@
 package com.codemon.sulrail.auth.application;
 
+import com.codemon.sulrail.auth.application.result.IssueCodeResult;
 import com.codemon.sulrail.auth.domain.VerificationCode;
 import com.codemon.sulrail.auth.persistence.VerificationCodeRepository;
 import com.codemon.sulrail.auth.util.CodeGenerator;
@@ -19,14 +20,20 @@ public class AuthService {
     private final MessageSender messageSender;
     private final VerificationCodeRepository verificationCodeRepository;
 
-    public void sendAuthMessage(String receiverPhone) {
+    public IssueCodeResult issueVerificationCode(String receiverPhone) {
         String code = codeGenerator.generate();
         String content = String.format("설레일 인증코드 [%s]\n타인에게 절대 알리지 마세요.", code);
 
-        messageSender.send(receiverPhone, content);
+        Boolean succeed = messageSender.send(receiverPhone, content);
+
+        if (!succeed) {
+            return new IssueCodeResult(false);
+        }
 
         VerificationCode verificationCode = new VerificationCode(receiverPhone, code);
-
         verificationCodeRepository.save(verificationCode);
+
+        return new IssueCodeResult(true);
+
     }
 }
