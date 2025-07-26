@@ -1,8 +1,11 @@
 package com.codemon.sulrail.auth.application;
 
+import com.codemon.sulrail.auth.application.command.VerifyCodeCommand;
 import com.codemon.sulrail.auth.application.result.IssueCodeResult;
 import com.codemon.sulrail.auth.domain.VerificationCode;
+import com.codemon.sulrail.auth.domain.VerifiedMember;
 import com.codemon.sulrail.auth.persistence.VerificationCodeRepository;
+import com.codemon.sulrail.auth.persistence.VerifiedMemberRepository;
 import com.codemon.sulrail.auth.util.CodeGenerator;
 import com.codemon.sulrail.infra.messaging.application.MessageSender;
 import lombok.AccessLevel;
@@ -19,6 +22,7 @@ public class AuthService {
     private final CodeGenerator codeGenerator;
     private final MessageSender messageSender;
     private final VerificationCodeRepository verificationCodeRepository;
+    private final VerifiedMemberRepository verifiedMemberRepository;
 
     public IssueCodeResult issueVerificationCode(String receiverPhone) {
         String code = codeGenerator.generate();
@@ -34,6 +38,20 @@ public class AuthService {
         verificationCodeRepository.save(verificationCode);
 
         return new IssueCodeResult(true);
+    }
 
+    public void verifyCode(VerifyCodeCommand command) {
+        // TODO: 커스텀 예외 처리
+        VerificationCode code = verificationCodeRepository.findById(command.phone())
+                .orElseThrow(() -> new RuntimeException());
+
+        if (code.getCode().equals(command.code())) {
+            throw new RuntimeException();
+        }
+
+        verificationCodeRepository.delete(code);
+
+        VerifiedMember verifiedMember = new VerifiedMember(command.phone(), command.username(), command.password());
+        verifiedMemberRepository.save(verifiedMember);
     }
 }
