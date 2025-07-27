@@ -6,7 +6,7 @@ import java.security.SecureRandom;
 
 @Component
 public class RandomCodeGenerator implements CodeGenerator {
-    SecureRandom random = new SecureRandom();
+    private final SecureRandom random = new SecureRandom();
 
     public String generate() {
         int number = random.nextInt(1_000_000);
