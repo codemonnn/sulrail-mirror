@@ -9,7 +9,7 @@ public record VerifyCodeRequest(
         String phone,
         @NotNull
         String username,
-        @Pattern(regexp = "^[a-zA-Z0-9~!@#$%^&*()_+]{8,20}$", message = "비밀번호는 숫자와 영대소문자로 이루어진 8-20자여야 합니다.")
+        @Pattern(regexp = "^[a-zA-Z0-9~!@#$%^&*()_+]{8,20}$", message = "비밀번호는 숫자와 영대소문자, 일부 특수문자로 이루어진 8-20자여야 합니다.")
         String password,
         @NotBlank
         String code
