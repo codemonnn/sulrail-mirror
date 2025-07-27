@@ -1,0 +1,28 @@
+package com.codemon.sulrail.member.application.command;
+
+import com.codemon.sulrail.member.domain.Gender;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.time.LocalDate;
+
+public record SignUpCommand(
+        String phone,
+        String name,
+        String nickname,
+        Gender gender,
+        LocalDate birthDate,
+        String introduction,
+        String mbti,
+        MultipartFile profile,
+        String key
+) {
+    public SignUpCommand {
+        LocalDate today = LocalDate.now();
+        LocalDate threshold = birthDate.plusYears(20);
+
+        // TODO: 커스텀 예외 처리
+        if (threshold.isAfter(today)) {
+            throw new RuntimeException();
+        }
+    }
+}
