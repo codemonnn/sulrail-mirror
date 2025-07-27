@@ -9,7 +9,7 @@ import org.springframework.data.redis.core.RedisHash;
 
 import java.io.Serializable;
 
-@RedisHash("VerificationCode")
+@RedisHash("VerifiedMember")
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
