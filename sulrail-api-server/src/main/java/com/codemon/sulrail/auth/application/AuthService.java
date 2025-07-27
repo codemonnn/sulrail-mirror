@@ -45,7 +45,7 @@ public class AuthService {
         VerificationCode code = verificationCodeRepository.findById(command.phone())
                 .orElseThrow(() -> new RuntimeException());
 
-        if (code.getCode().equals(command.code())) {
+        if (!code.getCode().equals(command.code())) {
             throw new RuntimeException();
         }
 
