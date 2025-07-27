@@ -8,12 +8,16 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 public class Member {
     @Id
@@ -69,4 +73,23 @@ public class Member {
 
     @Column(nullable = false)
     private Boolean isDeleted;
+
+    @Builder
+    public Member(String username, String password, String phone, String name, String nickname,
+                  LocalDate birthDate, Gender gender, String profile, String introduction, String mbti) {
+        this.username = username;
+        this.password = password;
+        this.phone = phone;
+        this.name = name;
+        this.nickname = nickname;
+        this.birthDate = birthDate;
+        this.gender = gender;
+        this.profile = profile;
+        this.introduction = introduction;
+        this.mbti = mbti;
+        this.sulrailSpeed = 150;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = this.createdAt;
+        this.isDeleted = false;
+    }
 }
