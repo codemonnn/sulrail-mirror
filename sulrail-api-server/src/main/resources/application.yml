@@ -30,6 +30,6 @@ message:
 
 file:
   path:
-    profile: /images/profile/
-    default-profile: /images/profile/default.jpg
-    review: /images/review/
+    profile: ${PROFILE_DIR}
+    default-profile:  ${file.path.profile}/default.jpg
+    review: ${REVIEW_DIR}
