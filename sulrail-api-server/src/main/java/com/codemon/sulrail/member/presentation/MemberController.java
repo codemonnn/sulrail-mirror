@@ -2,15 +2,20 @@ package com.codemon.sulrail.member.presentation;
 
 import com.codemon.sulrail.member.application.MemberService;
 import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
+import com.codemon.sulrail.member.application.command.SignUpCommand;
 import com.codemon.sulrail.member.application.result.CheckNicknameUniquenessResult;
 import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
+import com.codemon.sulrail.member.presentation.request.SignUpRequest;
 import com.codemon.sulrail.member.presentation.response.CheckNicknameUniquenessResponse;
 import com.codemon.sulrail.member.presentation.response.CheckUsernameUniquenessResponse;
+import com.codemon.sulrail.member.presentation.response.SignUpResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -34,5 +39,14 @@ public class MemberController {
         CheckNicknameUniquenessResult result = memberService.checkNicknameUniqueness(nickname);
 
         return ResponseEntity.ok(new CheckNicknameUniquenessResponse(true, result.isUnique()));
+    }
+
+    @PostMapping
+    public ResponseEntity<SignUpResponse> signUp(@ModelAttribute SignUpRequest request) {
+        SignUpCommand command = request.toCommand();
+
+        memberService.signUp(command);
+
+        return ResponseEntity.ok(new SignUpResponse(true));
     }
 }

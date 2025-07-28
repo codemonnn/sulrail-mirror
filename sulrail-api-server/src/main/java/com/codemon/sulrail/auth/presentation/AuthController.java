@@ -29,7 +29,9 @@ public class AuthController {
 
     @PostMapping("/auth/verify-code")
     public ResponseEntity<VerifyCodeResponse> verifyCode(@RequestBody @Valid VerifyCodeRequest request) {
-        authService.verifyCode(new VerifyCodeCommand(request.username(), request.password(), request.phone(), request.code()));
+        VerifyCodeCommand command = request.toCommand();
+
+        authService.verifyCode(command);
 
         return ResponseEntity.ok(new VerifyCodeResponse(true));
     }

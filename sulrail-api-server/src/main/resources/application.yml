@@ -27,3 +27,9 @@ message:
   key: ${COOL_SMS_KEY}
   secret: ${COOL_SMS_SECRET}
   domain: ${COOL_SMS_DOMAIN}
+
+file:
+  path:
+    profile: ${PROFILE_DIR}
+    default-profile:  ${file.path.profile}/default.jpg
+    review: ${REVIEW_DIR}
