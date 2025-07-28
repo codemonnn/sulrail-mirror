@@ -97,17 +97,16 @@ public class MemberService {
     private Boolean isAlreadyRequest(String key, String username) {
         Optional<UsernameIdempotentKey> usernameIdempotentKey = usernameIdempotentKeyRepository.findById(key);
 
-        if (usernameIdempotentKey.isPresent()) {
-            UsernameIdempotentKey usernameIdempotent = usernameIdempotentKey.get();
-
-            if (!usernameIdempotent.getUsername().equals(username)) {
-                throw new RuntimeException();
-            }
-
-            return true;
+        if (usernameIdempotentKey.isEmpty()) {
+            return false;
         }
 
-        return false;
+        UsernameIdempotentKey usernameIdempotent = usernameIdempotentKey.get();
+
+        if (!usernameIdempotent.getUsername().equals(username)) {
+            throw new RuntimeException();
+        }
+        return true;
     }
 
     private Optional<String> saveProfileImage(MultipartFile file) {
