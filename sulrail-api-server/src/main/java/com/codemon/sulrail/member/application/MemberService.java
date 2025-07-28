@@ -2,6 +2,9 @@ package com.codemon.sulrail.member.application;
 
 import com.codemon.sulrail.auth.domain.VerifiedMember;
 import com.codemon.sulrail.auth.persistence.VerifiedMemberRepository;
+import com.codemon.sulrail.infra.file.application.FileStore;
+import com.codemon.sulrail.infra.file.application.command.UploadFileCommand;
+import com.codemon.sulrail.infra.file.domain.FileType;
 import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
 import com.codemon.sulrail.member.application.command.SignUpCommand;
 import com.codemon.sulrail.member.application.result.CheckNicknameUniquenessResult;
@@ -13,9 +16,12 @@ import com.codemon.sulrail.member.persistence.UsernameIdempotentKeyRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -23,9 +29,13 @@ import java.util.Optional;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class MemberService {
+    @Value("${file.images.default-profile}")
+    private static String DEFAULT_PROFILE_PATH;
+
     private final MemberRepository memberRepository;
     private final UsernameIdempotentKeyRepository usernameIdempotentKeyRepository;
     private final VerifiedMemberRepository verifiedMemberRepository;
+    private final FileStore fileStore;
 
     public CheckUsernameUniquenessResult checkUsernameUniqueness(CheckUsernameUniquenessCommand command) {
         if (isAlreadyRequest(command.key(), command.username())) {
@@ -65,7 +75,9 @@ public class MemberService {
             }
         }
 
-        // TODO: 프로필 이미지 S3 업로드 & URL 저장
+        String profilePath = saveProfileImage(command.profile())
+                .orElse(DEFAULT_PROFILE_PATH);
+
         Member member = Member.builder()
                 .username(verifiedMember.getUsername())
                 .password(verifiedMember.getPassword())
@@ -74,7 +86,7 @@ public class MemberService {
                 .nickname(command.nickname())
                 .gender(command.gender())
                 .birthDate(command.birthDate())
-                .profile(null)
+                .profile(profilePath)
                 .introduction(command.introduction())
                 .mbti(command.mbti())
                 .build();
@@ -96,5 +108,18 @@ public class MemberService {
         }
 
         return false;
+    }
+
+    private Optional<String> saveProfileImage(MultipartFile file) {
+        if (file == null) {
+            return Optional.empty();
+        }
+
+        UploadFileCommand.File fileDto = new UploadFileCommand.File(file, "", FileType.PROFILE);
+        UploadFileCommand command = new UploadFileCommand(List.of(fileDto));
+
+        List<String> fileNames = fileStore.store(command);
+
+        return Optional.of(fileNames.getFirst());
     }
 }
