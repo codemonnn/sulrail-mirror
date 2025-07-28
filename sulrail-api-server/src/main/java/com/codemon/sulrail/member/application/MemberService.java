@@ -91,6 +91,7 @@ public class MemberService {
                 .mbti(command.mbti())
                 .build();
 
+        // TODO: 도메인 불일치로 인한 저장 실패 처리 (닉네임 중복 금지 등)
         memberRepository.save(member);
     }
 
