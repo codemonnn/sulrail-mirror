@@ -33,3 +33,9 @@ file:
     profile: ${PROFILE_DIR}
     default-profile:  ${file.path.profile}/default.jpg
     review: ${REVIEW_DIR}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
