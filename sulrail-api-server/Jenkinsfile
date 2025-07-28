@@ -8,6 +8,11 @@ node {
   
   dir('sulrail-api-server') {
 
+    stage('Clean Up Docker Container And Image') {
+      sh 'docker-compose down'
+      sh 'docker image rm codemon-sulrail-api'
+    }
+
     stage('Generate .env file') {
       withCredentials([file(credentialsId: 'sulrail-env-file', variable: 'ENV_FILE')]) {
         sh '''
