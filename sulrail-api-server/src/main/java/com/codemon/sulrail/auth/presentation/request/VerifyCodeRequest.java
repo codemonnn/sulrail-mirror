@@ -1,5 +1,6 @@
 package com.codemon.sulrail.auth.presentation.request;
 
+import com.codemon.sulrail.auth.application.command.VerifyCodeCommand;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -14,4 +15,12 @@ public record VerifyCodeRequest(
         @NotBlank
         String code
 ) {
+        public VerifyCodeCommand toCommand() {
+                return new VerifyCodeCommand(
+                        this.username(),
+                        this.password(),
+                        this.phone(),
+                        this.code()
+                );
+        }
 }

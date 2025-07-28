@@ -43,17 +43,7 @@ public class MemberController {
 
     @PostMapping
     public ResponseEntity<SignUpResponse> signUp(@ModelAttribute SignUpRequest request) {
-        SignUpCommand command = new SignUpCommand(
-                request.phone(),
-                request.name(),
-                request.nickname(),
-                request.gender(),
-                request.birthDate(),
-                request.introduction(),
-                request.mbti(),
-                request.profile(),
-                request.key()
-        );
+        SignUpCommand command = request.toCommand();
 
         memberService.signUp(command);
 

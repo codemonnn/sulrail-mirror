@@ -1,5 +1,6 @@
 package com.codemon.sulrail.member.presentation.request;
 
+import com.codemon.sulrail.member.application.command.SignUpCommand;
 import com.codemon.sulrail.member.domain.Gender;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -25,4 +26,17 @@ public record SignUpRequest(
         @NotBlank(message = "멱등키는 필수입니다.")
         String key
 ) {
+        public SignUpCommand toCommand() {
+                return new SignUpCommand(
+                        this.phone(),
+                        this.name(),
+                        this.nickname(),
+                        this.gender(),
+                        this.birthDate(),
+                        this.introduction(),
+                        this.mbti(),
+                        this.profile(),
+                        this.key()
+                );
+        }
 }
