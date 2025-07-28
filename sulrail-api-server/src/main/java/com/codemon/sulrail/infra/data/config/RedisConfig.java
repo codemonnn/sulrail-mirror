@@ -1,4 +1,4 @@
-package com.codemon.sulrail.infra.data;
+package com.codemon.sulrail.infra.data.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
