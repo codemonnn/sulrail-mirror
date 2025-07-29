@@ -1,6 +1,7 @@
 package com.codemon.sulrail.presentation.ui.component.map
 
 import android.content.Context
+import android.content.res.Resources.Theme
 import android.graphics.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -14,9 +15,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.PrimaryColor
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.*
@@ -332,9 +334,7 @@ private fun EnhancedMapControlsOverlay(
             ) {
                 Text(
                     text = "⌂",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = PrimaryColor
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
         }
@@ -351,8 +351,7 @@ private fun EnhancedMapControlsOverlay(
             ) {
                 Text(
                     text = "+",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.headlineSmall
                 )
             }
         }
@@ -369,8 +368,7 @@ private fun EnhancedMapControlsOverlay(
             ) {
                 Text(
                     text = "−",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.headlineSmall
                 )
             }
         }
@@ -390,7 +388,7 @@ private fun MapFilterOverlay(
         FilterChip(
             selected = currentFilter == null,
             onClick = { onFilterChange(null) },
-            label = { Text("전체", fontSize = 12.sp) },
+            label = { Text(stringResource(R.string.all), style = MaterialTheme.typography.bodyMedium) },
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = PrimaryColor,
                 selectedLabelColor = Color.White
@@ -400,7 +398,7 @@ private fun MapFilterOverlay(
         FilterChip(
             selected = currentFilter == MarkerType.ATTRACTION,
             onClick = { onFilterChange(MarkerType.ATTRACTION) },
-            label = { Text("명소", fontSize = 12.sp) },
+            label = { Text(stringResource(R.string.sights), style = MaterialTheme.typography.bodyMedium) },
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = PrimaryColor,
                 selectedLabelColor = Color.White
@@ -410,7 +408,7 @@ private fun MapFilterOverlay(
         FilterChip(
             selected = currentFilter == MarkerType.RESTAURANT,
             onClick = { onFilterChange(MarkerType.RESTAURANT) },
-            label = { Text("음식점", fontSize = 12.sp) },
+            label = { Text(stringResource(R.string.restaurant), style = MaterialTheme.typography.bodyMedium) },
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = PrimaryColor,
                 selectedLabelColor = Color.White

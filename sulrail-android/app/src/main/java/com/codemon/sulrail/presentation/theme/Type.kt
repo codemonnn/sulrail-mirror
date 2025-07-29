@@ -25,11 +25,21 @@ val Typography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp
     ),
+    headlineSmall = TextStyle(
+        fontFamily = WantedSans,
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp
+    ),
     // SubTitle - Bold 18px
     titleLarge = TextStyle(
         fontFamily = WantedSans,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = WantedSans,
+        fontWeight = FontWeight.Bold,
+        fontSize = 16.sp
     ),
     // Content - 14px
     bodyLarge = TextStyle(
