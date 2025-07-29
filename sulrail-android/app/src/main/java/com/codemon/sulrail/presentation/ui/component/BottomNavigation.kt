@@ -1,4 +1,3 @@
-// BottomNavigation.kt
 package com.codemon.sulrail.presentation.ui.component
 
 import androidx.compose.foundation.layout.*
@@ -10,17 +9,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.R
+import com.codemon.sulrail.presentation.theme.LightGray
+import com.codemon.sulrail.presentation.theme.NotificationRed
 import com.codemon.sulrail.presentation.theme.PrimaryColor
 import com.codemon.sulrail.presentation.theme.SulrailTheme
-import com.codemon.sulrail.presentation.theme.WantedSans
+import com.codemon.sulrail.presentation.theme.UnselectedGray
+import com.codemon.sulrail.presentation.theme.White
 
 // 네비게이션 아이템 데이터 클래스
 data class BottomNavItem(
@@ -70,12 +70,15 @@ fun SulrailBottomNavigation(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    NavigationBar(
-        modifier = modifier,
-        containerColor = Color.White,
-        tonalElevation = 0.dp,
-        windowInsets = WindowInsets(0.dp) // 시스템 바와의 간격 제거
-    ) {
+    Column(modifier = modifier) {
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = LightGray
+        )
+        NavigationBar(
+            containerColor = White,
+            tonalElevation = 0.dp
+        ) {
         bottomNavItems.forEach { item ->
             val isSelected = currentRoute == item.route
 
@@ -100,7 +103,7 @@ fun SulrailBottomNavigation(
                             ) {
                                 Card(
                                     colors = CardDefaults.cardColors(
-                                        containerColor = Color(0xFFFF4757)
+                                        containerColor = NotificationRed
                                     ),
                                     shape = CircleShape,
                                     modifier = Modifier.size(16.dp)
@@ -141,11 +144,12 @@ fun SulrailBottomNavigation(
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = PrimaryColor,
                     selectedTextColor = PrimaryColor,
-                    unselectedIconColor = Color(0xFF999999),
-                    unselectedTextColor = Color(0xFF999999),
+                    unselectedIconColor = UnselectedGray,
+                    unselectedTextColor = UnselectedGray,
                     indicatorColor = Color.Transparent
                 )
             )
+        }
         }
     }
 }
@@ -156,12 +160,15 @@ fun SulrailBottomNavigationPreview(
     selectedRoute: String = "home",
     modifier: Modifier = Modifier
 ) {
-    NavigationBar(
-        modifier = modifier,
-        containerColor = Color.White,
-        tonalElevation = 0.dp,
-        windowInsets = WindowInsets(0.dp)
-    ) {
+    Column(modifier = modifier) {
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = LightGray
+        )
+        NavigationBar(
+            containerColor = White,
+            tonalElevation = 0.dp
+        ) {
         bottomNavItems.forEach { item ->
             val isSelected = selectedRoute == item.route
 
@@ -186,7 +193,7 @@ fun SulrailBottomNavigationPreview(
                             ) {
                                 Card(
                                     colors = CardDefaults.cardColors(
-                                        containerColor = Color(0xFFFF4757)
+                                        containerColor = NotificationRed
                                     ),
                                     shape = CircleShape,
                                     modifier = Modifier.size(16.dp)
@@ -217,47 +224,12 @@ fun SulrailBottomNavigationPreview(
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = PrimaryColor,
                     selectedTextColor = PrimaryColor,
-                    unselectedIconColor = Color(0xFF999999),
-                    unselectedTextColor = Color(0xFF999999),
+                    unselectedIconColor = UnselectedGray,
+                    unselectedTextColor = UnselectedGray,
                     indicatorColor = Color.Transparent
                 )
             )
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreen(
-    navController: NavController
-) {
-    Scaffold(
-        bottomBar = {
-            SulrailBottomNavigation(navController = navController)
-        }
-    ) { paddingValues ->
-        // 메인 컨텐츠 영역
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentAlignment = Alignment.Center
-        ) {
-            val navBackStackEntry by navController.currentBackStackEntryAsState()
-            val currentRoute = navBackStackEntry?.destination?.route
-
-            Text(
-                text = when (currentRoute) {
-                    "home" -> "홈 화면"
-                    "schedule" -> "여행 화면"
-                    "companion" -> "동행 화면"
-                    "chat" -> "채팅 화면"
-                    "profile" -> "마이페이지 화면"
-                    else -> "알 수 없는 화면"
-                },
-                style = MaterialTheme.typography.headlineMedium,
-                color = PrimaryColor
-            )
         }
     }
 }
@@ -303,6 +275,41 @@ fun SulrailBottomNavigationPreview4() {
 fun SulrailBottomNavigationPreview5() {
     SulrailTheme {
         SulrailBottomNavigationPreview(selectedRoute = "profile")
+    }
+}
+
+@Composable
+fun MainScreen(
+    navController: NavController
+) {
+    Scaffold(
+        bottomBar = {
+            SulrailBottomNavigation(navController = navController)
+        }
+    ) { paddingValues ->
+        // 메인 컨텐츠 영역
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            contentAlignment = Alignment.Center
+        ) {
+            val navBackStackEntry by navController.currentBackStackEntryAsState()
+            val currentRoute = navBackStackEntry?.destination?.route
+
+            Text(
+                text = when (currentRoute) {
+                    "home" -> "홈 화면"
+                    "schedule" -> "여행 화면"
+                    "companion" -> "동행 화면"
+                    "chat" -> "채팅 화면"
+                    "profile" -> "마이페이지 화면"
+                    else -> "알 수 없는 화면"
+                },
+                style = MaterialTheme.typography.headlineMedium,
+                color = PrimaryColor
+            )
+        }
     }
 }
 

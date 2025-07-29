@@ -81,8 +81,8 @@ fun SulrailNavigation(
             HomeScreen()
         }
 
-        composable(Screen.Plan.route) {
-            PlanScreen()
+        composable(Screen.Schedule.route) {
+            ScheduleScreen()
         }
 
         composable(Screen.Companion.route) {
@@ -117,8 +117,8 @@ fun MainScreenWithBottomNav() {
             composable("home") {
                 HomeScreen()
             }
-            composable("plan") {
-                PlanScreen()
+            composable("schedule") {
+                ScheduleScreen()
             }
             composable("companion") {
                 CompanionScreen()
@@ -139,7 +139,7 @@ sealed class Screen(val route: String) {
     data object Signup : Screen("signup")
     data object Main : Screen("main")
     data object Home : Screen("home")
-    data object Plan : Screen("plan")
+    data object Schedule : Screen("schedule")
     data object Companion : Screen("companion")
     data object Chat : Screen("chat")
     data object Profile : Screen("profile")
@@ -175,7 +175,7 @@ fun HomeScreen() {
 }
 
 @Composable
-fun PlanScreen() {
+fun ScheduleScreen() {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
