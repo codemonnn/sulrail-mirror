@@ -3,13 +3,12 @@ package com.codemon.sulrail.presentation.ui.component
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -32,7 +31,10 @@ fun CenterAlignedAppBar(
 ) {
     CenterAlignedTopAppBar(
         title = {
-            Text(text = title)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium
+            )
         },
         navigationIcon = {
             if (showNavigationIcon) {
@@ -64,7 +66,10 @@ fun CenterAlignedAppBarWithOneAction(
 ) {
     CenterAlignedTopAppBar(
         title = {
-            Text(text = title)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium
+            )
         },
         navigationIcon = {
             if (showNavigationIcon) {
@@ -106,7 +111,10 @@ fun CenterAlignedAppBarWithTwoActions(
 ) {
     CenterAlignedTopAppBar(
         title = {
-            Text(text = title)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium
+            )
         },
         navigationIcon = {
             if (showNavigationIcon) {
@@ -146,7 +154,10 @@ fun CenterAlignedAppBarNoButtons(
 ) {
     CenterAlignedTopAppBar(
         title = {
-            Text(text = title)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium
+            )
         },
         navigationIcon = {},
         actions = {},
@@ -165,7 +176,10 @@ fun CenterAlignedAppBarWithMenuOnly(
 ) {
     CenterAlignedTopAppBar(
         title = {
-            Text(text = title)
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineMedium
+            )
         },
         navigationIcon = {},
         actions = {
