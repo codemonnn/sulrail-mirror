@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
-public final class CookieUtil {
+public final class CookieManager {
     @Value("${domain}")
     private String domain;
 
