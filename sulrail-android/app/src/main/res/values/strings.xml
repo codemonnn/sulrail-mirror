@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">sulrail-android</string>
+    
+    <!-- Bottom Navigation -->
+    <string name="bottom_nav_home">홈</string>
+    <string name="bottom_nav_schedule">여행</string>
+    <string name="bottom_nav_companion">동행</string>
+    <string name="bottom_nav_chat">채팅</string>
+    <string name="bottom_nav_profile">마이페이지</string>
 </resources>
