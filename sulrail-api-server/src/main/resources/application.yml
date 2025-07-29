@@ -43,3 +43,9 @@ jwt:
     expire: ${REFRESH_EXPIRE}
     secret: ${REFRESH_SECRET}
     header: ${REFRESH_NAME}
+    
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
