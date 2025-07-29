@@ -43,7 +43,7 @@ public class MemberController {
         return ResponseEntity.ok(new CheckNicknameUniquenessResponse(true, result.isUnique()));
     }
 
-    @PostMapping
+    @PostMapping("/sign-up")
     public ResponseEntity<SignUpResponse> signUp(@ModelAttribute SignUpRequest request) {
         SignUpCommand command = request.toCommand();
 
