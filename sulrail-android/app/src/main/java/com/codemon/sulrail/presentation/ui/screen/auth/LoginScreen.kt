@@ -1,4 +1,4 @@
-package com.codemon.sulrail.presentation.ui.auth
+package com.codemon.sulrail.presentation.ui.screen.auth
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
