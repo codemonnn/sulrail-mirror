@@ -49,3 +49,5 @@ springdoc:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+domain: i13d105.p.ssafy.io

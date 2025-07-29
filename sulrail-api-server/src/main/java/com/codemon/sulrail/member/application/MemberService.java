@@ -30,8 +30,8 @@ import java.util.Optional;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class MemberService {
-    @Value("${file.images.default-profile}")
-    private static String DEFAULT_PROFILE_PATH;
+    @Value("${file.path.default-profile}")
+    private String DEFAULT_PROFILE_PATH;
 
     private final MemberRepository memberRepository;
     private final UsernameIdempotentKeyRepository usernameIdempotentKeyRepository;

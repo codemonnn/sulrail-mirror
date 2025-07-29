@@ -22,7 +22,7 @@ public class JwtService {
     private Long refreshTokenExpiredTime;
 
     public JwtService(@Value("${jwt.access.secret}") String accessSecret,
-                      @Value("${jwt.access.secret}") String refreshSecret) {
+                      @Value("${jwt.refresh.secret}") String refreshSecret) {
         this.accessSecret = createSecretKey(accessSecret);
         this.refreshSecret = createSecretKey(refreshSecret);
     }
