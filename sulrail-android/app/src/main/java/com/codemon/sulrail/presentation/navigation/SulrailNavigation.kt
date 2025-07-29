@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.presentation.theme.PrimaryColor
 import com.codemon.sulrail.presentation.theme.WantedSans
+import com.codemon.sulrail.presentation.ui.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.auth.SocialLoginScreen
@@ -288,33 +289,38 @@ fun ProfileScreen() {
 
 @Composable
 fun SignupScreen(onNavigateBack: () -> Unit) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = "회원가입 화면",
-                fontSize = 24.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryColor
-            )
-            Button(
-                onClick = onNavigateBack,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = PrimaryColor
-                )
-            ) {
-                Text(
-                    text = "뒤로 가기",
-                    fontFamily = WantedSans,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-        }
-    }
+    RegisterScreen(onNavigateBack = onNavigateBack)
 }
+
+//@Composable
+//fun SignupScreen(onNavigateBack: () -> Unit) {
+//    Box(
+//        modifier = Modifier.fillMaxSize(),
+//        contentAlignment = Alignment.Center
+//    ) {
+//        Column(
+//            horizontalAlignment = Alignment.CenterHorizontally,
+//            verticalArrangement = Arrangement.spacedBy(16.dp)
+//        ) {
+//            Text(
+//                text = "회원가입 화면",
+//                fontSize = 24.sp,
+//                fontFamily = WantedSans,
+//                fontWeight = FontWeight.Bold,
+//                color = PrimaryColor
+//            )
+//            Button(
+//                onClick = onNavigateBack,
+//                colors = ButtonDefaults.buttonColors(
+//                    containerColor = PrimaryColor
+//                )
+//            ) {
+//                Text(
+//                    text = "뒤로 가기",
+//                    fontFamily = WantedSans,
+//                    fontWeight = FontWeight.Medium
+//                )
+//            }
+//        }
+//    }
+//}
