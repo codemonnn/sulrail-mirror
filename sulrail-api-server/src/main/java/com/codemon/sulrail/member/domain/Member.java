@@ -59,7 +59,7 @@ public class Member {
     @Column(nullable = false)
     private Gender gender;
 
-    @Column
+    @Column(nullable = false)
     private String profile;
 
     @Column
