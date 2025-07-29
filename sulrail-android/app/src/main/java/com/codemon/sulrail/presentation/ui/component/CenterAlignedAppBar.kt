@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.codemon.sulrail.R
+import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.theme.White
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -200,62 +201,74 @@ fun CenterAlignedAppBarWithMenuOnly(
 @Preview(showBackground = true)
 @Composable
 fun CenterAlignedAppBarPreview() {
-    CenterAlignedAppBar(
-        title = "뒤로가기",
-        onNavigationClick = {},
-        showNavigationIcon = true
-    )
+    SulrailTheme {
+        CenterAlignedAppBar(
+            title = "뒤로가기",
+            onNavigationClick = {},
+            showNavigationIcon = true
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun CenterAlignedAppBarWithOneActionPreview() {
-    CenterAlignedAppBarWithOneAction(
-        title = "뒤로가기, 메뉴",
-        onActionClick = {},
-    )
+    SulrailTheme {
+        CenterAlignedAppBarWithOneAction(
+            title = "뒤로가기, 메뉴",
+            onActionClick = {},
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun CenterAlignedAppBarWithTwoActionsPreview() {
-    CenterAlignedAppBarWithTwoActions(
-        title = "뒤로가기, 검색, 메뉴",
-        onFirstActionClick = {},
-        onSecondActionClick = {},
-    )
+    SulrailTheme {
+        CenterAlignedAppBarWithTwoActions(
+            title = "뒤로가기, 검색, 메뉴",
+            onFirstActionClick = {},
+            onSecondActionClick = {},
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun CenterAlignedAppBarNoButtonsPreview() {
-    CenterAlignedAppBarNoButtons(
-        title = "버튼 없음"
-    )
+    SulrailTheme {
+        CenterAlignedAppBarNoButtons(
+            title = "버튼 없음"
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun CenterAlignedAppBarWithMenuOnlyPreview() {
-    CenterAlignedAppBarWithMenuOnly(
-        title = "메뉴 버튼만",
-        onMenuClick = {}
-    )
+    SulrailTheme {
+        CenterAlignedAppBarWithMenuOnly(
+            title = "메뉴 버튼만",
+            onMenuClick = {}
+        )
+    }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun test(){
+fun test() {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(White)
     ) {
-        CenterAlignedAppBarWithTwoActions(
-            title = "제목",
-            onFirstActionClick = {},
-            onSecondActionClick = {},
-        )
+        SulrailTheme {
+            CenterAlignedAppBarWithTwoActions(
+                title = "제목",
+                onFirstActionClick = {},
+                onSecondActionClick = {},
+            )
+        }
 
         // 나머지 컨텐츠
         // ...
