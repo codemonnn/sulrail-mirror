@@ -9,10 +9,12 @@ import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCom
 import com.codemon.sulrail.member.application.command.SignUpCommand;
 import com.codemon.sulrail.member.application.result.CheckNicknameUniquenessResult;
 import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
+import com.codemon.sulrail.member.application.result.SearchMemberResult;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.domain.UsernameIdempotentKey;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.member.persistence.UsernameIdempotentKeyRepository;
+import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -95,6 +98,18 @@ public class MemberService {
 
         // TODO: 도메인 불일치로 인한 저장 실패 처리 (닉네임 중복 금지 등)
         memberRepository.save(member);
+    }
+
+    @Transactional(readOnly = true)
+    public SearchMemberResult searchMember(Long id) {
+        // TODO: 커스텀 예외 처리
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new RuntimeException());
+
+        Member member = memberRepository.findByIdWithReceivedReviews(id)
+                .orElseThrow(() -> new RuntimeException());
+
+        return SearchMemberResult.from(member, !member.getId().equals(requesterId));
     }
 
     private Boolean isAlreadyRequest(String key, String username) {
