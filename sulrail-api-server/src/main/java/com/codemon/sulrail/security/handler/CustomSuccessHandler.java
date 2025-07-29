@@ -20,6 +20,8 @@ import java.io.IOException;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class CustomSuccessHandler implements AuthenticationSuccessHandler {
     private final JwtService jwtService;
+    private final CookieUtil cookieUtil;
+
     @Value("${jwt.access.header}")
     private String accessHeader;
     @Value("${jwt.refresh.header}")
@@ -34,8 +36,8 @@ public class CustomSuccessHandler implements AuthenticationSuccessHandler {
         String refreshToken = jwtService.issueRefreshToken(userDetails);
 
         response.setStatus(HttpServletResponse.SC_OK);
-        response.addHeader(HttpHeaders.SET_COOKIE, CookieUtil.generate(accessHeader, accessToken).toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, CookieUtil.generate(refreshHeader, refreshToken).toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, cookieUtil.generate(accessHeader, accessToken).toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, cookieUtil.generate(refreshHeader, refreshToken).toString());
 
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");

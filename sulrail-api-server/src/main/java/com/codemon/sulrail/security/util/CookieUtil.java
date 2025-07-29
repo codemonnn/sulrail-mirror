@@ -12,7 +12,7 @@ public final class CookieUtil {
     @Value("${domain}")
     private String domain;
 
-    public static ResponseCookie generate(String cookieName, String cookieValue) {
+    public ResponseCookie generate(String cookieName, String cookieValue) {
         return ResponseCookie.from(cookieName, cookieValue)
                 .secure(true)
                 .path("/")
@@ -21,7 +21,7 @@ public final class CookieUtil {
                 .build();
     }
 
-    public static ResponseCookie delete(String cookieName) {
+    public ResponseCookie delete(String cookieName) {
         return ResponseCookie.from(cookieName)
                 .secure(true)
                 .path("/")
