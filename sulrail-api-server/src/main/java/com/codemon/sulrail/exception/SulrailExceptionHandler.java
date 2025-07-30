@@ -12,7 +12,7 @@ public class SulrailExceptionHandler {
     public ResponseEntity<ErrorResponse> handleSulrailException(SulrailException e) {
         log.error("SulrailException[{}] 발생: {}", e.getCode(), e.getMessage());
 
-        ErrorResponse response = new ErrorResponse(e.getCode(), e.getMessage());
+        ErrorResponse response = new ErrorResponse(false, e.getCode(), e.getMessage());
 
         return ResponseEntity.status(e.getHttpStatus()).body(response);
     }
