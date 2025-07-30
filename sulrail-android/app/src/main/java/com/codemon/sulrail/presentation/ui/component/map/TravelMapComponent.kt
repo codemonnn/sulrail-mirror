@@ -56,10 +56,7 @@ data class MapState(
     val showRoutes: Boolean = true,
     val selectedMarkerId: String? = null,
     val markerTypeFilter: MarkerType? = null,
-    val cameraPosition: CameraPosition = CameraPosition.fromLatLngZoom(
-        LatLng(35.1796, 129.0756), // 기본 좌표
-        10f
-    )
+    val cameraPosition: CameraPosition
 )
 
 @Composable
@@ -67,7 +64,11 @@ fun TravelMapComponent(
     modifier: Modifier = Modifier,
     markers: List<TravelMarker> = emptyList(),
     routes: List<TravelRoute> = emptyList(),
-    mapState: MapState = MapState(),
+    initialCameraPosition: CameraPosition = CameraPosition.fromLatLngZoom(
+        LatLng(35.1796, 129.0756), // 기본 좌표
+        10f
+    ),
+    mapState: MapState = MapState(cameraPosition = initialCameraPosition),
     cameraPositionState: CameraPositionState = rememberCameraPositionState(),
     onMarkerClick: (TravelMarker) -> Unit = {},
     onMapClick: (LatLng) -> Unit = {},
@@ -123,7 +124,7 @@ fun TravelMapComponent(
                         width = route.width,
                         pattern = if (route.isDashed) {
                             listOf(
-                                Dash(20f),
+                                Dash(30f),
                                 Gap(10f)
                             )
                         } else null
@@ -391,7 +392,8 @@ private fun MapFilterOverlay(
             label = { Text(stringResource(R.string.all), style = MaterialTheme.typography.bodyMedium) },
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = PrimaryColor,
-                selectedLabelColor = Color.White
+                selectedLabelColor = Color.White,
+                containerColor = Color.White
             )
         )
 
@@ -401,7 +403,8 @@ private fun MapFilterOverlay(
             label = { Text(stringResource(R.string.sights), style = MaterialTheme.typography.bodyMedium) },
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = PrimaryColor,
-                selectedLabelColor = Color.White
+                selectedLabelColor = Color.White,
+                containerColor = Color.White
             )
         )
 
@@ -411,7 +414,8 @@ private fun MapFilterOverlay(
             label = { Text(stringResource(R.string.restaurant), style = MaterialTheme.typography.bodyMedium) },
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = PrimaryColor,
-                selectedLabelColor = Color.White
+                selectedLabelColor = Color.White,
+                containerColor = Color.White
             )
         )
     }

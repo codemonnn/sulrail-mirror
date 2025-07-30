@@ -1,5 +1,7 @@
 package com.codemon.sulrail.infra.file.application;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.FileErrorCode;
 import com.codemon.sulrail.infra.file.application.command.UploadFileCommand;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,19 +41,19 @@ public class FileManager implements FileStore {
             try {
                 Files.createDirectories(targetDirectory);
             } catch (IOException e) {
-                throw new RuntimeException();
+                throw new SulrailException(FileErrorCode.STORE_FAILURE);
             }
 
             String fileName = UUID.randomUUID() + getExtension(file.file());
             Path filePath = targetDirectory.resolve(fileName);
 
             try {
-                log.info("파일 저장: {}", filePath.toString());
+                log.info("파일 저장: {}", filePath);
 
                 file.file().transferTo(filePath.toFile());
                 savedFileNames.add(fileName);
             } catch (IOException e) {
-                throw new RuntimeException();
+                throw new SulrailException(FileErrorCode.STORE_FAILURE);
             }
         }
 
@@ -62,7 +64,7 @@ public class FileManager implements FileStore {
         String originalFilename = file.getOriginalFilename();
 
         if (!originalFilename.contains(".")) {
-            throw new RuntimeException();
+            throw new SulrailException(FileErrorCode.STORE_FAILURE);
         }
 
         return originalFilename.substring(originalFilename.lastIndexOf("."));
