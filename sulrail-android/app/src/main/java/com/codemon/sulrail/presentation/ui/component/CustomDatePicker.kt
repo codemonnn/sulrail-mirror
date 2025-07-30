@@ -115,7 +115,7 @@ private fun CustomDatePickerContent(
                     currentYearMonth = YearMonth.of(date.year, date.month)
                 }
                 
-                // 날짜 범위 선택 로직: 시작일 -> 종료일 -> 새 시작일
+                // 날짜 범위 선택 로직: 시작일 -> 종료일 -> 범위 내 날짜는 새 종료일, 범위 밖 날짜는 새 시작일
                 tempDateRange = when {
                     tempDateRange.startDate == null -> {
                         DateRange(startDate = date)
@@ -129,7 +129,17 @@ private fun CustomDatePickerContent(
                         }
                     }
                     else -> {
-                        DateRange(startDate = date)
+                        val start = tempDateRange.startDate!!
+                        val end = tempDateRange.endDate!!
+                        
+                        // 새로 선택한 날짜가 기존 범위 내에 있는지 확인
+                        if (date.isAfter(start) && date.isBefore(end)) {
+                            // 범위 내 날짜: 새로운 종료일로 설정
+                            DateRange(startDate = start, endDate = date)
+                        } else {
+                            // 범위 밖 날짜: 새로운 시작일로 설정
+                            DateRange(startDate = date)
+                        }
                     }
                 }
                 onDateRangeSelected(tempDateRange)
