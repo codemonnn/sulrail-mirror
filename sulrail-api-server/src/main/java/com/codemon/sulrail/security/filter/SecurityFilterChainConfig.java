@@ -36,7 +36,7 @@ public class SecurityFilterChainConfig {
                 .formLogin((formLogin) -> formLogin
                         .failureHandler(customFailureHandler)
                         .successHandler(customSuccessHandler)
-                        .loginProcessingUrl("/sign-in/basic")
+                        .loginProcessingUrl("/auth/sign-in/basic")
                 ).userDetailsService(userDetailsService)
 
                 .authorizeHttpRequests(auth -> auth
