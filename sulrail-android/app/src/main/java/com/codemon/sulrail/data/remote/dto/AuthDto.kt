@@ -22,6 +22,14 @@ data class ApiResponse(
     val success: Boolean
 )
 
+// 일반 로그인 응답
+data class BasicLoginResponse(
+    @SerializedName("success")
+    val success: Boolean,
+    @SerializedName("userId")
+    val userId: Int
+)
+
 // 토큰 정보
 data class TokenInfo(
     val accessToken: String,
