@@ -15,12 +15,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.R
-import com.codemon.sulrail.presentation.theme.LightGray
-import com.codemon.sulrail.presentation.theme.NotificationRed
-import com.codemon.sulrail.presentation.theme.PrimaryColor
 import com.codemon.sulrail.presentation.theme.SulrailTheme
-import com.codemon.sulrail.presentation.theme.UnselectedGray
-import com.codemon.sulrail.presentation.theme.White
 
 // 네비게이션 아이템 데이터 클래스
 data class BottomNavItem(
@@ -73,10 +68,10 @@ fun SulrailBottomNavigation(
     Column(modifier = modifier) {
         HorizontalDivider(
             thickness = 1.dp,
-            color = LightGray
+            color = MaterialTheme.colorScheme.outline
         )
         NavigationBar(
-            containerColor = White,
+            containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp
         ) {
         bottomNavItems.forEach { item ->
@@ -103,7 +98,7 @@ fun SulrailBottomNavigation(
                             ) {
                                 Card(
                                     colors = CardDefaults.cardColors(
-                                        containerColor = NotificationRed
+                                        containerColor = MaterialTheme.colorScheme.error
                                     ),
                                     shape = CircleShape,
                                     modifier = Modifier.size(16.dp)
@@ -114,7 +109,7 @@ fun SulrailBottomNavigation(
                                     ) {
                                         Text(
                                             text = if (item.notificationCount > 9) "9+" else item.notificationCount.toString(),
-                                            color = Color.White,
+                                            color = MaterialTheme.colorScheme.onError,
                                             style = MaterialTheme.typography.bodySmall
                                         )
                                     }
@@ -142,10 +137,10 @@ fun SulrailBottomNavigation(
                     }
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = PrimaryColor,
-                    selectedTextColor = PrimaryColor,
-                    unselectedIconColor = UnselectedGray,
-                    unselectedTextColor = UnselectedGray,
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     indicatorColor = Color.Transparent
                 )
             )
@@ -163,10 +158,10 @@ fun SulrailBottomNavigationPreview(
     Column(modifier = modifier) {
         HorizontalDivider(
             thickness = 1.dp,
-            color = LightGray
+            color = MaterialTheme.colorScheme.outline
         )
         NavigationBar(
-            containerColor = White,
+            containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp
         ) {
         bottomNavItems.forEach { item ->
@@ -193,7 +188,7 @@ fun SulrailBottomNavigationPreview(
                             ) {
                                 Card(
                                     colors = CardDefaults.cardColors(
-                                        containerColor = NotificationRed
+                                        containerColor = MaterialTheme.colorScheme.error
                                     ),
                                     shape = CircleShape,
                                     modifier = Modifier.size(16.dp)
@@ -204,7 +199,7 @@ fun SulrailBottomNavigationPreview(
                                     ) {
                                         Text(
                                             text = if (item.notificationCount > 9) "9+" else item.notificationCount.toString(),
-                                            color = Color.White,
+                                            color = MaterialTheme.colorScheme.onError,
                                             style = MaterialTheme.typography.bodySmall
                                         )
                                     }
@@ -222,10 +217,10 @@ fun SulrailBottomNavigationPreview(
                 selected = isSelected,
                 onClick = { /* Preview에서는 동작하지 않음 */ },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = PrimaryColor,
-                    selectedTextColor = PrimaryColor,
-                    unselectedIconColor = UnselectedGray,
-                    unselectedTextColor = UnselectedGray,
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     indicatorColor = Color.Transparent
                 )
             )
@@ -307,7 +302,7 @@ fun MainScreen(
                     else -> "알 수 없는 화면"
                 },
                 style = MaterialTheme.typography.headlineMedium,
-                color = PrimaryColor
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }

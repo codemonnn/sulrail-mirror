@@ -20,7 +20,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
-import com.codemon.sulrail.presentation.theme.White
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,7 +48,7 @@ fun CenterAlignedAppBar(
         },
         actions = { actions() },
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
@@ -91,7 +90,7 @@ fun CenterAlignedAppBarWithOneAction(
             }
         },
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
@@ -142,7 +141,7 @@ fun CenterAlignedAppBarWithTwoActions(
             }
         },
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
@@ -163,7 +162,7 @@ fun CenterAlignedAppBarNoButtons(
         navigationIcon = {},
         actions = {},
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
@@ -192,7 +191,7 @@ fun CenterAlignedAppBarWithMenuOnly(
             }
         },
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = Color.White
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
@@ -260,7 +259,7 @@ fun test() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(White)
+            .background(MaterialTheme.colorScheme.surface)
     ) {
         SulrailTheme {
             CenterAlignedAppBarWithTwoActions(

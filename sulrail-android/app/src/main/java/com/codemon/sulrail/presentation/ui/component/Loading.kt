@@ -23,7 +23,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.codemon.sulrail.presentation.theme.*
+import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
@@ -90,7 +90,7 @@ fun TravelInfoPage() {
             text = "당신만의 특별한\n" +
                     "기차 여행 코스 생성 중",
             style = MaterialTheme.typography.headlineLarge,
-            color = Color(0xFF333333),
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
 
@@ -187,7 +187,7 @@ fun AnimatedProgressTexts() {
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Normal
                         ),
-                        color = Black
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }

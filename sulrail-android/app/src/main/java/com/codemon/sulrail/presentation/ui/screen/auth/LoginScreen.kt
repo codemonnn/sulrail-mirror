@@ -27,10 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemon.sulrail.R
-import com.codemon.sulrail.presentation.theme.PrimaryColor
 import com.codemon.sulrail.presentation.theme.SulrailTheme
-import com.codemon.sulrail.presentation.theme.WantedSans
-import com.codemon.sulrail.presentation.theme.White
 import com.codemon.sulrail.presentation.viewmodel.LoginViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,16 +67,14 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // 상단 바
         TopAppBar(
             title = {
                 Text(
                     text = "로그인",
-                    fontFamily = WantedSans,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp
+                    style = MaterialTheme.typography.titleLarge
                 )
             },
             navigationIcon = {
@@ -91,9 +86,9 @@ fun LoginScreen(
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.White,
-                titleContentColor = Color.Black,
-                navigationIconContentColor = Color.Black
+                containerColor = MaterialTheme.colorScheme.surface,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                navigationIconContentColor = MaterialTheme.colorScheme.onSurface
             )
         )
 
@@ -111,7 +106,7 @@ fun LoginScreen(
             Box(
                 modifier = Modifier
                     .size(160.dp)
-                    .background(color = White),
+                    .background(color = MaterialTheme.colorScheme.surface),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -167,10 +162,8 @@ private fun LoginForm(
         // ID 입력
         Text(
             text = "아이디",
-            fontFamily = WantedSans,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color.Black,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 8.dp)
         )
 
@@ -180,16 +173,15 @@ private fun LoginForm(
             placeholder = {
                 Text(
                     "아이디를 입력하세요",
-                    fontFamily = WantedSans,
-                    fontSize = 14.sp
+                    style = MaterialTheme.typography.bodyMedium
                 )
             },
             enabled = !isLoading, // 로딩 중에는 비활성화
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = PrimaryColor,
-                unfocusedBorderColor = Color.LightGray
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline
             )
         )
 
@@ -198,10 +190,8 @@ private fun LoginForm(
         // 비밀번호 입력
         Text(
             text = "비밀번호",
-            fontFamily = WantedSans,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color.Black,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(bottom = 8.dp)
         )
 
@@ -211,8 +201,7 @@ private fun LoginForm(
             placeholder = {
                 Text(
                     "비밀번호를 입력하세요",
-                    fontFamily = WantedSans,
-                    fontSize = 14.sp
+                    style = MaterialTheme.typography.bodyMedium
                 )
             },
             visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -229,8 +218,8 @@ private fun LoginForm(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = PrimaryColor,
-                unfocusedBorderColor = Color.LightGray
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedBorderColor = MaterialTheme.colorScheme.outline
             )
         )
 
@@ -244,13 +233,12 @@ private fun LoginForm(
                 checked = rememberMe,
                 onCheckedChange = onRememberMeChange,
                 enabled = !isLoading,
-                colors = CheckboxDefaults.colors(checkedColor = PrimaryColor)
+                colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary)
             )
             Text(
                 text = "로그인 유지",
-                fontFamily = WantedSans,
-                fontSize = 14.sp,
-                color = Color.Gray
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -264,21 +252,19 @@ private fun LoginForm(
                 .fillMaxWidth()
                 .height(56.dp),
             shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = PrimaryColor)
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
             if (isLoading) {
                 // 로딩 중일 때 인디케이터 표시
                 CircularProgressIndicator(
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
             } else {
                 Text(
                     text = "로그인",
-                    fontFamily = WantedSans,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = Color.White
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onPrimary
                 )
             }
         }
@@ -294,9 +280,8 @@ private fun LoginForm(
             ) {
                 Text(
                     text = "회원가입",
-                    fontFamily = WantedSans,
-                    fontSize = 14.sp,
-                    color = Color.Gray
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

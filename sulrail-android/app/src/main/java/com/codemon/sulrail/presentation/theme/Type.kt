@@ -8,60 +8,120 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.codemon.sulrail.R
 
-val WantedSans = FontFamily(
-    Font(R.font.wanted_sans_regular, FontWeight.Normal),
-    Font(R.font.wanted_sans_medium, FontWeight.Medium),
-    Font(R.font.wanted_sans_semibold, FontWeight.SemiBold),
-    Font(R.font.wanted_sans_bold, FontWeight.Bold),
-    Font(R.font.wanted_sans_extrabold, FontWeight.ExtraBold),
-    Font(R.font.wanted_sans_black, FontWeight.Black),
-    Font(R.font.wanted_sans_extrablack, FontWeight.W900)
+val SuiteFontFamily = FontFamily(
+    Font(R.font.suite_light, FontWeight.Light),
+    Font(R.font.suite_regular, FontWeight.Normal),
+    Font(R.font.suite_medium, FontWeight.Medium),
+    Font(R.font.suite_semibold, FontWeight.SemiBold),
+    Font(R.font.suite_bold, FontWeight.Bold),
+    Font(R.font.suite_extrabold, FontWeight.ExtraBold),
+    Font(R.font.suite_heavy, FontWeight.Black)
 )
 
 val Typography = Typography(
-    headlineLarge = TextStyle(
-        fontFamily = WantedSans,
-        fontWeight = FontWeight.Bold,
-        fontSize = 30.sp
+    displayLarge = TextStyle(
+        fontFamily = SuiteFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 57.sp,
+        lineHeight = 64.sp,
+        letterSpacing = (-0.25).sp
     ),
-    // App Bar - Bold 24px
-    headlineMedium = TextStyle(
-        fontFamily = WantedSans,
+    displayMedium = TextStyle(
+        fontFamily = SuiteFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 45.sp,
+        lineHeight = 52.sp,
+        letterSpacing = 0.sp
+    ),
+    displaySmall = TextStyle(
+        fontFamily = SuiteFontFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 36.sp,
+        lineHeight = 44.sp,
+        letterSpacing = 0.sp
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = SuiteFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 24.sp
+        fontSize = 32.sp,
+        lineHeight = 40.sp,
+        letterSpacing = 0.sp
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = SuiteFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp,
+        lineHeight = 36.sp,
+        letterSpacing = 0.sp
     ),
     headlineSmall = TextStyle(
-        fontFamily = WantedSans,
+        fontFamily = SuiteFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 20.sp
+        fontSize = 24.sp,
+        lineHeight = 32.sp,
+        letterSpacing = 0.sp
     ),
-    // SubTitle - Bold 18px
     titleLarge = TextStyle(
-        fontFamily = WantedSans,
+        fontFamily = SuiteFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 18.sp
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
+        letterSpacing = 0.sp
     ),
     titleMedium = TextStyle(
-        fontFamily = WantedSans,
-        fontWeight = FontWeight.Bold,
-        fontSize = 16.sp
+        fontFamily = SuiteFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.15.sp
     ),
-    // Content - 14px
+    titleSmall = TextStyle(
+        fontFamily = SuiteFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.1.sp
+    ),
     bodyLarge = TextStyle(
-        fontFamily = WantedSans,
+        fontFamily = SuiteFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp
+        fontSize = 16.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.5.sp
     ),
-    // Content - 12px
     bodyMedium = TextStyle(
-        fontFamily = WantedSans,
+        fontFamily = SuiteFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.25.sp
     ),
-    // Content - 10px
     bodySmall = TextStyle(
-        fontFamily = WantedSans,
+        fontFamily = SuiteFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 10.sp
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.4.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = SuiteFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 14.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.1.sp
+    ),
+    labelMedium = TextStyle(
+        fontFamily = SuiteFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.5.sp
+    ),
+    labelSmall = TextStyle(
+        fontFamily = SuiteFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 11.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.5.sp
     )
 )
