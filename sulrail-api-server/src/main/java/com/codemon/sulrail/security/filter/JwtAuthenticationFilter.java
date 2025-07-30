@@ -1,7 +1,7 @@
 package com.codemon.sulrail.security.filter;
 
 import com.codemon.sulrail.security.application.JwtService;
-import com.codemon.sulrail.security.config.JwtAuthenticationToken;
+import com.codemon.sulrail.security.config.CustomAuthenticationToken;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -73,7 +73,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 new SimpleGrantedAuthority(jwtService.getRoleFromAccessToken(accessToken))
         );
 
-        Authentication authentication = new JwtAuthenticationToken(id, role);
+        Authentication authentication = new CustomAuthenticationToken(id, role);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }

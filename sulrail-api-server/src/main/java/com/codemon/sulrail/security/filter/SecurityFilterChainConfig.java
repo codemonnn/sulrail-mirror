@@ -40,7 +40,7 @@ public class SecurityFilterChainConfig {
 
                 .authorizeHttpRequests(auth -> auth
                                 .requestMatchers("/auth/verify-code", "/auth/issue-code", "/user/nickname/uniqueness", "/user/sign-up", "/user/username/uniqueness").permitAll()
-                                .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                                .requestMatchers("/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                                 .requestMatchers("/region").permitAll()
                                 .anyRequest().authenticated()
                 );
