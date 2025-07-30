@@ -41,8 +41,9 @@ public class SulrailExceptionHandler {
     public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException e) {
         log.error("RuntimeException 발생: {}", e);
 
-        ErrorResponse response = new ErrorResponse(false, "IS50000", "알 수 없는 오류가 발생했습니다");
+        ErrorCode code = CommonErrorCode.INTERNAL_SERVER_ERROR;
+        ErrorResponse response = new ErrorResponse(false, code.getCode(), code.getMessage());
 
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        return ResponseEntity.status(code.getHttpStatus()).body(response);
     }
 }
