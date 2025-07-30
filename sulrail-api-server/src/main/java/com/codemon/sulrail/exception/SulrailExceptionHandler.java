@@ -1,8 +1,12 @@
 package com.codemon.sulrail.exception;
 
+import com.codemon.sulrail.exception.code.CommonErrorCode;
+import com.codemon.sulrail.exception.code.ErrorCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -18,12 +22,28 @@ public class SulrailExceptionHandler {
         return ResponseEntity.status(e.getHttpStatus()).body(response);
     }
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
+        StringBuilder messages = new StringBuilder();
+        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+            messages.append(error.getDefaultMessage()).append(", ");
+        }
+        messages.deleteCharAt(messages.length() - 1);
+        messages.deleteCharAt(messages.length() - 1);
+
+        ErrorCode code = CommonErrorCode.BAD_REQUEST;
+        ErrorResponse response = new ErrorResponse(false, code.getCode(), messages.toString());
+
+        return ResponseEntity.status(code.getHttpStatus()).body(response);
+    }
+
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException e) {
         log.error("RuntimeException 발생: {}", e);
 
-        ErrorResponse response = new ErrorResponse(false, "IS50000", "알 수 없는 오류가 발생했습니다");
+        ErrorCode code = CommonErrorCode.INTERNAL_SERVER_ERROR;
+        ErrorResponse response = new ErrorResponse(false, code.getCode(), code.getMessage());
 
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        return ResponseEntity.status(code.getHttpStatus()).body(response);
     }
 }
