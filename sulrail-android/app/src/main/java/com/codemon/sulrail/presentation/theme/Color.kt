@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 
 val PrimaryColor = Color(0xFF45CEDB)
 val SecondaryColor = Color(0xFF35A4AF)
+val ThirdColor = Color(0xFFE8FFFF)
 val Black = Color(0xFF000000)
 val White = Color(0xFFFFFFFF)
 val Gray = Color(0xFF666666)

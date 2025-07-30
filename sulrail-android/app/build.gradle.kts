@@ -81,6 +81,9 @@ dependencies {
     // DataStore
     implementation(libs.androidx.datastore.preferences)
 
+    // Lottie
+    implementation("com.airbnb.android:lottie-compose:6.1.0")
+    
     // Desugaring for java.time API compatibility
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 
