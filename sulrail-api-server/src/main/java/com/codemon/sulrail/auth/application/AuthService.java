@@ -55,4 +55,9 @@ public class AuthService {
         VerifiedMember verifiedMember = new VerifiedMember(command.phone(), command.username(), command.password());
         verifiedMemberRepository.save(verifiedMember);
     }
+
+    public void verifyCodeTrue(VerifyCodeCommand command) {
+        VerifiedMember verifiedMember = new VerifiedMember(command.phone(), command.username(), command.password());
+        verifiedMemberRepository.save(verifiedMember);
+    }
 }
