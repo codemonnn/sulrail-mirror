@@ -1,5 +1,7 @@
 package com.codemon.sulrail.member.application.command;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.member.domain.Gender;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -18,11 +20,10 @@ public record SignUpCommand(
 ) {
     public SignUpCommand {
         LocalDate today = LocalDate.now();
-        LocalDate threshold = birthDate.plusYears(20);
+        LocalDate threshold = birthDate.plusYears(18);
 
-        // TODO: 커스텀 예외 처리
         if (threshold.isAfter(today)) {
-            throw new RuntimeException();
+            throw new SulrailException(MemberErrorCode.BAD_REQUEST_MIN_AGE);
         }
     }
 }
