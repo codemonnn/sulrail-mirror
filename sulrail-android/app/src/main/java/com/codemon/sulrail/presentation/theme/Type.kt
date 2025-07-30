@@ -19,6 +19,11 @@ val WantedSans = FontFamily(
 )
 
 val Typography = Typography(
+    headlineLarge = TextStyle(
+        fontFamily = WantedSans,
+        fontWeight = FontWeight.Bold,
+        fontSize = 30.sp
+    ),
     // App Bar - Bold 24px
     headlineMedium = TextStyle(
         fontFamily = WantedSans,

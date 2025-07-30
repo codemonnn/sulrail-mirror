@@ -2,6 +2,9 @@ package com.codemon.sulrail.member.application;
 
 import com.codemon.sulrail.auth.domain.VerifiedMember;
 import com.codemon.sulrail.auth.persistence.VerifiedMemberRepository;
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.AuthErrorCode;
+import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.infra.file.application.FileStore;
 import com.codemon.sulrail.infra.file.application.command.UploadFileCommand;
 import com.codemon.sulrail.infra.file.domain.FileType;
@@ -9,10 +12,12 @@ import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCom
 import com.codemon.sulrail.member.application.command.SignUpCommand;
 import com.codemon.sulrail.member.application.result.CheckNicknameUniquenessResult;
 import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
+import com.codemon.sulrail.member.application.result.SearchMemberResult;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.domain.UsernameIdempotentKey;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.member.persistence.UsernameIdempotentKeyRepository;
+import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -66,19 +71,25 @@ public class MemberService {
     }
 
     public void signUp(SignUpCommand command) {
-        // TODO: 커스텀 예외 처리
+        // 인증 정보 확인
         VerifiedMember verifiedMember = verifiedMemberRepository.findById(command.phone())
-                .orElseThrow(() -> new RuntimeException()); // 인증되지 않았거나 인증이 만료된 요청
+                .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_VERIFICATION));
+
+        // 타인이 점유 중인 유저네임인지 확인
         Optional<UsernameIdempotentKey> optionalKey = usernameIdempotentKeyRepository.findByUsername(verifiedMember.getUsername());
         if (optionalKey.isPresent()) {
             UsernameIdempotentKey key = optionalKey.get();
             if (!key.getKey().equals(command.key())) {
-                throw new RuntimeException();               // 타인이 점유 중인 Username
+                throw new SulrailException(MemberErrorCode.ALREADY_EXISTS_USERNAME, verifiedMember.getUsername());
             }
         }
 
         String profilePath = saveProfileImage(command.profile())
                 .orElse(DEFAULT_PROFILE_PATH);
+
+        if (memberRepository.findByNicknameAndIsDeletedIsFalse(command.nickname()).isPresent()) {
+            throw new SulrailException(MemberErrorCode.ALREADY_EXISTS_NICKNAME, command.nickname());
+        }
 
         Member member = Member.builder()
                 .username(verifiedMember.getUsername())
@@ -93,8 +104,18 @@ public class MemberService {
                 .mbti(command.mbti())
                 .build();
 
-        // TODO: 도메인 불일치로 인한 저장 실패 처리 (닉네임 중복 금지 등)
         memberRepository.save(member);
+    }
+
+    @Transactional(readOnly = true)
+    public SearchMemberResult searchMember(Long id) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Member member = memberRepository.findByIdWithReceivedReviews(id)
+                .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_MEMBER_ID, id.toString()));
+
+        return SearchMemberResult.from(member, !member.getId().equals(requesterId));
     }
 
     private Boolean isAlreadyRequest(String key, String username) {
@@ -107,7 +128,7 @@ public class MemberService {
         UsernameIdempotentKey usernameIdempotent = usernameIdempotentKey.get();
 
         if (!usernameIdempotent.getUsername().equals(username)) {
-            throw new RuntimeException();
+            throw new SulrailException(MemberErrorCode.BAD_REQUEST_IDEMPOTENT_KEY);
         }
         return true;
     }

@@ -1,8 +1,10 @@
 package com.codemon.sulrail.security.util;
 
 import com.codemon.sulrail.security.application.dto.CustomUserDetails;
+import com.codemon.sulrail.security.config.CustomAuthenticationToken;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -10,6 +12,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Optional;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
+@Slf4j
 public class UserPrincipalUtil {
     public static Optional<UserDetails> getUserPrincipal() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -28,34 +31,17 @@ public class UserPrincipalUtil {
     }
 
     public static Optional<Long> getId() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        CustomAuthenticationToken authenticationToken = (CustomAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication == null || !authentication.isAuthenticated()) {
+        if (authenticationToken == null || !authenticationToken.isAuthenticated()) {
             return Optional.empty();
         }
 
-        Object userDetails = authentication.getPrincipal();
-
-        if (userDetails instanceof CustomUserDetails customUserDetails) {
+        Object principal = authenticationToken.getPrincipal();
+        if (principal instanceof CustomUserDetails customUserDetails) {
             return Optional.of(customUserDetails.getId());
         }
 
         return Optional.empty();
     }
-
-    public static Optional<String> getRole() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return Optional.empty();
-        }
-
-        Object userDetails = authentication.getPrincipal();
-
-        if (userDetails instanceof CustomUserDetails customUserDetails) {
-            return Optional.of(customUserDetails.getRole());
-        }
-        return Optional.empty();
-    }
-
 }

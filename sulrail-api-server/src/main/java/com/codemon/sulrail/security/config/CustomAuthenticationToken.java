@@ -1,15 +1,16 @@
 package com.codemon.sulrail.security.config;
 
+import com.codemon.sulrail.security.application.dto.CustomUserDetails;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 
 import java.util.List;
 
-public class JwtAuthenticationToken extends AbstractAuthenticationToken {
-    public JwtAuthenticationToken(Long userId, List<GrantedAuthority> authorities) {
+public class CustomAuthenticationToken extends AbstractAuthenticationToken {
+    public CustomAuthenticationToken(Long userId, List<GrantedAuthority> authorities) {
         super(authorities);
         super.setAuthenticated(true);
-        super.setDetails(userId);
+        super.setDetails(CustomUserDetails.of(userId));
     }
 
     @Override
