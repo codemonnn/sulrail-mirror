@@ -13,8 +13,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.codemon.sulrail.presentation.theme.PrimaryColor
-import com.codemon.sulrail.presentation.theme.WantedSans
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.auth.SocialLoginScreen
@@ -158,17 +156,13 @@ fun HomeScreen() {
         ) {
             Text(
                 text = "설레일",
-                fontSize = 32.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryColor
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = "특별한 기차 여행을 계획해보세요",
-                fontSize = 16.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Medium,
-                color = Color.Gray
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -186,17 +180,13 @@ fun ScheduleScreen() {
         ) {
             Text(
                 text = "여행 계획",
-                fontSize = 32.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryColor
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = "나만의 여행 일정을 세워보세요",
-                fontSize = 16.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Medium,
-                color = Color.Gray
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -214,17 +204,13 @@ fun CompanionScreen() {
         ) {
             Text(
                 text = "동행",
-                fontSize = 32.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryColor
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = "함께 여행할 동행을 찾아보세요",
-                fontSize = 16.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Medium,
-                color = Color.Gray
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -242,17 +228,13 @@ fun ChatScreen() {
         ) {
             Text(
                 text = "채팅",
-                fontSize = 32.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryColor
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = "동행자들과 대화를 나누세요",
-                fontSize = 16.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Medium,
-                color = Color.Gray
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -270,17 +252,13 @@ fun ProfileScreen() {
         ) {
             Text(
                 text = "마이페이지",
-                fontSize = 32.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryColor
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = "내 정보와 여행 기록을 확인하세요",
-                fontSize = 16.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Medium,
-                color = Color.Gray
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -298,21 +276,18 @@ fun SignupScreen(onNavigateBack: () -> Unit) {
         ) {
             Text(
                 text = "회원가입 화면",
-                fontSize = 24.sp,
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.Bold,
-                color = PrimaryColor
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary
             )
             Button(
                 onClick = onNavigateBack,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = PrimaryColor
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
             ) {
                 Text(
                     text = "뒤로 가기",
-                    fontFamily = WantedSans,
-                    fontWeight = FontWeight.Medium
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }

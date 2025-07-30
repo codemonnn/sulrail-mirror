@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.codemon.sulrail.R
-import com.codemon.sulrail.presentation.theme.*
+import com.codemon.sulrail.presentation.theme.SulrailTheme
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -84,7 +84,7 @@ private fun CustomDatePickerContent(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(White, RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
             .padding(16.dp)
     ) {
         // 년월 네비게이션 헤더
@@ -156,7 +156,7 @@ private fun CustomDatePickerContent(
             TextButton(onClick = onCancel) {
                 Text(
                     text = stringResource(R.string.cancel),
-                    color = Gray
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             
@@ -165,7 +165,7 @@ private fun CustomDatePickerContent(
             TextButton(onClick = { onConfirm(tempDateRange) }) {
                 Text(
                     text = stringResource(R.string.ok),
-                    color = PrimaryColor
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -187,21 +187,21 @@ private fun MonthNavigationHeader(
             Icon(
                 painter = painterResource(id = R.drawable.ic_back_fill),
                 contentDescription = "이전 달",
-                tint = Gray
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         
         Text(
             text = yearMonth.format(DateTimeFormatter.ofPattern("yyyy년 MM월")),
             style = MaterialTheme.typography.titleLarge,
-            color = Black,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         
         IconButton(onClick = onNextMonth) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_back_fill),
                 contentDescription = "다음 달",
-                tint = Gray,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.rotate(180f)
             )
         }
@@ -223,7 +223,7 @@ private fun WeekdayHeader() {
                 Text(
                     text = weekday,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -302,19 +302,15 @@ private fun CalendarDay(
     onClick: () -> Unit
 ) {
     // 상태 변경 시에만 색상/모양 재계산
-    val textColor = remember(isSelected, isCurrentMonth) {
-        when {
-            isSelected -> White
-            !isCurrentMonth -> Gray
-            else -> Black
-        }
+    val textColor = when {
+        isSelected -> MaterialTheme.colorScheme.onPrimary
+        !isCurrentMonth -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> MaterialTheme.colorScheme.onSurface
     }
     
-    val backgroundColor = remember(isInRange, isSelected) {
-        when {
-            isInRange || isSelected -> PrimaryColor.copy(alpha = 0.2f)
-            else -> Color.Transparent
-        }
+    val backgroundColor = when {
+        isInRange || isSelected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+        else -> Color.Transparent
     }
     
     val backgroundShape = remember(isStartDate, isEndDate, isInRange) {
@@ -350,13 +346,13 @@ private fun CalendarDay(
             Box(
                 modifier = Modifier
                     .size(32.dp)
-                    .background(PrimaryColor, CircleShape),
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = date.dayOfMonth.toString(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = White,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     textAlign = TextAlign.Center
                 )
             }

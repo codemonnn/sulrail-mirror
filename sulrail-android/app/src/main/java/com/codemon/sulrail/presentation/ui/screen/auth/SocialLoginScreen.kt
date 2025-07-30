@@ -17,10 +17,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codemon.sulrail.R
-import com.codemon.sulrail.presentation.theme.PrimaryColor
 import com.codemon.sulrail.presentation.theme.SulrailTheme
-import com.codemon.sulrail.presentation.theme.WantedSans
-import com.codemon.sulrail.presentation.theme.White
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemon.sulrail.presentation.viewmodel.LoginViewModel
@@ -46,7 +43,7 @@ fun SocialLoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -76,7 +73,7 @@ private fun LogoSection() {
         Box(
             modifier = Modifier
                 .size(160.dp)
-                .background(color = White),
+                .background(color = MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -117,9 +114,7 @@ private fun SocialLoginButtons(
             } else {
                 Text(
                     text = "카카오 계정으로 로그인하기",
-                    fontFamily = WantedSans,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.labelLarge,
                     color = Color.Black
                 )
             }
@@ -144,9 +139,7 @@ private fun SocialLoginButtons(
             } else {
                 Text(
                     text = "Google 계정으로 로그인하기",
-                    fontFamily = WantedSans,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.labelLarge,
                     color = Color.Black
                 )
             }
@@ -161,18 +154,17 @@ private fun SocialLoginButtons(
         ) {
             Divider(
                 modifier = Modifier.weight(1f),
-                color = Color.LightGray
+                color = MaterialTheme.colorScheme.outline
             )
             Text(
                 text = "또는",
-                fontFamily = WantedSans,
-                fontSize = 14.sp,
-                color = Color.Gray,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp)
             )
             Divider(
                 modifier = Modifier.weight(1f),
-                color = Color.LightGray
+                color = MaterialTheme.colorScheme.outline
             )
         }
 
@@ -188,16 +180,14 @@ private fun SocialLoginButtons(
             shape = RoundedCornerShape(12.dp),
             border = ButtonDefaults.outlinedButtonBorder.copy(
                 width = 2.dp,
-                brush = androidx.compose.ui.graphics.SolidColor(PrimaryColor)
+                brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.primary)
             ),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = PrimaryColor)
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)
         ) {
             Text(
                 text = "일반 로그인 / 회원가입",
-                fontFamily = WantedSans,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
-                color = PrimaryColor
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }
