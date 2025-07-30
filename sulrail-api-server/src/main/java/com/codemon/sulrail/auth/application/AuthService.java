@@ -7,6 +7,8 @@ import com.codemon.sulrail.auth.domain.VerifiedMember;
 import com.codemon.sulrail.auth.persistence.VerificationCodeRepository;
 import com.codemon.sulrail.auth.persistence.VerifiedMemberRepository;
 import com.codemon.sulrail.auth.util.CodeGenerator;
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.infra.messaging.application.MessageSender;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -41,12 +43,11 @@ public class AuthService {
     }
 
     public void verifyCode(VerifyCodeCommand command) {
-        // TODO: 커스텀 예외 처리
         VerificationCode code = verificationCodeRepository.findById(command.phone())
-                .orElseThrow(() -> new RuntimeException());
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.BAD_REQUEST_VERIFICATION));
 
         if (!code.getCode().equals(command.code())) {
-            throw new RuntimeException();
+            throw new SulrailException(AuthErrorCode.BAD_REQUEST_VERIFICATION);
         }
 
         verificationCodeRepository.delete(code);
