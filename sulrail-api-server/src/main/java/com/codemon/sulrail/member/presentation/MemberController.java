@@ -12,6 +12,7 @@ import com.codemon.sulrail.member.presentation.response.CheckUsernameUniquenessR
 import com.codemon.sulrail.member.presentation.response.SearchMemberResponse;
 import com.codemon.sulrail.member.presentation.response.SignUpResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -47,7 +48,7 @@ public class MemberController {
     }
 
     @PostMapping("/sign-up")
-    public ResponseEntity<SignUpResponse> signUp(@ModelAttribute SignUpRequest request) {
+    public ResponseEntity<SignUpResponse> signUp(@ModelAttribute @Valid SignUpRequest request) {
         SignUpCommand command = request.toCommand();
 
         memberService.signUp(command);
