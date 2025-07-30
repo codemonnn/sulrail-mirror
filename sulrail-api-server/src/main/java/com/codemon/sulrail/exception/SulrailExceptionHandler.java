@@ -1,8 +1,12 @@
 package com.codemon.sulrail.exception;
 
+import com.codemon.sulrail.exception.code.CommonErrorCode;
+import com.codemon.sulrail.exception.code.ErrorCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -16,6 +20,21 @@ public class SulrailExceptionHandler {
         ErrorResponse response = new ErrorResponse(false, e.getCode(), e.getMessage());
 
         return ResponseEntity.status(e.getHttpStatus()).body(response);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
+        StringBuilder messages = new StringBuilder();
+        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+            messages.append(error.getDefaultMessage()).append(", ");
+        }
+        messages.deleteCharAt(messages.length() - 1);
+        messages.deleteCharAt(messages.length() - 1);
+
+        ErrorCode code = CommonErrorCode.BAD_REQUEST;
+        ErrorResponse response = new ErrorResponse(false, code.getCode(), messages.toString());
+
+        return ResponseEntity.status(code.getHttpStatus()).body(response);
     }
 
     @ExceptionHandler(RuntimeException.class)
