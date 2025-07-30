@@ -7,4 +7,8 @@
     <string name="bottom_nav_companion">동행</string>
     <string name="bottom_nav_chat">채팅</string>
     <string name="bottom_nav_profile">마이페이지</string>
+    
+    <!-- Common -->
+    <string name="cancel">취소</string>
+    <string name="ok">확인</string>
 </resources>
