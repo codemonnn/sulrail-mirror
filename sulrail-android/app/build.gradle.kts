@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt)
     id("kotlin-kapt")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -91,6 +92,9 @@ dependencies {
     
     // Desugaring for java.time API compatibility
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
+
+    // Firebase
+    implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
 
     // Test dependencies
     testImplementation(libs.junit)
