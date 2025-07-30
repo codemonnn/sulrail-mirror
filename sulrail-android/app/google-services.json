@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "289917575120",
+    "project_id": "sulrail-16836",
+    "storage_bucket": "sulrail-16836.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:289917575120:android:d5390b455a811ee3dc63d5",
+        "android_client_info": {
+          "package_name": "com.codemon.sulrail"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBEgenoQUe0axIZnewTCTyvdOlxxhk_lc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
