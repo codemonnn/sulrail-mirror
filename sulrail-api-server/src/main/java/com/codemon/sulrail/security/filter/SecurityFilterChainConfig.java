@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -39,8 +40,7 @@ public class SecurityFilterChainConfig {
                 ).userDetailsService(userDetailsService)
 
                 .authorizeHttpRequests(auth -> auth
-                                .requestMatchers("/private/auth/verify-code", "/auth/verify-code", "/auth/issue-code", "/user/nickname/uniqueness", "/user/sign-up", "/user/username/uniqueness").permitAll()
-                                .requestMatchers("/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                                .requestMatchers("/auth/verify-code", "/auth/issue-code", "/user/nickname/uniqueness", "/user/sign-up", "/user/username/uniqueness").permitAll()
                                 .requestMatchers("/region").permitAll()
                                 .anyRequest().authenticated()
                 );
@@ -51,4 +51,12 @@ public class SecurityFilterChainConfig {
         return http.build();
     }
 
+    @Bean
+    public WebSecurityCustomizer webSecurityCustomizer() {
+        return (web) -> web.ignoring().requestMatchers(
+                "/api-docs/**",
+                "/swagger-ui/**",
+                "/swagger-ui.html"
+        );
+    }
 }
