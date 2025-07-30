@@ -1,24 +1,29 @@
 package com.codemon.sulrail.data.repository
 
-import com.codemon.sulrail.data.remote.api.UserService
+import com.codemon.sulrail.data.remote.api.UserApi
 import com.codemon.sulrail.domain.repository.UserRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.codemon.sulrail.data.remote.api.SendCodeRequest
-import com.codemon.sulrail.data.remote.api.VerifyCodeRequest
+import com.codemon.sulrail.data.remote.dto.SendCodeRequest
+import com.codemon.sulrail.data.remote.dto.VerifyCodeRequest
+import com.codemon.sulrail.data.remote.dto.SignUpRequest
 
 import javax.inject.Inject
 
 import android.util.Log
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 
 class UserRepositoryImpl @Inject constructor(
-    private val userService: UserService
+     private val userApi: UserApi
 ) : UserRepository {
 
     override suspend fun isUsernameUnique(username: String, key: String): Boolean {
         return withContext(Dispatchers.IO) {
             try {
-                val response = userService.checkUsernameUnique(username, key)
+                val response = userApi.checkUsernameUnique(username, key)
                 val body=response.body()
 
                 Log.d("UsernameCheck", "username=$username, key=$key")
@@ -37,7 +42,7 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun isNicknameUnique(nickname: String): Boolean {
         return withContext(Dispatchers.IO) {
             try {
-                val response = userService.checkNicknameUnique(nickname)
+                val response = userApi.checkNicknameUnique(nickname)
                 response.isSuccessful && response.body()?.isUnique == true
             } catch (e: Exception) {
                 false // 예외 발생 시 중복된 것으로 간주
@@ -45,33 +50,48 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun signUp(
-        username: String,
-        password: String,
-        nickname: String,
-        phoneNumber: String
-    ): Boolean {
-        return withContext(Dispatchers.IO) {
-            try {
-                val response = userService.signUp(
-                    com.codemon.sulrail.data.remote.api.SignUpRequest(
-                        username = username,
-                        password = password,
-                        nickname = nickname,
-                        phoneNumber = phoneNumber
-                    )
-                )
-                response.isSuccessful
-            } catch (e: Exception) {
-                false
+    override suspend fun signUp(request: SignUpRequest, key: String): Boolean {
+        return try {
+            val username = request.username.toRequestBody("text/plain".toMediaTypeOrNull())
+            val password = request.password.toRequestBody("text/plain".toMediaTypeOrNull())
+            val nickname = request.nickname.toRequestBody("text/plain".toMediaTypeOrNull())
+            val name = request.name.toRequestBody("text/plain".toMediaTypeOrNull())
+            val phone = request.phone.toRequestBody("text/plain".toMediaTypeOrNull())
+            val gender = request.gender.toRequestBody("text/plain".toMediaTypeOrNull())
+            val birthDate = request.birthDate.toRequestBody("text/plain".toMediaTypeOrNull())
+            val introduction = request.introduction
+                ?.toRequestBody("text/plain".toMediaTypeOrNull())
+            val mbti = request.mbti
+                ?.toRequestBody("text/plain".toMediaTypeOrNull())
+            val keyBody = key.toRequestBody("text/plain".toMediaTypeOrNull())
+            val profilePart: MultipartBody.Part? = request.profile?.let { file ->
+                val requestFile = file.asRequestBody("image/*".toMediaTypeOrNull())
+                MultipartBody.Part.createFormData("profile", file.name, requestFile)
             }
+            val response = userApi.signUp(
+                username = username,
+                password = password,
+                nickname = nickname,
+                name = name,
+                phone = phone,
+                gender = gender,
+                birthDate = birthDate,
+                introduction = introduction,
+                mbti = mbti,
+                profile = profilePart,
+                key = keyBody
+            )
+            response.isSuccessful
+        } catch (e: Exception) {
+            Log.e("SignUp", "SignUp error: ${e.message}", e)
+            false
         }
     }
 
     override suspend fun sendAuthCode(phone: String): Boolean {
         return withContext(Dispatchers.IO) {
             try {
-                val response = userService.sendAuthCode(
+                val response = userApi.sendAuthCode(
                     SendCodeRequest(phone = phone)
                 )
                 response.isSuccessful && response.body()?.isSent == true
@@ -89,7 +109,7 @@ class UserRepositoryImpl @Inject constructor(
     ): Boolean {
         return withContext(Dispatchers.IO) {
             try {
-                val response = userService.verifyAuthCode(
+                val response = userApi.verifyAuthCode(
                     VerifyCodeRequest(
                         phone = phone,
                         code = code,
@@ -103,5 +123,4 @@ class UserRepositoryImpl @Inject constructor(
             }
         }
     }
-
 }

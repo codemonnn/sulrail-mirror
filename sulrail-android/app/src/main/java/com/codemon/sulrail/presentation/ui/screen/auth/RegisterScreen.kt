@@ -5,7 +5,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
@@ -18,23 +17,73 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.collectAsState
 
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
+
 import com.codemon.sulrail.presentation.theme.PrimaryColor
-import com.codemon.sulrail.presentation.theme.SecondaryColor
-import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.theme.Error
 import com.codemon.sulrail.presentation.theme.Success
-import com.codemon.sulrail.presentation.theme.WantedSans
 import com.codemon.sulrail.presentation.theme.Typography
 import com.codemon.sulrail.presentation.viewmodel.RegisterViewModel
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarWithMenuOnly
+import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
+
 import java.util.UUID
+import java.util.Calendar
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+
+/**
+ * 드롭다운 메뉴 박스
+ */
+@Composable
+fun <T> DropdownMenuBox(
+    label: String,
+    items: List<T>,
+    selectedItem: T?,
+    onItemSelected: (T) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Column {
+        Box(
+            modifier = Modifier
+                .width(100.dp)
+                .clickable { expanded = true }
+                .border(
+                    width = 1.dp,
+                    color = Color.Gray,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                .padding(12.dp)
+        ) {
+            Text(text = selectedItem?.toString() ?: label, color = Color.Black)
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier
+                .height(200.dp)
+                .background(Color.White)
+        ) {
+            items.forEach {
+                DropdownMenuItem(
+                    text = { Text(it.toString()) },
+                    onClick = {
+                        onItemSelected(it)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,34 +109,38 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
     val isIdAvailable by viewModel.isIdAvailable.collectAsState()
     val isNicknameAvailable by viewModel.isNicknameAvailable.collectAsState()
     val signUpResult by viewModel.signUpResult.collectAsState()
+    var name by remember { mutableStateOf("") }
 
     var gender by remember { mutableStateOf<String?>(null) }
 
+    val currentYear = Calendar.getInstance().get(Calendar.YEAR)
+    val years = (currentYear downTo 1900).toList()
+    val months = (1..12).toList()
+    val days = (1..31).toList()
+
+    var birthday by remember { mutableStateOf("") }
+    var selectedYear by remember { mutableStateOf<Int?>(null) }
+    var selectedMonth by remember { mutableStateOf<Int?>(null) }
+    var selectedDay by remember { mutableStateOf<Int?>(null) }
+
+    val mbtiList = listOf(
+        "ISTJ", "ISFJ", "INFJ", "INTJ",
+        "ISTP", "ISFP", "INFP", "INTP",
+        "ESTP", "ESFP", "ENFP", "ENTP",
+        "ESTJ", "ESFJ", "ENFJ", "ENTJ"
+    )
+    var selectedMbti by remember { mutableStateOf<String?>(null) }
+
+    val context = LocalContext.current
+    val prefs = context.getSharedPreferences("auth", Context.MODE_PRIVATE)
+
+    val cachedKey by viewModel.cachedKey.collectAsState()
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "회원가입",
-                        fontFamily = WantedSans,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "뒤로가기"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    titleContentColor = Color.Black,
-                    navigationIconContentColor = Color.Black
-                )
+            CenterAlignedAppBar(
+                title = "회원가입",
+                onNavigationClick = onNavigateBack
             )
         },
         bottomBar = {
@@ -97,7 +150,14 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                         username = id,
                         password = password,
                         nickname = nickname,
-                        phoneNumber = phoneNumber
+                        name = name,
+                        phoneNumber = phoneNumber,
+                        gender = if (gender == "남성") "MALE" else "FEMALE",
+                        birthDate = birthday ?: "",
+                        mbti = selectedMbti,
+                        introduction = null,
+                        profile = null,
+                        key = cachedKey ?: ""
                     )
                 },
                 modifier = Modifier
@@ -108,10 +168,9 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                         nickname.isNotBlank() && isNicknameAvailable == true &&
                         password.length in 8..20 &&
                         password == confirmPassword &&
-                        phoneNumber.isNotBlank() &&
-                        isPhoneVerified == true
-
-
+                        phoneNumber.isNotBlank() && isPhoneVerified == true &&
+                        gender != null &&
+                        selectedYear != null && selectedMonth != null && selectedDay != null
             ) {
                 Text("회원가입")
             }
@@ -201,26 +260,29 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
             }
 
             // 전화번호
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = phoneNumber,
-                    onValueChange = { phoneNumber = it },
-                    label = { Text("전화번호") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(12.dp),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Button(onClick = {
-                    viewModel.sendVerificationCode(phoneNumber)
-                    isCodeSent = true
-                }) {
-                    Text("본인 인증")
+            if (!cachedKey.isNullOrEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = phoneNumber,
+                        onValueChange = { phoneNumber = it },
+                        label = { Text("전화번호") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Button(onClick = {
+                        viewModel.sendVerificationCode(phoneNumber)
+                        isCodeSent = true
+                    }) {
+                        Text("본인 인증")
+                    }
                 }
+                Text("- 없이 숫자만", fontSize = 12.sp)
             }
-            Text("- 없이 숫자만", fontSize = 12.sp)
 
+            // 인증 코드 입력
             if (isCodeSent) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
@@ -251,31 +313,18 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                 }
             }
 
-            // 성별 선택
-            Text("성별", style = Typography.bodyLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Button(
-                    onClick = { gender = "남성" },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (gender == "남성") PrimaryColor else Color.LightGray
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("남성", color = Color.White)
-                }
-
-                Button(
-                    onClick = { gender = "여성" },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (gender == "여성") PrimaryColor else Color.LightGray
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("여성", color = Color.White)
-                }
-            }
-
+            // 전화번호 인증 후
             if (isPhoneVerified == true) {
+                // 이름
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("이름") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
                 // 닉네임 입력
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
@@ -302,6 +351,74 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                     null -> {}
                 }
 
+                // 성별 선택
+                Text("성별", style = Typography.bodyLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Button(
+                        onClick = { gender = "남성" },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (gender == "남성") PrimaryColor else Color.LightGray
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("남성", color = Color.White)
+                    }
+
+                    Button(
+                        onClick = { gender = "여성" },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (gender == "여성") PrimaryColor else Color.LightGray
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("여성", color = Color.White)
+                    }
+                }
+
+                // 연월일 드롭다운 메뉴
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("생년월일", style = Typography.bodyLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DropdownMenuBox(
+                            label = "년",
+                            items = years,
+                            selectedItem = selectedYear,
+                            onItemSelected = { selectedYear = it }
+                        )
+
+                        DropdownMenuBox(
+                            label = "월",
+                            items = months,
+                            selectedItem = selectedMonth,
+                            onItemSelected = { selectedMonth = it }
+                        )
+
+                        DropdownMenuBox(
+                            label = "일",
+                            items = days,
+                            selectedItem = selectedDay,
+                            onItemSelected = { selectedDay = it }
+                        )
+                    }
+
+                    if (selectedYear != null && selectedMonth != null && selectedDay != null) {
+                        birthday = "%04d-%02d-%02d".format(selectedYear, selectedMonth, selectedDay)
+                    }
+
+                }
+
+                // MBTI 드롭다운
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("MBTI", style = Typography.bodyLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DropdownMenuBox(
+                            label = "선택",
+                            items = mbtiList,
+                            selectedItem = selectedMbti,
+                            onItemSelected = { selectedMbti = it }
+                        )
+                    }
+                }
 
             }
         }

@@ -1,15 +1,12 @@
 package com.codemon.sulrail.domain.repository
 
+import com.codemon.sulrail.data.remote.dto.SignUpRequest
+
 interface UserRepository {
     suspend fun isUsernameUnique(username: String, key: String): Boolean
     suspend fun isNicknameUnique(nickname: String): Boolean
 
-    suspend fun signUp(
-        username: String,
-        password: String,
-        nickname: String,
-        phoneNumber: String
-    ): Boolean
+    suspend fun signUp(request: SignUpRequest, key: String): Boolean
 
     suspend fun sendAuthCode(phone: String): Boolean
     suspend fun verifyAuthCode(

@@ -2,7 +2,7 @@ package com.codemon.sulrail.di
 
 import android.content.Context
 import com.codemon.sulrail.data.remote.api.AuthApi
-import com.codemon.sulrail.data.remote.api.UserService
+import com.codemon.sulrail.data.remote.api.UserApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,6 +13,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
+import android.util.Log
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -35,9 +36,16 @@ object NetworkModule {
                 val prefs = context.getSharedPreferences("auth", Context.MODE_PRIVATE)
                 val token = prefs.getString("access_token", null)
 
+                val key = prefs.getString("key", null)
+
+                Log.d("AuthInterceptor", "token=$token, key=$key")
+
                 // 토큰이 있으면 Authorization 헤더에 추가
                 if (!token.isNullOrEmpty()) {
                     requestBuilder.addHeader("Authorization", "Bearer $token")
+                }
+                if (!key.isNullOrEmpty()) {
+                    requestBuilder.addHeader("key", key)
                 }
 
                 chain.proceed(requestBuilder.build())
@@ -64,8 +72,8 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideUserService(retrofit: Retrofit): UserService {
-        return retrofit.create(UserService::class.java)
+    fun provideUserApi(retrofit: Retrofit): UserApi {
+        return retrofit.create(UserApi::class.java)
     }
 
 }
