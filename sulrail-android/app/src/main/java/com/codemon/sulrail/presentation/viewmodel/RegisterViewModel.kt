@@ -109,11 +109,6 @@ class RegisterViewModel @Inject constructor(
         }
     }
 
-//    for test
-//        viewModelScope.launch {
-//            _isCodeSent.value = true
-//        }
-
     fun verifyCode(phone: String, code: String, username: String, password: String) {
         viewModelScope.launch {
             try {
@@ -124,11 +119,6 @@ class RegisterViewModel @Inject constructor(
             }
         }
     }
-
-//    for test
-//        viewModelScope.launch {
-//            _isCodeVerified.value = true
-//        }
 
     fun resetIdAvailability() {
         _isIdAvailable.value = null

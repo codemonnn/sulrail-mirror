@@ -16,6 +16,7 @@ class TokenManager @Inject constructor(
     companion object {
         private val ACCESS_TOKEN_KEY = stringPreferencesKey("access_token")
         private val REFRESH_TOKEN_KEY = stringPreferencesKey("refresh_token")
+        private val KEY_KEY = stringPreferencesKey("key")
     }
 
     suspend fun saveTokens(accessToken: String, refreshToken: String) {
@@ -23,6 +24,10 @@ class TokenManager @Inject constructor(
             preferences[ACCESS_TOKEN_KEY] = accessToken
             preferences[REFRESH_TOKEN_KEY] = refreshToken
         }
+    }
+
+    suspend fun saveKey(key: String) {
+        dataStore.edit { it[KEY_KEY] = key }
     }
 
     fun getAccessToken(): Flow<String?> {
@@ -37,10 +42,15 @@ class TokenManager @Inject constructor(
         }
     }
 
+    fun getKey(): Flow<String?> {
+        return dataStore.data.map { it[KEY_KEY] }
+    }
+
     suspend fun clearTokens() {
         dataStore.edit { preferences ->
             preferences.remove(ACCESS_TOKEN_KEY)
             preferences.remove(REFRESH_TOKEN_KEY)
+            preferences.remove(KEY_KEY)
         }
     }
 }

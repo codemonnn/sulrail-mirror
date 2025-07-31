@@ -15,6 +15,11 @@ import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
 import android.util.Log
 
+import com.codemon.sulrail.data.local.TokenManager
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.runBlocking
+
+
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
@@ -22,7 +27,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
+        tokenManager: TokenManager
     ): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
@@ -32,16 +38,14 @@ object NetworkModule {
             .addInterceptor { chain ->
                 val requestBuilder = chain.request().newBuilder()
 
-                // SharedPreferences에서 access token 읽기
-                val prefs = context.getSharedPreferences("auth", Context.MODE_PRIVATE)
-                val token = prefs.getString("access_token", null)
-                val key = prefs.getString("key", null)
+//                val token = runBlocking { tokenManager.getAccessToken().firstOrNull() }
+                val key = runBlocking { tokenManager.getAccessToken().firstOrNull() }
 
-                Log.d("AuthInterceptor", "token=$token, key=$key")
+//                Log.d("AuthInterceptor", "token=$token, key=$key")
 
-                if (!token.isNullOrEmpty()) {
-                    requestBuilder.addHeader("Authorization", "Bearer $token")
-                }
+//                if (!token.isNullOrEmpty()) {
+//                    requestBuilder.addHeader("Authorization", "Bearer $token")
+//                }
                 if (!key.isNullOrEmpty()) {
                     requestBuilder.addHeader("key", key)
                 }
