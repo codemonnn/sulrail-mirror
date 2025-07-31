@@ -2,8 +2,18 @@ package com.codemon.sulrail.schedule.persistence;
 
 import com.codemon.sulrail.schedule.domain.Plan;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
 
 @Repository
 public interface PlanRepository extends JpaRepository<Plan, Long> {
+    @Query("""
+    SELECT p FROM Plan p
+    JOIN FETCH p.schedule s
+    JOIN FETCH s.owner o
+    WHERE p.id = :planId
+    """)
+    Optional<Plan> findByIdWithScheduleAndMember(Long planId);
 }
