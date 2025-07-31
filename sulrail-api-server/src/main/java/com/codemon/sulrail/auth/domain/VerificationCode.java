@@ -8,7 +8,7 @@ import org.springframework.data.redis.core.RedisHash;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-@RedisHash("VerificationCode")
+@RedisHash(value = "VerificationCode", timeToLive = 60 * 5)
 @Getter
 @Setter
 public class VerificationCode implements Serializable {
