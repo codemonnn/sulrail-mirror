@@ -13,7 +13,6 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
-import android.util.Log
 
 import com.codemon.sulrail.data.local.TokenManager
 import kotlinx.coroutines.flow.firstOrNull
@@ -27,7 +26,6 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideOkHttpClient(
-        @ApplicationContext context: Context,
         tokenManager: TokenManager
     ): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
