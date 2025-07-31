@@ -2,7 +2,7 @@ package com.codemon.sulrail.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.codemon.sulrail.domain.repository.AuthRepository
+import com.codemon.sulrail.domain.usecase.LoginUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,7 +12,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val loginUseCase: LoginUseCase
 ) : ViewModel() {
 
     // UI 상태 관리
@@ -21,18 +21,10 @@ class LoginViewModel @Inject constructor(
 
     // 일반 로그인
     fun basicLogin(username: String, password: String) {
-        if (username.isBlank() || password.isBlank()) {
-            _uiState.value = _uiState.value.copy(
-                isLoading = false,
-                errorMessage = "아이디와 비밀번호를 입력해주세요."
-            )
-            return
-        }
-
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
 
-            authRepository.basicLogin(username, password)
+            loginUseCase(username, password)
                 .onSuccess {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,

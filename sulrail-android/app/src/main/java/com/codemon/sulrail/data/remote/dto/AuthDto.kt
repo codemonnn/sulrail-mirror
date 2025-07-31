@@ -24,8 +24,3 @@ data class BasicLoginResponse(
     val userId: Int
 )
 
-// 토큰 정보
-data class TokenInfo(
-    val accessToken: String,
-    val refreshToken: String
-)
