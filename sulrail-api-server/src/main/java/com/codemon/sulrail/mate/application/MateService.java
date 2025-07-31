@@ -39,6 +39,8 @@ public class MateService {
             throw new SulrailException(MateErrorCode.FORBIDDEN_SCHEDULE);
         }
 
+        // TODO: START -> END 순서가 올바른지, 기존 동행과 겹치지 않는지 확인
+
         MateRecruitment mateRecruitment = MateRecruitment.builder()
                 .title(command.title())
                 .content(command.content())
