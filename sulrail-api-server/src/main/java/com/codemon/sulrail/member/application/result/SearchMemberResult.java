@@ -1,7 +1,7 @@
 package com.codemon.sulrail.member.application.result;
 
 import com.codemon.sulrail.member.domain.Gender;
-import com.codemon.sulrail.member.domain.MateReview;
+import com.codemon.sulrail.mate.domain.MateReview;
 import com.codemon.sulrail.member.domain.Member;
 
 import java.time.LocalDate;
