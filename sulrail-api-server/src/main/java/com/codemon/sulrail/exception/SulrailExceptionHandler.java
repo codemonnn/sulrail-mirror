@@ -24,9 +24,9 @@ public class SulrailExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
         StringBuilder messages = new StringBuilder();
-        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+        for (FieldError error : e.getBindingResult().getFieldErrors()) {
             messages.append(error.getDefaultMessage()).append(", ");
         }
         messages.deleteCharAt(messages.length() - 1);
