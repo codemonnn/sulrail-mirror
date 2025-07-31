@@ -40,7 +40,7 @@ public class SecurityFilterChainConfig {
                 ).userDetailsService(userDetailsService)
 
                 .authorizeHttpRequests(auth -> auth
-                                .requestMatchers("/auth/verify-code", "/auth/issue-code", "/user/nickname/uniqueness", "/user/sign-up", "/user/username/uniqueness").permitAll()
+                                .requestMatchers("/private/auth/verify-code", "/auth/verify-code", "/auth/issue-code", "/user/nickname/uniqueness", "/user/sign-up", "/user/username/uniqueness").permitAll()
                                 .requestMatchers("/region").permitAll()
                                 .requestMatchers("/error").permitAll()
                                 .anyRequest().authenticated()

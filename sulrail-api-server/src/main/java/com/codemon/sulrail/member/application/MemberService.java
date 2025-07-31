@@ -105,6 +105,7 @@ public class MemberService {
                 .build();
 
         memberRepository.save(member);
+        verifiedMemberRepository.delete(verifiedMember);
     }
 
     @Transactional(readOnly = true)

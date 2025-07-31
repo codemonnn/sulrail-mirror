@@ -8,7 +8,7 @@ import org.springframework.data.redis.core.RedisHash;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-@RedisHash("UsernameIdempotentKey")
+@RedisHash(value = "UsernameIdempotentKey", timeToLive = 60 * 60)
 @Getter
 @Setter
 public class UsernameIdempotentKey implements Serializable {
