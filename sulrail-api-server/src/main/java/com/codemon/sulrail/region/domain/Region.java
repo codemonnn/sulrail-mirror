@@ -13,7 +13,7 @@ import lombok.ToString;
 public class Region {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "region_id", unique =true, nullable = false)
+    @Column(name = "region_id")
     private Long id;
 
     @Column(nullable = false)
