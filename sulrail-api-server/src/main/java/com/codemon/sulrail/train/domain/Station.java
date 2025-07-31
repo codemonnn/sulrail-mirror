@@ -1,5 +1,6 @@
 package com.codemon.sulrail.train.domain;
 
+import com.codemon.sulrail.region.domain.Region;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -13,6 +14,7 @@ import lombok.ToString;
 public class Station {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "station_id")
     private  Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -30,4 +32,7 @@ public class Station {
 
     @Column(nullable = false)
     private String image;
+
+    @Column(nullable = false)
+    private String code;
 }
