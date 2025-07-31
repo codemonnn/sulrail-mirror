@@ -48,27 +48,6 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    // 소셜 로그인
-    fun socialLogin(type: String) {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
-
-            authRepository.oauthLogin(type)
-                .onSuccess {
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        isLoginSuccess = true
-                    )
-                }
-                .onFailure { exception ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        errorMessage = "소셜 로그인 실패: ${exception.message}"
-                    )
-                }
-        }
-    }
-
     // 에러 메시지 초기화
     fun clearError() {
         _uiState.value = _uiState.value.copy(errorMessage = null)
