@@ -28,7 +28,7 @@ import java.util.List;
 public class Member {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(unique = true, nullable = false)
+    @Column(name = "member_id")
     private Long id;
 
     @Column(unique = true, nullable = false, updatable = false)
