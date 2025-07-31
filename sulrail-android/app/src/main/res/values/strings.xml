@@ -15,4 +15,14 @@
     <!-- Common -->
     <string name="cancel">취소</string>
     <string name="ok">확인</string>
+    <string name="action_back">뒤로가기</string>
+    <string name="search">검색</string>
+
+    <!-- Place -->
+    <string name="search_placeholder">명소/음식점/축제 검색</string>
+    <string name="ic_serach">검색 아이콘</string>
+    <string name="no_search_result">검색 결과가 없습니다.</string>
+    <string name="try_register_place">찾는 장소가 없다면? 직접 등록해보세요.</string>
+    <string name="add_personal_place">나만의 장소 추가</string>
+
 </resources>
