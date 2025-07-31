@@ -20,15 +20,15 @@ import java.time.LocalDateTime;
 public class MateReview {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(unique = true, nullable = false)
+    @Column(name = "mate_review_id")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reviewer_id")
+    @JoinColumn(name = "reviewer_id", nullable = false)
     private Member reviewer;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reviewee_id")
+    @JoinColumn(name = "reviewee_id", nullable = false)
     private Member reviewee;
 
     @Column(nullable = false, updatable = false)
