@@ -15,7 +15,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
-import com.codemon.sulrail.presentation.ui.screen.auth.SocialLoginScreen
 
 @Composable
 fun SulrailNavigation(
@@ -23,33 +22,13 @@ fun SulrailNavigation(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Screen.SocialLogin.route
+        startDestination = Screen.Login.route
     ) {
-        composable(Screen.SocialLogin.route) {
-            SocialLoginScreen(
-                onNavigateToLogin = {
-                    navController.navigate(Screen.Login.route)
-                },
-                onKakaoLoginClick = {
-                    // TODO: 카카오 로그인 처리 후 메인으로 이동
-                    navController.navigate(Screen.Main.route) {
-                        popUpTo(Screen.SocialLogin.route) { inclusive = true }
-                    }
-                },
-                onGoogleLoginClick = {
-                    // TODO: 구글 로그인 처리 후 메인으로 이동
-                    navController.navigate(Screen.Main.route) {
-                        popUpTo(Screen.SocialLogin.route) { inclusive = true }
-                    }
-                }
-            )
-        }
-
         composable(Screen.Login.route) {
             LoginScreen(
                 onNavigateToHome = {
                     navController.navigate(Screen.Main.route) {
-                        popUpTo(Screen.SocialLogin.route) { inclusive = true }
+                        popUpTo(Screen.Login.route) { inclusive = true }
                     }
                 },
                 onNavigateToSignup = {
@@ -132,7 +111,6 @@ fun MainScreenWithBottomNav() {
 }
 
 sealed class Screen(val route: String) {
-    data object SocialLogin : Screen("social_login")
     data object Login : Screen("login")
     data object Signup : Screen("signup")
     data object Main : Screen("main")

@@ -10,12 +10,6 @@ data class BasicLoginRequest(
     val password: String
 )
 
-// OAuth 로그인 요청
-data class OAuthLoginRequest(
-    @SerializedName("type")
-    val type: String // "kakao" or "google"
-)
-
 // 공통 응답
 data class ApiResponse(
     @SerializedName("success")

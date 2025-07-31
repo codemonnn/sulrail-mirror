@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codemon.sulrail.R
-import com.codemon.sulrail.presentation.theme.PrimaryColor
+import com.codemon.sulrail.presentation.theme.primaryLight
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.*
 import com.google.maps.android.compose.*
@@ -46,7 +46,7 @@ data class TravelMarker(
 data class TravelRoute(
     val id: String,
     val points: List<LatLng>,
-    val color: Color = PrimaryColor,
+    val color: Color = primaryLight,
     val isDashed: Boolean = false,
     val width: Float = 5f
 )
@@ -391,7 +391,7 @@ private fun MapFilterOverlay(
             onClick = { onFilterChange(null) },
             label = { Text(stringResource(R.string.all), style = MaterialTheme.typography.bodyMedium) },
             colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = PrimaryColor,
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
                 selectedLabelColor = Color.White,
                 containerColor = Color.White
             )
@@ -402,7 +402,7 @@ private fun MapFilterOverlay(
             onClick = { onFilterChange(MarkerType.ATTRACTION) },
             label = { Text(stringResource(R.string.sights), style = MaterialTheme.typography.bodyMedium) },
             colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = PrimaryColor,
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
                 selectedLabelColor = Color.White,
                 containerColor = Color.White
             )
@@ -413,7 +413,7 @@ private fun MapFilterOverlay(
             onClick = { onFilterChange(MarkerType.RESTAURANT) },
             label = { Text(stringResource(R.string.restaurant), style = MaterialTheme.typography.bodyMedium) },
             colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = PrimaryColor,
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
                 selectedLabelColor = Color.White,
                 containerColor = Color.White
             )
