@@ -33,7 +33,7 @@ class TokenManagerViewModel @Inject constructor(
 
     fun clearKey() {
         viewModelScope.launch {
-            tokenManager.clearTokens()
+            tokenManager.clearKey()
             _key.value = null
         }
     }

@@ -53,4 +53,8 @@ class TokenManager @Inject constructor(
             preferences.remove(KEY_KEY)
         }
     }
+
+    suspend fun clearKey() {
+        dataStore.edit { it.remove(KEY_KEY) }
+    }
 }
