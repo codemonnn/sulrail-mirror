@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -98,9 +97,8 @@ fun PlaceSearchBar(
             BasicTextField(
                 value = searchText,
                 onValueChange = onSearchTextChange,
-                textStyle = TextStyle(
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = 16.sp
                 ),
                 keyboardOptions = KeyboardOptions(
                     imeAction = ImeAction.Search
@@ -159,7 +157,6 @@ internal fun PlaceSearchContent(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
     ) {
-        // SearchBar at the top
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
@@ -181,7 +178,6 @@ internal fun PlaceSearchContent(
             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
         )
 
-        // Content area
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 uiState.isLoading -> {
@@ -199,6 +195,8 @@ internal fun PlaceSearchContent(
                 }
                 else -> {
                     // TODO-jh: 검색 결과 표시
+
+                    // 테스트용
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
@@ -228,7 +226,7 @@ fun EmptyPlaceSearchContent(
     ) {
         Image(
             imageVector = ImageVector.vectorResource(R.drawable.ic_search_fill),
-            contentDescription = "검색 아이콘",
+            contentDescription = stringResource(R.string.ic_serach),
             modifier = Modifier.size(120.dp),
             colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
@@ -238,11 +236,8 @@ fun EmptyPlaceSearchContent(
         Spacer(modifier = Modifier.height(24.dp))
         
         Text(
-            text = "검색 결과가 없습니다.",
-            style = MaterialTheme.typography.headlineSmall.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp
-            ),
+            text = stringResource(R.string.no_search_result),
+            style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
@@ -250,8 +245,8 @@ fun EmptyPlaceSearchContent(
         Spacer(modifier = Modifier.height(8.dp))
         
         Text(
-            text = "찾는 장소가 없다면? 직접 등록해보세요.",
-            style = MaterialTheme.typography.bodyMedium,
+            text = stringResource(R.string.try_register_place),
+            style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
@@ -269,10 +264,8 @@ fun EmptyPlaceSearchContent(
                 .height(48.dp)
         ) {
             Text(
-                text = "나만의 장소 추가",
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = FontWeight.SemiBold
-                ),
+                text = stringResource(R.string.add_personal_place),
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
