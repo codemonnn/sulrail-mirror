@@ -30,7 +30,6 @@ class RegisterViewModel @Inject constructor(
     val isPhoneVerified: StateFlow<Boolean?> = _isCodeVerified.asStateFlow()
 
     private val _cachedKey = MutableStateFlow<String?>(null)
-    val cachedKey: StateFlow<String?> = _cachedKey.asStateFlow()
 
     private val _signUpResult = MutableStateFlow<Boolean?>(null)
     val signUpResult: StateFlow<Boolean?> = _signUpResult.asStateFlow()
