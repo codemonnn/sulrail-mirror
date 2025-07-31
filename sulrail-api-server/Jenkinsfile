@@ -10,7 +10,7 @@ node {
 
     stage('Clean Up Docker Container And Image') {
       sh 'docker-compose down'
-      sh 'docker image rm codemon-sulrail-api'
+      sh 'docker image rm codemon-sulrail-api || true'
     }
 
     stage('Generate .env file') {
