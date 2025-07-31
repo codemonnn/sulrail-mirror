@@ -2,7 +2,6 @@ package com.codemon.sulrail.train.application;
 
 import com.codemon.sulrail.train.persistence.StationRepository;
 import com.codemon.sulrail.train.presentation.response.AllStationResponse;
-import com.codemon.sulrail.train.presentation.response.StationResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,16 +10,17 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-@Transactional
+@Transactional(readOnly = true)
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class StationService {
     private final StationRepository stationRepository;
 
     public AllStationResponse getAllStations() {
-        List<StationResponse> stations = stationRepository.findAll()
+        List<AllStationResponse.StationResponse> stations = stationRepository.findAll()
                 .stream()
-                .map(station -> new StationResponse(
+                .map(station -> new AllStationResponse.StationResponse(
+                        station.getCode(),
                         station.getName(),
                         station.getRegion().getCode()
                 ))
