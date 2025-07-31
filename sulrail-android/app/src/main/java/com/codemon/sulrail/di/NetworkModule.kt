@@ -1,12 +1,10 @@
 package com.codemon.sulrail.di
 
-import android.content.Context
 import com.codemon.sulrail.data.remote.api.AuthApi
 import com.codemon.sulrail.data.remote.api.UserApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -36,14 +34,8 @@ object NetworkModule {
             .addInterceptor { chain ->
                 val requestBuilder = chain.request().newBuilder()
 
-//                val token = runBlocking { tokenManager.getAccessToken().firstOrNull() }
                 val key = runBlocking { tokenManager.getAccessToken().firstOrNull() }
 
-//                Log.d("AuthInterceptor", "token=$token, key=$key")
-
-//                if (!token.isNullOrEmpty()) {
-//                    requestBuilder.addHeader("Authorization", "Bearer $token")
-//                }
                 if (!key.isNullOrEmpty()) {
                     requestBuilder.addHeader("key", key)
                 }
