@@ -34,15 +34,15 @@ interface UserApi {
         @Part("key") key: RequestBody,
     ): Response<Unit>
 
-
     @POST("/auth/issue-code")
     suspend fun sendAuthCode(
         @Body request: SendCodeRequest
     ): Response<SendCodeResponse>
 
+//    test url
+//    @POST("/private/auth/verify-code")
     @POST("/auth/verify-code")
     suspend fun verifyAuthCode(
-        @Body request: VerifyCodeRequest
+        @Body request: VerifyCodeRequest,
     ): Response<VerifyCodeResponse>
-
 }

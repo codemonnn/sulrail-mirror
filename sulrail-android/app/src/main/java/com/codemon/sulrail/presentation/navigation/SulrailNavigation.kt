@@ -15,7 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.presentation.theme.PrimaryColor
 import com.codemon.sulrail.presentation.theme.WantedSans
-import com.codemon.sulrail.presentation.ui.auth.RegisterScreen
+import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.auth.SocialLoginScreen
@@ -65,7 +65,8 @@ fun SulrailNavigation(
         }
 
         composable(Screen.Signup.route) {
-            SignupScreen(
+            RegisterScreen(
+                navController = navController,
                 onNavigateBack = {
                     navController.popBackStack()
                 }
@@ -285,11 +286,6 @@ fun ProfileScreen() {
             )
         }
     }
-}
-
-@Composable
-fun SignupScreen(onNavigateBack: () -> Unit) {
-    RegisterScreen(onNavigateBack = onNavigateBack)
 }
 
 //@Composable

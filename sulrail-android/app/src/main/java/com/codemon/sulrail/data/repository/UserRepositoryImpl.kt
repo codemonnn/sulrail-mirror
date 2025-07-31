@@ -17,7 +17,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.RequestBody.Companion.asRequestBody
 
 class UserRepositoryImpl @Inject constructor(
-     private val userApi: UserApi
+    private val userApi: UserApi
 ) : UserRepository {
 
     override suspend fun isUsernameUnique(username: String, key: String): Boolean {
@@ -107,6 +107,8 @@ class UserRepositoryImpl @Inject constructor(
         username: String,
         password: String
     ): Boolean {
+        Log.d("VerifyDebug", "username=$username, phone=$phone, password=$password, code=$code")
+
         return withContext(Dispatchers.IO) {
             try {
                 val response = userApi.verifyAuthCode(

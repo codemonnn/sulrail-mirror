@@ -1,4 +1,4 @@
-package com.codemon.sulrail.presentation.ui.auth
+package com.codemon.sulrail.presentation.ui.screen.auth
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 
 import androidx.compose.ui.platform.LocalContext
 import android.content.Context
+import android.widget.Toast
 
 import com.codemon.sulrail.presentation.theme.PrimaryColor
 import com.codemon.sulrail.presentation.theme.Error
@@ -36,6 +37,11 @@ import java.util.Calendar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
+import com.codemon.sulrail.R
+import androidx.core.content.edit
+import androidx.navigation.NavHostController
+import com.codemon.sulrail.presentation.navigation.Screen
 
 /**
  * 드롭다운 메뉴 박스
@@ -61,7 +67,24 @@ fun <T> DropdownMenuBox(
                 )
                 .padding(12.dp)
         ) {
-            Text(text = selectedItem?.toString() ?: label, color = Color.Black)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = selectedItem?.toString() ?: label,
+                    color = Color.Black
+                )
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_expand_all_fill),
+                    contentDescription = "드롭다운",
+                    tint = Color.Gray,
+                    modifier = Modifier
+                        .size(16.dp)
+                        .offset(x = 4.dp)
+                )
+            }
         }
 
         DropdownMenu(
@@ -84,45 +107,53 @@ fun <T> DropdownMenuBox(
     }
 }
 
-
+/**
+ * 화면
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
+fun RegisterScreen(
+    navController: NavHostController,
+    onNavigateBack: () -> Unit = {}
+) {
 
+    // 스크롤 상태, viewModel
+    val scrollState = rememberScrollState()
+    val viewModel: RegisterViewModel = hiltViewModel()
+
+    // id, id 유효성 검증, 비밀번호, 비밀번호 확인
     var id by remember { mutableStateOf("") }
-
-    var nickname by remember { mutableStateOf("") }
-
     var password by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
     var isConfirmPasswordVisible by remember { mutableStateOf(false) }
+    val isIdAvailable by viewModel.isIdAvailable.collectAsState()
 
+    // 전화번호, 인증코드 관련
     var phoneNumber by remember { mutableStateOf("") }
     var verificationCode by remember { mutableStateOf("") }
     var isCodeSent by remember { mutableStateOf(false) }
-
-    val scrollState = rememberScrollState()
-
-    val viewModel: RegisterViewModel = hiltViewModel()
     val isPhoneVerified by viewModel.isPhoneVerified.collectAsState()
-    val isIdAvailable by viewModel.isIdAvailable.collectAsState()
-    val isNicknameAvailable by viewModel.isNicknameAvailable.collectAsState()
-    val signUpResult by viewModel.signUpResult.collectAsState()
-    var name by remember { mutableStateOf("") }
 
+    // 닉네임, 닉네임 유효성 검증
+    var nickname by remember { mutableStateOf("") }
+    val isNicknameAvailable by viewModel.isNicknameAvailable.collectAsState()
+
+    // 이름, 성별
+    var name by remember { mutableStateOf("") }
     var gender by remember { mutableStateOf<String?>(null) }
 
+    // 연월일 박스 관련
     val currentYear = Calendar.getInstance().get(Calendar.YEAR)
     val years = (currentYear downTo 1900).toList()
     val months = (1..12).toList()
     val days = (1..31).toList()
-
     var birthday by remember { mutableStateOf("") }
     var selectedYear by remember { mutableStateOf<Int?>(null) }
     var selectedMonth by remember { mutableStateOf<Int?>(null) }
     var selectedDay by remember { mutableStateOf<Int?>(null) }
 
+    // MBTI
     val mbtiList = listOf(
         "ISTJ", "ISFJ", "INFJ", "INTJ",
         "ISTP", "ISFP", "INFP", "INTP",
@@ -131,18 +162,34 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
     )
     var selectedMbti by remember { mutableStateOf<String?>(null) }
 
+    // key 값 저장 관련
     val context = LocalContext.current
     val prefs = context.getSharedPreferences("auth", Context.MODE_PRIVATE)
-
     val cachedKey by viewModel.cachedKey.collectAsState()
 
+    // 회원가입 결과 저장 (true, false)
+    val signUpResult by viewModel.signUpResult.collectAsState()
+
+    // 회원가입 성공 시 로그인 페이지로 이동.
+    LaunchedEffect(signUpResult) {
+        if (signUpResult == true) {
+            Toast.makeText(context, "회원가입이 완료되었습니다!", Toast.LENGTH_SHORT).show()
+            navController.navigate(Screen.Login.route) {
+                popUpTo(Screen.Signup.route) { inclusive = true }
+            }
+        }
+    }
+
     Scaffold(
+        // top app bar
         topBar = {
             CenterAlignedAppBar(
                 title = "회원가입",
                 onNavigationClick = onNavigateBack
             )
         },
+
+        // 회원가입 버튼
         bottomBar = {
             Button(
                 onClick = {
@@ -153,7 +200,7 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                         name = name,
                         phoneNumber = phoneNumber,
                         gender = if (gender == "남성") "MALE" else "FEMALE",
-                        birthDate = birthday ?: "",
+                        birthDate = birthday,
                         mbti = selectedMbti,
                         introduction = null,
                         profile = null,
@@ -175,6 +222,7 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                 Text("회원가입")
             }
         }
+
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -185,7 +233,7 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
         ) {
             Spacer(modifier = Modifier.height(8.dp))
 
-            // 아이디 입력
+            // id
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = id,
@@ -200,10 +248,12 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(onClick = {
+                    val newKey = UUID.randomUUID().toString() + "-$id" // 멱등 키
                     viewModel.checkUsernameUnique(
                         username = id,
-                        key = UUID.randomUUID().toString() + "-$id" // 멱등 키
+                        key = newKey
                     )
+                    prefs.edit { putString("key", newKey) }
                 }) {
                     Text("중복체크")
                 }
@@ -313,7 +363,7 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                 }
             }
 
-            // 전화번호 인증 후
+            // 전화번호 인증 후 추가 정보 입력
             if (isPhoneVerified == true) {
                 // 이름
                 OutlinedTextField(
@@ -325,7 +375,7 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // 닉네임 입력
+                // 닉네임
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = nickname,
@@ -351,7 +401,7 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                     null -> {}
                 }
 
-                // 성별 선택
+                // 성별
                 Text("성별", style = Typography.bodyLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button(
@@ -363,7 +413,6 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                     ) {
                         Text("남성", color = Color.White)
                     }
-
                     Button(
                         onClick = { gender = "여성" },
                         colors = ButtonDefaults.buttonColors(
@@ -385,14 +434,12 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                             selectedItem = selectedYear,
                             onItemSelected = { selectedYear = it }
                         )
-
                         DropdownMenuBox(
                             label = "월",
                             items = months,
                             selectedItem = selectedMonth,
                             onItemSelected = { selectedMonth = it }
                         )
-
                         DropdownMenuBox(
                             label = "일",
                             items = days,
@@ -400,14 +447,12 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                             onItemSelected = { selectedDay = it }
                         )
                     }
-
                     if (selectedYear != null && selectedMonth != null && selectedDay != null) {
                         birthday = "%04d-%02d-%02d".format(selectedYear, selectedMonth, selectedDay)
                     }
-
                 }
 
-                // MBTI 드롭다운
+                // MBTI
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("MBTI", style = Typography.bodyLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -419,7 +464,6 @@ fun RegisterScreen(onNavigateBack: () -> Unit = {}) {
                         )
                     }
                 }
-
             }
         }
     }

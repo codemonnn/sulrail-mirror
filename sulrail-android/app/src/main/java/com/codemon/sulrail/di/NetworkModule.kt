@@ -35,12 +35,10 @@ object NetworkModule {
                 // SharedPreferences에서 access token 읽기
                 val prefs = context.getSharedPreferences("auth", Context.MODE_PRIVATE)
                 val token = prefs.getString("access_token", null)
-
                 val key = prefs.getString("key", null)
 
                 Log.d("AuthInterceptor", "token=$token, key=$key")
 
-                // 토큰이 있으면 Authorization 헤더에 추가
                 if (!token.isNullOrEmpty()) {
                     requestBuilder.addHeader("Authorization", "Bearer $token")
                 }
