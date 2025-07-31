@@ -1,0 +1,98 @@
+package com.codemon.sulrail.mate.domain;
+
+import com.codemon.sulrail.member.domain.Member;
+import com.codemon.sulrail.schedule.domain.Plan;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
+public class MateRecruitment {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "mate_recruitment_id")
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "host_id", nullable = false)
+    private Member host;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "start_plan_id", nullable = false)
+    private Plan startPlan;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "end_plan_id", nullable = false)
+    private Plan endPlan;
+
+    @Column(nullable = false)
+    private String title;
+
+    @Column(nullable = false)
+    private String content;
+
+    private Short maximumPeople;
+
+    private Integer budget;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private GenderFilter genderFilter;
+
+    @Column(nullable = false)
+    private Short minimumAgeFilter;
+
+    @Column(nullable = false)
+    private Short maximumAgeFilter;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private MateStyle style;
+
+    @Column(nullable = false)
+    private Boolean isClosed;
+
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
+
+    @Column(nullable = false)
+    private Boolean isDeleted;
+
+    @Builder
+    public MateRecruitment(Member host, Plan startPlan, Plan endPlan, String title, String content,
+                           Short maximumPeople, Integer budget, GenderFilter genderFilter, Short minimumAgeFilter, Short maximumAgeFilter, MateStyle style) {
+        this.host = host;
+        this.startPlan = startPlan;
+        this.endPlan = endPlan;
+        this.title = title;
+        this.content = content;
+        this.maximumPeople = maximumPeople;
+        this.budget = budget;
+        this.genderFilter = genderFilter;
+        this.minimumAgeFilter = minimumAgeFilter;
+        this.maximumAgeFilter = maximumAgeFilter;
+        this.style = style;
+        this.isClosed = false;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = this.createdAt;
+        this.isDeleted = false;
+    }
+}
