@@ -21,12 +21,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.collectAsState
 
 import androidx.compose.ui.platform.LocalContext
-import android.content.Context
 import android.widget.Toast
 
-import com.codemon.sulrail.presentation.theme.PrimaryColor
-import com.codemon.sulrail.presentation.theme.Error
-import com.codemon.sulrail.presentation.theme.Success
+import com.codemon.sulrail.presentation.theme.primaryLight
+import com.codemon.sulrail.presentation.theme.errorLight
+import com.codemon.sulrail.presentation.theme.success
 import com.codemon.sulrail.presentation.theme.Typography
 import com.codemon.sulrail.presentation.viewmodel.RegisterViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -38,10 +37,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import com.codemon.sulrail.R
-import androidx.core.content.edit
 import androidx.navigation.NavHostController
 import com.codemon.sulrail.presentation.navigation.Screen
+
+import com.codemon.sulrail.presentation.viewmodel.TokenManagerViewModel
+import kotlinx.coroutines.launch
 
 /**
  * 드롭다운 메뉴 박스
@@ -78,7 +80,7 @@ fun <T> DropdownMenuBox(
                 )
                 Icon(
                     painter = painterResource(id = R.drawable.ic_expand_all_fill),
-                    contentDescription = "드롭다운",
+                    contentDescription = stringResource(R.string.dropdown),
                     tint = Color.Gray,
                     modifier = Modifier
                         .size(16.dp)
@@ -164,8 +166,12 @@ fun RegisterScreen(
 
     // key 값 저장 관련
     val context = LocalContext.current
-    val prefs = context.getSharedPreferences("auth", Context.MODE_PRIVATE)
-    val cachedKey by viewModel.cachedKey.collectAsState()
+    val tokenManagerViewModel: TokenManagerViewModel = hiltViewModel()
+    val coroutineScope = rememberCoroutineScope()
+    val cachedKey by tokenManagerViewModel.key.collectAsState()
+    LaunchedEffect(Unit) {
+        tokenManagerViewModel.clearKey()
+    }
 
     // 회원가입 결과 저장 (true, false)
     val signUpResult by viewModel.signUpResult.collectAsState()
@@ -173,7 +179,7 @@ fun RegisterScreen(
     // 회원가입 성공 시 로그인 페이지로 이동.
     LaunchedEffect(signUpResult) {
         if (signUpResult == true) {
-            Toast.makeText(context, "회원가입이 완료되었습니다!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.sign_up_success), Toast.LENGTH_SHORT).show()
             navController.navigate(Screen.Login.route) {
                 popUpTo(Screen.Signup.route) { inclusive = true }
             }
@@ -184,7 +190,7 @@ fun RegisterScreen(
         // top app bar
         topBar = {
             CenterAlignedAppBar(
-                title = "회원가입",
+                title = stringResource(R.string.sign_up),
                 onNavigationClick = onNavigateBack
             )
         },
@@ -199,7 +205,9 @@ fun RegisterScreen(
                         nickname = nickname,
                         name = name,
                         phoneNumber = phoneNumber,
-                        gender = if (gender == "남성") "MALE" else "FEMALE",
+                        gender = if (gender == context.getString(R.string.male_kr)
+                            ) context.getString(R.string.male_en)
+                        else context.getString(R.string.female_en),
                         birthDate = birthday,
                         mbti = selectedMbti,
                         introduction = null,
@@ -219,7 +227,7 @@ fun RegisterScreen(
                         gender != null &&
                         selectedYear != null && selectedMonth != null && selectedDay != null
             ) {
-                Text("회원가입")
+                Text(stringResource(R.string.sign_up))
             }
         }
 
@@ -241,27 +249,26 @@ fun RegisterScreen(
                         id = it
                         viewModel.resetIdAvailability()
                     },
-                    label = { Text("아이디") },
+                    label = { Text(stringResource(R.string.id)) },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(onClick = {
-                    val newKey = UUID.randomUUID().toString() + "-$id" // 멱등 키
-                    viewModel.checkUsernameUnique(
-                        username = id,
-                        key = newKey
-                    )
-                    prefs.edit { putString("key", newKey) }
+                    val newKey = UUID.randomUUID().toString() + "-$id"
+                    viewModel.checkUsernameUnique(username = id, key = newKey)
+                    coroutineScope.launch {
+                        tokenManagerViewModel.saveKey(newKey)
+                    }
                 }) {
-                    Text("중복체크")
+                    Text(stringResource(R.string.is_duplicated))
                 }
             }
 
             when (isIdAvailable) {
-                true -> Text("사용 가능한 아이디입니다.", color = Success)
-                false -> Text("이미 사용 중인 아이디입니다.", color = Error)
+                true -> Text(stringResource(R.string.id_dup_false), color = success)
+                false -> Text(stringResource(R.string.id_dup_true), color = errorLight)
                 null -> {}
             }
 
@@ -269,7 +276,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("비밀번호") },
+                label = { Text(stringResource(R.string.password)) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -284,13 +291,13 @@ fun RegisterScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth()
             )
-            Text("영문 대, 소문자, 특수문자(~!@#$%^*()_+), 숫자 포함 8~20자", fontSize = 12.sp)
+            Text(stringResource(R.string.password_rule), fontSize = 12.sp)
 
             // 비밀번호 확인
             OutlinedTextField(
                 value = confirmPassword,
                 onValueChange = { confirmPassword = it },
-                label = { Text("비밀번호 확인") },
+                label = { Text(stringResource(R.string.password_confirm)) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 visualTransformation = if (isConfirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -306,16 +313,16 @@ fun RegisterScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             if (confirmPassword.isNotEmpty() && password != confirmPassword) {
-                Text("비밀번호가 일치하지 않습니다.", color = Error)
+                Text(stringResource(R.string.password_confirm_false), color = errorLight)
             }
 
             // 전화번호
-            if (!cachedKey.isNullOrEmpty()) {
+            if (!cachedKey.isNullOrEmpty() && isIdAvailable == true) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         value = phoneNumber,
                         onValueChange = { phoneNumber = it },
-                        label = { Text("전화번호") },
+                        label = { Text(stringResource(R.string.phone)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         modifier = Modifier.weight(1f),
@@ -326,10 +333,10 @@ fun RegisterScreen(
                         viewModel.sendVerificationCode(phoneNumber)
                         isCodeSent = true
                     }) {
-                        Text("본인 인증")
+                        Text(stringResource(R.string.identification))
                     }
                 }
-                Text("- 없이 숫자만", fontSize = 12.sp)
+                Text(stringResource(R.string.phone_without_hyphen), fontSize = 12.sp)
             }
 
             // 인증 코드 입력
@@ -338,7 +345,7 @@ fun RegisterScreen(
                     OutlinedTextField(
                         value = verificationCode,
                         onValueChange = { verificationCode = it },
-                        label = { Text("인증 코드 입력") },
+                        label = { Text(stringResource(R.string.submit_id_code)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
@@ -353,12 +360,12 @@ fun RegisterScreen(
                             password = password
                         )
                     }) {
-                        Text("인증 확인")
+                        Text(stringResource(R.string.is_identified))
                     }
                     }
                 when (isPhoneVerified) {
-                    true -> Text("인증에 성공했습니다.", color = Success)
-                    false -> Text("인증에 실패했습니다.", color = Error)
+                    true -> Text(stringResource(R.string.is_identified_true), color = success)
+                    false -> Text(stringResource(R.string.is_identified_false), color = errorLight)
                     else -> {}
                 }
             }
@@ -369,7 +376,7 @@ fun RegisterScreen(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("이름") },
+                    label = { Text(stringResource(R.string.name)) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -383,7 +390,7 @@ fun RegisterScreen(
                             nickname = it
                             viewModel.resetNicknameAvailability()
                         },
-                        label = { Text("닉네임") },
+                        label = { Text(stringResource(R.string.nickname)) },
                         modifier = Modifier.weight(1f),
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
@@ -392,12 +399,12 @@ fun RegisterScreen(
                     Button(onClick = {
                         viewModel.checkNicknameUnique(nickname)
                     }) {
-                        Text("중복체크")
+                        Text(stringResource(R.string.is_duplicated))
                     }
                 }
                 when (isNicknameAvailable) {
-                    true -> Text("사용 가능한 닉네임입니다.", color = Success)
-                    false -> Text("이미 사용 중인 닉네임입니다.", color = Error)
+                    true -> Text(stringResource(R.string.nickname_dup_false), color = success)
+                    false -> Text(stringResource(R.string.nickname_dup_true), color = errorLight)
                     null -> {}
                 }
 
@@ -405,43 +412,43 @@ fun RegisterScreen(
                 Text("성별", style = Typography.bodyLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button(
-                        onClick = { gender = "남성" },
+                        onClick = { gender = context.getString(R.string.male_kr) },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (gender == "남성") PrimaryColor else Color.LightGray
+                            containerColor = if (gender == context.getString(R.string.male_kr)) primaryLight else Color.LightGray
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("남성", color = Color.White)
+                        Text(stringResource(R.string.male_kr), color = Color.White)
                     }
                     Button(
-                        onClick = { gender = "여성" },
+                        onClick = { gender = context.getString(R.string.female_kr) },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (gender == "여성") PrimaryColor else Color.LightGray
+                            containerColor = if (gender == context.getString(R.string.female_kr)) primaryLight else Color.LightGray
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("여성", color = Color.White)
+                        Text(stringResource(R.string.female_kr), color = Color.White)
                     }
                 }
 
                 // 연월일 드롭다운 메뉴
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("생년월일", style = Typography.bodyLarge)
+                    Text(stringResource(R.string.birthday), style = Typography.bodyLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         DropdownMenuBox(
-                            label = "년",
+                            label = stringResource(R.string.year),
                             items = years,
                             selectedItem = selectedYear,
                             onItemSelected = { selectedYear = it }
                         )
                         DropdownMenuBox(
-                            label = "월",
+                            label = stringResource(R.string.month),
                             items = months,
                             selectedItem = selectedMonth,
                             onItemSelected = { selectedMonth = it }
                         )
                         DropdownMenuBox(
-                            label = "일",
+                            label = stringResource(R.string.day),
                             items = days,
                             selectedItem = selectedDay,
                             onItemSelected = { selectedDay = it }
@@ -454,10 +461,10 @@ fun RegisterScreen(
 
                 // MBTI
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("MBTI", style = Typography.bodyLarge)
+                    Text(stringResource(R.string.mbti), style = Typography.bodyLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         DropdownMenuBox(
-                            label = "선택",
+                            label = stringResource(R.string.select),
                             items = mbtiList,
                             selectedItem = selectedMbti,
                             onItemSelected = { selectedMbti = it }
