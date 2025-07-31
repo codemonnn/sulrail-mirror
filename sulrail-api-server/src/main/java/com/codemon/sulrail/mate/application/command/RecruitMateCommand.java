@@ -4,7 +4,9 @@ import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateStyle;
+import lombok.Builder;
 
+@Builder
 public record RecruitMateCommand(
         String title,
         String content,

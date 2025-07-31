@@ -49,6 +49,7 @@ public class MateService {
                 .minimumAgeFilter(command.minimumAgeFilter())
                 .maximumAgeFilter(command.maximumAgeFilter())
                 .budget(command.budget())
+                .style(command.mateStyle())
                 .build();
 
         mateRecruitmentRepository.save(mateRecruitment);

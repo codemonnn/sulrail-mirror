@@ -57,7 +57,6 @@ public class MateRecruitment {
     private Short maximumAgeFilter;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private MateStyle style;
 
     @Column(nullable = false)
