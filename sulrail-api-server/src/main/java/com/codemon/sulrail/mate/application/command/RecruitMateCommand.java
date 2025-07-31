@@ -21,15 +21,26 @@ public record RecruitMateCommand(
 ) {
     static final Integer PEOPLE_MIN_BOUND = 2;
     static final Integer PEOPLE_MAX_BOUND = 10;
-    static final Integer AGE_MIN_BOUND = 18;
-    static final Integer AGE_MAX_BOUND = 60;
+    static final Short AGE_MIN_BOUND = 18;
+    static final Short AGE_MAX_BOUND = 60;
 
-    public RecruitMateCommand {
+    public RecruitMateCommand(String title, String content, Long startPlanId, Long endPlanId, Integer budget, Short maximumPeople, GenderFilter genderFilter, Short minimumAgeFilter, Short maximumAgeFilter, MateStyle mateStyle) {
         if (maximumPeople != null && (maximumPeople < PEOPLE_MIN_BOUND || maximumPeople > PEOPLE_MAX_BOUND)) {
             throw new SulrailException(MateErrorCode.BAD_REQUEST_PEOPLE);
         }
 
-        if (minimumAgeFilter < AGE_MIN_BOUND || maximumAgeFilter > AGE_MAX_BOUND) {
+        this.title = title;
+        this.content = content;
+        this.startPlanId = startPlanId;
+        this.endPlanId = endPlanId;
+        this.budget = budget;
+        this.maximumPeople = maximumPeople;
+        this.genderFilter = genderFilter;
+        this.minimumAgeFilter = minimumAgeFilter == null ? AGE_MIN_BOUND : minimumAgeFilter;
+        this.maximumAgeFilter = maximumAgeFilter == null ? AGE_MAX_BOUND : maximumAgeFilter;
+        this.mateStyle = mateStyle;
+
+        if (this.minimumAgeFilter < AGE_MIN_BOUND || this.maximumAgeFilter > AGE_MAX_BOUND) {
             throw new SulrailException(MateErrorCode.BAD_REQUEST_AGE);
         }
     }
