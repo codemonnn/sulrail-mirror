@@ -75,6 +75,9 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp.logging.interceptor)
+    
+    // Cookie Manager
+    implementation("com.github.franmontiel:PersistentCookieJar:v1.0.1")
 
     // JSON
     implementation(libs.gson)

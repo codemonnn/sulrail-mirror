@@ -18,6 +18,8 @@ dependencyResolutionManagement {
         mavenCentral()
         // 카카오 리포지토리 추가
         maven { url = uri("https://devrepo.kakao.com/nexus/content/groups/public/") }
+        // JitPack 리포지토리 추가 (PersistentCookieJar용)
+        maven { url = uri("https://jitpack.io") }
     }
 }
 
