@@ -5,9 +5,11 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -16,6 +18,8 @@ import lombok.ToString;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -24,7 +28,7 @@ import java.time.LocalDateTime;
 public class Member {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(unique = true, nullable = false)
+    @Column(name = "member_id")
     private Long id;
 
     @Column(unique = true, nullable = false, updatable = false)
@@ -55,7 +59,7 @@ public class Member {
     @Column(nullable = false)
     private Gender gender;
 
-    @Column
+    @Column(nullable = false)
     private String profile;
 
     @Column
@@ -76,6 +80,9 @@ public class Member {
     @Column(nullable = false)
     private Boolean isDeleted;
 
+    @OneToMany(mappedBy = "reviewee", fetch = FetchType.LAZY)
+    private List<MateReview> receivedReviews;
+
     @Builder
     public Member(String username, String password, String phone, String name, String nickname,
                   LocalDate birthDate, Gender gender, String profile, String introduction, String mbti) {
@@ -93,5 +100,6 @@ public class Member {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
+        this.receivedReviews = new ArrayList<>();
     }
 }

@@ -28,6 +28,14 @@ public class CustomUserDetails implements UserDetails {
                 "User");
     }
 
+    public static CustomUserDetails of(Long id) {
+        return new CustomUserDetails(
+                id,
+                null,
+                null,
+                "User");
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         SimpleGrantedAuthority authorize = new SimpleGrantedAuthority(this.role);

@@ -7,15 +7,17 @@ import com.codemon.sulrail.auth.presentation.request.IssueCodeRequest;
 import com.codemon.sulrail.auth.presentation.request.VerifyCodeRequest;
 import com.codemon.sulrail.auth.presentation.response.IssueCodeResponse;
 import com.codemon.sulrail.auth.presentation.response.VerifyCodeResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+@Tag(name = "인증")
+@RestController
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class AuthController {
     private final AuthService authService;

@@ -1,13 +1,11 @@
 package com.codemon.sulrail.infra.messaging.application;
 
-import com.codemon.sulrail.auth.application.result.IssueCodeResult;
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.CommonErrorCode;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import net.nurigo.sdk.message.exception.NurigoEmptyResponseException;
 import net.nurigo.sdk.message.exception.NurigoException;
-import net.nurigo.sdk.message.exception.NurigoMessageNotReceivedException;
-import net.nurigo.sdk.message.exception.NurigoUnknownException;
 import net.nurigo.sdk.message.model.Message;
 import net.nurigo.sdk.message.service.DefaultMessageService;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,8 +36,7 @@ public class NurigoMessageSender implements MessageSender {
                 return false;
             }
 
-            // TODO: 커스텀 예외 처리
-            throw new RuntimeException();
+            throw new SulrailException(CommonErrorCode.INTERNAL_SERVER_ERROR);
         }
 
         return true;
