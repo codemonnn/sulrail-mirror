@@ -17,8 +17,8 @@ public record RecruitMateCommand(
         Short maximumAgeFilter,
         MateStyle mateStyle
 ) {
-    static final Integer PEOPLE_MIN_BOUND = 18;
-    static final Integer PEOPLE_MAX_BOUND = 60;
+    static final Integer PEOPLE_MIN_BOUND = 2;
+    static final Integer PEOPLE_MAX_BOUND = 10;
     static final Integer AGE_MIN_BOUND = 18;
     static final Integer AGE_MAX_BOUND = 60;
 
