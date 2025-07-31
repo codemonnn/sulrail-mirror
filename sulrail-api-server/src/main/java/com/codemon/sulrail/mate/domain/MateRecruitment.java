@@ -29,10 +29,6 @@ public class MateRecruitment {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "host_id", nullable = false)
-    private Member host;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "start_plan_id", nullable = false)
     private Plan startPlan;
 
@@ -77,9 +73,8 @@ public class MateRecruitment {
     private Boolean isDeleted;
 
     @Builder
-    public MateRecruitment(Member host, Plan startPlan, Plan endPlan, String title, String content,
-                           Short maximumPeople, Integer budget, GenderFilter genderFilter, Short minimumAgeFilter, Short maximumAgeFilter, MateStyle style) {
-        this.host = host;
+    public MateRecruitment(Plan startPlan, Plan endPlan, String title, String content, Integer budget,
+                           Short maximumPeople, GenderFilter genderFilter, Short minimumAgeFilter, Short maximumAgeFilter, MateStyle style) {
         this.startPlan = startPlan;
         this.endPlan = endPlan;
         this.title = title;
