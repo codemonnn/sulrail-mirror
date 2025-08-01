@@ -3,7 +3,6 @@ package com.codemon.sulrail.train.application;
 import com.codemon.sulrail.train.application.result.AllStationResult;
 import com.codemon.sulrail.train.domain.Station;
 import com.codemon.sulrail.train.persistence.StationRepository;
-import com.codemon.sulrail.train.presentation.response.AllStationResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,26 +18,14 @@ public class StationService {
     private final StationRepository stationRepository;
 
     public AllStationResult getAllStations() {
-        List<AllStationResult.Station> stations = fetchAllStations();
-        return new AllStationResult(stations);
-    }
+        List<Station> stations = stationRepository.findAll();
 
-    private List<Station> findAllEntities() {
-        return stationRepository.findAll();
-    }
 
-    private List<AllStationResult.Station> fetchAllStations() {
-        return findAllEntities().stream()
-                .map(this::mapToStationResult)
+        List< AllStationResult.StationResult> stationResults = stations
+                .stream()
+                .map(AllStationResult.StationResult::from)
                 .toList();
-    }
 
-    private AllStationResult.Station mapToStationResult(Station station) {
-        String regionCode = (station.getRegion() != null) ?  station.getRegion().getCode() : null;
-        return new AllStationResult.Station(
-                station.getCode(),
-                station.getName(),
-                regionCode
-        );
+        return new AllStationResult(stationResults);
     }
 }
