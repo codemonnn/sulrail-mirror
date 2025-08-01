@@ -30,7 +30,7 @@ public class Station {
     @Column(nullable = false)
     private Double longitude;
 
-    @Column(nullable = true)
+    @Column
     private String image;
 
     @Column(nullable = false)
