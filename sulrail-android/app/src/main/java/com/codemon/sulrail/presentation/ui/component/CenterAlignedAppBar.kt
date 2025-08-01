@@ -33,7 +33,7 @@ fun CenterAlignedAppBar(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineSmall
             )
         },
         navigationIcon = {
@@ -68,7 +68,7 @@ fun CenterAlignedAppBarWithOneAction(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineSmall
             )
         },
         navigationIcon = {
@@ -113,7 +113,7 @@ fun CenterAlignedAppBarWithTwoActions(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineSmall
             )
         },
         navigationIcon = {
@@ -156,7 +156,7 @@ fun CenterAlignedAppBarNoButtons(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineSmall
             )
         },
         navigationIcon = {},
@@ -178,7 +178,7 @@ fun CenterAlignedAppBarWithMenuOnly(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineSmall
             )
         },
         navigationIcon = {},
