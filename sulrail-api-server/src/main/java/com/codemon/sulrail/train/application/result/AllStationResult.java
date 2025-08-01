@@ -5,7 +5,7 @@ import java.util.List;
 public record AllStationResult(
     List<AllStationResult.Station> stations
 ) {
-    public static record Station(
+    public record Station(
             String stationCode,
             String stationName,
             String regionCode) {}
