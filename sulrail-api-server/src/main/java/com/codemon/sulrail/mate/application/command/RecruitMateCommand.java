@@ -29,6 +29,14 @@ public record RecruitMateCommand(
             throw new SulrailException(MateErrorCode.BAD_REQUEST_PEOPLE);
         }
 
+        if (minimumAgeFilter != null && minimumAgeFilter < AGE_MIN_BOUND) {
+            throw new SulrailException(MateErrorCode.BAD_REQUEST_AGE);
+        }
+
+        if (maximumAgeFilter != null && maximumAgeFilter > AGE_MAX_BOUND) {
+            throw new SulrailException(MateErrorCode.BAD_REQUEST_AGE);
+        }
+
         this.title = title;
         this.content = content;
         this.startPlanId = startPlanId;
@@ -39,9 +47,5 @@ public record RecruitMateCommand(
         this.minimumAgeFilter = minimumAgeFilter == null ? AGE_MIN_BOUND : minimumAgeFilter;
         this.maximumAgeFilter = maximumAgeFilter == null ? AGE_MAX_BOUND : maximumAgeFilter;
         this.mateStyle = mateStyle;
-
-        if (this.minimumAgeFilter < AGE_MIN_BOUND || this.maximumAgeFilter > AGE_MAX_BOUND) {
-            throw new SulrailException(MateErrorCode.BAD_REQUEST_AGE);
-        }
     }
 }
