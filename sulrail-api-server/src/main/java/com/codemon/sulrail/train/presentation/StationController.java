@@ -23,13 +23,13 @@ public class StationController {
     public AllStationResponse getAllStations() {
         AllStationResult result = stationService.getAllStations();
 
-        List<AllStationResponse.Station> stationResponses = result.stations().stream()
-                .map(station -> new AllStationResponse.Station(
-                        station.stationCode(),
-                        station.stationName(),
-                        station.regionCode()
+        List<AllStationResponse.Station> station = result.stations().stream()
+                .map(stationResult -> new AllStationResponse.Station(
+                        stationResult.stationCode(),
+                        stationResult.stationName(),
+                        stationResult.regionCode()
                 ))
                 .toList();
-        return new AllStationResponse(true, stationResponses);
+        return new AllStationResponse(true, station);
     }
 }
