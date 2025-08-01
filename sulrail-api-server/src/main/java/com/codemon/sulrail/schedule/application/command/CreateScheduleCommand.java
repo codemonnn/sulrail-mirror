@@ -1,5 +1,8 @@
 package com.codemon.sulrail.schedule.application.command;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
+
 import java.time.LocalDate;
 
 public record CreateScheduleCommand (
@@ -9,8 +12,7 @@ public record CreateScheduleCommand (
 ) {
     public CreateScheduleCommand {
         if (startDate.isAfter(endDate)) {
-            // TODO: 커스텀 예외
-            throw new RuntimeException();
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_START_AFTER_END);
         }
     }
 }
