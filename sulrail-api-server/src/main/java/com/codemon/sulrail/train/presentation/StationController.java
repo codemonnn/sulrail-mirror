@@ -23,8 +23,8 @@ public class StationController {
     public AllStationResponse getAllStations() {
         AllStationResult result = stationService.getAllStations();
 
-        List<AllStationResponse.StationResponse> stationResponses = result.stations().stream()
-                .map(station -> new AllStationResponse.StationResponse(
+        List<AllStationResponse.Station> stationResponses = result.stations().stream()
+                .map(station -> new AllStationResponse.Station(
                         station.stationCode(),
                         station.stationName(),
                         station.regionCode()

@@ -4,9 +4,9 @@ import java.util.List;
 
 public record AllStationResponse(
         Boolean success,
-        List<AllStationResponse.StationResponse> stations
+        List<AllStationResponse.Station> stations
 ) {
-    public record StationResponse(
+    public record Station(
             String stationCode,
             String stationName,
             String regionCode
