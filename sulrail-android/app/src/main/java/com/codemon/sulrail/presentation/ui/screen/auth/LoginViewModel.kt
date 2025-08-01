@@ -1,4 +1,4 @@
-package com.codemon.sulrail.presentation.viewmodel
+package com.codemon.sulrail.presentation.ui.screen.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -50,10 +50,3 @@ class LoginViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(isLoginSuccess = false)
     }
 }
-
-// UI 상태 데이터 클래스
-data class LoginUiState(
-    val isLoading: Boolean = false,
-    val isLoginSuccess: Boolean = false,
-    val errorMessage: String? = null
-)
