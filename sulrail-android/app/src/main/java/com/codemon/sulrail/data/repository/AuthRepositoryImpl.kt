@@ -29,8 +29,9 @@ class AuthRepositoryImpl @Inject constructor(
                 val accessToken = response.headers()["Authorization"] ?: "temp_access_token_${loginResponse.userId}"
                 val refreshToken = response.headers()["Refresh-Token"] ?: "temp_refresh_token_${loginResponse.userId}"
 
-                val tokenInfo = TokenInfo(accessToken, refreshToken)
+                val tokenInfo = TokenInfo(accessToken, refreshToken, loginResponse.userId.toLong())
                 tokenManager.saveTokens(accessToken, refreshToken)
+                tokenManager.saveMemberId(loginResponse.userId.toLong())
 
                 Result.success(tokenInfo)
             } else {
@@ -49,8 +50,9 @@ class AuthRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body()?.success == true) {
                 val accessToken = response.headers()["Authorization"] ?: "temp_new_access_token"
                 val refreshToken = response.headers()["Refresh-Token"] ?: "temp_new_refresh_token"
+                val memberId = tokenManager.getMemberId() ?: 1L // 기존 저장된 memberId 사용
 
-                val tokenInfo = TokenInfo(accessToken, refreshToken)
+                val tokenInfo = TokenInfo(accessToken, refreshToken, memberId)
                 tokenManager.saveTokens(accessToken, refreshToken)
 
                 Result.success(tokenInfo)

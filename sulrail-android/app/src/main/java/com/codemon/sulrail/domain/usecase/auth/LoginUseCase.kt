@@ -1,4 +1,4 @@
-package com.codemon.sulrail.domain.usecase
+package com.codemon.sulrail.domain.usecase.auth
 
 import com.codemon.sulrail.domain.entity.TokenInfo
 import com.codemon.sulrail.domain.repository.AuthRepository
