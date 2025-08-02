@@ -3,6 +3,7 @@ package com.codemon.sulrail.presentation.ui.component
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -164,6 +165,7 @@ fun CenterAlignedAppBarNoButtons(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
+        windowInsets = WindowInsets(0),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
 }
