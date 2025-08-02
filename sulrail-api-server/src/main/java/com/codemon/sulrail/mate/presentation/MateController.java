@@ -41,7 +41,7 @@ public class MateController {
     }
 
     @GetMapping
-    public ResponseEntity<SearchMateRecruitmentResponse> searchMateRecruitments(@ModelAttribute @Valid SearchMateRecruitmentRequest request) {
+    public ResponseEntity<SearchMateRecruitmentResponse> searchMateRecruitments(@ModelAttribute SearchMateRecruitmentRequest request) {
         SearchMateRecruitmentCommand command = request.toCommand();
 
         SearchMateRecruitmentResult result = mateService.searchRecruitment(command);
