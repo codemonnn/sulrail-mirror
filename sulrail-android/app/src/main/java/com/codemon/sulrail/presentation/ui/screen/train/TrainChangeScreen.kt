@@ -93,9 +93,20 @@ fun TrainChangeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
+                    val departureStationList = stationList
+                        .filter { it != uiState.arrival }
+                        .sortedBy { it.nameKo } // 한글만 기준
+//                        언어 분기
+//                        .let {
+//                            if (locale == "ko") {
+//                                it.sortedBy { station -> station.nameKo }
+//                            } else {
+//                                it.sortedBy { station -> station.nameEn }
+//                            }
+//                        }
                     LocationBoxWithBottomSheet(
                         selectedStation = uiState.departure,
-                        stationList = stationList.filter { it != uiState.arrival },
+                        stationList = departureStationList,
                         onStationSelected = { viewModel.setDeparture(it) },
                         modifier = Modifier.weight(1f),
                         locale = locale
@@ -111,10 +122,20 @@ fun TrainChangeScreen(
                     ) {
                         Text("⇄", color = Color.White, fontSize = 16.sp)
                     }
-
+                    val arrivalStationList = stationList
+                        .filter { it != uiState.departure }
+                        .sortedBy { it.nameKo } // 한글만 기준
+//                        언어 분기
+//                        .let {
+//                            if (locale == "ko") {
+//                                it.sortedBy { station -> station.nameKo }
+//                            } else {
+//                                it.sortedBy { station -> station.nameEn }
+//                            }
+//                        }
                     LocationBoxWithBottomSheet(
                         selectedStation = uiState.arrival,
-                        stationList = stationList.filter { it != uiState.departure },
+                        stationList = arrivalStationList,
                         onStationSelected = { viewModel.setArrival(it) },
                         modifier = Modifier.weight(1f),
                         locale = locale
@@ -214,9 +235,19 @@ fun LocationBoxWithBottomSheet(
     val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showSheet by remember { mutableStateOf(false) }
 
-    val groupedStations = stationList
+    val groupedStations = stationList // 한글만 기준
         .sortedBy { it.nameKo }
         .groupBy { initialConsonant(it.nameKo) }
+//    언어 분기
+//    val groupedStations = if (locale == "ko") {
+//        stationList
+//            .sortedBy { it.nameKo }
+//            .groupBy { initialConsonant(it.nameKo) }
+//    } else {
+//        stationList
+//            .sortedBy { it.nameEn }
+//            .groupBy { it.nameEn.first().uppercaseChar() }
+//    }
 
     if (showSheet) {
         ModalBottomSheet(
@@ -234,13 +265,15 @@ fun LocationBoxWithBottomSheet(
                                 .background(Color.LightGray)
                                 .padding(8.dp)
                         ) {
-                            Text(text = consonant, fontWeight = FontWeight.Bold)
+                            Text(text = consonant.toString(), fontWeight = FontWeight.Bold)
                         }
                     }
                     items(stations) { station ->
                         ListItem(
                             headlineContent = {
-                                Text(if (locale == "ko") station.nameKo else station.nameEn)
+                                Text(station.nameKo) // 한글만 기준
+//                                언어 분기
+//                                Text(if (locale == "ko") station.nameKo else station.nameEn)
                             },
                             modifier = Modifier
                                 .clickable {
@@ -267,11 +300,13 @@ fun LocationBoxWithBottomSheet(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = when {
-                    selectedStation == null -> "선택"
-                    locale == "ko" -> selectedStation.nameKo
-                    else -> selectedStation.nameEn
-                },
+                text = selectedStation?.nameKo ?: "선택",  // 한글만 기준
+//                언어 분기
+//                text = when {
+//                    selectedStation == null -> "선택"
+//                    locale == "ko" -> selectedStation.nameKo
+//                    else -> selectedStation.nameEn
+//                },
                 fontWeight = FontWeight.Bold,
                 color = if (selectedStation == null) Color.Gray else Color.Black
             )
