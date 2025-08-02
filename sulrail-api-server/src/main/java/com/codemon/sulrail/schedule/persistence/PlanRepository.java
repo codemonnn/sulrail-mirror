@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 @Repository
@@ -16,4 +17,11 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
     WHERE p.id = :planId
     """)
     Optional<Plan> findByIdWithScheduleAndMember(Long planId);
+
+    @Query("""
+    SELECT  MAX(p.sequence)
+    FROM    Plan p
+    WHERE   p.schedule.id = :scheduleId AND p.date = :date
+    """)
+    Optional<Double> getMaxSequence(Long scheduleId, LocalDate date);
 }
