@@ -23,5 +23,5 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
     FROM    Plan p
     WHERE   p.schedule.id = :scheduleId AND p.date = :date
     """)
-    Optional<Double> getMaxSequence(Long scheduleId, LocalDate date);
+    Optional<Double> findMaxSequenceByScheduleIdAndDate(Long scheduleId, LocalDate date);
 }

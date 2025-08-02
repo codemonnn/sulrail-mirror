@@ -77,7 +77,7 @@ public class ScheduleService {
         }
 
         Place place = placeRepository.getReferenceById(command.placeId());
-        Double lastSequence = planRepository.getMaxSequence(command.scheduleId(), command.date())
+        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), command.date())
                 .orElse(0d);
 
         PlacePlan plan = PlacePlan.builder()
