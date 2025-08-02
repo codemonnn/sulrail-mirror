@@ -20,7 +20,7 @@ public record SearchMateRecruitmentRequest(
         Short maxAge,
         Integer minBudget,
         Integer maxBudget,
-        List<MateStyle> style,
+        List<MateStyle> styles,
         Boolean isBookmark,
         MateRecruitmentSort sortKey,
         LocalDateTime lastCreatedAt,
@@ -52,7 +52,7 @@ public record SearchMateRecruitmentRequest(
                 .maximumAge(maxAge)
                 .minimumBudget(minBudget)
                 .maximumBudget(maxBudget)
-                .style(style)
+                .styles(styles)
                 .isBookmark(isBookmark)
                 .sortKey(sortKey)
                 .lastCreatedAt(lastCreatedAt)

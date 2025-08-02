@@ -19,7 +19,7 @@ public record SearchMateRecruitmentCommand(
         Short maximumAge,
         Integer minimumBudget,
         Integer maximumBudget,
-        List<MateStyle> style,
+        List<MateStyle> styles,
         Boolean isBookmark,
         MateRecruitmentSort sortKey,
         LocalDateTime lastCreatedAt,
@@ -28,7 +28,7 @@ public record SearchMateRecruitmentCommand(
         Integer size
 ) {
     public SearchMateRecruitmentCommand(LocalDate start, LocalDate end, List<String> regionCodes, GenderFilter genderFilter, Short minimumAge, Short maximumAge,
-                                        Integer minimumBudget, Integer maximumBudget, List<MateStyle> style, Boolean isBookmark,
+                                        Integer minimumBudget, Integer maximumBudget, List<MateStyle> styles, Boolean isBookmark,
                                         MateRecruitmentSort sortKey, LocalDateTime lastCreatedAt, LocalDate lastDeadline, Short lastLeftSeat, Integer size) {
         this.start = start;
         this.end = end;
@@ -38,7 +38,7 @@ public record SearchMateRecruitmentCommand(
         this.maximumAge = maximumAge;
         this.minimumBudget = minimumBudget;
         this.maximumBudget = maximumBudget;
-        this.style = style;
+        this.styles = styles;
         this.isBookmark = isBookmark;
         this.sortKey = sortKey == null ? MateRecruitmentSort.DEADLINE_ASC : sortKey;
         this.lastCreatedAt = lastCreatedAt;
