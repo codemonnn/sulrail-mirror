@@ -1,0 +1,158 @@
+package com.codemon.sulrail.mate.persistence;
+
+import com.codemon.sulrail.mate.application.option.MateRecruitmentSort;
+import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
+import com.codemon.sulrail.mate.domain.GenderFilter;
+import com.codemon.sulrail.mate.domain.MateRecruitment;
+import com.codemon.sulrail.mate.domain.MateStyle;
+import com.codemon.sulrail.mate.domain.QMateRecruitment;
+import com.codemon.sulrail.place.domain.QPlace;
+import com.codemon.sulrail.region.domain.QRegion;
+import com.codemon.sulrail.schedule.domain.QPlacePlan;
+import com.codemon.sulrail.schedule.domain.QPlan;
+import com.codemon.sulrail.schedule.domain.QSchedule;
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Repository
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+@Slf4j
+public class MateQueryRepository {
+    private final JPAQueryFactory jpaQueryFactory;
+
+    public Slice<MateRecruitment> searchMateRecruitment(SearchMateRecruitmentCommand command) {
+        log.info(command.size().toString());
+
+        QMateRecruitment mateRecruitment = QMateRecruitment.mateRecruitment;
+        QPlan startPlan = new QPlan("start");
+        QPlan endPlan = new QPlan("end");
+        QPlan targetPlan = new QPlan("target");
+        QPlacePlan placePlan = QPlacePlan.placePlan;
+        QSchedule schedule = QSchedule.schedule;
+        QPlace place = QPlace.place;
+        QRegion region = QRegion.region;
+
+        List<MateRecruitment> mateRecruitments = jpaQueryFactory
+                .selectFrom(mateRecruitment)
+                .distinct()
+                .join(mateRecruitment.startPlan, startPlan).fetchJoin()
+                .join(mateRecruitment.endPlan, endPlan).fetchJoin()
+                .join(startPlan.schedule, schedule)
+                .join(targetPlan).on(targetPlan.schedule.eq(schedule))
+                .join(placePlan).on(placePlan.id.eq(targetPlan.id))
+                .join(place).on(place.eq(placePlan.place))
+                .join(region).on(region.eq(place.region))
+                .where(
+                        offset(command.lastCreatedAt(), command.lastDeadline(), command.lastLeftSeat(), command.sortKey()),
+                        startAfterOrEqualThan(command.start()),
+                        endBeforeOrEqualThan(command.end()),
+                        minimumAgeBiggerOrEqualThan(command.minimumAge()),
+                        maximumAgeSmallerOrEqualThan(command.maximumAge()),
+                        genderEqual(command.genderFilter()),
+                        styleIn(command.style()),
+                        targetPlanBetween(startPlan, endPlan, targetPlan),
+                        regionStartWith(region, command.regionCodes())
+                )
+                .orderBy(command.sortKey().getOrder())
+                .limit(command.size() + 1)
+                .fetch();
+
+        return new SliceImpl<>(mateRecruitments, Pageable.unpaged(), mateRecruitments.size() == command.size() + 1);
+    }
+
+    // 커서 기반 페이지네이션을 위한 오프셋
+    private BooleanExpression offset(LocalDateTime lastCreatedAt, LocalDate lastDeadline, Short lastLeftSeat, MateRecruitmentSort sortKey) {
+        if (lastCreatedAt == null) {
+            return null;
+        }
+
+        QMateRecruitment qMateRecruitment = QMateRecruitment.mateRecruitment;
+        BooleanExpression commonSecondCondition = qMateRecruitment.createdAt.after(lastCreatedAt);
+
+        if (sortKey == MateRecruitmentSort.DEADLINE_ASC || sortKey == MateRecruitmentSort.DEADLINE_DESC) {
+            if (lastDeadline == null) {
+                return null;
+            }
+
+            return sortKey.getIsAsc()
+                    ? qMateRecruitment.startPlan.date.goe(lastDeadline).and(commonSecondCondition)
+                    : qMateRecruitment.startPlan.date.loe(lastDeadline).and(commonSecondCondition);
+        }
+
+        if (sortKey == MateRecruitmentSort.LEFT_SEAT_ASC || sortKey == MateRecruitmentSort.LEFT_SEAT_DESC) {
+            if (lastLeftSeat == null) {
+                return null;
+            }
+
+            return sortKey.getIsAsc()
+                    ? qMateRecruitment.leftSeat.goe(lastLeftSeat).and(commonSecondCondition)
+                    : qMateRecruitment.leftSeat.loe(lastLeftSeat).and(commonSecondCondition);
+        }
+
+        return null;
+    }
+
+    private BooleanExpression startAfterOrEqualThan(LocalDate startFilter) {
+        return startFilter == null ? null : QMateRecruitment.mateRecruitment.startPlan.date.goe(startFilter);
+    }
+
+    private BooleanExpression endBeforeOrEqualThan(LocalDate endFilter) {
+        return endFilter == null ? null : QMateRecruitment.mateRecruitment.endPlan.date.loe(endFilter);
+    }
+
+    private BooleanExpression minimumAgeBiggerOrEqualThan(Short lowerBound) {
+        return lowerBound == null ? null :
+                QMateRecruitment.mateRecruitment.minimumAgeFilter.goe(lowerBound);
+    }
+
+    private BooleanExpression maximumAgeSmallerOrEqualThan(Short upperBound) {
+        return upperBound == null ? null :
+                QMateRecruitment.mateRecruitment.maximumAgeFilter.loe(upperBound);
+    }
+
+    private BooleanExpression genderEqual(GenderFilter genderFilter) {
+        return genderFilter == null ? null : QMateRecruitment.mateRecruitment.genderFilter.eq(genderFilter);
+    }
+
+    private BooleanExpression styleIn(List<MateStyle> styles) {
+        return styles == null || styles.isEmpty() ? null : QMateRecruitment.mateRecruitment.style.in(styles);
+    }
+
+    private BooleanExpression targetPlanBetween(QPlan start, QPlan end, QPlan target) {
+        // start와 end가 같은 날인 경우
+        BooleanExpression sameDateCheck = target.date.eq(start.date).and(target.sequence.between(start.sequence, end.sequence));
+        BooleanExpression sameDate = start.date.eq(end.date).and(sameDateCheck);
+
+        // start와 end가 다른 날인 경우
+        BooleanExpression differentDateCheck = target.date.eq(start.date).and(target.sequence.goe(start.sequence))
+                .or(target.date.gt(start.date).and(target.date.lt(end.date)))
+                .or(target.date.eq(end.date).and(target.sequence.loe(end.sequence)));
+        BooleanExpression differentDate = start.date.lt(end.date).and(differentDateCheck);
+
+        return sameDate.or(differentDate);
+    }
+
+    private BooleanExpression regionStartWith(QRegion region, List<String> codes) {
+        if (codes == null || codes.isEmpty()) {
+            return null;
+        }
+
+        BooleanExpression result = null;
+        for (String prefix : codes) {
+            BooleanExpression expr = region.code.startsWith(prefix);
+            result = (result == null) ? expr : result.or(expr);
+        }
+        return result;
+    }
+}

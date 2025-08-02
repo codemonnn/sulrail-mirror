@@ -5,13 +5,17 @@ import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
+import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
+import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
+import com.codemon.sulrail.mate.persistence.MateQueryRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
 import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class MateService {
     private final MateRecruitmentRepository mateRecruitmentRepository;
+    private final MateQueryRepository mateQueryRepository;
     private final PlanRepository planRepository;
 
     public void recruitMate(RecruitMateCommand command) {
@@ -55,5 +60,12 @@ public class MateService {
                 .build();
 
         mateRecruitmentRepository.save(mateRecruitment);
+    }
+
+    @Transactional(readOnly = true)
+    public SearchMateRecruitmentResult searchRecruitment(SearchMateRecruitmentCommand command) {
+        Slice<MateRecruitment> mateRecruitments = mateQueryRepository.searchMateRecruitment(command);
+
+        return SearchMateRecruitmentResult.of(mateRecruitments.getContent(), mateRecruitments.hasNext());
     }
 }

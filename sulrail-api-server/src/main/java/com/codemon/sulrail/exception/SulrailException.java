@@ -21,6 +21,6 @@ public class SulrailException extends RuntimeException {
     }
 
     public String getMessage() {
-        return String.format(errorCode.getMessage(), args);
+        return String.format(errorCode.getMessage(), (Object[]) args);
     }
 }

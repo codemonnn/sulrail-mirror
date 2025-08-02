@@ -19,8 +19,8 @@ public record RecruitMateCommand(
         Short maximumAgeFilter,
         MateStyle mateStyle
 ) {
-    static final Integer PEOPLE_MIN_BOUND = 2;
-    static final Integer PEOPLE_MAX_BOUND = 10;
+    static final Short PEOPLE_MIN_BOUND = 2;
+    static final Short PEOPLE_MAX_BOUND = 10;
     static final Short AGE_MIN_BOUND = 18;
     static final Short AGE_MAX_BOUND = 60;
 
@@ -42,7 +42,7 @@ public record RecruitMateCommand(
         this.startPlanId = startPlanId;
         this.endPlanId = endPlanId;
         this.budget = budget;
-        this.maximumPeople = maximumPeople;
+        this.maximumPeople = maximumPeople == null ? PEOPLE_MAX_BOUND : maximumPeople;
         this.genderFilter = genderFilter;
         this.minimumAgeFilter = minimumAgeFilter == null ? AGE_MIN_BOUND : minimumAgeFilter;
         this.maximumAgeFilter = maximumAgeFilter == null ? AGE_MAX_BOUND : maximumAgeFilter;
