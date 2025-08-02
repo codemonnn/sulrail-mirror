@@ -13,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
+import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
 
 @Composable
 fun SulrailNavigation(
@@ -94,7 +95,8 @@ fun MainScreenWithBottomNav() {
                 HomeScreen()
             }
             composable("schedule") {
-                ScheduleScreen()
+//                ScheduleScreen()
+                ScheduleMainScreen()
             }
             composable("companion") {
                 CompanionScreen()
