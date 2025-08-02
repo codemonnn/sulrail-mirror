@@ -50,4 +50,13 @@ public class Plan {
 
     @Column(nullable = false)
     private Boolean isDeleted;
+
+    protected Plan(Schedule schedule, LocalDate date, Double sequence) {
+        this.schedule = schedule;
+        this.date = date;
+        this.sequence = sequence;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = this.createdAt;
+        this.isDeleted = false;
+    }
 }
