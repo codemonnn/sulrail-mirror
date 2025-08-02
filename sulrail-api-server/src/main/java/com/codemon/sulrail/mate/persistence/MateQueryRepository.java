@@ -6,6 +6,8 @@ import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.mate.domain.MateStyle;
 import com.codemon.sulrail.mate.domain.QMateRecruitment;
+import com.codemon.sulrail.member.domain.Gender;
+import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.place.domain.QPlace;
 import com.codemon.sulrail.region.domain.QRegion;
 import com.codemon.sulrail.schedule.domain.QPlacePlan;
@@ -23,6 +25,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.util.List;
 
 @Repository
@@ -31,7 +34,7 @@ import java.util.List;
 public class MateQueryRepository {
     private final JPAQueryFactory jpaQueryFactory;
 
-    public Slice<MateRecruitment> searchMateRecruitment(SearchMateRecruitmentCommand command) {
+    public Slice<MateRecruitment> searchMateRecruitment(SearchMateRecruitmentCommand command, Member requester) {
         log.info(command.size().toString());
 
         QMateRecruitment mateRecruitment = QMateRecruitment.mateRecruitment;
@@ -55,12 +58,14 @@ public class MateQueryRepository {
                 .join(region).on(region.eq(place.region))
                 .where(
                         offset(command.lastCreatedAt(), command.lastDeadline(), command.lastLeftSeat(), command.sortKey()),
+                        filterGender(requester.getGender()),
+                        filterAge(Period.between(LocalDate.now(), requester.getBirthDate()).getYears()),
                         startAfterOrEqualThan(command.start()),
                         endBeforeOrEqualThan(command.end()),
                         minimumAgeBiggerOrEqualThan(command.minimumAge()),
                         maximumAgeSmallerOrEqualThan(command.maximumAge()),
                         genderEqual(command.genderFilter()),
-                        styleIn(command.style()),
+                        styleIn(command.styles()),
                         targetPlanBetween(startPlan, endPlan, targetPlan),
                         regionStartWith(region, command.regionCodes())
                 )
@@ -101,6 +106,24 @@ public class MateQueryRepository {
         }
 
         return null;
+    }
+
+    private BooleanExpression filterGender(Gender requesterGender) {
+        BooleanExpression any = QMateRecruitment.mateRecruitment.genderFilter.eq(GenderFilter.ANY);
+
+        if (requesterGender == Gender.MALE) {
+            return QMateRecruitment.mateRecruitment.genderFilter.eq(GenderFilter.MALE).or(any);
+        }
+        if (requesterGender == Gender.FEMALE) {
+            return QMateRecruitment.mateRecruitment.genderFilter.eq(GenderFilter.FEMALE).or(any);
+        }
+
+        return null;
+    }
+
+    private BooleanExpression filterAge(Integer requesterAge) {
+        return QMateRecruitment.mateRecruitment.minimumAgeFilter.loe(requesterAge)
+                .and(QMateRecruitment.mateRecruitment.maximumAgeFilter.goe(requesterAge));
     }
 
     private BooleanExpression startAfterOrEqualThan(LocalDate startFilter) {

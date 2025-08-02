@@ -3,6 +3,7 @@ package com.codemon.sulrail.mate.application;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
+import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
@@ -72,7 +73,13 @@ public class MateService {
 
     @Transactional(readOnly = true)
     public SearchMateRecruitmentResult searchRecruitment(SearchMateRecruitmentCommand command) {
-        Slice<MateRecruitment> mateRecruitments = mateQueryRepository.searchMateRecruitment(command);
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Member requester = memberRepository.findById(userId)
+                .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_MEMBER_ID, userId.toString()));
+
+        Slice<MateRecruitment> mateRecruitments = mateQueryRepository.searchMateRecruitment(command, requester);
 
         return SearchMateRecruitmentResult.of(mateRecruitments.getContent(), mateRecruitments.hasNext());
     }
