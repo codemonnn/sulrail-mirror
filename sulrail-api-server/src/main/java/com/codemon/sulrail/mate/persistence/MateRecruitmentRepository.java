@@ -10,12 +10,12 @@ import java.util.Optional;
 @Repository
 public interface MateRecruitmentRepository extends JpaRepository<MateRecruitment, Long> {
     @Query("""
-        select mr
-        from MateRecruitment mr
-        join fetch mr.startPlan p
-        join fetch mr.endPlan ep
-        join fetch p.schedule sc
-        join fetch sc.owner o
-        where mr.id = :id""")
+        SELECT mr
+        FROM MateRecruitment mr
+        JOIN FETCH mr.startPlan p
+        JOIN FETCH mr.endPlan ep
+        JOIN FETCH p.schedule sc
+        JOIN FETCH sc.owner o
+        WHERE mr.id = :id""")
     Optional<MateRecruitment> findByIdWithHost(Long id);
 }
