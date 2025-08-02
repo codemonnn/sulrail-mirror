@@ -1,10 +1,12 @@
+package com.codemon.sulrail.presentation.ui.screen.train
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -13,55 +15,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
-import androidx.compose.foundation.lazy.items
-import java.time.LocalDate
-
 import com.codemon.sulrail.presentation.ui.component.DatePickerModal
-import java.time.format.DateTimeFormatter
-
 
 @Composable
 fun TrainChangeScreen(
-    onNavigateBack: () -> Unit = {}
+    onNavigateBack: () -> Unit = {},
+    viewModel: TrainChangeViewModel = hiltViewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsState()
+    var showDatePicker by remember { mutableStateOf(false) }
+    val locale = LocalConfiguration.current.locales[0].language
 
     val stationList = listOf(
-        "가남역" to "Ganam",
-        "나전역" to "Najun",
-        "다시역" to "Dasi",
-        "마산역" to "Masan",
-        "반성역" to "Banseong",
-        "사릉역" to "Sareung",
-        "아산역" to "Asan",
-        "장사역" to "Jangsa",
-        "창원역" to "Changwon",
-        "태백역" to "Taebaek",
-        "판교(경기)역" to "Pangyo",
-        "하동역" to "Hadong"
+        Station("가남역", "Ganam"), Station("나전역", "Najun"), Station("다시역", "Dasi"),
+        Station("마산역", "Masan"), Station("반성역", "Banseong"), Station("사릉역", "Sareung"),
+        Station("아산역", "Asan"), Station("장사역", "Jangsa"), Station("창원역", "Changwon"),
+        Station("태백역", "Taebaek"), Station("판교(경기)역", "Pangyo"), Station("하동역", "Hadong"),
+        Station("가평역", "Gapyeong"), Station("나주역", "Naju"), Station("단양역", "Danyang"),
+        Station("마석역", "Maseok"), Station("백양리역", "Baegyang-ri"), Station("사북역", "Sabuk"),
+        Station("아우라지역", "Aurae"), Station("장성역", "Jangseong"), Station("창원중앙역", "Changwonjungang"),
+        Station("태화강역", "Taehwagang"), Station("판교(충남)역", "Pangyo (Chungnam)"), Station("하양역", "Hayang")
     )
-
-    var departureKr by remember { mutableStateOf("") }
-    val departureEn = stationList.find { it.first == departureKr }?.second ?: ""
-    var arrivalKr by remember { mutableStateOf("") }
-    val arrivalEn = stationList.find { it.first == arrivalKr }?.second ?: ""
-
-    var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
-    var selectedAmPm by remember { mutableStateOf<String?>(null) }
-    var selectedHour by remember { mutableStateOf<String?>(null) }
-    var showDatePicker by remember { mutableStateOf(false) }
-
-    val dateFormatter = DateTimeFormatter.ofPattern("yy년 M월 d일 (E)")
-    val displayText = if (selectedDate != null && selectedAmPm != null && selectedHour != null) {
-        "${selectedDate!!.format(dateFormatter)} $selectedAmPm ${selectedHour}시"
-    } else {
-        "날짜 선택"
-    }
-
 
     Scaffold(
         topBar = {
@@ -71,7 +51,7 @@ fun TrainChangeScreen(
             )
         },
         bottomBar = {
-            Button (
+            Button(
                 onClick = {},
                 modifier = Modifier
                     .fillMaxWidth()
@@ -88,20 +68,12 @@ fun TrainChangeScreen(
                 .padding(16.dp)
                 .fillMaxSize()
         ) {
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .border(
-                        width = 1.dp,
-                        color = Color(0xFFE0E0E0), // 연한 회색 테두리
-                        shape = RoundedCornerShape(16.dp)
-                    )
-                    .background(
-                        color = Color(0xFFF8F9FA), // 배경색 (이미지 기반 회색)
-                        shape = RoundedCornerShape(16.dp)
-                    )
+                    .border(1.dp, Color(0xFFE0E0E0), RoundedCornerShape(16.dp))
+                    .background(Color(0xFFF8F9FA), RoundedCornerShape(16.dp))
                     .clip(RoundedCornerShape(16.dp))
                     .padding(vertical = 20.dp)
             ) {
@@ -122,33 +94,30 @@ fun TrainChangeScreen(
                     horizontalArrangement = Arrangement.spacedBy(24.dp)
                 ) {
                     LocationBoxWithBottomSheet(
-                        selectedStationKr = departureKr,
-                        selectedStationEn = departureEn,
-                        stationList = stationList.filter { it.first != arrivalKr },
-                        onStationSelected = { departureKr = it },
-                        modifier = Modifier.weight(1f)
+                        selectedStation = uiState.departure,
+                        stationList = stationList.filter { it != uiState.arrival },
+                        onStationSelected = { viewModel.setDeparture(it) },
+                        modifier = Modifier.weight(1f),
+                        locale = locale
                     )
 
-                    // 가운데 아이콘 원형 버튼
                     Box(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF96D1DA))// 청록색
-                            .clickable {
-                                departureKr = arrivalKr.also { arrivalKr = departureKr }
-                            },
+                            .background(Color(0xFF96D1DA))
+                            .clickable { viewModel.swapStations() },
                         contentAlignment = Alignment.Center
                     ) {
                         Text("⇄", color = Color.White, fontSize = 16.sp)
                     }
 
                     LocationBoxWithBottomSheet(
-                        selectedStationKr = arrivalKr,
-                        selectedStationEn = arrivalEn,
-                        stationList = stationList.filter { it.first != departureKr },
-                        onStationSelected = { arrivalKr = it },
-                        modifier = Modifier.weight(1f)
+                        selectedStation = uiState.arrival,
+                        stationList = stationList.filter { it != uiState.departure },
+                        onStationSelected = { viewModel.setArrival(it) },
+                        modifier = Modifier.weight(1f),
+                        locale = locale
                     )
                 }
             }
@@ -166,22 +135,21 @@ fun TrainChangeScreen(
                         .padding(horizontal = 16.dp)
                 ) {
                     Text(
-                        text = displayText,
-                        color = Color.White,
+                        text = uiState.formattedDateTime,
+                        color = Color.Black,
                     )
                 }
             }
+
             if (showDatePicker) {
                 DatePickerModal(
                     isVisible = true,
                     onDismiss = { showDatePicker = false },
                     onConfirm = { date, amPm, hour ->
-                        selectedDate = date
-                        selectedAmPm = amPm
-                        selectedHour = hour
+                        viewModel.setDateTime(date, amPm, hour)
                         showDatePicker = false
                     },
-                    selectedDate = selectedDate
+                    selectedDate = uiState.selectedDate
                 )
             }
 
@@ -195,9 +163,9 @@ fun TrainChangeScreen(
                     .padding(16.dp)
             ) {
                 Column {
-                    PassengerSelector("어른")
-                    PassengerSelector("어린이")
-                    PassengerSelector("경로")
+                    PassengerSelector("어른", uiState.adultCount) { viewModel.setPassengerCount("어른", it) }
+                    PassengerSelector("어린이", uiState.childCount) { viewModel.setPassengerCount("어린이", it) }
+                    PassengerSelector("경로", uiState.seniorCount) { viewModel.setPassengerCount("경로", it) }
                 }
             }
 
@@ -207,30 +175,55 @@ fun TrainChangeScreen(
 }
 
 
+
+/**
+ * 승객 정보 입력
+ */
+@Composable
+fun PassengerSelector(label: String, count: Int, onCountChanged: (Int) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+    ) {
+        Text(label)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Button(onClick = { if (count > 0) onCountChanged(count - 1) }) { Text("-") }
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("$count")
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(onClick = { onCountChanged(count + 1) }) { Text("+") }
+        }
+    }
+}
+
+/**
+ * 기차역 선택 박스
+ */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun LocationBoxWithBottomSheet(
-    selectedStationKr: String,
-    selectedStationEn: String,
-    stationList: List<Pair<String, String>>,
-    onStationSelected: (String) -> Unit,
-    modifier: Modifier = Modifier
+    selectedStation: Station?,
+    stationList: List<Station>,
+    onStationSelected: (Station) -> Unit,
+    modifier: Modifier = Modifier,
+    locale: String
 ) {
-
     val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showSheet by remember { mutableStateOf(false) }
 
-    // ㄱ~ㅎ 별로 묶기
     val groupedStations = stationList
-        .sortedBy { it.first }
-        .groupBy { initialConsonant(it.first) }
+        .sortedBy { it.nameKo }
+        .groupBy { initialConsonant(it.nameKo) }
 
     if (showSheet) {
         ModalBottomSheet(
             onDismissRequest = { showSheet = false },
             sheetState = bottomSheetState
         ) {
-            LazyColumn (
+            LazyColumn(
                 modifier = Modifier.heightIn(max = 550.dp)
             ) {
                 groupedStations.forEach { (consonant, stations) ->
@@ -241,17 +234,17 @@ fun LocationBoxWithBottomSheet(
                                 .background(Color.LightGray)
                                 .padding(8.dp)
                         ) {
-                            Text(
-                                text = consonant, fontWeight = FontWeight.Bold
-                            )
+                            Text(text = consonant, fontWeight = FontWeight.Bold)
                         }
                     }
                     items(stations) { station ->
                         ListItem(
-                            headlineContent = { Text(station.first) },
+                            headlineContent = {
+                                Text(if (locale == "ko") station.nameKo else station.nameEn)
+                            },
                             modifier = Modifier
                                 .clickable {
-                                    onStationSelected(station.first)
+                                    onStationSelected(station)
                                     showSheet = false
                                 }
                                 .fillMaxWidth()
@@ -274,48 +267,21 @@ fun LocationBoxWithBottomSheet(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = if (selectedStationKr.isBlank()) "선택" else selectedStationKr,
+                text = when {
+                    selectedStation == null -> "선택"
+                    locale == "ko" -> selectedStation.nameKo
+                    else -> selectedStation.nameEn
+                },
                 fontWeight = FontWeight.Bold,
-                color = if (selectedStationKr.isBlank()) Color.Gray else Color.Black
+                color = if (selectedStation == null) Color.Gray else Color.Black
             )
-            if (selectedStationKr.isNotBlank()) {
-                Text(
-                    text = selectedStationEn,
-                    fontSize = 12.sp,
-                    color = Color.Gray
-                )
-            }
         }
     }
 }
 
-@Composable
-fun PassengerSelector(label: String) {
-    var count by remember { mutableStateOf(0) }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-    ) {
-        Text(label)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = { if (count > 0) count-- }) { Text("-") }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("$count")
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(onClick = { count++ }) { Text("+") }
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun TrainChangeScreenPreview() {
-    MaterialTheme {
-        TrainChangeScreen()
-    }
-}
-
+/**
+ * 기차역 자음 순으로 분리
+ */
 fun initialConsonant(text: String): String {
     val first = text.firstOrNull() ?: return ""
     return when (first) {
@@ -333,6 +299,6 @@ fun initialConsonant(text: String): String {
         in '타'..'팋' -> "ㅌ"
         in '파'..'핗' -> "ㅍ"
         in '하'..'힣' -> "ㅎ"
-        else -> "#"
-    }
+        else -> "#" }
 }
+

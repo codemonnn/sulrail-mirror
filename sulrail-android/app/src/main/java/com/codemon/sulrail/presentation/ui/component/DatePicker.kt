@@ -22,7 +22,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -30,13 +29,108 @@ import androidx.compose.ui.window.DialogProperties
 import com.codemon.sulrail.R
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
+
+@Composable
+private fun MonthNavigationHeader(
+    yearMonth: YearMonth,
+    onPreviousMonth: () -> Unit,
+    onNextMonth: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onClick = onPreviousMonth) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_back_fill),
+                contentDescription = "Previous Month",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = "${yearMonth.year}년 ${yearMonth.monthValue}월",
+            style = MaterialTheme.typography.titleMedium
+        )
+        IconButton(onClick = onNextMonth) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_back_fill),
+                contentDescription = "Next Month",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.rotate(180f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun WeekdayHeader() {
+    val daysOfWeek = listOf("일", "월", "화", "수", "목", "금", "토")
+    Row(modifier = Modifier.fillMaxWidth()) {
+        daysOfWeek.forEach { day ->
+            Text(
+                text = day,
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.Gray
+            )
+        }
+    }
+}
+
+@Composable
+private fun CalendarGrid(
+    yearMonth: YearMonth,
+    selectedDate: LocalDate?,
+    onDateSelected: (LocalDate) -> Unit
+) {
+    val firstDayOfMonth = yearMonth.atDay(1)
+    val lastDayOfMonth = yearMonth.atEndOfMonth()
+    val days = mutableListOf<LocalDate>()
+
+    val firstDayOfWeek = firstDayOfMonth.dayOfWeek.value % 7
+    repeat(firstDayOfWeek) { days.add(firstDayOfMonth.minusDays((firstDayOfWeek - it).toLong())) }
+
+    for (day in 1..lastDayOfMonth.dayOfMonth) {
+        days.add(yearMonth.atDay(day))
+    }
+
+    val remaining = 7 - (days.size % 7)
+    if (remaining < 7) {
+        repeat(remaining) { days.add(lastDayOfMonth.plusDays((it + 1).toLong())) }
+    }
+
+    LazyVerticalGrid(columns = GridCells.Fixed(7)) {
+        items(days) { date ->
+            val isSelected = date == selectedDate
+            val isCurrentMonth = date.month == yearMonth.month
+            Box(
+                modifier = Modifier
+                    .aspectRatio(1f)
+                    .padding(2.dp)
+                    .background(
+                        color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        shape = CircleShape
+                    )
+                    .clickable(enabled = isCurrentMonth) { onDateSelected(date) },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = date.dayOfMonth.toString(),
+                    color = if (isCurrentMonth) Color.Unspecified else Color.Gray,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                )
+            }
+        }
+    }
+}
 
 @Composable
 fun DatePickerModal(
     isVisible: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (LocalDate, String, String) -> Unit,
+    onConfirm: (LocalDate, String, Int) -> Unit,
     initialYearMonth: YearMonth = YearMonth.now(),
     selectedDate: LocalDate? = null
 ) {
@@ -66,13 +160,13 @@ private fun DatePickerContent(
     modifier: Modifier = Modifier,
     initialYearMonth: YearMonth = YearMonth.now(),
     selectedDate: LocalDate? = null,
-    onConfirm: (LocalDate, String, String) -> Unit,
+    onConfirm: (LocalDate, String, Int) -> Unit,
     onCancel: () -> Unit = {}
 ) {
     var currentYearMonth by remember { mutableStateOf(initialYearMonth) }
     var tempSelectedDate by remember { mutableStateOf(selectedDate) }
     var selectedAmPm by remember { mutableStateOf("오전") }
-    var selectedHour by remember { mutableStateOf("09") }
+    var selectedHour by remember { mutableStateOf(9) }
 
     Column(
         modifier = modifier
@@ -140,153 +234,14 @@ private fun DatePickerContent(
 }
 
 @Composable
-private fun MonthNavigationHeader(
-    yearMonth: YearMonth,
-    onPreviousMonth: () -> Unit,
-    onNextMonth: () -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = onPreviousMonth) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_back_fill),
-                contentDescription = "이전 달",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        Text(
-            text = yearMonth.format(DateTimeFormatter.ofPattern("yy년 MM월")),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-
-        IconButton(onClick = onNextMonth) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_back_fill),
-                contentDescription = "다음 달",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.rotate(180f)
-            )
-        }
-    }
-}
-
-@Composable
-private fun WeekdayHeader() {
-    val weekdays = listOf("일", "월", "화", "수", "목", "금", "토")
-
-    Row(modifier = Modifier.fillMaxWidth()) {
-        weekdays.forEach { weekday ->
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = weekday,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun CalendarGrid(
-    yearMonth: YearMonth,
-    selectedDate: LocalDate?,
-    onDateSelected: (LocalDate) -> Unit
-) {
-    val allDays = remember(yearMonth) {
-        val firstDayOfMonth = yearMonth.atDay(1)
-        val lastDayOfMonth = yearMonth.atEndOfMonth()
-        val firstDayOfWeek = firstDayOfMonth.dayOfWeek.value % 7
-
-        val previousMonth = yearMonth.minusMonths(1)
-        val daysFromPreviousMonth = (0 until firstDayOfWeek).map {
-            previousMonth.atEndOfMonth().minusDays((firstDayOfWeek - 1 - it).toLong())
-        }
-
-        val daysInCurrentMonth = (1..lastDayOfMonth.dayOfMonth).map {
-            yearMonth.atDay(it)
-        }
-
-        val totalCells = 42
-        val remainingCells = totalCells - daysFromPreviousMonth.size - daysInCurrentMonth.size
-        val daysFromNextMonth = (1..remainingCells).map {
-            yearMonth.plusMonths(1).atDay(it)
-        }
-
-        daysFromPreviousMonth + daysInCurrentMonth + daysFromNextMonth
-    }
-
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(7),
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-        horizontalArrangement = Arrangement.spacedBy(0.dp)
-    ) {
-        items(allDays) { date ->
-            val isSelected = date == selectedDate
-            CalendarDay(
-                date = date,
-                isCurrentMonth = date.month == yearMonth.month,
-                isSelected = isSelected,
-                onClick = { onDateSelected(date) }
-            )
-        }
-    }
-}
-
-@Composable
-private fun CalendarDay(
-    date: LocalDate,
-    isCurrentMonth: Boolean,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    val textColor = when {
-        isSelected -> MaterialTheme.colorScheme.onPrimary
-        !isCurrentMonth -> MaterialTheme.colorScheme.onSurfaceVariant
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-
-    Box(
-        modifier = Modifier
-            .height(40.dp)
-            .fillMaxWidth()
-            .background(
-                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                shape = CircleShape
-            )
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = date.dayOfMonth.toString(),
-            style = MaterialTheme.typography.bodyMedium,
-            color = textColor,
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
 fun TimePickerWheel(
     selectedAmPm: String,
-    selectedHour: String,
+    selectedHour: Int,
     onAmPmSelected: (String) -> Unit,
-    onHourSelected: (String) -> Unit
+    onHourSelected: (Int) -> Unit
 ) {
     val amPmOptions = listOf("오전", "오후")
-    val hourOptions = (1..12).map { String.format("%02d", it) }
+    val hourOptions = (1..12).toList()
 
     Row(
         modifier = Modifier
@@ -312,15 +267,14 @@ fun TimePickerWheel(
 }
 
 @Composable
-private fun WheelColumn(
-    items: List<String>,
-    selectedItem: String,
-    onItemSelected: (String) -> Unit,
+private fun <T> WheelColumn(
+    items: List<T>,
+    selectedItem: T,
+    onItemSelected: (T) -> Unit,
     label: String
 ) {
     val listState = rememberLazyListState()
 
-    // 중앙 항목 자동 선택
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo }
             .collect { layoutInfo ->
@@ -368,46 +322,12 @@ private fun WheelColumn(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = item,
+                            text = item.toString(),
                             color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-
-
-@Preview(showBackground = true)
-@Composable
-private fun DatePickerPreview() {
-    var showDialog by remember { mutableStateOf(true) }
-    var selectedDate by remember { mutableStateOf<LocalDate?>(null) }
-    var selectedAmPm by remember { mutableStateOf<String?>(null) }
-    var selectedHour by remember { mutableStateOf<String?>(null) }
-
-    MaterialTheme {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.5f)),
-            contentAlignment = Alignment.Center
-        ) {
-            if (showDialog) {
-                DatePickerModal(
-                    isVisible = true,
-                    onDismiss = { showDialog = false },
-                    onConfirm = { date, amPm, hour ->
-                        selectedDate = date
-                        selectedAmPm = amPm
-                        selectedHour = hour
-                        showDialog = false
-                    },
-                    selectedDate = selectedDate
-                )
             }
         }
     }
