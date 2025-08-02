@@ -3,10 +3,8 @@ package com.codemon.sulrail.schedule.presentation;
 
 import com.codemon.sulrail.schedule.application.ScheduleService;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
-import com.codemon.sulrail.schedule.application.command.DeleteScheduleCommand;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.presentation.request.CreateScheduleRequest;
-import com.codemon.sulrail.schedule.presentation.request.DeleteScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.response.CreateScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeleteScheduleResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;

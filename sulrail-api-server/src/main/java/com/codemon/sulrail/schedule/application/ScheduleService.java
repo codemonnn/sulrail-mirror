@@ -6,7 +6,6 @@ import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
-import com.codemon.sulrail.schedule.application.command.DeleteScheduleCommand;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.domain.Schedule;
 import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
