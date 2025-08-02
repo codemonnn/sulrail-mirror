@@ -1,5 +1,6 @@
 package com.codemon.sulrail.mate.application;
 
+import com.codemon.sulrail.chat.application.ChatService;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
@@ -31,6 +32,7 @@ import static org.antlr.v4.runtime.tree.xpath.XPath.findAll;
 @Transactional
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class MateService {
+    private final ChatService chatService;
     private final MateRecruitmentRepository mateRecruitmentRepository;
     private final MateQueryRepository mateQueryRepository;
     private final PlanRepository planRepository;
@@ -95,5 +97,26 @@ public class MateService {
         // TODO: 관련 Plan 조회
 
         return SearchMateRecruitmentDetailResult.of(mateRecruitment, host, guests);
+    }
+
+    public void apply(Long mateRecruitmentId) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(mateRecruitmentId)
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, mateRecruitmentId.toString()));
+
+        Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
+        Member requester = memberRepository.getReferenceById(requesterId);
+
+        if (host.getId().equals(requester.getId())) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_RECRUITMENT_NOT_MINE);
+        }
+
+        if (mateRecruitment.getIsClosed()) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_RECRUITMENT_CLOSE);
+        }
+
+        chatService.createApplyChatRoom(mateRecruitment, host, requester);
     }
 }
