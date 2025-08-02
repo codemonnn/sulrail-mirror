@@ -1,7 +1,6 @@
 package com.codemon.sulrail.data.repository
 
 import com.codemon.sulrail.data.local.TokenManager
-import com.codemon.sulrail.data.remote.api.ScheduleApi
 import com.codemon.sulrail.domain.entity.Gender
 import com.codemon.sulrail.domain.entity.MBTI
 import com.codemon.sulrail.domain.entity.Member
