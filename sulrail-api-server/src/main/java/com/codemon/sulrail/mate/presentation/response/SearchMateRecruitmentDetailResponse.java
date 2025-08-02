@@ -1,0 +1,62 @@
+package com.codemon.sulrail.mate.presentation.response;
+
+import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
+import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult.MemberResult;
+import com.codemon.sulrail.mate.domain.GenderFilter;
+import com.codemon.sulrail.mate.domain.MateStyle;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+public record SearchMateRecruitmentDetailResponse(
+        Long id,
+        String title,
+        String content,
+        LocalDate startDate,
+        LocalDate endDate,
+        Short maximumPeople,
+        GenderFilter genderFilter,
+        Short minimumAgeFilter,
+        Short maximumAgeFilter,
+        Integer budget,
+        MateStyle mateStyle,
+        Boolean isClosed,
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt,
+        Boolean bookmark,
+        Member host,
+        List<Member> guests
+) {
+    public static SearchMateRecruitmentDetailResponse from(SearchMateRecruitmentDetailResult result) {
+        return new SearchMateRecruitmentDetailResponse(
+                result.id(),
+                result.title(),
+                result.content(),
+                result.startDate(),
+                result.endDate(),
+                result.maximumPeople(),
+                result.genderFilter(),
+                result.minimumAgeFilter(),
+                result.maximumAgeFilter(),
+                result.budget(),
+                result.mateStyle(),
+                result.isClosed(),
+                result.createdAt(),
+                result.updatedAt(),
+                result.bookmark(),
+                Member.from(result.host()),
+                result.guests().stream().map(Member::from).toList()
+        );
+    }
+
+    public record Member(
+            Long id,
+            String profile,
+            String nickname
+    ) {
+        public static Member from(MemberResult result) {
+            return new Member(result.id(), result.profile(), result.nickname());
+        }
+    }
+}
