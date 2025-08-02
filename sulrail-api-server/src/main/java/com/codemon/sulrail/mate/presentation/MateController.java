@@ -5,6 +5,7 @@ import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
+import com.codemon.sulrail.mate.presentation.request.ApplyMateRequest;
 import com.codemon.sulrail.mate.presentation.request.RecruitMateRequest;
 import com.codemon.sulrail.mate.presentation.request.SearchMateRecruitmentRequest;
 import com.codemon.sulrail.mate.presentation.response.RecruitMateResponse;
@@ -54,5 +55,12 @@ public class MateController {
         SearchMateRecruitmentDetailResult result = mateService.searchDetail(mateRecruitmentId);
 
         return ResponseEntity.ok(SearchMateRecruitmentDetailResponse.from(result));
+    }
+
+    @PostMapping("/application")
+    public ResponseEntity<Void> apply(@RequestBody @Valid ApplyMateRequest request) {
+        mateService.apply(request.mateRecruitmentId());
+
+        return ResponseEntity.ok(null);
     }
 }
