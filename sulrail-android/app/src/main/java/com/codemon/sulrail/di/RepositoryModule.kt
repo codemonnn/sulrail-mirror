@@ -1,8 +1,12 @@
 package com.codemon.sulrail.di
 
 import com.codemon.sulrail.data.repository.AuthRepositoryImpl
+import com.codemon.sulrail.data.repository.ChecklistRepositoryImpl
+import com.codemon.sulrail.data.repository.ScheduleRepositoryImpl
 import com.codemon.sulrail.domain.repository.AuthRepository
 import com.codemon.sulrail.data.repository.UserRepositoryImpl
+import com.codemon.sulrail.domain.repository.ChecklistRepository
+import com.codemon.sulrail.domain.repository.ScheduleRepository
 import com.codemon.sulrail.domain.repository.UserRepository
 import dagger.Binds
 import dagger.Module
@@ -25,4 +29,16 @@ abstract class RepositoryModule {
     abstract fun bindUserRepository(
         userRepositoryImpl: UserRepositoryImpl
     ): UserRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindScheduleRepository(
+        scheduleRepositoryImpl: ScheduleRepositoryImpl
+    ): ScheduleRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindChecklistRepository(
+        checklistRepositoryImpl: ChecklistRepositoryImpl
+    ): ChecklistRepository
 }
