@@ -1,6 +1,6 @@
 package com.codemon.sulrail.mate.persistence;
 
-import com.codemon.sulrail.mate.application.MateRecruitmentSort;
+import com.codemon.sulrail.mate.application.option.MateRecruitmentSort;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;

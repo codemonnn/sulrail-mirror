@@ -4,7 +4,7 @@ import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.domain.GenderFilter;
-import com.codemon.sulrail.mate.application.MateRecruitmentSort;
+import com.codemon.sulrail.mate.application.option.MateRecruitmentSort;
 import com.codemon.sulrail.mate.domain.MateStyle;
 
 import java.time.LocalDate;

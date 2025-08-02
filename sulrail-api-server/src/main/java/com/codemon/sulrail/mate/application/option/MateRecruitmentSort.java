@@ -1,4 +1,4 @@
-package com.codemon.sulrail.mate.application;
+package com.codemon.sulrail.mate.application.option;
 
 import com.codemon.sulrail.mate.domain.QMateRecruitment;
 import com.querydsl.core.types.OrderSpecifier;
