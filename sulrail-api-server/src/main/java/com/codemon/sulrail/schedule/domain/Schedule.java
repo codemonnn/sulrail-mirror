@@ -1,5 +1,7 @@
 package com.codemon.sulrail.schedule.domain;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.member.domain.Member;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -61,5 +63,20 @@ public class Schedule {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
+    }
+
+    public boolean isOwnerBy(Member member) {
+        return this.owner.getId().equals(member.getId());
+    }
+
+    public void delete(Member member) {
+        if (!isOwnerBy(member)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+        if (this.isDeleted) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, this.getId().toString());
+        }
+        this.isDeleted = true;
+        this.updatedAt = LocalDateTime.now();
     }
 }
