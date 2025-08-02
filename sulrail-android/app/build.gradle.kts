@@ -89,10 +89,10 @@ dependencies {
 
     // Lottie
     implementation("com.airbnb.android:lottie-compose:6.1.0")
-    
+
     // Glide
     implementation("com.github.bumptech.glide:compose:1.0.0-beta01")
-    
+
     // Desugaring for java.time API compatibility
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 
