@@ -1,5 +1,6 @@
 package com.codemon.sulrail
 
+import TrainChangeScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -27,6 +28,7 @@ class MainActivity : ComponentActivity() {
 //                    FontTestScreen()
 //                    ColorTestScreen()
 //                    LoadingPage()
+//                    TrainChangeScreen()
                 }
             }
         }
