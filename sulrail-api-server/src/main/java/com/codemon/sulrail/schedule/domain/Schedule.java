@@ -65,12 +65,12 @@ public class Schedule {
         this.isDeleted = false;
     }
 
-    public boolean isOwnerBy(Member member) {
+    public boolean isOwnedBy(Member member) {
         return this.owner.getId().equals(member.getId());
     }
 
     public void delete(Member member) {
-        if (!isOwnerBy(member)) {
+        if (!isOwnedBy(member)) {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
         }
         if (this.isDeleted) {
