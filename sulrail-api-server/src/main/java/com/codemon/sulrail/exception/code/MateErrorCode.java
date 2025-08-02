@@ -17,6 +17,9 @@ public enum MateErrorCode implements ErrorCode {
     BAD_REQUEST_DURATION_ORDER(HttpStatus.BAD_REQUEST, "MT40004", "시작 날짜는 종료 날짜보다 빠르거나 같아야 합니다"),
 
     FORBIDDEN_SCHEDULE(HttpStatus.FORBIDDEN, "MT40301", "본인의 여행에 대해서만 동행을 구할 수 있습니다"),
+    FORBIDDEN_RECRUITMENT_NOT_MINE(HttpStatus.FORBIDDEN, "MT40302", "본인의 동행에는 신청할 수 없습니다"),
+    FORBIDDEN_RECRUITMENT_CLOSE(HttpStatus.FORBIDDEN, "MT40303", "구인이 완료된 동행입니다"),
+    FORBIDDEN_ALREADY_APPLY(HttpStatus.FORBIDDEN, "MT40304", "이미 신청한 동행 구인입니다"),
 
     NOT_FOUND_RECRUITMENT_ID(HttpStatus.NOT_FOUND, "MT40402", "ID가 %s인 동행 구인을 찾을 수 없습니다");
 
