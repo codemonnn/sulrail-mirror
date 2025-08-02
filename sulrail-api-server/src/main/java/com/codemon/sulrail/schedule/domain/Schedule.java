@@ -74,7 +74,7 @@ public class Schedule {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
         }
         if (this.isDeleted) {
-            throw new SulrailException(ScheduleErrorCode.ALREADY_DELETED, this.getId().toString());
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, this.getId().toString());
         }
         this.isDeleted = true;
         this.updatedAt = LocalDateTime.now();

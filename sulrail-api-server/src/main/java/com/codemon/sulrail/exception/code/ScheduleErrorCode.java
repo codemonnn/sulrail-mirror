@@ -14,9 +14,7 @@ public enum ScheduleErrorCode implements ErrorCode {
     FORBIDDEN(HttpStatus.FORBIDDEN, "SC40300", "권한이 없습니다"),
 
     NOT_FOUND_SCHEDULE_ID(HttpStatus.NOT_FOUND, "SC40401", "ID가 %s인 스케줄을 찾을 수 없습니다"),
-    NOT_FOUND_PLAN_ID(HttpStatus.NOT_FOUND, "SC40402", "ID가 %s인 플랜을 찾을 수 없습니다"),
-
-    ALREADY_DELETED(HttpStatus.CONFLICT, "SC40901", "ID가 %s인 스케줄은 이미 삭제되었습니다");
+    NOT_FOUND_PLAN_ID(HttpStatus.NOT_FOUND, "SC40402", "ID가 %s인 플랜을 찾을 수 없습니다");
 
     private final HttpStatus httpStatus;
     private final String code;
