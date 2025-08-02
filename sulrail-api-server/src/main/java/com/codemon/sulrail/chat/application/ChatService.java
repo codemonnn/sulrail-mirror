@@ -1,0 +1,41 @@
+package com.codemon.sulrail.chat.application;
+
+import com.codemon.sulrail.chat.domain.ChatRoom;
+import com.codemon.sulrail.chat.domain.ChatRoomType;
+import com.codemon.sulrail.chat.domain.Participant;
+import com.codemon.sulrail.chat.persistencce.ChatRoomRepository;
+import com.codemon.sulrail.chat.persistencce.ParticipantRepository;
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.MateErrorCode;
+import com.codemon.sulrail.mate.domain.MateRecruitment;
+import com.codemon.sulrail.member.domain.Member;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@Transactional
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+public class ChatService {
+    private final ChatRoomRepository chatRoomRepository;
+    private final ParticipantRepository participantRepository;
+
+    public void createApplyChatRoom(MateRecruitment mateRecruitment, Member host, Member applier) {
+        Optional<ChatRoom> existingRoom = chatRoomRepository.findApplyChatRoomByRecruitmentAndParticipants(mateRecruitment, List.of(host, applier));
+        if (existingRoom.isPresent()) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_ALREADY_APPLY);
+        }
+
+        ChatRoom chatRoom = new ChatRoom(mateRecruitment, ChatRoomType.APPLY, "TEMP 신청 채팅");
+
+        Participant participant = new Participant(chatRoom, host);
+        Participant participant1 = new Participant(chatRoom, applier);
+
+        chatRoomRepository.save(chatRoom);
+        participantRepository.saveAll(List.of(participant, participant1));
+    }
+}
