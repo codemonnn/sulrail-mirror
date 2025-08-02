@@ -3,10 +3,12 @@ package com.codemon.sulrail.mate.presentation;
 import com.codemon.sulrail.mate.application.MateService;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
+import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
 import com.codemon.sulrail.mate.presentation.request.RecruitMateRequest;
 import com.codemon.sulrail.mate.presentation.request.SearchMateRecruitmentRequest;
 import com.codemon.sulrail.mate.presentation.response.RecruitMateResponse;
+import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentDetailResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -15,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,5 +47,12 @@ public class MateController {
         SearchMateRecruitmentResult result = mateService.searchRecruitment(command);
 
         return ResponseEntity.ok(SearchMateRecruitmentResponse.from(result));
+    }
+
+    @GetMapping("/{mate-recruitment-id}")
+    public ResponseEntity<SearchMateRecruitmentDetailResponse> searchDetail(@PathVariable("mate-recruitment-id") Long mateRecruitmentId) {
+        SearchMateRecruitmentDetailResult result = mateService.searchDetail(mateRecruitmentId);
+
+        return ResponseEntity.ok(SearchMateRecruitmentDetailResponse.from(result));
     }
 }
