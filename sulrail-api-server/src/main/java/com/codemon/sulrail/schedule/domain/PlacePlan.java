@@ -7,11 +7,23 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
 
 @Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @DiscriminatorValue(value = PlanTypeConstant.PLACE)
 public class PlacePlan extends Plan {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "place_id", nullable = false)
     private Place place;
+
+    @Builder
+    public PlacePlan(Schedule schedule, LocalDate date, Double sequence, Place place) {
+        super(schedule, date, sequence);
+        this.place = place;
+    }
 }
