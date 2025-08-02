@@ -17,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -213,7 +214,11 @@ fun PassengerSelector(label: String, count: Int, onCountChanged: (Int) -> Unit) 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Button(onClick = { if (count > 0) onCountChanged(count - 1) }) { Text("-") }
             Spacer(modifier = Modifier.width(8.dp))
-            Text("$count")
+            Text(
+                text = "$count",
+                modifier = Modifier.width(24.dp), // 고정 너비 지정
+                textAlign = TextAlign.Center
+            )
             Spacer(modifier = Modifier.width(8.dp))
             Button(onClick = { onCountChanged(count + 1) }) { Text("+") }
         }
@@ -230,7 +235,7 @@ fun LocationBoxWithBottomSheet(
     stationList: List<Station>,
     onStationSelected: (Station) -> Unit,
     modifier: Modifier = Modifier,
-    locale: String
+    locale: String // 언어 분기
 ) {
     val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showSheet by remember { mutableStateOf(false) }
