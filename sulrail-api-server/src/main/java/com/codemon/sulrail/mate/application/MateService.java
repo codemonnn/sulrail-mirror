@@ -6,10 +6,13 @@ import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
+import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.mate.persistence.MateQueryRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
+import com.codemon.sulrail.member.domain.Member;
+import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
@@ -19,6 +22,10 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
+import static org.antlr.v4.runtime.tree.xpath.XPath.findAll;
+
 @Service
 @Transactional
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -26,6 +33,7 @@ public class MateService {
     private final MateRecruitmentRepository mateRecruitmentRepository;
     private final MateQueryRepository mateQueryRepository;
     private final PlanRepository planRepository;
+    private final MemberRepository memberRepository;
 
     public void recruitMate(RecruitMateCommand command) {
         Long userId = UserPrincipalUtil.getId()
@@ -67,5 +75,18 @@ public class MateService {
         Slice<MateRecruitment> mateRecruitments = mateQueryRepository.searchMateRecruitment(command);
 
         return SearchMateRecruitmentResult.of(mateRecruitments.getContent(), mateRecruitments.hasNext());
+    }
+
+    @Transactional(readOnly = true)
+    public SearchMateRecruitmentDetailResult searchDetail(Long id) {
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(id)
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, id.toString()));
+        Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
+
+        List<Member> guests = memberRepository.findAllGuestByMateRecruitment(mateRecruitment);
+
+        // TODO: 관련 Plan 조회
+
+        return SearchMateRecruitmentDetailResult.of(mateRecruitment, host, guests);
     }
 }
