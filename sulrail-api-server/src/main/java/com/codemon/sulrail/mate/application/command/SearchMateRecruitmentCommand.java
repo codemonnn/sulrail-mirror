@@ -1,0 +1,49 @@
+package com.codemon.sulrail.mate.application.command;
+
+import com.codemon.sulrail.mate.domain.GenderFilter;
+import com.codemon.sulrail.mate.application.MateRecruitmentSort;
+import com.codemon.sulrail.mate.domain.MateStyle;
+import lombok.Builder;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Builder
+public record SearchMateRecruitmentCommand(
+        LocalDate start,
+        LocalDate end,
+        List<String> regionCodes,
+        GenderFilter genderFilter,
+        Short minimumAge,
+        Short maximumAge,
+        Integer minimumBudget,
+        Integer maximumBudget,
+        List<MateStyle> style,
+        Boolean isBookmark,
+        MateRecruitmentSort sortKey,
+        LocalDateTime lastCreatedAt,
+        LocalDate lastDeadline,
+        Short lastLeftSeat,
+        Integer size
+) {
+    public SearchMateRecruitmentCommand(LocalDate start, LocalDate end, List<String> regionCodes, GenderFilter genderFilter, Short minimumAge, Short maximumAge,
+                                        Integer minimumBudget, Integer maximumBudget, List<MateStyle> style, Boolean isBookmark,
+                                        MateRecruitmentSort sortKey, LocalDateTime lastCreatedAt, LocalDate lastDeadline, Short lastLeftSeat, Integer size) {
+        this.start = start;
+        this.end = end;
+        this.regionCodes = regionCodes;
+        this.genderFilter = genderFilter;
+        this.minimumAge = minimumAge;
+        this.maximumAge = maximumAge;
+        this.minimumBudget = minimumBudget;
+        this.maximumBudget = maximumBudget;
+        this.style = style;
+        this.isBookmark = isBookmark;
+        this.sortKey = sortKey == null ? MateRecruitmentSort.DEADLINE_ASC : sortKey;
+        this.lastCreatedAt = lastCreatedAt;
+        this.lastLeftSeat = lastLeftSeat;
+        this.lastDeadline = lastDeadline;
+        this.size = size == null ? 8 : size;
+    }
+}
