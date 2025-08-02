@@ -2,6 +2,7 @@ package com.codemon.sulrail.schedule.application;
 
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
@@ -37,5 +38,15 @@ public class ScheduleService {
                 .build();
         scheduleRepository.save(schedule);
         return new CreateScheduleResult(schedule.getId());
+    }
+
+    public void deleteSchedule(Long scheduleId) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member member = memberRepository.getReferenceById(userId);
+        Schedule schedule = scheduleRepository.findById(scheduleId)
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, scheduleId.toString()));
+
+        schedule.delete(member);
     }
 }
