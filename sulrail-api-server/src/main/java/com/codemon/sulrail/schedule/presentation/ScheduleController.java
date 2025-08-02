@@ -2,9 +2,13 @@ package com.codemon.sulrail.schedule.presentation;
 
 
 import com.codemon.sulrail.schedule.application.ScheduleService;
+import com.codemon.sulrail.schedule.application.command.CreatePlacePlanCommand;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
+import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
+import com.codemon.sulrail.schedule.presentation.request.CreatePlacePlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreateScheduleRequest;
+import com.codemon.sulrail.schedule.presentation.response.CreatePlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.CreateScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeleteScheduleResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,4 +40,14 @@ public class ScheduleController {
 
         return ResponseEntity.ok(new DeleteScheduleResponse(true));
     }
+
+    @PostMapping("/plan/place")
+    public ResponseEntity<CreatePlanResponse> createPlacePlan(@RequestBody @Valid CreatePlacePlanRequest request) {
+        CreatePlacePlanCommand command = request.toCommand();
+
+        CreatePlacePlanResult result = scheduleService.createPlacePlan(command);
+
+        return ResponseEntity.ok(CreatePlanResponse.from(result));
+    }
+
 }
