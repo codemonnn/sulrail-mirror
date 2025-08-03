@@ -69,11 +69,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private void setAuthentication(String accessToken) {
         Long id = jwtService.getIdFromAccessToken(accessToken);
+        String nickname = jwtService.getNicknameFromAccessToken(accessToken);
         List<GrantedAuthority> role = List.of(
                 new SimpleGrantedAuthority(jwtService.getRoleFromAccessToken(accessToken))
         );
 
-        Authentication authentication = new CustomAuthenticationToken(id, role);
+        Authentication authentication = new CustomAuthenticationToken(id, nickname, role);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }

@@ -33,6 +33,7 @@ public class JwtService {
         return Jwts.builder()
                 .claim("id", userDetails.getId())
                 .claim("role", userDetails.getRole())
+                .claim("nickname", userDetails.getNickname())
                 .issuedAt(new Date(time))
                 .expiration(new Date(time + accessTokenExpiredTime))
                 .signWith(accessSecret)
@@ -80,6 +81,15 @@ public class JwtService {
                 .parseSignedClaims(token)
                 .getPayload()
                 .get("id", Long.class);
+    }
+
+    public String getNicknameFromAccessToken(String token) {
+        return Jwts.parser()
+                .verifyWith(accessSecret)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("nickname", String.class);
     }
 
     public String getRoleFromAccessToken(String token) {
