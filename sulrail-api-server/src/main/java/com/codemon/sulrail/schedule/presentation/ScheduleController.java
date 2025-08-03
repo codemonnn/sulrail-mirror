@@ -30,7 +30,7 @@ public class ScheduleController {
     private final ScheduleService scheduleService;
 
     @GetMapping
-    public ResponseEntity<SearchScheduleResponse> searchSchedule(@ModelAttribute @Valid SearchScheduleRequest request) {
+    public ResponseEntity<SearchScheduleResponse> searchSchedule(@ModelAttribute SearchScheduleRequest request) {
         SearchScheduleCommand command = request.toCommand();
 
         SearchScheduleResult result = scheduleService.searchSchedule(command);
