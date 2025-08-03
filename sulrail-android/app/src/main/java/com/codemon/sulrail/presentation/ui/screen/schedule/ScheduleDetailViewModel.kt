@@ -1,0 +1,609 @@
+package com.codemon.sulrail.presentation.ui.screen.schedule
+
+import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.codemon.sulrail.presentation.ui.component.map.*
+import com.codemon.sulrail.presentation.theme.primaryLight
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.maps.android.compose.CameraPositionState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.*
+import javax.inject.Inject
+
+@HiltViewModel
+class ScheduleDetailViewModel @Inject constructor(
+    // TODO: Repository 주입 후 사용
+    // private val scheduleRepository: ScheduleRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ScheduleDetailUiState())
+    val uiState: StateFlow<ScheduleDetailUiState> = _uiState.asStateFlow()
+
+    init {
+        // 임시 데이터로 초기화
+        loadSampleData()
+    }
+
+    fun loadScheduleDetail(scheduleId: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            try {
+                // TODO: API 연동 후 실제 데이터 로드
+                // val schedule = scheduleRepository.getScheduleDetail(scheduleId)
+
+                // 현재는 샘플 데이터 사용
+                loadSampleData()
+
+            } catch (e: Exception) {
+                _uiState.update { it.copy(
+                    isLoading = false,
+                    errorMessage = e.message
+                ) }
+            }
+        }
+    }
+
+    private fun loadSampleData() {
+        val allScheduleItems = createSampleScheduleItems()
+        val scheduleItemsByDay = allScheduleItems.groupBy { it.dayIndex }
+        val currentDayItems = scheduleItemsByDay[0] ?: emptyList()
+        val markers = createMarkersFromScheduleItems(currentDayItems)
+        val routes = createRoutesFromMarkers(markers)
+
+        _uiState.update { it.copy(
+            isLoading = false,
+            scheduleTitle = "부산여행",
+            startDate = "2025.08.11",
+            endDate = "2025.08.13",
+            currentDayIndex = 0,
+            totalDays = 3,
+            scheduleItems = currentDayItems,
+            scheduleItemsByDay = scheduleItemsByDay,
+            markers = markers,
+            routes = routes
+        ) }
+    }
+
+    private fun createSampleScheduleItems(): List<ScheduleDetailItem> {
+        return listOf(
+            // Day 1 (dayIndex = 0)
+            ScheduleDetailItem(
+                id = "1",
+                title = "김해 국제공항",
+                subtitle = "관광명소 · 부산 김해시",
+                type = ScheduleItemType.ATTRACTION,
+                time = "09:00",
+                distance = "16.3km",
+                address = "부산광역시 강서구 공항진입로 108",
+                latitude = 35.2281,
+                longitude = 128.6811,
+                sequence = 1,
+                dayIndex = 0
+            ),
+            ScheduleDetailItem(
+                id = "2",
+                title = "돈조구 광안점",
+                subtitle = "음식점 · 부산 수영구",
+                type = ScheduleItemType.RESTAURANT,
+                time = "12:30",
+                distance = "3.3km",
+                address = "부산광역시 수영구 광안로 219",
+                latitude = 35.1515,
+                longitude = 129.1310,
+                sequence = 2,
+                dayIndex = 0
+            ),
+            ScheduleDetailItem(
+                id = "3",
+                title = "해운대 해수욕장",
+                subtitle = "관광명소 · 해운대",
+                type = ScheduleItemType.ATTRACTION,
+                time = "15:00",
+                distance = "726m",
+                address = "부산광역시 해운대구 해운대해변로 264",
+                latitude = 35.1584,
+                longitude = 129.1604,
+                sequence = 3,
+                dayIndex = 0
+            ),
+            
+            // Day 2 (dayIndex = 1)
+            ScheduleDetailItem(
+                id = "4",
+                title = "감천문화마을",
+                subtitle = "관광명소 · 부산 사하구",
+                type = ScheduleItemType.ATTRACTION,
+                time = "10:00",
+                distance = "2.1km",
+                address = "부산광역시 사하구 감내2로 203",
+                latitude = 35.0976,
+                longitude = 129.0109,
+                sequence = 1,
+                dayIndex = 1
+            ),
+            ScheduleDetailItem(
+                id = "5",
+                title = "자갈치시장",
+                subtitle = "시장 · 부산 중구",
+                type = ScheduleItemType.ATTRACTION,
+                time = "14:00",
+                distance = "1.5km",
+                address = "부산광역시 중구 자갈치해안로 52",
+                latitude = 35.0966,
+                longitude = 129.0305,
+                sequence = 2,
+                dayIndex = 1
+            ),
+            ScheduleDetailItem(
+                id = "6",
+                title = "부산타워",
+                subtitle = "관광명소 · 부산 중구",
+                type = ScheduleItemType.ATTRACTION,
+                time = "17:00",
+                distance = "800m",
+                address = "부산광역시 중구 용두산길 37-55",
+                latitude = 35.1013,
+                longitude = 129.0322,
+                sequence = 3,
+                dayIndex = 1
+            ),
+            
+            // Day 3 (dayIndex = 2)
+            ScheduleDetailItem(
+                id = "7",
+                title = "서울-부산",
+                subtitle = "KTX",
+                type = ScheduleItemType.TRAIN,
+                time = "19:54",
+                distance = "83m",
+                trainInfo = TrainInfo(
+                    trainType = "KTX",
+                    departureTime = "19:54",
+                    arrivalTime = "21:40",
+                    duration = "1시간46분",
+                    trainNumber = "KTX 246호",
+                    seatType = "직통"
+                ),
+                latitude = 35.1796,
+                longitude = 129.0756,
+                sequence = 1,
+                dayIndex = 2
+            ),
+            ScheduleDetailItem(
+                id = "8",
+                title = "금송떡미",
+                subtitle = "카페/디저트 · 부산 해운대구",
+                type = ScheduleItemType.RESTAURANT,
+                time = "21:30",
+                address = "부산광역시 해운대구 구남로 21",
+                latitude = 35.1598,
+                longitude = 129.1635,
+                sequence = 2,
+                dayIndex = 2
+            )
+        )
+    }
+
+    private fun createMarkersFromScheduleItems(items: List<ScheduleDetailItem>): List<TravelMarker> {
+        return items.mapNotNull { item ->
+            if (item.latitude != null && item.longitude != null) {
+                TravelMarker(
+                    id = item.id,
+                    position = LatLng(item.latitude, item.longitude),
+                    title = item.title,
+                    subtitle = item.subtitle,
+                    type = when (item.type) {
+                        ScheduleItemType.ATTRACTION -> MarkerType.ATTRACTION
+                        ScheduleItemType.RESTAURANT -> MarkerType.RESTAURANT
+                        ScheduleItemType.TRAIN -> MarkerType.TRAIN
+                        ScheduleItemType.ACCOMMODATION -> MarkerType.HOTEL
+                        else -> MarkerType.CUSTOM
+                    },
+                    number = item.sequence,
+                    isSelected = _uiState.value.selectedMarker?.id == item.id
+                )
+            } else null
+        }
+    }
+
+    private fun createRoutesFromMarkers(markers: List<TravelMarker>): List<TravelRoute> {
+        if (markers.size < 2) return emptyList()
+
+        val routes = mutableListOf<TravelRoute>()
+
+        for (i in 0 until markers.size - 1) {
+            val currentMarker = markers[i]
+            val nextMarker = markers[i + 1]
+
+            val routePoints = MapUtils.createRoute(
+                start = currentMarker.position,
+                end = nextMarker.position
+            )
+
+            routes.add(
+                TravelRoute(
+                    id = "route_${i}",
+                    points = routePoints,
+                    color = when (nextMarker.type) {
+                        MarkerType.TRAIN -> Color(0xFF4ECDC4)
+                        MarkerType.RESTAURANT -> Color(0xFFFF6B6B)
+                        else -> primaryLight
+                    },
+                    isDashed = nextMarker.type == MarkerType.TRAIN,
+                    width = if (nextMarker.type == MarkerType.TRAIN) 6f else 5f
+                )
+            )
+        }
+
+        return routes
+    }
+
+    fun selectMarker(markerId: String, cameraPositionState: CameraPositionState? = null) {
+        val marker = _uiState.value.markers.find { it.id == markerId }
+        if (marker != null) {
+            val updatedMarkers = _uiState.value.markers.map {
+                it.copy(isSelected = it.id == markerId)
+            }
+
+            // 선택된 마커의 위치로 카메라 이동 (zoom level 고정)
+            val newCameraPosition = CameraPosition.fromLatLngZoom(marker.position, 16f)
+
+            _uiState.update { currentState -> currentState.copy(
+                selectedMarker = marker,
+                markers = updatedMarkers,
+                shouldMaintainZoom = true, // zoom 유지 플래그 설정
+                mapState = currentState.mapState.copy(
+                    selectedMarkerId = markerId,
+                    cameraPosition = newCameraPosition
+                )
+            ) }
+
+            // CameraPositionState가 제공된 경우 직접 카메라 이동
+            cameraPositionState?.let { cameraState ->
+                viewModelScope.launch {
+                    MapUtils.moveToLocation(
+                        cameraState,
+                        marker.position,
+                        zoom = 16f
+                    )
+                }
+            }
+        }
+    }
+
+    fun updateMapState(newMapState: MapState) {
+        val currentState = _uiState.value
+        
+        // zoom 유지가 필요한 경우, 카메라 위치 변경을 제한
+        val finalMapState = if (currentState.shouldMaintainZoom && currentState.selectedMarker != null) {
+            // 선택된 마커가 있고 zoom을 유지해야 하는 경우, zoom level과 위치를 고정
+            val selectedMarkerPosition = currentState.selectedMarker.position
+            val maintainedCameraPosition = CameraPosition.fromLatLngZoom(selectedMarkerPosition, 15f)
+            newMapState.copy(cameraPosition = maintainedCameraPosition)
+        } else {
+            newMapState
+        }
+        
+        _uiState.update { it.copy(mapState = finalMapState) }
+    }
+
+    fun onMapClick(latLng: LatLng) {
+        val currentState = _uiState.value
+        val updatedMarkers = currentState.markers.map {
+            it.copy(isSelected = false)
+        }
+
+        // 지도 클릭 시 기본 zoom level로 복원
+        val newCameraPosition = CameraPosition.fromLatLngZoom(latLng, 12f)
+
+        _uiState.update { it.copy(
+            selectedMarker = null,
+            markers = updatedMarkers,
+            shouldMaintainZoom = false, // zoom 유지 플래그 해제
+            mapState = it.mapState.copy(
+                selectedMarkerId = null,
+                cameraPosition = newCameraPosition
+            )
+        ) }
+    }
+
+    fun toggleMapExpanded() {
+        _uiState.update { it.copy(
+            isMapExpanded = !it.isMapExpanded
+        ) }
+    }
+
+    fun selectDay(dayIndex: Int) {
+        if (dayIndex in 0 until _uiState.value.totalDays) {
+            val currentState = _uiState.value
+            val dayItems = currentState.scheduleItemsByDay[dayIndex] ?: emptyList()
+            val markers = createMarkersFromScheduleItems(dayItems)
+            val routes = createRoutesFromMarkers(markers)
+            
+            _uiState.update { it.copy(
+                currentDayIndex = dayIndex,
+                scheduleItems = dayItems,
+                markers = markers,
+                routes = routes,
+                selectedMarker = null, // 선택된 마커 초기화
+                shouldMaintainZoom = false // zoom 유지 플래그 해제
+            ) }
+        }
+    }
+
+    fun toggleItemCompletion(itemId: String) {
+        val currentState = _uiState.value
+        
+        // 현재 표시 중인 일정 아이템 업데이트
+        val updatedItems = currentState.scheduleItems.map { item ->
+            if (item.id == itemId) {
+                item.copy(isCompleted = !item.isCompleted)
+            } else item
+        }
+        
+        // 전체 날짜별 일정 데이터도 업데이트
+        val updatedScheduleItemsByDay = currentState.scheduleItemsByDay.mapValues { (_, items) ->
+            items.map { item ->
+                if (item.id == itemId) {
+                    item.copy(isCompleted = !item.isCompleted)
+                } else item
+            }
+        }
+
+        _uiState.update { it.copy(
+            scheduleItems = updatedItems,
+            scheduleItemsByDay = updatedScheduleItemsByDay
+        ) }
+    }
+
+    fun getDaysInfo(): List<DayInfo> {
+        val dateFormat = SimpleDateFormat("MM.dd", Locale.getDefault())
+        val dayFormat = SimpleDateFormat("E", Locale.getDefault())
+        val calendar = Calendar.getInstance()
+        val currentState = _uiState.value
+
+        // 시작 날짜 설정 (임시로 오늘 날짜 기준)
+        return (0 until currentState.totalDays).map { index ->
+            val date = dateFormat.format(calendar.time)
+            val dayOfWeek = dayFormat.format(calendar.time)
+
+            calendar.add(Calendar.DAY_OF_MONTH, 1)
+
+            DayInfo(
+                dayIndex = index,
+                date = date,
+                dayOfWeek = dayOfWeek,
+                itemCount = currentState.scheduleItemsByDay[index]?.size ?: 0,
+                isToday = index == currentState.currentDayIndex
+            )
+        }
+    }
+
+    fun clearError() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+
+    // 모드 설정 함수들
+    fun setFromAiRecommendation(isFromAi: Boolean) {
+        _uiState.update { it.copy(
+            isFromAiRecommendation = isFromAi,
+            isAiSelectionMode = isFromAi
+        ) }
+    }
+
+    fun setFromScheduleMain(isFromMain: Boolean) {
+        _uiState.update { it.copy(
+            isFromScheduleMain = isFromMain
+        ) }
+    }
+
+    fun onAiSelectionConfirmed() {
+        _uiState.update { it.copy(isAiSelectionMode = false) }
+    }
+
+    // 일정 추가 context menu 관련
+    fun toggleAddScheduleMenu() {
+        _uiState.update { it.copy(showAddScheduleMenu = !it.showAddScheduleMenu) }
+    }
+
+    fun hideAddScheduleMenu() {
+        _uiState.update { it.copy(showAddScheduleMenu = false) }
+    }
+
+    // 일정 조정 모드 관련
+    fun toggleScheduleAdjustMode() {
+        _uiState.update { it.copy(
+            isScheduleAdjustMode = !it.isScheduleAdjustMode,
+            selectedItemsForEdit = emptySet(),
+            selectedItemForAdjust = null
+        ) }
+    }
+
+    // 일정 조정 모드에서 단일 아이템 선택
+    fun selectItemForAdjust(itemId: String) {
+        _uiState.update { it.copy(
+            selectedItemForAdjust = if (it.selectedItemForAdjust == itemId) null else itemId
+        ) }
+    }
+
+    // 일정 당기기/미루기 기능
+    fun moveDayEarlier() {
+        val currentState = _uiState.value
+        val selectedItemId = currentState.selectedItemForAdjust
+        
+        if (selectedItemId != null && currentState.currentDayIndex > 0) {
+            // 선택된 아이템을 이전 날로 이동
+            moveItemToDay(selectedItemId, currentState.currentDayIndex - 1)
+        } else if (selectedItemId == null && currentState.currentDayIndex > 0) {
+            // 아이템이 선택되지 않은 경우 전체 날짜 이동
+            selectDay(currentState.currentDayIndex - 1)
+        }
+    }
+
+    fun moveDayLater() {
+        val currentState = _uiState.value
+        val selectedItemId = currentState.selectedItemForAdjust
+        
+        if (selectedItemId != null && currentState.currentDayIndex < currentState.totalDays - 1) {
+            // 선택된 아이템을 다음 날로 이동
+            moveItemToDay(selectedItemId, currentState.currentDayIndex + 1)
+        } else if (selectedItemId == null && currentState.currentDayIndex < currentState.totalDays - 1) {
+            // 아이템이 선택되지 않은 경우 전체 날짜 이동
+            selectDay(currentState.currentDayIndex + 1)
+        }
+    }
+
+    // 특정 아이템을 다른 날로 이동
+    private fun moveItemToDay(itemId: String, targetDayIndex: Int) {
+        val currentState = _uiState.value
+        val item = currentState.scheduleItems.find { it.id == itemId } ?: return
+        
+        // 현재 날에서 아이템 제거
+        val updatedCurrentDayItems = currentState.scheduleItems.filterNot { it.id == itemId }
+            .mapIndexed { index, item -> item.copy(sequence = index + 1) }
+        
+        // 대상 날에 아이템 추가
+        val targetDayItems = currentState.scheduleItemsByDay[targetDayIndex] ?: emptyList()
+        val updatedItem = item.copy(dayIndex = targetDayIndex, sequence = targetDayItems.size + 1)
+        val updatedTargetDayItems = targetDayItems + updatedItem
+        
+        // 전체 날짜별 데이터 업데이트
+        val updatedScheduleItemsByDay = currentState.scheduleItemsByDay.toMutableMap().apply {
+            put(currentState.currentDayIndex, updatedCurrentDayItems)
+            put(targetDayIndex, updatedTargetDayItems)
+        }
+        
+        // 현재 날짜의 마커와 경로 업데이트
+        val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
+        val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
+        
+        _uiState.update { it.copy(
+            scheduleItems = updatedCurrentDayItems,
+            scheduleItemsByDay = updatedScheduleItemsByDay,
+            markers = updatedMarkers,
+            routes = updatedRoutes,
+            selectedItemForAdjust = null // 이동 후 선택 해제
+        ) }
+    }
+
+    // 편집 모드 관련 함수들
+    fun toggleEditMode() {
+        val currentState = _uiState.value
+        _uiState.update { it.copy(
+            isEditMode = !it.isEditMode,
+            selectedItemsForEdit = emptySet()
+        ) }
+    }
+
+    fun toggleItemSelection(itemId: String) {
+        val currentState = _uiState.value
+        val updatedSelection = if (currentState.selectedItemsForEdit.contains(itemId)) {
+            currentState.selectedItemsForEdit - itemId
+        } else {
+            currentState.selectedItemsForEdit + itemId
+        }
+        _uiState.update { it.copy(selectedItemsForEdit = updatedSelection) }
+    }
+
+    fun deleteSelectedItems() {
+        val currentState = _uiState.value
+        val selectedIds = currentState.selectedItemsForEdit
+        
+        // 현재 일차의 아이템들에서 선택된 것들 제거하고 sequence 재정렬
+        val filteredItems = currentState.scheduleItems.filterNot { selectedIds.contains(it.id) }
+        val updatedItems = filteredItems.mapIndexed { index, item ->
+            item.copy(sequence = index + 1)
+        }
+        
+        // 전체 날짜별 데이터에서도 제거하고 각 날짜별로 sequence 재정렬
+        val updatedScheduleItemsByDay = currentState.scheduleItemsByDay.mapValues { (_, items) ->
+            val filteredDayItems = items.filterNot { selectedIds.contains(it.id) }
+            filteredDayItems.mapIndexed { index, item ->
+                item.copy(sequence = index + 1)
+            }
+        }
+
+        // 마커와 경로도 업데이트
+        val updatedMarkers = createMarkersFromScheduleItems(updatedItems)
+        val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
+
+        _uiState.update { it.copy(
+            scheduleItems = updatedItems,
+            scheduleItemsByDay = updatedScheduleItemsByDay,
+            markers = updatedMarkers,
+            routes = updatedRoutes,
+            selectedItemsForEdit = emptySet()
+        ) }
+    }
+
+    // 개별 아이템 삭제 함수 추가
+    fun deleteSingleItem(itemId: String) {
+        val currentState = _uiState.value
+        
+        // 현재 일차의 아이템들에서 해당 아이템 제거하고 sequence 재정렬
+        val filteredItems = currentState.scheduleItems.filterNot { it.id == itemId }
+        val updatedItems = filteredItems.mapIndexed { index, item ->
+            item.copy(sequence = index + 1)
+        }
+        
+        // 전체 날짜별 데이터에서도 제거하고 각 날짜별로 sequence 재정렬
+        val updatedScheduleItemsByDay = currentState.scheduleItemsByDay.mapValues { (_, items) ->
+            val filteredDayItems = items.filterNot { it.id == itemId }
+            filteredDayItems.mapIndexed { index, item ->
+                item.copy(sequence = index + 1)
+            }
+        }
+
+        // 마커와 경로도 업데이트
+        val updatedMarkers = createMarkersFromScheduleItems(updatedItems)
+        val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
+
+        _uiState.update { it.copy(
+            scheduleItems = updatedItems,
+            scheduleItemsByDay = updatedScheduleItemsByDay,
+            markers = updatedMarkers,
+            routes = updatedRoutes,
+            selectedMarker = null, // 선택된 마커도 초기화
+            shouldMaintainZoom = false
+        ) }
+    }
+
+    fun moveItem(fromIndex: Int, toIndex: Int) {
+        val currentState = _uiState.value
+        val items = currentState.scheduleItems.toMutableList()
+        
+        if (fromIndex in items.indices && toIndex in items.indices) {
+            val item = items.removeAt(fromIndex)
+            items.add(toIndex, item)
+            
+            // 순서 번호 재정렬
+            val reorderedItems = items.mapIndexed { index, item ->
+                item.copy(sequence = index + 1)
+            }
+            
+            // 전체 날짜별 데이터도 업데이트
+            val updatedScheduleItemsByDay = currentState.scheduleItemsByDay.toMutableMap()
+            updatedScheduleItemsByDay[currentState.currentDayIndex] = reorderedItems
+            
+            // 마커와 경로도 업데이트
+            val updatedMarkers = createMarkersFromScheduleItems(reorderedItems)
+            val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
+            
+            _uiState.update { it.copy(
+                scheduleItems = reorderedItems,
+                scheduleItemsByDay = updatedScheduleItemsByDay,
+                markers = updatedMarkers,
+                routes = updatedRoutes
+            ) }
+        }
+    }
+}

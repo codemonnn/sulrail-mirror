@@ -40,6 +40,7 @@ import java.time.LocalDate
 fun ScheduleCreateScreen(
     onNavigateBack: () -> Unit,
     onNavigateToAiGeneration: () -> Unit = {},
+    onNavigateToScheduleDetail: (String, String) -> Unit = { _, _ -> },
     isAiRecommendationMode: Boolean = false,
     viewModel: ScheduleCreateViewModel = hiltViewModel()
 ) {
@@ -50,8 +51,8 @@ fun ScheduleCreateScreen(
     var showArrivalRegionModal by remember { mutableStateOf(false) }
     var showTravelRegionModal by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        // 초기 데이터 로드 등 필요시 추가
+    LaunchedEffect(isAiRecommendationMode) {
+        viewModel.setAiRecommendationMode(isAiRecommendationMode)
     }
 
     // 에러 메시지 처리
@@ -59,6 +60,14 @@ fun ScheduleCreateScreen(
         LaunchedEffect(errorMessage) {
             // 스낵바나 토스트로 에러 메시지 표시
             viewModel.clearErrorMessage()
+        }
+    }
+
+    // 일정 생성 성공 시 ScheduleDetailScreen으로 이동
+    LaunchedEffect(uiState.isScheduleCreated) {
+        if (uiState.isScheduleCreated) {
+            onNavigateToScheduleDetail("sample_schedule_id", uiState.title)
+            viewModel.resetScheduleCreatedFlag()
         }
     }
 
