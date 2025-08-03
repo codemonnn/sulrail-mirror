@@ -11,7 +11,8 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {    @Query("""
+public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
+    @Query("""
         SELECT cr
         FROM ChatRoom cr
         JOIN Participant p ON p.chatRoom = cr
@@ -20,7 +21,7 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {    @
           AND p.member IN :participants
         GROUP BY cr.id
         HAVING COUNT(DISTINCT p.member) = 2""")
-Optional<ChatRoom> findApplyChatRoomByRecruitmentAndParticipants(MateRecruitment mateRecruitment, List<Member> participants);
+    Optional<ChatRoom> findApplyChatRoomByRecruitmentAndParticipants(MateRecruitment mateRecruitment, List<Member> participants);
 
     @Query("SELECT ch FROM ChatRoom ch JOIN Participant p WHERE p.chatRoom = ch AND p.member = :member")
     List<ChatRoom> findAllByMember(Member member);
