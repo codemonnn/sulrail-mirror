@@ -1,0 +1,124 @@
+package com.codemon.sulrail.schedule.persistence;
+
+import com.codemon.sulrail.member.domain.Member;
+import com.codemon.sulrail.place.domain.QPlace;
+import com.codemon.sulrail.region.domain.QRegion;
+import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
+import com.codemon.sulrail.schedule.application.option.ScheduleSort;
+import com.codemon.sulrail.schedule.domain.QPlacePlan;
+import com.codemon.sulrail.schedule.domain.QSchedule;
+import com.codemon.sulrail.schedule.domain.Schedule;
+import com.querydsl.core.types.Projections;
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.SliceImpl;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Repository
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+@Slf4j
+public class ScheduleQueryRepository {
+    private final JPAQueryFactory jpaQueryFactory;
+
+    public Map<Long, List<String>> findSdNamesByScheduleIds(List<Long> scheduleIds) {
+        QPlacePlan placePlan = QPlacePlan.placePlan;
+        QPlace place = QPlace.place;
+        QRegion region = QRegion.region;
+
+        Map<Long, List<String>> scheduleIdToSdNamesMap = jpaQueryFactory
+                .select(Projections.tuple(placePlan.schedule.id, region.sdName))
+                .from(placePlan)
+                .join(placePlan.place, place)
+                .join(place.region, region)
+                .where(
+                        placePlan.schedule.id.in(scheduleIds)
+                )
+                .orderBy(placePlan.date.asc(), placePlan.sequence.asc())
+                .fetch()
+                .stream()
+                .collect(
+                        Collectors.groupingBy(tuple -> tuple.get(0, Long.class),
+                        Collectors.mapping(tuple -> tuple.get(1, String.class), Collectors.toList())
+                ));
+
+        Map<Long, List<String>> processedMap = new HashMap<>();
+        for (Map.Entry<Long, List<String>> entry : scheduleIdToSdNamesMap.entrySet()) {
+            List<String> filtered = new ArrayList<>();
+            String prev = null;
+            for (String sdName : entry.getValue()) {
+                if (!sdName.equals(prev)) {
+                    filtered.add(sdName);
+                    prev = sdName;
+                }
+            }
+            processedMap.put(entry.getKey(), filtered);
+        }
+        return processedMap;
+    }
+
+    public Slice<Schedule> searchSchedule(SearchScheduleCommand command, Member requester) {
+        QSchedule schedule = QSchedule.schedule;
+
+        List<Schedule> schedules = jpaQueryFactory
+                .selectFrom(schedule)
+                .where(
+                        schedule.owner.id.eq(requester.getId()),
+                        offset(command.lastCreatedAt(), command.lastEndDate(), command.sortKey()),
+                        endAfterOrEqualThan(command.start()),
+                        endBeforeOrEqualThan(command.end()),
+                        isActive()
+                )
+                .orderBy(command.sortKey().getOrder())
+                .limit(command.size() + 1)
+                .fetch();
+
+        return new SliceImpl<>(schedules, Pageable.unpaged(), schedules.size() == command.size() + 1);
+    }
+
+    private BooleanExpression offset(LocalDateTime lastCreatedAt, LocalDate lastEndDate, ScheduleSort sortKey) {
+        if (lastEndDate == null || lastCreatedAt == null) {
+            return null;
+        }
+
+        return sortKey.getIsAsc()
+                ? ascCursor(lastEndDate, lastCreatedAt)
+                : descCursor(lastEndDate, lastCreatedAt);
+    }
+
+    private BooleanExpression endAfterOrEqualThan(LocalDate startFilter) {
+        QSchedule qSchedule = QSchedule.schedule;
+        return startFilter == null ? null : qSchedule.endDate.goe(startFilter);
+    }
+
+    private BooleanExpression endBeforeOrEqualThan(LocalDate endFilter) {
+        QSchedule qSchedule = QSchedule.schedule;
+        return endFilter == null ? null : qSchedule.endDate.loe(endFilter);
+    }
+
+    private BooleanExpression isActive() {
+        QSchedule schedule = QSchedule.schedule;
+        return schedule.isDeleted.isFalse();
+    }
+
+    private BooleanExpression ascCursor(LocalDate lastEndDate, LocalDateTime lastCreatedAt) {
+        QSchedule qSchedule = QSchedule.schedule;
+        return qSchedule.endDate.gt(lastEndDate)
+                .or(qSchedule.endDate.eq(lastEndDate).and(qSchedule.createdAt.gt(lastCreatedAt)));
+    }
+
+    private BooleanExpression descCursor(LocalDate lastEndDate, LocalDateTime lastCreatedAt) {
+        QSchedule qSchedule = QSchedule.schedule;
+        return qSchedule.endDate.lt(lastEndDate)
+                .or(qSchedule.endDate.eq(lastEndDate).and(qSchedule.createdAt.lt(lastCreatedAt)));
+    }
+}
