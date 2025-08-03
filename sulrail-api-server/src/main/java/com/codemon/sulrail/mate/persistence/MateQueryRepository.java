@@ -37,8 +37,6 @@ public class MateQueryRepository {
     private final JPAQueryFactory jpaQueryFactory;
 
     public Slice<MateRecruitment> searchMateRecruitment(SearchMateRecruitmentCommand command, Member requester) {
-        log.info(command.size().toString());
-
         QMateRecruitment mateRecruitment = QMateRecruitment.mateRecruitment;
         QPlan startPlan = new QPlan("start");
         QPlan endPlan = new QPlan("end");
