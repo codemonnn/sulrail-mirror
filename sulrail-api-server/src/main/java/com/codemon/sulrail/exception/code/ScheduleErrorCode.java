@@ -9,7 +9,7 @@ import org.springframework.http.HttpStatus;
 @Getter
 public enum ScheduleErrorCode implements ErrorCode {
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "SC40000", "잘못된 요청입니다"),
-    BAD_REQUEST_START_AFTER_END(HttpStatus.BAD_REQUEST, "SC40001", "스케줄 시작 날짜는 종료 날짜 이후일 수 없습니다"),
+    BAD_REQUEST_START_AFTER_END(HttpStatus.BAD_REQUEST, "SC40001", "시작 날짜는 종료 날짜 이후일 수 없습니다"),
     BAD_REQUEST_DATE_OUT_OF_RANGE(HttpStatus.BAD_REQUEST, "SC40002", "플랜 날짜는 스케줄 시작일(%s)과 종료일(%s) 사이여야 합니다"),
 
     FORBIDDEN(HttpStatus.FORBIDDEN, "SC40300", "권한이 없습니다"),
