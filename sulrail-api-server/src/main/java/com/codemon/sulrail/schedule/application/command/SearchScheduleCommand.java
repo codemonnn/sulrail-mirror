@@ -1,0 +1,31 @@
+package com.codemon.sulrail.schedule.application.command;
+
+import com.codemon.sulrail.schedule.application.option.ScheduleSort;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+public record SearchScheduleCommand(
+        LocalDate start,
+        LocalDate end,
+        ScheduleSort sortKey,
+        LocalDateTime lastCreatedAt,
+        LocalDate lastEndDate,
+        Integer size
+) {
+    public SearchScheduleCommand(
+            LocalDate start,
+            LocalDate end,
+            ScheduleSort sortKey,
+            LocalDateTime lastCreatedAt,
+            LocalDate lastEndDate,
+            Integer size
+    ) {
+        this.start = start;
+        this.end = end;
+        this.sortKey = sortKey;
+        this.lastCreatedAt = lastCreatedAt;
+        this.lastEndDate = lastEndDate;
+        this.size = size == null ? 8 : size;
+    }
+}
