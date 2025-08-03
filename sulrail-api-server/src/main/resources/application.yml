@@ -63,3 +63,7 @@ logging:
             sql: trace
 
 
+external:
+  api:
+    train-url: "http://apis.data.go.kr/1613000/TrainInfoService/getStrtpntAlocFndTrainInfo"
+    key: ${TRAIN_API_KEY}

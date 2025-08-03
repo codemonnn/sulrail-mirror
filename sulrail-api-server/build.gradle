@@ -6,6 +6,8 @@ plugins {
 
 group = 'com.codemon'
 version = '0.0.1-SNAPSHOT'
+sourceCompatibility = '17'
+
 
 java {
     toolchain {
@@ -45,6 +47,9 @@ dependencies {
     implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
     implementation 'io.jsonwebtoken:jjwt-impl:0.12.6'
     implementation 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+    // Xml
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml'
 
     // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
