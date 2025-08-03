@@ -51,6 +51,7 @@ fun CenterAlignedAppBar(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
+        windowInsets = WindowInsets(0),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
 }
@@ -93,6 +94,7 @@ fun CenterAlignedAppBarWithOneAction(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
+        windowInsets = WindowInsets(0),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
 }
@@ -144,6 +146,7 @@ fun CenterAlignedAppBarWithTwoActions(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
+        windowInsets = WindowInsets(0),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
 }
@@ -195,6 +198,7 @@ fun CenterAlignedAppBarWithMenuOnly(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
+        windowInsets = WindowInsets(0),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
 }
