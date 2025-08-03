@@ -22,4 +22,6 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {    @
         HAVING COUNT(DISTINCT p.member) = 2""")
 Optional<ChatRoom> findApplyChatRoomByRecruitmentAndParticipants(MateRecruitment mateRecruitment, List<Member> participants);
 
+    @Query("SELECT ch FROM ChatRoom ch JOIN Participant p WHERE p.chatRoom = ch AND p.member = :member")
+    List<ChatRoom> findAllByMember(Member member);
 }
