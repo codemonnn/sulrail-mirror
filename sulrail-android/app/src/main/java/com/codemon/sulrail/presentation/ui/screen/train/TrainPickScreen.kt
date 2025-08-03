@@ -20,6 +20,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.codemon.sulrail.presentation.theme.backgroundLight
+import com.codemon.sulrail.presentation.theme.primaryLight
+import com.codemon.sulrail.presentation.theme.secondaryLight
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,13 +56,13 @@ fun TrainPickScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFFF0FAFA))
+                    .background(backgroundLight)
                     .padding(12.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "서울 → 부산",
-                    color = Color(0xFF00B3B3),
+                    color = secondaryLight,
                     fontSize = 16.sp
                 )
             }
@@ -133,8 +136,8 @@ fun TrainPickScreen(
 fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = if (selected) Color(0xFFB3EAEA) else Color.White,
-        border = BorderStroke(1.dp, Color(0xFFB3EAEA)),
+        color = if (selected) primaryLight else Color.White,
+        border = BorderStroke(1.dp, primaryLight),
         modifier = Modifier
             .height(32.dp)
             .clickable { onClick() }
@@ -169,13 +172,13 @@ fun TrainItem(trainType: String, time: String, duration: String) {
                 Text(
                     text = "$time   $duration",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF00B3B3)
+                    color = secondaryLight
                 )
             }
             Button(
                 onClick = { /* 선택 처리 */ },
                 shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB3EAEA))
+                colors = ButtonDefaults.buttonColors(containerColor = primaryLight)
             ) {
                 Text("선택")
             }
