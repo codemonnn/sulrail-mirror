@@ -37,7 +37,7 @@ public class Plan {
     private Schedule schedule;
 
     @Column(nullable = false)
-    private LocalDate date;
+    private LocalDateTime date;
 
     @Column(nullable = false)
     private Double sequence;
@@ -51,7 +51,7 @@ public class Plan {
     @Column(nullable = false)
     private Boolean isDeleted;
 
-    protected Plan(Schedule schedule, LocalDate date, Double sequence) {
+    protected Plan(Schedule schedule, LocalDateTime date, Double sequence) {
         this.schedule = schedule;
         this.date = date;
         this.sequence = sequence;
