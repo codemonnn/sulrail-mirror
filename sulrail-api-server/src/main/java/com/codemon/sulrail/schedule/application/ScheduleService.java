@@ -29,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 
+import java.time.LocalDate;
+
 @Service
 @Transactional
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -72,11 +74,12 @@ public class ScheduleService {
         Member requester = memberRepository.getReferenceById(userId);
         Schedule schedule = scheduleRepository.findByIdAndIsDeletedFalse(command.scheduleId())
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, command.scheduleId().toString()));
+        LocalDate planDate = command.date().toLocalDate();
 
         if (!schedule.isOwnedBy(requester)) {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
         }
-        if (command.date().isBefore(schedule.getStartDate()) || command.date().isAfter(schedule.getEndDate())) {
+        if (planDate.isBefore(schedule.getStartDate()) || planDate.isAfter(schedule.getEndDate())) {
             throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_DATE_OUT_OF_RANGE, schedule.getStartDate().toString(), schedule.getEndDate().toString());
         }
         // NOTE: place 에는 현재 논리 삭제가 존재하지 않아, place 존재 여부만 검사합니다.
@@ -85,7 +88,7 @@ public class ScheduleService {
         }
 
         Place place = placeRepository.getReferenceById(command.placeId());
-        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), command.date())
+        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), planDate)
                 .orElse(0d);
 
         PlacePlan plan = PlacePlan.builder()
