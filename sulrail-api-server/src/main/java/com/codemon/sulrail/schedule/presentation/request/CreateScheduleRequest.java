@@ -1,5 +1,7 @@
 package com.codemon.sulrail.schedule.presentation.request;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,6 +16,12 @@ public record CreateScheduleRequest(
         @NotNull(message = "종료일은 필수 입니다")
         LocalDate endDate
 ) {
+    public CreateScheduleRequest {
+        if (startDate.isAfter(endDate)) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_START_AFTER_END);
+        }
+    }
+
     public CreateScheduleCommand toCommand() {
         return new CreateScheduleCommand(
                 title,

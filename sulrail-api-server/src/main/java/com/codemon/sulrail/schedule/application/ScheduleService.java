@@ -9,18 +9,25 @@ import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.schedule.application.command.CreatePlacePlanCommand;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
+import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
+import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
 import com.codemon.sulrail.schedule.domain.Schedule;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
+import com.codemon.sulrail.schedule.persistence.ScheduleQueryRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
-import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -31,6 +38,7 @@ public class ScheduleService {
     private final MemberRepository memberRepository;
     private final PlanRepository planRepository;
     private final PlaceRepository placeRepository;
+    private final ScheduleQueryRepository scheduleQueryRepository;
 
     public CreateScheduleResult createSchedule(CreateScheduleCommand command) {
         Long userId = UserPrincipalUtil.getId()
@@ -89,5 +97,19 @@ public class ScheduleService {
         planRepository.save(plan);
 
         return new CreatePlacePlanResult(plan.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public SearchScheduleResult searchSchedule(SearchScheduleCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+
+        Slice<Schedule> schedules = scheduleQueryRepository.searchSchedule(command, requester);
+
+        List<Long> scheduleIds = schedules.getContent().stream().map(Schedule::getId).toList();
+        Map<Long, List<String>> scheduleIdToSdNamesMap = scheduleQueryRepository.findSdNamesByScheduleIds(scheduleIds);
+
+        return SearchScheduleResult.of(schedules.getContent(), schedules.hasNext(), scheduleIdToSdNamesMap);
     }
 }
