@@ -1,5 +1,7 @@
 package com.codemon.sulrail.place.application;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.PlaceErrorCode;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.domain.PlaceSecondCategory;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
@@ -23,7 +25,7 @@ public class PlaceService {
 
     public PlaceDetailResult getPlaceDetail(Long placeId) {
         Place place = placeRepository.findById(placeId)
-                .orElseThrow(() -> new RuntimeException("Place not found"));
+                .orElseThrow(() -> new SulrailException(PlaceErrorCode.NOT_FOUND_PLACE_ID, placeId.toString()));
 
         Region region = place.getRegion();
         RegionResponse regionResponse = new RegionResponse(
