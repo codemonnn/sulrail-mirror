@@ -1,14 +1,18 @@
 package com.codemon.sulrail.chat.application;
 
+import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
 import com.codemon.sulrail.chat.domain.ChatRoom;
 import com.codemon.sulrail.chat.domain.ChatRoomType;
 import com.codemon.sulrail.chat.domain.Participant;
 import com.codemon.sulrail.chat.persistencce.ChatRoomRepository;
 import com.codemon.sulrail.chat.persistencce.ParticipantRepository;
 import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.member.domain.Member;
+import com.codemon.sulrail.member.persistence.MemberRepository;
+import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,6 +27,7 @@ import java.util.Optional;
 public class ChatService {
     private final ChatRoomRepository chatRoomRepository;
     private final ParticipantRepository participantRepository;
+    private final MemberRepository memberRepository;
 
     public void createApplyChatRoom(MateRecruitment mateRecruitment, Member host, Member applier) {
         Optional<ChatRoom> existingRoom = chatRoomRepository.findApplyChatRoomByRecruitmentAndParticipants(mateRecruitment, List.of(host, applier));
@@ -37,5 +42,17 @@ public class ChatService {
 
         chatRoomRepository.save(chatRoom);
         participantRepository.saveAll(List.of(participant, participant1));
+    }
+
+    @Transactional(readOnly = true)
+    public SearchChatRoomIdsResult searchChatRoomIds() {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Member member = memberRepository.getReferenceById(userId);
+
+        List<ChatRoom> chatRooms = chatRoomRepository.findAllByMember(member);
+
+        return SearchChatRoomIdsResult.of(chatRooms);
     }
 }
