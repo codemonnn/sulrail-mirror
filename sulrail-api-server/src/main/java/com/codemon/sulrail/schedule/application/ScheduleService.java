@@ -122,10 +122,6 @@ public class ScheduleService {
                     schedule.getStartDate().toString(), schedule.getEndDate().toString());
         }
 
-        if (command.title() == null || command.title().isBlank()) {
-            throw new SulrailException(CustomPlanErrorCode.BAD_REQUEST_EMPTY_TITLE);
-        }
-
         Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), command.date())
                 .orElse(0d);
 
