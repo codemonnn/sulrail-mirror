@@ -413,7 +413,11 @@ fun MateCard(
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = if (mate.gender == "남성") "♂" else "♀",
+                    text = when(mate.gender){
+                        "남성" -> "♂"
+                        "여성" -> "♀"
+                        else -> "성별 무관"
+                    },
                     color = Color.White,
                     style = MaterialTheme.typography.bodyMedium
                 )

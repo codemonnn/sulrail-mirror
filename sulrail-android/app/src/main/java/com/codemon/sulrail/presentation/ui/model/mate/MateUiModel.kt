@@ -1,8 +1,10 @@
-package com.codemon.sulrail.presentation.ui.model
+package com.codemon.sulrail.presentation.ui.model.mate
 
 import androidx.compose.ui.graphics.Color
 import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.MateRecruitment
+import com.codemon.sulrail.presentation.theme.female
+import com.codemon.sulrail.presentation.theme.male
 
 data class MateRecruitmentUiModel(
     val id: Long,
@@ -53,9 +55,9 @@ data class MateRecruitmentUiModel(
 
         private fun getGenderColor(gender: String): Color {
             return when (gender.lowercase()) {
-                "male", "남성" -> Color(0xFF2196F3)
-                "female", "여성" -> Color(0xFFE91E63)
-                else -> Color(0xFF9C27B0)
+                "male", "남성" -> male
+                "female", "여성" -> female
+                else -> Color.Black
             }
         }
 
