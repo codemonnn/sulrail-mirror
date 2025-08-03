@@ -3,18 +3,23 @@ package com.codemon.sulrail.schedule.application;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
+import com.codemon.sulrail.exception.code.CustomPlanErrorCode;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
+import com.codemon.sulrail.schedule.application.command.CreateCustomPlanCommand;
 import com.codemon.sulrail.schedule.application.command.CreatePlacePlanCommand;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
+import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
+import com.codemon.sulrail.schedule.domain.CustomPlan;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
 import com.codemon.sulrail.schedule.domain.Schedule;
+import com.codemon.sulrail.schedule.persistence.CustomPlanRepository;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleQueryRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
@@ -39,6 +44,7 @@ public class ScheduleService {
     private final ScheduleRepository scheduleRepository;
     private final MemberRepository memberRepository;
     private final PlanRepository planRepository;
+    private final CustomPlanRepository customPlanRepository;
     private final PlaceRepository placeRepository;
     private final ScheduleQueryRepository scheduleQueryRepository;
 
@@ -100,6 +106,44 @@ public class ScheduleService {
         planRepository.save(plan);
 
         return new CreatePlacePlanResult(plan.getId());
+    }
+
+    public CreateCustomPlanResult createCustomPlan(CreateCustomPlanCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+
+        Schedule schedule = scheduleRepository.findByIdAndIsDeletedFalse(command.scheduleId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, command.scheduleId().toString()));
+        LocalDate planDate = command.date().toLocalDate();
+
+        if (!schedule.isOwnedBy(requester)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+
+        if (planDate.isBefore(schedule.getStartDate()) || planDate.isAfter(schedule.getEndDate())) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_DATE_OUT_OF_RANGE,
+                    schedule.getStartDate().toString(), schedule.getEndDate().toString());
+        }
+
+        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), planDate)
+                .orElse(0d);
+
+        CustomPlan customPlan = CustomPlan.builder()
+                .schedule(schedule)
+                .date(command.date())
+                .sequence(lastSequence + 1d)
+                .title(command.title())
+                .content(command.content())
+                .address(command.address())
+                .latitude(command.latitude())
+                .longitude(command.longitude())
+                .build();
+
+        planRepository.save(customPlan);
+        customPlanRepository.save(customPlan);
+
+        return new CreateCustomPlanResult(customPlan.getId());
     }
 
     @Transactional(readOnly = true)
