@@ -1,0 +1,23 @@
+package com.codemon.sulrail.place.presentation;
+
+import com.codemon.sulrail.place.application.PlaceService;
+import com.codemon.sulrail.place.application.result.PlaceDetailResult;
+import com.codemon.sulrail.place.presentation.response.PlaceDetailApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@Tag(name = "place")
+@RestController
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+@RequestMapping("/place")
+public class PlaceController {
+    private final PlaceService placeService;
+
+    @GetMapping("/{placeId}")
+    public PlaceDetailApiResponse getPlaceDetail(@PathVariable Long placeId) {
+        PlaceDetailResult result = placeService.getPlaceDetail(placeId);
+        return new PlaceDetailApiResponse(true, result);
+    }
+}
