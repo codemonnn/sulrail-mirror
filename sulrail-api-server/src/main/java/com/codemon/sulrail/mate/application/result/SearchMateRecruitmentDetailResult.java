@@ -5,7 +5,6 @@ import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.mate.domain.MateStyle;
 import com.codemon.sulrail.member.domain.Member;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -13,8 +12,8 @@ public record SearchMateRecruitmentDetailResult(
         Long id,
         String title,
         String content,
-        LocalDate startDate,
-        LocalDate endDate,
+        LocalDateTime startDate,
+        LocalDateTime endDate,
         Short maximumPeople,
         GenderFilter genderFilter,
         Short minimumAgeFilter,

@@ -14,6 +14,8 @@ import com.codemon.sulrail.schedule.domain.QPlacePlan;
 import com.codemon.sulrail.schedule.domain.QPlan;
 import com.codemon.sulrail.schedule.domain.QSchedule;
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.DateExpression;
+import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -35,8 +37,6 @@ public class MateQueryRepository {
     private final JPAQueryFactory jpaQueryFactory;
 
     public Slice<MateRecruitment> searchMateRecruitment(SearchMateRecruitmentCommand command, Member requester) {
-        log.info(command.size().toString());
-
         QMateRecruitment mateRecruitment = QMateRecruitment.mateRecruitment;
         QPlan startPlan = new QPlan("start");
         QPlan endPlan = new QPlan("end");
@@ -59,7 +59,7 @@ public class MateQueryRepository {
                 .where(
                         offset(command.lastCreatedAt(), command.lastDeadline(), command.lastLeftSeat(), command.sortKey()),
                         filterGender(requester.getGender()),
-                        filterAge(Period.between(LocalDate.now(), requester.getBirthDate()).getYears()),
+                        filterAge(Period.between(requester.getBirthDate(), LocalDate.now()).getYears()),
                         startAfterOrEqualThan(command.start()),
                         endBeforeOrEqualThan(command.end()),
                         minimumAgeBiggerOrEqualThan(command.minimumAge()),
@@ -77,7 +77,7 @@ public class MateQueryRepository {
     }
 
     // 커서 기반 페이지네이션을 위한 오프셋
-    private BooleanExpression offset(LocalDateTime lastCreatedAt, LocalDate lastDeadline, Short lastLeftSeat, MateRecruitmentSort sortKey) {
+    private BooleanExpression offset(LocalDateTime lastCreatedAt, LocalDateTime lastDeadline, Short lastLeftSeat, MateRecruitmentSort sortKey) {
         if (lastCreatedAt == null) {
             return null;
         }
@@ -126,11 +126,11 @@ public class MateQueryRepository {
                 .and(QMateRecruitment.mateRecruitment.maximumAgeFilter.goe(requesterAge));
     }
 
-    private BooleanExpression startAfterOrEqualThan(LocalDate startFilter) {
+    private BooleanExpression startAfterOrEqualThan(LocalDateTime startFilter) {
         return startFilter == null ? null : QMateRecruitment.mateRecruitment.startPlan.date.goe(startFilter);
     }
 
-    private BooleanExpression endBeforeOrEqualThan(LocalDate endFilter) {
+    private BooleanExpression endBeforeOrEqualThan(LocalDateTime endFilter) {
         return endFilter == null ? null : QMateRecruitment.mateRecruitment.endPlan.date.loe(endFilter);
     }
 
@@ -153,15 +153,19 @@ public class MateQueryRepository {
     }
 
     private BooleanExpression targetPlanBetween(QPlan start, QPlan end, QPlan target) {
+        DateExpression<LocalDate> startDate = Expressions.dateTemplate(LocalDate.class, "date({0})", start.date);
+        DateExpression<LocalDate> endDate = Expressions.dateTemplate(LocalDate.class, "date({0})", end.date);
+        DateExpression<LocalDate> targetDate = Expressions.dateTemplate(LocalDate.class, "date({0})", target.date);
+
         // start와 end가 같은 날인 경우
-        BooleanExpression sameDateCheck = target.date.eq(start.date).and(target.sequence.between(start.sequence, end.sequence));
-        BooleanExpression sameDate = start.date.eq(end.date).and(sameDateCheck);
+        BooleanExpression sameDateCheck = targetDate.eq(startDate).and(target.sequence.between(start.sequence, end.sequence));
+        BooleanExpression sameDate = startDate.eq(endDate).and(sameDateCheck);
 
         // start와 end가 다른 날인 경우
-        BooleanExpression differentDateCheck = target.date.eq(start.date).and(target.sequence.goe(start.sequence))
-                .or(target.date.gt(start.date).and(target.date.lt(end.date)))
-                .or(target.date.eq(end.date).and(target.sequence.loe(end.sequence)));
-        BooleanExpression differentDate = start.date.lt(end.date).and(differentDateCheck);
+        BooleanExpression differentDateCheck = targetDate.eq(startDate).and(target.sequence.goe(start.sequence))
+                .or(targetDate.gt(startDate).and(targetDate.lt(endDate)))
+                .or(targetDate.eq(endDate).and(target.sequence.loe(end.sequence)));
+        BooleanExpression differentDate = startDate.lt(endDate).and(differentDateCheck);
 
         return sameDate.or(differentDate);
     }

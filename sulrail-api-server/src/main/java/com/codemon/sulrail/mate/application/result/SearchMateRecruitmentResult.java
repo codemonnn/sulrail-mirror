@@ -4,6 +4,7 @@ import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public record SearchMateRecruitmentResult(
@@ -21,8 +22,8 @@ public record SearchMateRecruitmentResult(
     public record MateRecruitmentResult(
             Long id,
             String title,
-            LocalDate startDate,
-            LocalDate endDate,
+            LocalDateTime startDate,
+            LocalDateTime endDate,
             GenderFilter genderFilter,
             Boolean bookmark,
             Boolean isClosed

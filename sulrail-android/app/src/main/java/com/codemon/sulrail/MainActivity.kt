@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import com.codemon.sulrail.presentation.navigation.SulrailNavigation
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.ui.screen.train.TrainChangeScreen
+import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
 //                    ColorTestScreen()
 //                    LoadingPage()
 //                    TrainChangeScreen()
+//                    TrainPickScreen()
                 }
             }
         }
