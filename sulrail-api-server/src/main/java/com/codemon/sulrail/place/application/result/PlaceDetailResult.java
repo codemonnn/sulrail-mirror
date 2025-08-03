@@ -1,12 +1,29 @@
 package com.codemon.sulrail.place.application.result;
 
-import com.codemon.sulrail.place.presentation.response.PlaceCategoryResponse;
-import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
-import com.codemon.sulrail.region.presentation.response.RegionResponse;
-
 public record PlaceDetailResult(
-        RegionResponse region,
-        PlaceCategoryResponse placeCategory,
-        PlaceDetailResponse place
+        Region region,
+        PlaceCategory placeCategory,
+        Place place
 ) {
+    public record Region(
+            String sdName,
+            String sggName,
+            String umdName,
+            String umdCode
+    ) {}
+
+    public record PlaceCategory(
+            Long id,
+            String name
+    ) {}
+
+    public record Place(
+            String name,
+            String image,
+            String address,
+            String startTime,
+            String endTime,
+            Double latitude,
+            Double longitude
+    ) {}
 }

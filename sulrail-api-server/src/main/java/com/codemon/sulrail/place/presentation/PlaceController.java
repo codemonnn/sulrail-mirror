@@ -1,8 +1,7 @@
 package com.codemon.sulrail.place.presentation;
 
 import com.codemon.sulrail.place.application.PlaceService;
-import com.codemon.sulrail.place.application.result.PlaceDetailResult;
-import com.codemon.sulrail.place.presentation.response.PlaceDetailApiResponse;
+import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -16,8 +15,7 @@ public class PlaceController {
     private final PlaceService placeService;
 
     @GetMapping("/{placeId}")
-    public PlaceDetailApiResponse getPlaceDetail(@PathVariable Long placeId) {
-        PlaceDetailResult result = placeService.getPlaceDetail(placeId);
-        return new PlaceDetailApiResponse(true, result);
+    public PlaceDetailResponse getPlaceDetail(@PathVariable Long placeId) {
+        return placeService.getPlaceDetail(placeId);
     }
 }

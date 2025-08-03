@@ -5,11 +5,7 @@ import com.codemon.sulrail.exception.code.PlaceErrorCode;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.domain.PlaceSecondCategory;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
-import com.codemon.sulrail.place.application.result.PlaceDetailResult;
-import com.codemon.sulrail.place.presentation.response.PlaceCategoryResponse;
 import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
-import com.codemon.sulrail.region.domain.Region;
-import com.codemon.sulrail.region.presentation.response.RegionResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,27 +19,26 @@ import org.springframework.transaction.annotation.Transactional;
 public class PlaceService {
     private final PlaceRepository placeRepository;
 
-    public PlaceDetailResult getPlaceDetail(Long placeId) {
+    public PlaceDetailResponse getPlaceDetail(Long placeId) {
         Place place = placeRepository.findById(placeId)
                 .orElseThrow(() -> new SulrailException(PlaceErrorCode.NOT_FOUND_PLACE_ID, placeId.toString()));
 
-        Region region = place.getRegion();
-        RegionResponse regionResponse = new RegionResponse(
-                region.getSdName(),
-                region.getSggName(),
-                region.getUmdName(),
-                region.getCode()
+        PlaceDetailResponse.Region region = new PlaceDetailResponse.Region(
+                place.getRegion().getSdName(),
+                place.getRegion().getSggName(),
+                place.getRegion().getUmdName(),
+                place.getRegion().getCode()
         );
 
         PlaceSecondCategory category = place.getPlaceSecondCategory();
-        PlaceCategoryResponse categoryResponse = new PlaceCategoryResponse(
+        PlaceDetailResponse.PlaceCategory placeCategory = new PlaceDetailResponse.PlaceCategory(
                 category.getId(),
                 category.getName()
         );
 
-        PlaceDetailResponse placeResponse = new PlaceDetailResponse(
+        PlaceDetailResponse.Place placeInfo = new PlaceDetailResponse.Place(
                 place.getName(),
-                null, // 임시값, 리뷰 구현 후 리뷰 이미지 가져 올 예정
+                null, // 리뷰 구현 후 대표이미지로 변경
                 place.getStreetAddress() != null ? place.getStreetAddress() : place.getLotAddress(),
                 place.getStartTime() != null ? place.getStartTime().toString() : null,
                 place.getEndTime() != null ? place.getEndTime().toString() : null,
@@ -51,10 +46,12 @@ public class PlaceService {
                 place.getLongitude()
         );
 
-        return new PlaceDetailResult(
-                regionResponse,
-                categoryResponse,
-                placeResponse
+        PlaceDetailResponse.Result result = new PlaceDetailResponse.Result(
+                region,
+                placeCategory,
+                placeInfo
         );
+
+        return new PlaceDetailResponse(true, result);
     }
 }
