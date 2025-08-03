@@ -1,13 +1,19 @@
 package com.codemon.sulrail.train.presentation;
 
 import com.codemon.sulrail.train.application.StationService;
+import com.codemon.sulrail.train.application.TrainApiClient;
+import com.codemon.sulrail.train.application.TrainApiService;
 import com.codemon.sulrail.train.application.result.AllStationResult;
+import com.codemon.sulrail.train.application.result.TrainRouteResult;
 import com.codemon.sulrail.train.presentation.response.AllStationResponse;
+import com.codemon.sulrail.train.presentation.response.TrainApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -16,8 +22,10 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @RequestMapping("/train")
-public class StationController {
+public class TrainController {
     private final StationService stationService;
+    private final TrainApiClient trainApiClient;
+    private final TrainApiService trainApiService;
 
     @GetMapping("/station")
     public AllStationResponse getAllStations() {
@@ -31,5 +39,17 @@ public class StationController {
                 ))
                 .toList();
         return new AllStationResponse(true, station);
+
     }
+    @GetMapping("/route")
+    public ResponseEntity<String> getTrainRoute(
+            @RequestParam String depPlaceCode,
+            @RequestParam String arrPlaceCode,
+            @RequestParam String depPlandTime
+    ) {
+        String xmlResponse = trainApiClient.getTrainSchedule(depPlaceCode, arrPlaceCode, depPlandTime);
+        return ResponseEntity.ok().header("Content-Type", "application/xml; charset=utf-8").body(xmlResponse);
+    }
+
+
 }
