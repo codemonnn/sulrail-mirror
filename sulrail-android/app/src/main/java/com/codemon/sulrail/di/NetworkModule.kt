@@ -1,6 +1,7 @@
 package com.codemon.sulrail.di
 
 import com.codemon.sulrail.data.remote.api.AuthApi
+import com.codemon.sulrail.data.remote.api.MateApi
 import com.codemon.sulrail.data.remote.api.UserApi
 import dagger.Module
 import dagger.Provides
@@ -66,6 +67,12 @@ object NetworkModule {
     @Singleton
     fun provideUserApi(retrofit: Retrofit): UserApi {
         return retrofit.create(UserApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideMateApi(retrofit: Retrofit): MateApi {
+        return retrofit.create(MateApi::class.java)
     }
 
 }
