@@ -59,7 +59,7 @@ public class MateQueryRepository {
                 .where(
                         offset(command.lastCreatedAt(), command.lastDeadline(), command.lastLeftSeat(), command.sortKey()),
                         filterGender(requester.getGender()),
-                        filterAge(Period.between(LocalDate.now(), requester.getBirthDate()).getYears()),
+                        filterAge(Period.between(requester.getBirthDate(), LocalDate.now()).getYears()),
                         startAfterOrEqualThan(command.start()),
                         endBeforeOrEqualThan(command.end()),
                         minimumAgeBiggerOrEqualThan(command.minimumAge()),
