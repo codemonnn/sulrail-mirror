@@ -23,7 +23,7 @@ public record SearchScheduleCommand(
     ) {
         this.start = start;
         this.end = end;
-        this.sortKey = sortKey;
+        this.sortKey = sortKey == null ? ScheduleSort.END_DATE_ASC : sortKey;
         this.lastCreatedAt = lastCreatedAt;
         this.lastEndDate = lastEndDate;
         this.size = size == null ? 8 : size;
