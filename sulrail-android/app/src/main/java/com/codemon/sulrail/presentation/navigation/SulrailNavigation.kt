@@ -14,6 +14,7 @@ import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
+import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleCreateScreen
 
 @Composable
 fun SulrailNavigation(
@@ -96,7 +97,23 @@ fun MainScreenWithBottomNav() {
             }
             composable("schedule") {
 //                ScheduleScreen()
-                ScheduleMainScreen()
+                ScheduleMainScreen(
+                    onNavigateToCreateSchedule = {
+                        bottomNavController.navigate("schedule_create/false")
+                    },
+                    onNavigateToAiRecommendation = {
+                        bottomNavController.navigate("schedule_create/true")
+                    }
+                )
+            }
+            composable("schedule_create/{isAiMode}") { backStackEntry ->
+                val isAiMode = backStackEntry.arguments?.getString("isAiMode")?.toBoolean() ?: false
+                ScheduleCreateScreen(
+                    onNavigateBack = {
+                        bottomNavController.popBackStack()
+                    },
+                    isAiRecommendationMode = isAiMode
+                )
             }
             composable("companion") {
                 CompanionScreen()
