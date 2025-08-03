@@ -30,7 +30,7 @@ public class CustomPlan extends Plan {
     private Double longitude;
 
     @Builder
-    public CustomPlan(Schedule schedule, java.time.LocalDate date, Double sequence,
+    public CustomPlan(Schedule schedule, java.time.LocalDateTime date, Double sequence,
                       String title, String content, String address,
                       Double latitude, Double longitude) {
         super(schedule, date, sequence);

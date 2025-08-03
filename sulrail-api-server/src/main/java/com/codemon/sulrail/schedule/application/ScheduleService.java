@@ -115,17 +115,18 @@ public class ScheduleService {
 
         Schedule schedule = scheduleRepository.findByIdAndIsDeletedFalse(command.scheduleId())
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, command.scheduleId().toString()));
+        LocalDate planDate = command.date().toLocalDate();
 
         if (!schedule.isOwnedBy(requester)) {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
         }
 
-        if (command.date().isBefore(schedule.getStartDate()) || command.date().isAfter(schedule.getEndDate())) {
+        if (planDate.isBefore(schedule.getStartDate()) || planDate.isAfter(schedule.getEndDate())) {
             throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_DATE_OUT_OF_RANGE,
                     schedule.getStartDate().toString(), schedule.getEndDate().toString());
         }
 
-        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), command.date())
+        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), planDate)
                 .orElse(0d);
 
         CustomPlan customPlan = CustomPlan.builder()
