@@ -3,7 +3,6 @@ package com.codemon.sulrail.schedule.application;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
-import com.codemon.sulrail.exception.code.CustomPlanErrorCode;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.place.domain.Place;
