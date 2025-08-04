@@ -7,24 +7,16 @@ import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
-import com.codemon.sulrail.schedule.application.command.CreateCustomPlanCommand;
-import com.codemon.sulrail.schedule.application.command.CreatePlacePlanCommand;
-import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
-import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
-import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
-import com.codemon.sulrail.schedule.application.command.UpdatePlacePlanCommand;
-import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
-import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
-import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
-import com.codemon.sulrail.schedule.domain.CustomPlan;
-import com.codemon.sulrail.schedule.domain.PlacePlan;
-import com.codemon.sulrail.schedule.domain.Plan;
-import com.codemon.sulrail.schedule.domain.Schedule;
+import com.codemon.sulrail.schedule.application.command.*;
+import com.codemon.sulrail.schedule.application.result.*;
+import com.codemon.sulrail.schedule.domain.*;
 import com.codemon.sulrail.schedule.persistence.CustomPlanRepository;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleQueryRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
+import com.codemon.sulrail.train.domain.Station;
+import com.codemon.sulrail.train.persistence.StationRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,6 +39,7 @@ public class ScheduleService {
     private final CustomPlanRepository customPlanRepository;
     private final PlaceRepository placeRepository;
     private final ScheduleQueryRepository scheduleQueryRepository;
+    private final StationRepository stationRepository;
 
     public CreateScheduleResult createSchedule(CreateScheduleCommand command) {
         Long userId = UserPrincipalUtil.getId()
@@ -162,6 +155,45 @@ public class ScheduleService {
         customPlanRepository.save(customPlan);
 
         return new CreateCustomPlanResult(customPlan.getId());
+    }
+
+    public CreateTrainPlanResult createTrainPlan(CreateTrainPlanCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+
+        Schedule schedule = scheduleRepository.findByIdAndIsDeletedFalse(command.scheduleId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, command.scheduleId().toString()));
+
+        if (!schedule.isOwnedBy(requester)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+        if (command.date().isBefore(schedule.getStartDate()) || command.date().isAfter(schedule.getEndDate())) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_DATE_OUT_OF_RANGE,
+                    schedule.getStartDate().toString(), schedule.getEndDate().toString());
+        }
+        if (!stationRepository.existsById(command.startStationId())) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_STATION_ID, command.startStationId().toString());
+        }
+        if (!stationRepository.existsById(command.endStationId())) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_STATION_ID, command.endStationId().toString());
+        }
+
+        Station startStation = stationRepository.getReferenceById(command.startStationId());
+        Station endStation = stationRepository.getReferenceById(command.endStationId());
+
+        TrainPlan trainPlan = TrainPlan.builder()
+                .schedule(schedule)
+                .date(command.date())
+                .startTime(command.departTime().toLocalTime())
+                .startStation(startStation)
+                .endStation(endStation)
+                .departTime(command.departTime())
+                .arriveTime(command.arriveTime())
+                .build();
+        planRepository.save(trainPlan);
+
+        return new CreateTrainPlanResult(trainPlan.getId());
     }
 
     @Transactional(readOnly = true)
