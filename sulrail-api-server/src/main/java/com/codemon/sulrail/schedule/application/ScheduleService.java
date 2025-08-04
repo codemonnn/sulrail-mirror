@@ -12,11 +12,13 @@ import com.codemon.sulrail.schedule.application.command.CreatePlacePlanCommand;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
 import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
+import com.codemon.sulrail.schedule.application.command.UpdatePlacePlanCommand;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
 import com.codemon.sulrail.schedule.domain.CustomPlan;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
+import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.domain.Schedule;
 import com.codemon.sulrail.schedule.persistence.CustomPlanRepository;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
@@ -33,7 +35,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 
-import java.time.LocalDate;
 
 @Service
 @Transactional
@@ -98,13 +99,30 @@ public class ScheduleService {
         PlacePlan plan = PlacePlan.builder()
                 .schedule(schedule)
                 .date(command.date())
-                .startTime(command.startTime())
                 .sequence(lastSequence + 1d)
                 .place(place)
                 .build();
         planRepository.save(plan);
 
         return new CreatePlacePlanResult(plan.getId());
+    }
+
+    public void updatePlacePlan(UpdatePlacePlanCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+
+        Plan plan = planRepository.findById(command.planId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.planId().toString()));
+
+        if (!(plan instanceof PlacePlan)) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_INVALID_PLAN_TYPE);
+        }
+        if (!plan.getSchedule().isOwnedBy(requester)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+
+        plan.updateTime(command.startTime());
     }
 
     public CreateCustomPlanResult createCustomPlan(CreateCustomPlanCommand command) {
