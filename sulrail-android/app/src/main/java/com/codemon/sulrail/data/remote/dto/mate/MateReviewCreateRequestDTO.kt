@@ -2,7 +2,7 @@ package com.codemon.sulrail.data.remote.dto.mate
 
 import com.google.gson.annotations.SerializedName
 
-data class MateReviewCreateRequest(
+data class MateReviewCreateRequestDTO(
     @SerializedName("rating")
     val rating: Int, // 1~3 별점
 

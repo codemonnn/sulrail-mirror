@@ -12,6 +12,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -32,11 +33,11 @@ class ScheduleMainViewModel @Inject constructor(
 
     private fun loadScheduleData() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            _uiState.update { it.copy(isLoading = true) }
 
             try {
                 val memberId = tokenManager.getMemberId() ?: 1L
-                _uiState.value = _uiState.value.copy(currentMemberId = memberId)
+                _uiState.update { it.copy(currentMemberId = memberId) }
 
                 // API 호출 (더미데이터 반환)
                 val currentSchedules = getCurrentSchedulesUseCase(memberId)
@@ -45,17 +46,17 @@ class ScheduleMainViewModel @Inject constructor(
                 // 체크리스트는 로컬에서 즉시 가져오기
                 val checklist = getTravelChecklistUseCase()
 
-                _uiState.value = _uiState.value.copy(
+                _uiState.update { it.copy(
                     currentSchedules = currentSchedules,
                     aiRecommendedCourses = aiCourses,
                     travelChecklist = checklist,
                     isLoading = false
-                )
+                ) }
             } catch (e: Exception) {
-                _uiState.value = _uiState.value.copy(
+                _uiState.update { it.copy(
                     error = e.message,
                     isLoading = false
-                )
+                ) }
             }
         }
     }
@@ -66,9 +67,9 @@ class ScheduleMainViewModel @Inject constructor(
             if (item.id == id) item.copy(isCompleted = isCompleted) else item
         }
 
-        _uiState.value = _uiState.value.copy(
+        _uiState.update { it.copy(
             travelChecklist = updatedChecklist
-        )
+        ) }
 
         // 로컬 저장소에 상태 저장
         updateChecklistItemUseCase(id, isCompleted)

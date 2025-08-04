@@ -20,6 +20,13 @@ class ScheduleCreateViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ScheduleCreateUiState())
     val uiState: StateFlow<ScheduleCreateUiState> = _uiState.asStateFlow()
 
+    fun setAiRecommendationMode(isAiMode: Boolean) {
+        _uiState.update { currentState ->
+            val newState = currentState.copy(isAiRecommendationMode = isAiMode)
+            newState.copy(isCreateButtonEnabled = validateForm(newState))
+        }
+    }
+
     fun updateTitle(title: String) {
         _uiState.update { currentState ->
             currentState.copy(
@@ -132,7 +139,7 @@ class ScheduleCreateViewModel @Inject constructor(
                 // 임시로 성공 처리
                 kotlinx.coroutines.delay(1000) // API 호출 시뮬레이션
 
-                _uiState.update { it.copy(isLoading = false) }
+                _uiState.update { it.copy(isLoading = false, isScheduleCreated = true) }
                 // 성공 시 화면 전환 등 처리
 
             } catch (e: Exception) {
@@ -150,14 +157,27 @@ class ScheduleCreateViewModel @Inject constructor(
         _uiState.update { it.copy(errorMessage = null) }
     }
 
+    fun resetScheduleCreatedFlag() {
+        _uiState.update { it.copy(isScheduleCreated = false) }
+    }
+
     private fun validateForm(state: ScheduleCreateUiState): Boolean {
-        return state.title.isNotBlank() &&
+        val basicValidation = state.title.isNotBlank() &&
                 state.startDate != null &&
                 state.endDate != null &&
                 state.departureRegion != null &&
                 state.arrivalRegion != null &&
-                state.selectedRegions.isNotEmpty() &&
                 state.isValidPeriod
+
+        // AI 추천 모드일 때는 여행 지역, 테마, 동반자, 여행 스타일 필수
+        return if (state.isAiRecommendationMode) {
+            basicValidation &&
+                    state.selectedRegions.isNotEmpty() &&
+                    state.selectedThemes.isNotEmpty()
+        } else {
+            // 직접 일정 생성 모드일 때는 기본 정보만 필수
+            basicValidation
+        }
     }
 
     // 임시 더미 데이터 - 향후 Repository에서 가져올 예정
