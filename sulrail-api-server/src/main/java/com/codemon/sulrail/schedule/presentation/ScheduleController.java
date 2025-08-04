@@ -3,10 +3,7 @@ package com.codemon.sulrail.schedule.presentation;
 
 import com.codemon.sulrail.schedule.application.ScheduleService;
 import com.codemon.sulrail.schedule.application.command.*;
-import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
-import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
-import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
-import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
+import com.codemon.sulrail.schedule.application.result.*;
 import com.codemon.sulrail.schedule.presentation.request.*;
 import com.codemon.sulrail.schedule.presentation.response.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -73,4 +70,12 @@ public class ScheduleController {
         return ResponseEntity.ok(CreatePlanResponse.from(result));
     }
 
+    @PostMapping("/plan/train")
+    public ResponseEntity<CreatePlanResponse> createTrainPlan(@RequestBody @Valid CreateTrainPlanRequest request) {
+        CreateTrainPlanCommand command = request.toCommand();
+
+        CreateTrainPlanResult result = scheduleService.createTrainPlan(command);
+
+        return ResponseEntity.ok(CreatePlanResponse.from(result));
+    }
 }
