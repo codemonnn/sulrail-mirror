@@ -27,24 +27,20 @@ public class TrainApiClient {
     @Value("${external.api.key}")
     private String serviceKey;
 
-    public String getTrainSchedule(String depPlaceId, String arrPlaceId, String depPlandTime) {
-        try {
-            UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(trainApiUrl)
-                    .queryParam("serviceKey", serviceKey)
-                    .queryParam("depPlaceId", depPlaceId)
-                    .queryParam("arrPlaceId", arrPlaceId)
-                    .queryParam("depPlandTime", depPlandTime)
-                    .queryParam("_type", "json");
+    public TrainApiResponse getTrainSchedule(String depPlaceId, String arrPlaceId, String depPlandTime, int pageNo) {
+        UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(trainApiUrl)
+                .queryParam("serviceKey", serviceKey)
+                .queryParam("depPlaceId", depPlaceId)
+                .queryParam("arrPlaceId", arrPlaceId)
+                .queryParam("depPlandTime", depPlandTime)
+                .queryParam("_type", "json")
+                .queryParam("numOfRows", 20)
+                .queryParam("pageNo", pageNo);
 
-            URI uri = builder.build(true).toUri(); // true: 인코딩 적용
+        URI uri = builder.build(true).toUri();
+        System.out.println("[API URI] = " + uri.toString());
 
-            ResponseEntity<String> response = trainApiRestTemplate.getForEntity(uri, String.class);
-            log.info("[TAGO] Raw XML Response: {}", response.getBody());
-            return response.getBody();
-
-        } catch (Exception e) {
-            log.error("[TAGO] Exception during Train API call. Returning empty string.", e);
-            return "";
-        }
+        ResponseEntity<TrainApiResponse> response = trainApiRestTemplate.getForEntity(uri, TrainApiResponse.class);
+        return response.getBody();
     }
 }
