@@ -40,7 +40,7 @@ public class Plan {
     @Column(nullable = false)
     private LocalDate date;
 
-    @Column(nullable = false)
+    @Column
     private LocalTime startTime;
 
     @Column(nullable = false)
