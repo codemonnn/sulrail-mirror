@@ -2,22 +2,13 @@ package com.codemon.sulrail.schedule.presentation;
 
 
 import com.codemon.sulrail.schedule.application.ScheduleService;
-import com.codemon.sulrail.schedule.application.command.CreateCustomPlanCommand;
-import com.codemon.sulrail.schedule.application.command.CreatePlacePlanCommand;
-import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
-import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
+import com.codemon.sulrail.schedule.application.command.*;
 import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
-import com.codemon.sulrail.schedule.presentation.request.CreateCustomPlanRequest;
-import com.codemon.sulrail.schedule.presentation.request.CreatePlacePlanRequest;
-import com.codemon.sulrail.schedule.presentation.request.CreateScheduleRequest;
-import com.codemon.sulrail.schedule.presentation.request.SearchScheduleRequest;
-import com.codemon.sulrail.schedule.presentation.response.CreatePlanResponse;
-import com.codemon.sulrail.schedule.presentation.response.CreateScheduleResponse;
-import com.codemon.sulrail.schedule.presentation.response.DeleteScheduleResponse;
-import com.codemon.sulrail.schedule.presentation.response.SearchScheduleResponse;
+import com.codemon.sulrail.schedule.presentation.request.*;
+import com.codemon.sulrail.schedule.presentation.response.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
@@ -64,6 +55,15 @@ public class ScheduleController {
         CreatePlacePlanResult result = scheduleService.createPlacePlan(command);
 
         return ResponseEntity.ok(CreatePlanResponse.from(result));
+    }
+
+    @PatchMapping("/plan/place")
+    public ResponseEntity<UpdatePlacePlanResponse> updatePlacePlan(@RequestBody @Valid UpdatePlacePlanRequest request) {
+        UpdatePlacePlanCommand command = request.toCommand();
+
+        scheduleService.updatePlacePlan(command);
+
+        return ResponseEntity.ok(new UpdatePlacePlanResponse(true));
     }
 
     @PostMapping("/plan/custom")
