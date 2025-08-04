@@ -64,4 +64,9 @@ public class Plan {
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
     }
+
+    public void updateTime(LocalTime startTime) {
+        this.updatedAt = LocalDateTime.now();
+        this.startTime = startTime;
+    }
 }
