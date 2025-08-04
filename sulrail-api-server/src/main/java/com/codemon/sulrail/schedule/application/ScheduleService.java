@@ -37,6 +37,7 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -177,11 +178,12 @@ public class ScheduleService {
 
         Schedule schedule = scheduleRepository.findByIdAndIsDeletedFalse(command.scheduleId())
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, command.scheduleId().toString()));
+        LocalDate planDate = command.departTime().toLocalDate();
 
         if (!schedule.isOwnedBy(requester)) {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
         }
-        if (command.date().isBefore(schedule.getStartDate()) || command.date().isAfter(schedule.getEndDate())) {
+        if (planDate.isBefore(schedule.getStartDate()) || planDate.isAfter(schedule.getEndDate())) {
             throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_DATE_OUT_OF_RANGE,
                     schedule.getStartDate().toString(), schedule.getEndDate().toString());
         }
@@ -194,12 +196,11 @@ public class ScheduleService {
 
         Station startStation = stationRepository.getReferenceById(command.startStationId());
         Station endStation = stationRepository.getReferenceById(command.endStationId());
-        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), command.date())
+        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), planDate)
                 .orElse(0d);
 
         TrainPlan trainPlan = TrainPlan.builder()
                 .schedule(schedule)
-                .date(command.date())
                 .startTime(command.departTime().toLocalTime())
                 .sequence(lastSequence + 1d)
                 .startStation(startStation)
