@@ -181,11 +181,14 @@ public class ScheduleService {
 
         Station startStation = stationRepository.getReferenceById(command.startStationId());
         Station endStation = stationRepository.getReferenceById(command.endStationId());
+        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), command.date())
+                .orElse(0d);
 
         TrainPlan trainPlan = TrainPlan.builder()
                 .schedule(schedule)
                 .date(command.date())
                 .startTime(command.departTime().toLocalTime())
+                .sequence(lastSequence + 1d)
                 .startStation(startStation)
                 .endStation(endStation)
                 .departTime(command.departTime())
