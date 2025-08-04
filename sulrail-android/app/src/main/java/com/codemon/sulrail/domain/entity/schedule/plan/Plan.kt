@@ -1,8 +1,8 @@
-package com.codemon.sulrail.domain.entity.plan
+package com.codemon.sulrail.domain.entity.schedule.plan
 
-import com.codemon.sulrail.domain.entity.place.Place
-import com.codemon.sulrail.domain.entity.train.Section
-import com.codemon.sulrail.domain.entity.train.Train
+import com.codemon.sulrail.domain.entity.schedule.place.Place
+import com.codemon.sulrail.domain.entity.schedule.train.Section
+import com.codemon.sulrail.domain.entity.schedule.train.Train
 import java.time.LocalDateTime
 
 sealed class Plan {

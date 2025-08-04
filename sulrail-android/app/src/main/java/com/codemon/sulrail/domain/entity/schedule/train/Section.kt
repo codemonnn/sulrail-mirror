@@ -1,4 +1,4 @@
-package com.codemon.sulrail.domain.entity.train
+package com.codemon.sulrail.domain.entity.schedule.train
 
 import java.time.LocalTime
 
