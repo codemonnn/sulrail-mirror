@@ -2,36 +2,55 @@ package com.codemon.sulrail.train.application;
 
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.TrainErrorCode;
-import com.codemon.sulrail.train.presentation.response.TrainApiResponse;
-import com.codemon.sulrail.train.presentation.response.TrainRouteResponse;
+import com.codemon.sulrail.train.application.result.TrainRouteResult;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 
 @Service
 public class TrainApiService {
-
     private final TrainApiClient trainApiClient;
 
     public TrainApiService(TrainApiClient trainApiClient) {
         this.trainApiClient = trainApiClient;
     }
 
-    public TrainRouteResponse getTrainRoutes(String depPlaceId, String arrPlaceId, String depPlandTime, int pageNo) {
-        TrainApiResponse apiResponse = trainApiClient.getTrainSchedule(depPlaceId, arrPlaceId, depPlandTime,pageNo);
+    public TrainRouteResult getTrainRoutes(String depPlaceId, String arrPlaceId, String depPlandTime, int pageNo) {
+        Optional.ofNullable(depPlaceId)
+                .filter(s -> !s.isBlank())
+                .orElseThrow(() -> new SulrailException(TrainErrorCode.INVALID_PARAMETER));
+        Optional.ofNullable(arrPlaceId)
+                .filter(s -> !s.isBlank())
+                .orElseThrow(() -> new SulrailException(TrainErrorCode.INVALID_PARAMETER));
+        Optional.ofNullable(depPlandTime)
+                .filter(s -> !s.isBlank())
+                .orElseThrow(() -> new SulrailException(TrainErrorCode.INVALID_PARAMETER));
 
-        List<TrainApiResponse.Item> items = null;
-        if (apiResponse != null
-                && apiResponse.getResponse() != null
-                && apiResponse.getResponse().getBody() != null
-                && apiResponse.getResponse().getBody().getItems() != null) {
-            items = apiResponse.getResponse().getBody().getItems().getItem();
+        String dateStr = depPlandTime.length() >= 8 ? depPlandTime.substring(0, 8) : depPlandTime;
+        LocalDate depDate = parseDate(dateStr)
+                .orElseThrow(() -> new SulrailException(TrainErrorCode.INVALID_PARAMETER, depPlandTime));
+        if (depDate.isBefore(LocalDate.now())) {
+            throw new SulrailException(TrainErrorCode.PAST_DATE_REQUEST, depPlandTime);
         }
 
-        if (items == null || items.isEmpty()) {
-            throw new SulrailException(TrainErrorCode.NO_ROUTE_FOUND);
-        }
+        TrainRouteResult result = Optional.ofNullable(
+                trainApiClient.getTrainSchedule(depPlaceId, arrPlaceId, depPlandTime, pageNo)
+        ).orElseThrow(() -> new SulrailException(TrainErrorCode.EXTERNAL_API_ERROR));
 
-        return new TrainRouteResponse(true, items);
+        Optional.ofNullable(result.routes())
+                .filter(list -> !list.isEmpty())
+                .orElseThrow(() -> new SulrailException(TrainErrorCode.NOT_FOUND_ROUTE));
+
+        return result;
+    }
+
+    private Optional<LocalDate> parseDate(String dateStr) {
+        try {
+            return Optional.of(LocalDate.parse(dateStr, DateTimeFormatter.ofPattern("yyyyMMdd")));
+        } catch (Exception e) {
+            return Optional.empty();
+        }
     }
 }
