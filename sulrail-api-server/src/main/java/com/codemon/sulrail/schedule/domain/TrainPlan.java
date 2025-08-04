@@ -2,12 +2,16 @@ package com.codemon.sulrail.schedule.domain;
 
 import com.codemon.sulrail.schedule.constant.PlanTypeConstant;
 import com.codemon.sulrail.train.domain.Station;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
@@ -32,7 +36,6 @@ public class TrainPlan extends Plan {
     @Builder
     public TrainPlan(
             Schedule schedule,
-            LocalDate date,
             LocalTime startTime,
             Double sequence,
             Station startStation,
@@ -40,7 +43,7 @@ public class TrainPlan extends Plan {
             LocalDateTime departTime,
             LocalDateTime arriveTime
     ) {
-        super(schedule, date, startTime, sequence);
+        super(schedule, departTime.toLocalDate(), startTime, sequence);
         this.startStation = startStation;
         this.endStation = endStation;
         this.departTime = departTime;
