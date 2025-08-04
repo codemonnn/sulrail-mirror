@@ -23,6 +23,8 @@ public enum MateErrorCode implements ErrorCode {
 
     NOT_FOUND_RECRUITMENT_ID(HttpStatus.NOT_FOUND, "MT40402", "ID가 %s인 동행 구인을 찾을 수 없습니다");
 
+    CONFLICT_SEAT_FULL(HttpStatus.CONFLICT, "MT40901", "동행에 최대 인원을 모두 모집했습니다");
+
     private final HttpStatus httpStatus;
     private final String code;
     private final String message;
