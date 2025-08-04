@@ -11,7 +11,8 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -22,8 +23,8 @@ public class PlacePlan extends Plan {
     private Place place;
 
     @Builder
-    public PlacePlan(Schedule schedule, LocalDateTime date, Double sequence, Place place) {
-        super(schedule, date, sequence);
+    public PlacePlan(Schedule schedule, LocalDate date, LocalTime startTime, Double sequence, Place place) {
+        super(schedule, date, startTime, sequence);
         this.place = place;
     }
 }
