@@ -162,23 +162,15 @@ fun TrainPickScreen(
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White)
-                            .padding(8.dp)
-                    ) {
-                        Column {
-                            trainList.forEach { train ->
-                                TrainItem(
-                                    trainType = train.type,
-                                    time = train.time,
-                                    duration = train.duration,
-                                    isRecommended = train.isRecommended
-                                )
-                                Spacer(modifier = Modifier.height(12.dp))
-                            }
+                    Column {
+                        trainList.forEach { train ->
+                            TrainItem(
+                                trainType = train.type,
+                                time = train.time,
+                                duration = train.duration,
+                                isRecommended = train.isRecommended
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
                         }
                     }
                 }
