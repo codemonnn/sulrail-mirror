@@ -15,9 +15,16 @@ import org.springframework.web.bind.annotation.*;
 public class PlaceController {
     private final PlaceService placeService;
 
-    @GetMapping("/{placeId}")
-    public PlaceDetailResponse getPlaceDetail(@PathVariable Long placeId) {
+    @GetMapping("/{place-id}")
+    public PlaceDetailResponse getPlaceDetail(@PathVariable("place-id") Long placeId) {
         PlaceDetailResult result = placeService.getPlaceDetail(placeId);
-        return PlaceDetailResponse.from(PlaceDetailResponse.Result.from(result));
+
+        return PlaceDetailResponse.from(
+                true,
+                PlaceDetailResponse.Region.from(result.region()),
+                PlaceDetailResponse.PlaceCategory.from(result.placeCategory()),
+                PlaceDetailResponse.Place.from(result.place())
+        );
+
     }
 }

@@ -6,25 +6,13 @@ import java.time.LocalTime;
 
 public record PlaceDetailResponse(
         boolean success,
-        Result result
+        Region region,
+        PlaceCategory placeCategory,
+        Place place
 ) {
-    public static PlaceDetailResponse from(Result result) {
+    public static PlaceDetailResponse from(boolean success, Region region, PlaceCategory placeCategory, Place place) {
 
-        return new PlaceDetailResponse(true, result);
-    }
-
-    public record Result(
-            Region region,
-            PlaceCategory placeCategory,
-            Place place
-    ) {
-        public static Result from(PlaceDetailResult result) {
-            return new Result(
-                    Region.from(result.region()),
-                    PlaceCategory.from(result.placeCategory()),
-                    Place.from(result.place())
-            );
-        }
+        return new PlaceDetailResponse(true, region, placeCategory, place);
     }
 
     public record Region(
