@@ -49,13 +49,16 @@ data class TravelPlan(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TravelPlanSelectScreen(
-    navController: NavController = rememberNavController(),
+fun MatePlanSelectScreen(
+    navController: NavController,
     onPlanSelected: (TravelPlan) -> Unit = {}
 ) {
     Scaffold(
         topBar = {
-            CenterAlignedAppBar(title = "어떤 계획을 불러올까요?")
+            CenterAlignedAppBar(
+                title = "어떤 계획을 불러올까요?",
+                onNavigationClick = { navController.popBackStack() }
+            )
         }
     ) { paddingValues ->
         LazyColumn(
@@ -233,6 +236,6 @@ fun getSampleTravelPlans(): List<TravelPlan> {
 @Composable
 fun TravelPlanSelectScreenPreview() {
     SulrailTheme {
-        TravelPlanSelectScreen()
+        MatePlanSelectScreen(navController = rememberNavController())
     }
 }
