@@ -1,5 +1,6 @@
 package com.codemon.sulrail.chat.application;
 
+import com.codemon.sulrail.chat.application.command.CreateApplyChatRoomCommand;
 import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatRoomCommand;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
@@ -14,6 +15,7 @@ import com.codemon.sulrail.chat.persistencce.po.ChatRoomPo;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
+import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
 import com.codemon.sulrail.member.domain.Member;
@@ -37,7 +39,13 @@ public class ChatService {
     private final MemberRepository memberRepository;
     private final MateRecruitmentRepository mateRecruitmentRepository;
 
-    public void createApplyChatRoom(MateRecruitment mateRecruitment, Member host, Member applier) {
+    public void createApplyChatRoom(CreateApplyChatRoomCommand command) {
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(command.mateRecruitmentId())
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
+        Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
+        Member applier = memberRepository.findById(command.applierId())
+                .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_MEMBER_ID, command.applierId().toString()));
+
         Optional<ChatRoom> existingRoom = chatRoomRepository.findApplyChatRoomByRecruitmentAndParticipants(mateRecruitment, List.of(host, applier));
         if (existingRoom.isPresent()) {
             throw new SulrailException(MateErrorCode.FORBIDDEN_ALREADY_APPLY);
