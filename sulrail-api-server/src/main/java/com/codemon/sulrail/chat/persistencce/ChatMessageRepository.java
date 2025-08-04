@@ -18,5 +18,5 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> 
         JOIN FETCH m.sender
         WHERE m.chatRoom = :room AND m.sentAt < :cursor
         ORDER BY m.sentAt DESC""")
-    Slice<ChatMessage> findAllBySentAtBeforeOrderBySentAtAsc(ChatRoom room, LocalDateTime cursor, Pageable pageable);
+    Slice<ChatMessage> findAllBySentAtBeforeOrderBySentAtDesc(ChatRoom room, LocalDateTime cursor, Pageable pageable);
 }

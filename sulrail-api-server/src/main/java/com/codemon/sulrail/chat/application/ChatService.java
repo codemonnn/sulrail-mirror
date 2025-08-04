@@ -116,7 +116,7 @@ public class ChatService {
 
         Pageable pageable = PageRequest.of(0, command.size());
 
-        Slice<ChatMessage> messages = chatMessageRepository.findAllBySentAtBeforeOrderBySentAtAsc(chatRoom, command.lastSentAt(), pageable);
+        Slice<ChatMessage> messages = chatMessageRepository.findAllBySentAtBeforeOrderBySentAtDesc(chatRoom, command.lastSentAt(), pageable);
 
         return SearchChatMessageResult.from(messages);
     }
