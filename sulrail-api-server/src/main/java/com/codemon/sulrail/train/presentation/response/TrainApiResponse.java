@@ -3,22 +3,28 @@ package com.codemon.sulrail.train.presentation.response;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlElementWrapper;
 import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlProperty;
-import com.fasterxml.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import java.util.ArrayList;
 import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-@JacksonXmlRootElement(localName = "response")
 public class TrainApiResponse {
 
-    @JacksonXmlProperty(localName = "header")
-    private Header header;
+    @JacksonXmlProperty(localName = "response")
+    private Response response;
 
-    @JacksonXmlProperty(localName = "body")
-    private Body body;
+    public Response getResponse() { return response; }
 
-    public Header getHeader() { return header; }
-    public Body getBody() { return body; }
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class Response {
+        @JacksonXmlProperty(localName = "header")
+        private Header header;
+
+        @JacksonXmlProperty(localName = "body")
+        private Body body;
+
+        public Header getHeader() { return header; }
+        public Body getBody() { return body; }
+    }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Header {
@@ -40,6 +46,7 @@ public class TrainApiResponse {
         private int pageNo;
         @JacksonXmlProperty(localName = "totalCount")
         private int totalCount;
+
         public Items getItems() { return items; }
         public int getNumOfRows() { return numOfRows; }
         public int getPageNo() { return pageNo; }
@@ -80,13 +87,5 @@ public class TrainApiResponse {
         public String getArrplandtime() { return arrplandtime; }
         public String getTraingradename() { return traingradename; }
         public int getAdultcharge() { return adultcharge; }
-
-        public int getTrainNo() { return trainno; }
-        public String getDepPlaceName() { return depplacename; }
-        public String getArrPlaceName() { return arrplacename; }
-        public String getDepPlanTime() { return depplandtime; }
-        public String getArrPlanTime() { return arrplandtime; }
-        public String getTrainGradeName() { return traingradename; }
-        public int getAdultCharge() { return adultcharge; }
     }
 }
