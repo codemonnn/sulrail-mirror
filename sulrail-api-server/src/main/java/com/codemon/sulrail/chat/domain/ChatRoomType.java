@@ -6,12 +6,10 @@ public enum ChatRoomType {
     APPLY, MATE;
 
     public static Optional<ChatRoomType> of(String name) {
-        for (ChatRoomType value : ChatRoomType.values()) {
-            if (value.name().equals(name)) {
-                return Optional.of(value);
-            }
+        try {
+            return Optional.of(ChatRoomType.valueOf(name));
+        } catch (IllegalArgumentException | NullPointerException e) {
+            return Optional.empty();
         }
-
-        return Optional.empty();
     }
 }
