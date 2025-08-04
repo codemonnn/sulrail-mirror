@@ -14,7 +14,6 @@ public class TrainApiConfig {
         RestTemplate restTemplate = new RestTemplate();
         restTemplate.getMessageConverters().add(new MappingJackson2XmlHttpMessageConverter());
 
-        // This is the definitive fix for the URL encoding issue.
         DefaultUriBuilderFactory factory = new DefaultUriBuilderFactory();
         factory.setEncodingMode(DefaultUriBuilderFactory.EncodingMode.NONE);
         restTemplate.setUriTemplateHandler(factory);
