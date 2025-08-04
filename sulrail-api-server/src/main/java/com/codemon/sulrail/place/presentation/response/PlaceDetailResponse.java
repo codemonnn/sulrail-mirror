@@ -10,9 +10,13 @@ public record PlaceDetailResponse(
         PlaceCategory placeCategory,
         Place place
 ) {
-    public static PlaceDetailResponse from(boolean success, Region region, PlaceCategory placeCategory, Place place) {
-
-        return new PlaceDetailResponse(true, region, placeCategory, place);
+    public static PlaceDetailResponse from(PlaceDetailResult result) {
+        return new PlaceDetailResponse(
+                true,
+                Region.from(result.region()),
+                PlaceCategory.from(result.placeCategory()),
+                Place.from(result.place())
+        );
     }
 
     public record Region(

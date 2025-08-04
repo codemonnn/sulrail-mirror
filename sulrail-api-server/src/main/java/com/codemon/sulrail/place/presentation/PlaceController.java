@@ -19,12 +19,6 @@ public class PlaceController {
     public PlaceDetailResponse getPlaceDetail(@PathVariable("place-id") Long placeId) {
         PlaceDetailResult result = placeService.getPlaceDetail(placeId);
 
-        return PlaceDetailResponse.from(
-                true,
-                PlaceDetailResponse.Region.from(result.region()),
-                PlaceDetailResponse.PlaceCategory.from(result.placeCategory()),
-                PlaceDetailResponse.Place.from(result.place())
-        );
-
+        return PlaceDetailResponse.from(result);
     }
 }
