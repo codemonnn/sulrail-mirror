@@ -14,8 +14,8 @@ import com.codemon.sulrail.schedule.domain.QPlacePlan;
 import com.codemon.sulrail.schedule.domain.QPlan;
 import com.codemon.sulrail.schedule.domain.QSchedule;
 import com.querydsl.core.types.dsl.BooleanExpression;
-import com.querydsl.core.types.dsl.DateExpression;
 import com.querydsl.core.types.dsl.Expressions;
+import com.querydsl.core.types.dsl.TimeTemplate;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +27,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.Period;
 import java.util.List;
 
@@ -83,16 +84,24 @@ public class MateQueryRepository {
         }
 
         QMateRecruitment qMateRecruitment = QMateRecruitment.mateRecruitment;
-        BooleanExpression commonSecondCondition = qMateRecruitment.createdAt.after(lastCreatedAt);
 
         if (sortKey == MateRecruitmentSort.DEADLINE_ASC || sortKey == MateRecruitmentSort.DEADLINE_DESC) {
             if (lastDeadline == null) {
                 return null;
             }
 
+            QPlan startPlan = qMateRecruitment.startPlan;
+
+            TimeTemplate<LocalTime> startTime = Expressions
+                    .timeTemplate(LocalTime.class, "COALESCE({0}, {1})", startPlan.startTime, "00:00:00");
+
             return sortKey.getIsAsc()
-                    ? qMateRecruitment.startPlan.date.goe(lastDeadline).and(commonSecondCondition)
-                    : qMateRecruitment.startPlan.date.loe(lastDeadline).and(commonSecondCondition);
+                    ? (startPlan.date.gt(lastDeadline.toLocalDate())
+                        .or(startPlan.date.eq(lastDeadline.toLocalDate()).and(startTime.goe(lastDeadline.toLocalTime()))))
+                        .and(qMateRecruitment.createdAt.after(lastCreatedAt))
+                    : (startPlan.date.loe(lastDeadline.toLocalDate())
+                        .or(startPlan.date.eq(lastDeadline.toLocalDate()).and(startTime.loe(lastDeadline.toLocalTime()))))
+                        .and(qMateRecruitment.createdAt.before(lastCreatedAt));
         }
 
         if (sortKey == MateRecruitmentSort.LEFT_SEAT_ASC || sortKey == MateRecruitmentSort.LEFT_SEAT_DESC) {
@@ -101,8 +110,8 @@ public class MateQueryRepository {
             }
 
             return sortKey.getIsAsc()
-                    ? qMateRecruitment.leftSeat.goe(lastLeftSeat).and(commonSecondCondition)
-                    : qMateRecruitment.leftSeat.loe(lastLeftSeat).and(commonSecondCondition);
+                    ? qMateRecruitment.leftSeat.goe(lastLeftSeat).and(qMateRecruitment.createdAt.after(lastCreatedAt))
+                    : qMateRecruitment.leftSeat.loe(lastLeftSeat).and(qMateRecruitment.createdAt.before(lastCreatedAt));
         }
 
         return null;
@@ -126,11 +135,11 @@ public class MateQueryRepository {
                 .and(QMateRecruitment.mateRecruitment.maximumAgeFilter.goe(requesterAge));
     }
 
-    private BooleanExpression startAfterOrEqualThan(LocalDateTime startFilter) {
+    private BooleanExpression startAfterOrEqualThan(LocalDate startFilter) {
         return startFilter == null ? null : QMateRecruitment.mateRecruitment.startPlan.date.goe(startFilter);
     }
 
-    private BooleanExpression endBeforeOrEqualThan(LocalDateTime endFilter) {
+    private BooleanExpression endBeforeOrEqualThan(LocalDate endFilter) {
         return endFilter == null ? null : QMateRecruitment.mateRecruitment.endPlan.date.loe(endFilter);
     }
 
@@ -153,19 +162,15 @@ public class MateQueryRepository {
     }
 
     private BooleanExpression targetPlanBetween(QPlan start, QPlan end, QPlan target) {
-        DateExpression<LocalDate> startDate = Expressions.dateTemplate(LocalDate.class, "date({0})", start.date);
-        DateExpression<LocalDate> endDate = Expressions.dateTemplate(LocalDate.class, "date({0})", end.date);
-        DateExpression<LocalDate> targetDate = Expressions.dateTemplate(LocalDate.class, "date({0})", target.date);
-
         // start와 end가 같은 날인 경우
-        BooleanExpression sameDateCheck = targetDate.eq(startDate).and(target.sequence.between(start.sequence, end.sequence));
-        BooleanExpression sameDate = startDate.eq(endDate).and(sameDateCheck);
+        BooleanExpression sameDateCheck = target.date.eq(start.date).and(target.sequence.between(start.sequence, end.sequence));
+        BooleanExpression sameDate = start.date.eq(end.date).and(sameDateCheck);
 
         // start와 end가 다른 날인 경우
-        BooleanExpression differentDateCheck = targetDate.eq(startDate).and(target.sequence.goe(start.sequence))
-                .or(targetDate.gt(startDate).and(targetDate.lt(endDate)))
-                .or(targetDate.eq(endDate).and(target.sequence.loe(end.sequence)));
-        BooleanExpression differentDate = startDate.lt(endDate).and(differentDateCheck);
+        BooleanExpression differentDateCheck = target.date.eq(start.date).and(target.sequence.goe(start.sequence))
+                .or(target.date.gt(start.date).and(target.date.lt(end.date)))
+                .or(target.date.eq(end.date).and(target.sequence.loe(end.sequence)));
+        BooleanExpression differentDate = start.date.lt(end.date).and(differentDateCheck);
 
         return sameDate.or(differentDate);
     }

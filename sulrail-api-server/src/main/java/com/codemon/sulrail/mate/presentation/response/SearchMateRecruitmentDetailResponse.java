@@ -5,7 +5,6 @@ import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailRe
 import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateStyle;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
