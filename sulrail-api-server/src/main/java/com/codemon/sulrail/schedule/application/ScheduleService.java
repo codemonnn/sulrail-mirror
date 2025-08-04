@@ -126,11 +126,8 @@ public class ScheduleService {
         if (!(plan instanceof PlacePlan)) {
             throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_INVALID_PLAN_TYPE);
         }
-        if (!plan.getSchedule().isOwnedBy(requester)) {
-            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
-        }
 
-        plan.updateTime(command.startTime());
+        plan.updateTime(requester, command.startTime());
     }
 
     public CreateCustomPlanResult createCustomPlan(CreateCustomPlanCommand command) {

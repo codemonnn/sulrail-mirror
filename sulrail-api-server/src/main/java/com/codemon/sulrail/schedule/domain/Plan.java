@@ -1,5 +1,8 @@
 package com.codemon.sulrail.schedule.domain;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
+import com.codemon.sulrail.member.domain.Member;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorType;
@@ -65,7 +68,10 @@ public class Plan {
         this.isDeleted = false;
     }
 
-    public void updateTime(LocalTime startTime) {
+    public void updateTime(Member member, LocalTime startTime) {
+        if (!this.schedule.isOwnedBy(member)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
         this.updatedAt = LocalDateTime.now();
         this.startTime = startTime;
     }
