@@ -6,6 +6,7 @@ import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "place")
@@ -16,9 +17,9 @@ public class PlaceController {
     private final PlaceService placeService;
 
     @GetMapping("/{place-id}")
-    public PlaceDetailResponse getPlaceDetail(@PathVariable("place-id") Long placeId) {
+    public ResponseEntity<PlaceDetailResponse> getPlaceDetail(@PathVariable("place-id") Long placeId) {
         PlaceDetailResult result = placeService.getPlaceDetail(placeId);
 
-        return PlaceDetailResponse.from(result);
+        return ResponseEntity.ok(PlaceDetailResponse.from(result));
     }
 }
