@@ -24,10 +24,11 @@ fun SectionTitle(
     textColor: Color = MaterialTheme.colorScheme.onSurface,
     lineWidth: Dp = 4.dp,
     lineHeight: Dp = 20.dp,
-    spacing: Dp = 12.dp
+    spacing: Dp = 12.dp,
+    trailingContent: @Composable (() -> Unit)? = null
 ) {
     Row(
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // 왼쪽 세로선
@@ -48,8 +49,12 @@ fun SectionTitle(
             text = title,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = textColor
+            color = textColor,
+            modifier = Modifier.weight(1f)
         )
+
+        // 오른쪽 컨텐츠
+        trailingContent?.invoke()
     }
 }
 
@@ -71,3 +76,4 @@ fun TrainSectionTitle(
         spacing = 14.dp
     )
 }
+

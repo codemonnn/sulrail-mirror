@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -250,7 +251,13 @@ fun ScheduleDetailScreen(
                 item {
                     SectionTitle(
                         title = "Day${uiState.currentDayIndex + 1}",
-                        modifier = Modifier.padding(vertical = 8.dp)
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        trailingContent = {
+                            TicketInfo(
+                                ticketCount = 2, // TODO: 실제 티켓 잔여 개수로 교체
+                                seatCount = 2    // TODO: 실제 좌석 잔여 개수로 교체
+                            )
+                        }
                     )
                 }
 
@@ -463,7 +470,7 @@ private fun DateSelectorHeader(
                     enabled = currentDay > 1
                 ) {
                     Icon(
-                        imageVector = Icons.Default.KeyboardArrowLeft,
+                        painter = painterResource(id = R.drawable.ic_arrow_left_fill),
                         contentDescription = "이전 날",
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
@@ -486,11 +493,75 @@ private fun DateSelectorHeader(
                     enabled = currentDay < totalDays
                 ) {
                     Icon(
-                        imageVector = Icons.Default.KeyboardArrowRight,
+                        painter = painterResource(id = R.drawable.ic_arrow_right_fill),
                         contentDescription = "다음 날",
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
                 }
+        }
+    }
+}
+
+/**
+ * 일정 섹션에 티켓/좌석 정보를 표시하는 티켓 정보 컴포넌트
+ */
+@Composable
+private fun TicketInfo(
+    ticketCount: Int,
+    seatCount: Int,
+    modifier: Modifier = Modifier,
+    iconColor: Color = MaterialTheme.colorScheme.onSurface,
+    textColor: Color = MaterialTheme.colorScheme.onSurface
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // 티켓 아이콘과 개수
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Default.ConfirmationNumber,
+                contentDescription = "티켓",
+                tint = iconColor,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = "KTX",
+                style = MaterialTheme.typography.bodyMedium,
+                color = textColor
+            )
+            Text(
+                text = "x$ticketCount",
+                style = MaterialTheme.typography.bodySmall,
+                color = textColor
+            )
+        }
+
+        // 좌석 아이콘과 개수
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Default.EventSeat,
+                contentDescription = "좌석",
+                tint = iconColor,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = "지정좌석",
+                style = MaterialTheme.typography.bodyMedium,
+                color = textColor
+            )
+            Text(
+                text = "x$seatCount",
+                style = MaterialTheme.typography.bodySmall,
+                color = textColor
+            )
         }
     }
 }
