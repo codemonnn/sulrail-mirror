@@ -1,26 +1,20 @@
 package com.codemon.sulrail.data.mapper
 
-import com.codemon.sulrail.data.remote.dto.mate.BookmarkCreateRequestDTO
-import com.codemon.sulrail.data.remote.dto.mate.CustomPlan
+
+import com.codemon.sulrail.data.mapper.MemberMapper.toEntity
+import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.remote.dto.mate.MateCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentDTO
 import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentDetailResponse
 import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentFilterDTO
 import com.codemon.sulrail.data.remote.dto.mate.MateReviewCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.MateUpdateRequestDTO
-import com.codemon.sulrail.data.remote.dto.mate.Member
-import com.codemon.sulrail.data.remote.dto.mate.Place
-import com.codemon.sulrail.data.remote.dto.mate.PlacePlan
-import com.codemon.sulrail.data.remote.dto.mate.Section
-import com.codemon.sulrail.data.remote.dto.mate.Train
-import com.codemon.sulrail.data.remote.dto.mate.TrainPlan
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentFilter
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
 import com.codemon.sulrail.domain.entity.mate.MateReview
 import com.codemon.sulrail.domain.entity.mate.TravelStyle
-import com.codemon.sulrail.domain.entity.plan.Plan
 
 object MateMapper {
 
@@ -75,7 +69,7 @@ object MateMapper {
         )
 
     // MateRecruitmentListFilterEntity → DTO(MateRecruitmentListRequest) 변환
-    fun MateRecruitmentFilter.toDto(): MateRecruitmentFilterDTO =
+    fun MateRecruitmentSearchFilter.toDto(): MateRecruitmentFilterDTO =
         MateRecruitmentFilterDTO(
             start = start,
             end = end,
@@ -125,7 +119,6 @@ object MateMapper {
         return map
     }
 
-
     // 상세 응답 DTO → 도메인 MateRecruitmentDetail 변환
     fun MateRecruitmentDetailResponse.toEntity(): MateRecruitmentDetail =
         MateRecruitmentDetail(
@@ -147,82 +140,6 @@ object MateMapper {
             host = host.toEntity(),
             guests = guests.map { it.toEntity() },
             plans = plans.map { it.toEntity() }
-        )
-
-    fun Member.toEntity(): com.codemon.sulrail.domain.entity.member.mate.Member =
-        com.codemon.sulrail.domain.entity.member.mate.Member(
-            id = id,
-            nickname = nickname,
-            profile = profile
-        )
-
-    fun PlacePlan.toEntity(): Plan.PlacePlan =
-        Plan.PlacePlan(
-            id = id,
-            date = date,
-            place = place.toEntity()
-        )
-
-    fun TrainPlan.toEntity(): Plan.TrainPlan =
-        Plan.TrainPlan(
-            id = id,
-            date = date,
-            train = train.toEntity(),
-            departureSection = departureSection.toEntity(),
-            arrivalSection = arrivalSection.toEntity()
-        )
-
-    fun CustomPlan.toEntity(): Plan.CustomPlan =
-        Plan.CustomPlan(
-            id = id,
-            date = date,
-            title = title,
-            content = content,
-            address = address,
-            latitude = latitude,
-            longitude = longitude
-        )
-
-    fun com.codemon.sulrail.data.remote.dto.mate.Plan.toEntity(): com.codemon.sulrail.domain.entity.plan.Plan {
-        return when(planType) {
-            "PLACE" -> placePlan?.toEntity()
-                ?: throw IllegalArgumentException("PlacePlan is null")
-            "TRAIN" -> trainPlan?.toEntity()
-                ?: throw IllegalArgumentException("TrainPlan is null")
-            "CUSTOM" -> customPlan?.toEntity()
-                ?: throw IllegalArgumentException("CustomPlan is null")
-            else -> throw IllegalArgumentException("Unknown planType: $planType")
-        }
-    }
-
-    fun Place.toEntity(): com.codemon.sulrail.domain.entity.place.Place =
-        com.codemon.sulrail.domain.entity.place.Place(
-            id = id,
-            name = name,
-            firstCategory = firstCategory,
-            secondCategory = secondCategory,
-            address = address,
-            startTime = startTime,
-            endTime = endTime,
-            latitude = latitude,
-            longitude = longitude
-        )
-
-    fun Train.toEntity(): com.codemon.sulrail.domain.entity.train.Train =
-        com.codemon.sulrail.domain.entity.train.Train(
-            id = id,
-            name = name,
-            type = type,
-            number = number
-        )
-
-    fun Section.toEntity(): com.codemon.sulrail.domain.entity.train.Section =
-        com.codemon.sulrail.domain.entity.train.Section(
-            stationId = stationId,
-            name = name,
-            latitude = latitude,
-            longitude = longitude,
-            departureTime = departureTime
         )
 
     fun MateReview.toDto(): MateReviewCreateRequestDTO =
