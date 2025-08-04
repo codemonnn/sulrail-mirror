@@ -51,13 +51,9 @@ public class ChatService {
             throw new SulrailException(MateErrorCode.FORBIDDEN_ALREADY_APPLY);
         }
 
-        ChatRoom chatRoom = new ChatRoom(mateRecruitment, ChatRoomType.APPLY, "TEMP 신청 채팅");
-
-        Participant participant = new Participant(chatRoom, host);
-        Participant participant1 = new Participant(chatRoom, applier);
-
-        chatRoomRepository.save(chatRoom);
-        participantRepository.saveAll(List.of(participant, participant1));
+        ChatRoom chatRoom = createChatRoom(mateRecruitment, ChatRoomType.APPLY);
+        inviteToChatRoom(chatRoom, host);
+        inviteToChatRoom(chatRoom, applier);
     }
 
     public void inviteToMateRoom(InviteMateRoomCommand command) {
