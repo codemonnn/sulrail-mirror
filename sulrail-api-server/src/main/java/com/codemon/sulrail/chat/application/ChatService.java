@@ -55,4 +55,12 @@ public class ChatService {
 
         return SearchChatRoomIdsResult.of(chatRooms);
     }
+
+    private ChatRoom createChatRoom(MateRecruitment mateRecruitment, ChatRoomType chatRoomType) {
+        ChatRoom chatRoom = new ChatRoom(mateRecruitment, chatRoomType, mateRecruitment.getTitle());
+
+        chatRoomRepository.save(chatRoom);
+
+        return chatRoom;
+    }
 }
