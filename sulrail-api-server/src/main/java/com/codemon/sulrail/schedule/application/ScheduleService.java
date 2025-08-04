@@ -79,12 +79,11 @@ public class ScheduleService {
         Member requester = memberRepository.getReferenceById(userId);
         Schedule schedule = scheduleRepository.findByIdAndIsDeletedFalse(command.scheduleId())
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, command.scheduleId().toString()));
-        LocalDate planDate = command.date().toLocalDate();
 
         if (!schedule.isOwnedBy(requester)) {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
         }
-        if (planDate.isBefore(schedule.getStartDate()) || planDate.isAfter(schedule.getEndDate())) {
+        if (command.date().isBefore(schedule.getStartDate()) || command.date().isAfter(schedule.getEndDate())) {
             throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_DATE_OUT_OF_RANGE, schedule.getStartDate().toString(), schedule.getEndDate().toString());
         }
         // NOTE: place 에는 현재 논리 삭제가 존재하지 않아, place 존재 여부만 검사합니다.
@@ -93,12 +92,13 @@ public class ScheduleService {
         }
 
         Place place = placeRepository.getReferenceById(command.placeId());
-        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), planDate)
+        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), command.date())
                 .orElse(0d);
 
         PlacePlan plan = PlacePlan.builder()
                 .schedule(schedule)
                 .date(command.date())
+                .startTime(command.startTime())
                 .sequence(lastSequence + 1d)
                 .place(place)
                 .build();
@@ -114,23 +114,23 @@ public class ScheduleService {
 
         Schedule schedule = scheduleRepository.findByIdAndIsDeletedFalse(command.scheduleId())
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, command.scheduleId().toString()));
-        LocalDate planDate = command.date().toLocalDate();
 
         if (!schedule.isOwnedBy(requester)) {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
         }
 
-        if (planDate.isBefore(schedule.getStartDate()) || planDate.isAfter(schedule.getEndDate())) {
+        if (command.date().isBefore(schedule.getStartDate()) || command.date().isAfter(schedule.getEndDate())) {
             throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_DATE_OUT_OF_RANGE,
                     schedule.getStartDate().toString(), schedule.getEndDate().toString());
         }
 
-        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), planDate)
+        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), command.date())
                 .orElse(0d);
 
         CustomPlan customPlan = CustomPlan.builder()
                 .schedule(schedule)
                 .date(command.date())
+                .startTime(command.startTime())
                 .sequence(lastSequence + 1d)
                 .title(command.title())
                 .content(command.content())
