@@ -27,6 +27,8 @@ public class SulrailExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException e) {
+        log.error("MethodArgumentNotValidException 발생: {}", e);
+
         StringBuilder messages = new StringBuilder();
         for (FieldError error : e.getBindingResult().getFieldErrors()) {
             messages.append(error.getDefaultMessage()).append(", ");
@@ -42,6 +44,8 @@ public class SulrailExceptionHandler {
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ErrorResponse> handleMissingServletRequestParameterException(MissingServletRequestParameterException e) {
+        log.error("MissingServletRequestParameterException 발생: {}", e);
+
         ErrorCode code = CommonErrorCode.BAD_REQUEST;
         ErrorResponse response = new ErrorResponse(false, code.getCode(), String.format("파라미터 %s가 누락되었습니다", e.getParameterName()));
 
