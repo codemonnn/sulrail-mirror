@@ -112,7 +112,7 @@ public class MateService {
         Member requester = memberRepository.getReferenceById(requesterId);
 
         if (host.getId().equals(requester.getId())) {
-            throw new SulrailException(MateErrorCode.FORBIDDEN_RECRUITMENT_NOT_MINE);
+            throw new SulrailException(MateErrorCode.FORBIDDEN_APPLY_TO_MINE);
         }
 
         if (mateRecruitment.getIsClosed()) {
