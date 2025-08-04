@@ -4,7 +4,6 @@ import com.codemon.sulrail.exception.code.CommonErrorCode;
 import com.codemon.sulrail.exception.code.ErrorCode;
 import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
