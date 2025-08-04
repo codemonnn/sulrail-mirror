@@ -63,10 +63,11 @@ public class MateController {
     }
 
     @PostMapping("/application")
-    public ResponseEntity<Void> apply(@RequestBody @Valid ApplyMateRequest request) {
+    public ResponseEntity<ApplyMateResponse> apply(@RequestBody @Valid ApplyMateRequest request) {
         mateService.apply(request.mateRecruitmentId());
 
-        return ResponseEntity.ok(null);
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApplyMateResponse(true));
+    }
 
     @PostMapping("/participant")
     public ResponseEntity<AcceptApplicationResponse> acceptApplication(@RequestBody @Valid AcceptApplicationRequest request) {
