@@ -210,6 +210,17 @@ public class ScheduleService {
         return new CreateTrainPlanResult(trainPlan.getId());
     }
 
+    public void deletePlan(Long planId) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+
+        Plan plan = planRepository.findById(planId)
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, planId.toString()));
+
+        plan.delete(requester);
+    }
+
     @Transactional(readOnly = true)
     public SearchScheduleResult searchSchedule(SearchScheduleCommand command) {
         Long userId = UserPrincipalUtil.getId()
