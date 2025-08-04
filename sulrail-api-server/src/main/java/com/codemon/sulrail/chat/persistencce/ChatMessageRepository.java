@@ -1,0 +1,22 @@
+package com.codemon.sulrail.chat.persistencce;
+
+import com.codemon.sulrail.chat.domain.ChatMessage;
+import com.codemon.sulrail.chat.domain.ChatRoom;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import java.time.LocalDateTime;
+
+@Repository
+public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> {
+    @Query("""
+        SELECT m
+        FROM ChatMessage m
+        JOIN FETCH m.sender
+        WHERE m.chatRoom = :room AND m.sentAt < :cursor
+        ORDER BY m.sentAt DESC""")
+    Slice<ChatMessage> findAllBySentAtBeforeOrderBySentAtAsc(ChatRoom room, LocalDateTime cursor, Pageable pageable);
+}
