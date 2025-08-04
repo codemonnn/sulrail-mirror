@@ -14,7 +14,6 @@ import com.codemon.sulrail.schedule.application.command.CreateTrainPlanCommand;
 import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.UpdatePlacePlanCommand;
 import com.codemon.sulrail.schedule.application.command.UpdatePlanSequenceCommand;
-import com.codemon.sulrail.schedule.application.option.PlanDirection;
 import com.codemon.sulrail.schedule.application.option.SequencePair;
 import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
@@ -133,7 +132,7 @@ public class ScheduleService {
         PlacePlan plan = PlacePlan.builder()
                 .schedule(schedule)
                 .date(command.date())
-                .sequence(lastSequence + 1d)
+                .sequence(lastSequence + 10000d)
                 .place(place)
                 .build();
         planRepository.save(plan);
@@ -184,7 +183,7 @@ public class ScheduleService {
                 .schedule(schedule)
                 .date(command.date())
                 .startTime(command.startTime())
-                .sequence(lastSequence + 1d)
+                .sequence(lastSequence + 10000d)
                 .title(command.title())
                 .content(command.content())
                 .address(command.address())
@@ -229,7 +228,7 @@ public class ScheduleService {
         TrainPlan trainPlan = TrainPlan.builder()
                 .schedule(schedule)
                 .startTime(command.departTime().toLocalTime())
-                .sequence(lastSequence + 1d)
+                .sequence(lastSequence + 10000d)
                 .startStation(startStation)
                 .endStation(endStation)
                 .departTime(command.departTime())
