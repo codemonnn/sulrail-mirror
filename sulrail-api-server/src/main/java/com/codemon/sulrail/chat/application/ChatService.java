@@ -2,18 +2,23 @@ package com.codemon.sulrail.chat.application;
 
 import com.codemon.sulrail.chat.application.command.CreateApplyChatRoomCommand;
 import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
+import com.codemon.sulrail.chat.application.command.SearchChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatRoomCommand;
+import com.codemon.sulrail.chat.application.result.SearchChatMessageResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomResult;
+import com.codemon.sulrail.chat.domain.ChatMessage;
 import com.codemon.sulrail.chat.domain.ChatRoom;
 import com.codemon.sulrail.chat.domain.ChatRoomType;
 import com.codemon.sulrail.chat.domain.Participant;
+import com.codemon.sulrail.chat.persistencce.ChatMessageRepository;
 import com.codemon.sulrail.chat.persistencce.ChatRoomQueryRepository;
 import com.codemon.sulrail.chat.persistencce.ChatRoomRepository;
 import com.codemon.sulrail.chat.persistencce.ParticipantRepository;
 import com.codemon.sulrail.chat.persistencce.po.ChatRoomPo;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
+import com.codemon.sulrail.exception.code.ChatErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
@@ -23,6 +28,9 @@ import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +46,7 @@ public class ChatService {
     private final ParticipantRepository participantRepository;
     private final MemberRepository memberRepository;
     private final MateRecruitmentRepository mateRecruitmentRepository;
+    private final ChatMessageRepository chatMessageRepository;
 
     public void createApplyChatRoom(CreateApplyChatRoomCommand command) {
         MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(command.mateRecruitmentId())
@@ -89,6 +98,27 @@ public class ChatService {
         List<ChatRoom> chatRooms = chatRoomRepository.findAllByMember(member);
 
         return SearchChatRoomIdsResult.of(chatRooms);
+    }
+
+    @Transactional(readOnly = true)
+    public SearchChatMessageResult searchChatMessage(SearchChatMessageCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        ChatRoom chatRoom = chatRoomRepository.findById(command.chatRoomId())
+                .orElseThrow(() -> new SulrailException(ChatErrorCode.NOT_FOUND_ROOM_ID, command.chatRoomId().toString()));
+
+        Member requester = memberRepository.getReferenceById(requesterId);
+        Optional<Participant> participant = participantRepository.findByMemberAndChatRoom(requester, chatRoom);
+        if (participant.isEmpty()) {
+            throw new SulrailException(ChatErrorCode.FORBIDDEN_NOT_PARTICIPANT);
+        }
+
+        Pageable pageable = PageRequest.of(0, command.size());
+
+        Slice<ChatMessage> messages = chatMessageRepository.findAllBySentAtBeforeOrderBySentAtDesc(chatRoom, command.lastSentAt(), pageable);
+
+        return SearchChatMessageResult.from(messages);
     }
 
     private ChatRoom createChatRoom(MateRecruitment mateRecruitment, ChatRoomType chatRoomType) {

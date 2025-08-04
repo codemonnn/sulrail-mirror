@@ -1,6 +1,7 @@
 package com.codemon.sulrail.mate.application;
 
 import com.codemon.sulrail.chat.application.ChatService;
+import com.codemon.sulrail.chat.application.command.CreateApplyChatRoomCommand;
 import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
 import com.codemon.sulrail.chat.persistencce.ChatRoomRepository;
 import com.codemon.sulrail.chat.persistencce.ParticipantRepository;
@@ -121,7 +122,8 @@ public class MateService {
             throw new SulrailException(MateErrorCode.FORBIDDEN_RECRUITMENT_CLOSE);
         }
 
-        chatService.createApplyChatRoom(mateRecruitment, host, requester);
+        CreateApplyChatRoomCommand command = new CreateApplyChatRoomCommand(mateRecruitmentId, requesterId);
+        chatService.createApplyChatRoom(command);
     }
 
     public void acceptApplication(AcceptApplicationCommand command) {
