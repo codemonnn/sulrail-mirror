@@ -47,9 +47,9 @@ public class Participant {
     public Participant(ChatRoom chatRoom, Member member) {
         this.chatRoom = chatRoom;
         this.member = member;
-        this.lastVisitedAt = chatRoom.getCreatedAt();
         this.isMuted = false;
         this.isLeft = false;
         this.joinedAt = LocalDateTime.now();
+        this.lastVisitedAt = this.joinedAt;
     }
 }

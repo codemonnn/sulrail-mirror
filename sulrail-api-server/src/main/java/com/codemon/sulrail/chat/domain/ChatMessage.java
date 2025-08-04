@@ -33,6 +33,9 @@ public class ChatMessage {
     @JoinColumn(name = "chat_room_id", nullable = false)
     private ChatRoom chatRoom;
 
+    @Column(nullable = false, updatable = false)
+    private MessageType type;
+
     @Column(nullable = false)
     private String content;
 
@@ -40,9 +43,10 @@ public class ChatMessage {
     private LocalDateTime sentAt;
 
     @Builder
-    public ChatMessage(Member sender, ChatRoom chatRoom, String content) {
+    public ChatMessage(Member sender, ChatRoom chatRoom, String content, MessageType type) {
         this.sender = sender;
         this.chatRoom = chatRoom;
+        this.type = type;
         this.content = content;
         this.sentAt = LocalDateTime.now();
     }
