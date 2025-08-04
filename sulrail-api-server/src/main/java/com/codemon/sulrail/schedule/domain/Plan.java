@@ -75,4 +75,15 @@ public class Plan {
         this.updatedAt = LocalDateTime.now();
         this.startTime = startTime;
     }
+
+    public void delete(Member member) {
+        if (!this.schedule.isOwnedBy(member)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+        if (this.isDeleted) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, this.id.toString());
+        }
+        this.isDeleted = true;
+        this.updatedAt = LocalDateTime.now();
+    }
 }
