@@ -102,6 +102,9 @@ public class ScheduleService {
         if (!destPlan.getSchedule().equals(anchorPlan.getSchedule())) {
             throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_PLAN_SCHEDULE_MISMATCH);
         }
+        if (!destPlan.getDate().equals(anchorPlan.getDate())) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_DIFFERENT_DATE_FROM_ANCHOR);
+        }
 
         SequencePair sequencePair = command.direction()
                 .getRange(planRepository, destPlan.getSchedule().getId(), anchorPlan.getDate(), anchorPlan.getSequence());
