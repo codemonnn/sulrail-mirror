@@ -1,9 +1,14 @@
 package com.codemon.sulrail.chat.persistencce;
 
+import com.codemon.sulrail.chat.domain.ChatRoom;
 import com.codemon.sulrail.chat.domain.Participant;
+import com.codemon.sulrail.member.domain.Member;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface ParticipantRepository extends JpaRepository<Participant, Long> {
+    Optional<Participant> findByMemberAndChatRoom(Member member, ChatRoom chatRoom);
 }
