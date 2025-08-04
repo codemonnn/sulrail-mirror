@@ -15,6 +15,7 @@ import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleCreateScreen
+import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailScreen
 
 @Composable
 fun SulrailNavigation(
@@ -103,6 +104,9 @@ fun MainScreenWithBottomNav() {
                     },
                     onNavigateToAiRecommendation = {
                         bottomNavController.navigate("schedule_create/true")
+                    },
+                    onNavigateToScheduleDetail = { scheduleId ->
+                        bottomNavController.navigate("schedule_detail/${scheduleId}?title=내 일정&isFromScheduleMain=true")
                     }
                 )
             }
@@ -112,7 +116,26 @@ fun MainScreenWithBottomNav() {
                     onNavigateBack = {
                         bottomNavController.popBackStack()
                     },
+                    onNavigateToScheduleDetail = { scheduleId, title ->
+                        val isFromAi = if (isAiMode) "true" else "false"
+                        bottomNavController.navigate("schedule_detail/$scheduleId?title=${title}&isFromAi=${isFromAi}&isFromScheduleMain=false")
+                    },
                     isAiRecommendationMode = isAiMode
+                )
+            }
+            composable("schedule_detail/{scheduleId}?title={title}&isFromAi={isFromAi}&isFromScheduleMain={isFromScheduleMain}") { backStackEntry ->
+                val scheduleId = backStackEntry.arguments?.getString("scheduleId") ?: ""
+                val title = backStackEntry.arguments?.getString("title") ?: ""
+                val isFromAi = backStackEntry.arguments?.getString("isFromAi")?.toBoolean() ?: false
+                val isFromScheduleMain = backStackEntry.arguments?.getString("isFromScheduleMain")?.toBoolean() ?: false
+                ScheduleDetailScreen(
+                    scheduleId = scheduleId,
+                    scheduleTitle = title,
+                    isFromAiRecommendation = isFromAi,
+                    isFromScheduleMain = isFromScheduleMain,
+                    onNavigateBack = {
+                        bottomNavController.popBackStack()
+                    }
                 )
             }
             composable("companion") {

@@ -17,7 +17,9 @@ data class ScheduleCreateUiState(
     val isStartDatePickerVisible: Boolean = false,
     val isEndDatePickerVisible: Boolean = false,
     val errorMessage: String? = null,
-    val isCreateButtonEnabled: Boolean = false
+    val isCreateButtonEnabled: Boolean = false,
+    val isScheduleCreated: Boolean = false,
+    val isAiRecommendationMode: Boolean = true
 ) {
     val isValidPeriod: Boolean
         get() = startDate != null && endDate != null && startDate <= endDate

@@ -70,6 +70,7 @@ fun TravelMapComponent(
     ),
     mapState: MapState = MapState(cameraPosition = initialCameraPosition),
     cameraPositionState: CameraPositionState = rememberCameraPositionState(),
+    shouldMaintainZoom: Boolean = false,
     onMarkerClick: (TravelMarker) -> Unit = {},
     onMapClick: (LatLng) -> Unit = {},
     onMapStateChange: (MapState) -> Unit = {}
@@ -78,24 +79,26 @@ fun TravelMapComponent(
     val context = LocalContext.current
     val density = LocalDensity.current
 
-    // 자동 지도 범위 조정
-    LaunchedEffect(markers) {
-        if (markers.isNotEmpty()) {
+    // 자동 지도 범위 조정 (zoom 유지 모드가 아닐 때만)
+    LaunchedEffect(markers, shouldMaintainZoom) {
+        if (markers.isNotEmpty() && !shouldMaintainZoom) {
             kotlinx.coroutines.delay(500)
             MapUtils.fitBounds(cameraPositionState, markers, padding = 150)
         }
     }
 
-    // 선택된 마커가 변경될 때 해당 위치로 이동
-    LaunchedEffect(mapState.selectedMarkerId) {
-        mapState.selectedMarkerId?.let { selectedId ->
-            val selectedMarker = markers.find { it.id == selectedId }
-            selectedMarker?.let { marker ->
-                MapUtils.moveToLocation(
-                    cameraPositionState,
-                    marker.position,
-                    zoom = 16f
-                )
+    // 선택된 마커가 변경될 때 해당 위치로 이동 (zoom 유지 모드가 아닐 때만)
+    LaunchedEffect(mapState.selectedMarkerId, shouldMaintainZoom) {
+        if (!shouldMaintainZoom) {
+            mapState.selectedMarkerId?.let { selectedId ->
+                val selectedMarker = markers.find { it.id == selectedId }
+                selectedMarker?.let { marker ->
+                    MapUtils.moveToLocation(
+                        cameraPositionState,
+                        marker.position,
+                        zoom = 16f
+                    )
+                }
             }
         }
     }
@@ -153,12 +156,14 @@ fun TravelMapComponent(
                         ),
                         onClick = {
                             onMarkerClick(marker)
-                            coroutineScope.launch {
-                                MapUtils.moveToLocation(
-                                    cameraPositionState,
-                                    marker.position,
-                                    zoom = 16f
-                                )
+                            if (!shouldMaintainZoom) {
+                                coroutineScope.launch {
+                                    MapUtils.moveToLocation(
+                                        cameraPositionState,
+                                        marker.position,
+                                        zoom = 16f
+                                    )
+                                }
                             }
                             true
                         }
