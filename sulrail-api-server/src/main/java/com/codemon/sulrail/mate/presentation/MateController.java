@@ -1,13 +1,17 @@
 package com.codemon.sulrail.mate.presentation;
 
 import com.codemon.sulrail.mate.application.MateService;
+import com.codemon.sulrail.mate.application.command.AcceptApplicationCommand;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
+import com.codemon.sulrail.mate.presentation.request.AcceptApplicationRequest;
 import com.codemon.sulrail.mate.presentation.request.ApplyMateRequest;
 import com.codemon.sulrail.mate.presentation.request.RecruitMateRequest;
 import com.codemon.sulrail.mate.presentation.request.SearchMateRecruitmentRequest;
+import com.codemon.sulrail.mate.presentation.response.AcceptApplicationResponse;
+import com.codemon.sulrail.mate.presentation.response.ApplyMateResponse;
 import com.codemon.sulrail.mate.presentation.response.RecruitMateResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentDetailResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentResponse;
@@ -15,6 +19,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -62,5 +67,13 @@ public class MateController {
         mateService.apply(request.mateRecruitmentId());
 
         return ResponseEntity.ok(null);
+
+    @PostMapping("/participant")
+    public ResponseEntity<AcceptApplicationResponse> acceptApplication(@RequestBody @Valid AcceptApplicationRequest request) {
+        AcceptApplicationCommand command = request.toCommand();
+
+        mateService.acceptApplication(command);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(new AcceptApplicationResponse(true));
     }
 }
