@@ -1,11 +1,14 @@
 package com.codemon.sulrail.mate.application;
 
 import com.codemon.sulrail.chat.application.ChatService;
+import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
+import com.codemon.sulrail.chat.persistencce.ChatRoomRepository;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
+import com.codemon.sulrail.mate.application.command.AcceptApplicationCommand;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
@@ -35,6 +38,7 @@ public class MateService {
     private final MateQueryRepository mateQueryRepository;
     private final PlanRepository planRepository;
     private final MemberRepository memberRepository;
+    private final ChatRoomRepository chatRoomRepository;
 
     public void recruitMate(RecruitMateCommand command) {
         Long userId = UserPrincipalUtil.getId()
@@ -116,5 +120,26 @@ public class MateService {
         }
 
         chatService.createApplyChatRoom(mateRecruitment, host, requester);
+    }
+
+    public void acceptApplication(AcceptApplicationCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(command.mateRecruitmentId())
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
+
+        Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
+        if (!host.getId().equals(requesterId)) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_RECRUITMENT_NOT_MINE);
+        }
+
+        // TODO: 나간 채팅방 처리
+        Member guest = memberRepository.getReferenceById(command.mateId());
+        chatRoomRepository.findApplyChatRoomByRecruitmentAndParticipants(mateRecruitment, List.of(host, guest))
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_APPLICATION));
+
+        mateRecruitment.fillSeat();
+        chatService.inviteToMateRoom(new InviteMateRoomCommand(mateRecruitment.getId(), guest.getId()));
     }
 }
