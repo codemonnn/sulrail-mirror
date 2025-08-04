@@ -63,4 +63,16 @@ public class ChatService {
 
         return chatRoom;
     }
+
+    private Boolean inviteToChatRoom(ChatRoom chatRoom, Member member) {
+        Optional<Participant> existingParticipant = participantRepository.findByMemberAndChatRoom(member, chatRoom);
+        if (existingParticipant.isPresent()) {
+            return false;
+        }
+
+        Participant participant = new Participant(chatRoom, member);
+        participantRepository.save(participant);
+
+        return true;
+    }
 }
