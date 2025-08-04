@@ -7,6 +7,7 @@ import com.codemon.sulrail.train.application.result.AllStationResult;
 import com.codemon.sulrail.train.application.result.TrainRouteResult;
 import com.codemon.sulrail.train.presentation.response.AllStationResponse;
 import com.codemon.sulrail.train.presentation.response.TrainApiResponse;
+import com.codemon.sulrail.train.presentation.response.TrainRouteResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -42,13 +43,14 @@ public class TrainController {
 
     }
     @GetMapping("/route")
-    public ResponseEntity<String> getTrainRoute(
-            @RequestParam String depPlaceCode,
-            @RequestParam String arrPlaceCode,
-            @RequestParam String depPlandTime
+    public ResponseEntity<TrainRouteResponse> getTrainRoute(
+            @RequestParam(name = "depPlaceCode") String depPlaceId,
+            @RequestParam(name = "arrPlaceCode") String arrPlaceId,
+            @RequestParam String depPlandTime,
+            @RequestParam int pageNo
     ) {
-        String xmlResponse = trainApiClient.getTrainSchedule(depPlaceCode, arrPlaceCode, depPlandTime);
-        return ResponseEntity.ok().header("Content-Type", "application/xml; charset=utf-8").body(xmlResponse);
+        TrainRouteResponse response = trainApiService.getTrainRoutes(depPlaceId, arrPlaceId, depPlandTime, pageNo);
+        return ResponseEntity.ok(response);
     }
 
 
