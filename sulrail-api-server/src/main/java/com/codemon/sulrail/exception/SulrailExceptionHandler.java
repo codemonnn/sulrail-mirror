@@ -2,6 +2,7 @@ package com.codemon.sulrail.exception;
 
 import com.codemon.sulrail.exception.code.CommonErrorCode;
 import com.codemon.sulrail.exception.code.ErrorCode;
+import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +51,14 @@ public class SulrailExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException e) {
+        if (e.getCause() instanceof ValueInstantiationException valueInstantiationException) {
+            if (valueInstantiationException.getCause() instanceof SulrailException sulrailException) {
+                return handleSulrailException(sulrailException);
+            }
+        }
+
+        log.error("HttpMessageNotReadableException 발생: {}", e);
+
         ErrorCode code = CommonErrorCode.BAD_REQUEST;
         ErrorResponse response = new ErrorResponse(false, code.getCode(), "HTTP 메시지를 읽는 데 실패하였습니다 요청 양식을 다시 확인해주세요");
 
