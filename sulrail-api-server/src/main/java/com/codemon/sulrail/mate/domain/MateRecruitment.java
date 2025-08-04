@@ -1,6 +1,5 @@
 package com.codemon.sulrail.mate.domain;
 
-import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.schedule.domain.Plan;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -27,10 +26,6 @@ public class MateRecruitment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "mate_recruitment_id")
     private Long id;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "host_id", nullable = false)
-    private Member host;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "start_plan_id", nullable = false)
@@ -61,11 +56,13 @@ public class MateRecruitment {
     private Short maximumAgeFilter;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private MateStyle style;
 
     @Column(nullable = false)
     private Boolean isClosed;
+
+    @Column(nullable = false)
+    private Short leftSeat;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -77,9 +74,8 @@ public class MateRecruitment {
     private Boolean isDeleted;
 
     @Builder
-    public MateRecruitment(Member host, Plan startPlan, Plan endPlan, String title, String content,
-                           Short maximumPeople, Integer budget, GenderFilter genderFilter, Short minimumAgeFilter, Short maximumAgeFilter, MateStyle style) {
-        this.host = host;
+    public MateRecruitment(Plan startPlan, Plan endPlan, String title, String content, Integer budget,
+                           Short maximumPeople, GenderFilter genderFilter, Short minimumAgeFilter, Short maximumAgeFilter, MateStyle style, Short leftSeat) {
         this.startPlan = startPlan;
         this.endPlan = endPlan;
         this.title = title;
@@ -91,6 +87,7 @@ public class MateRecruitment {
         this.maximumAgeFilter = maximumAgeFilter;
         this.style = style;
         this.isClosed = false;
+        this.leftSeat = leftSeat;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
         this.isDeleted = false;

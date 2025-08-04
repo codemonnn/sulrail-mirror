@@ -8,6 +8,8 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -19,6 +21,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "BASE_PLAN")
+@Inheritance(strategy = InheritanceType.JOINED)
 @DiscriminatorColumn(name = "plan_type", discriminatorType = DiscriminatorType.STRING)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
@@ -46,4 +49,13 @@ public class Plan {
 
     @Column(nullable = false)
     private Boolean isDeleted;
+
+    protected Plan(Schedule schedule, LocalDateTime date, Double sequence) {
+        this.schedule = schedule;
+        this.date = date;
+        this.sequence = sequence;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = this.createdAt;
+        this.isDeleted = false;
+    }
 }

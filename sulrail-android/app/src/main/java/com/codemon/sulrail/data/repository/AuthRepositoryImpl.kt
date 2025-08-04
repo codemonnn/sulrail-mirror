@@ -5,7 +5,7 @@ import com.codemon.sulrail.data.remote.api.AuthApi
 import android.util.Base64
 import com.codemon.sulrail.data.remote.dto.BasicLoginRequest
 import com.codemon.sulrail.data.remote.dto.BasicLoginResponse
-import com.codemon.sulrail.data.remote.dto.TokenInfo
+import com.codemon.sulrail.domain.entity.TokenInfo
 import com.codemon.sulrail.domain.repository.AuthRepository
 import javax.inject.Inject
 
@@ -26,12 +26,12 @@ class AuthRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body()?.success == true) {
                 val loginResponse = response.body()!!
                 
-                // 서버에서 토큰을 주지 않으므로 userId를 기반으로 임시 토큰 생성
-                val accessToken = "user_${loginResponse.userId}_access_token"
-                val refreshToken = "user_${loginResponse.userId}_refresh_token"
+                val accessToken = response.headers()["Authorization"] ?: "temp_access_token_${loginResponse.userId}"
+                val refreshToken = response.headers()["Refresh-Token"] ?: "temp_refresh_token_${loginResponse.userId}"
 
-                val tokenInfo = TokenInfo(accessToken, refreshToken)
+                val tokenInfo = TokenInfo(accessToken, refreshToken, loginResponse.userId.toLong())
                 tokenManager.saveTokens(accessToken, refreshToken)
+                tokenManager.saveMemberId(loginResponse.userId.toLong())
 
                 Result.success(tokenInfo)
             } else {
@@ -50,8 +50,9 @@ class AuthRepositoryImpl @Inject constructor(
             if (response.isSuccessful && response.body()?.success == true) {
                 val accessToken = response.headers()["Authorization"] ?: "temp_new_access_token"
                 val refreshToken = response.headers()["Refresh-Token"] ?: "temp_new_refresh_token"
+                val memberId = tokenManager.getMemberId() ?: 1L // 기존 저장된 memberId 사용
 
-                val tokenInfo = TokenInfo(accessToken, refreshToken)
+                val tokenInfo = TokenInfo(accessToken, refreshToken, memberId)
                 tokenManager.saveTokens(accessToken, refreshToken)
 
                 Result.success(tokenInfo)

@@ -3,6 +3,7 @@ package com.codemon.sulrail.presentation.ui.component
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,7 +34,7 @@ fun CenterAlignedAppBar(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineSmall
             )
         },
         navigationIcon = {
@@ -50,6 +51,7 @@ fun CenterAlignedAppBar(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
+        windowInsets = WindowInsets(0),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
 }
@@ -68,7 +70,7 @@ fun CenterAlignedAppBarWithOneAction(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineSmall
             )
         },
         navigationIcon = {
@@ -92,6 +94,7 @@ fun CenterAlignedAppBarWithOneAction(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
+        windowInsets = WindowInsets(0),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
 }
@@ -113,7 +116,7 @@ fun CenterAlignedAppBarWithTwoActions(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineSmall
             )
         },
         navigationIcon = {
@@ -143,6 +146,7 @@ fun CenterAlignedAppBarWithTwoActions(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
+        windowInsets = WindowInsets(0),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
 }
@@ -156,7 +160,7 @@ fun CenterAlignedAppBarNoButtons(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineSmall
             )
         },
         navigationIcon = {},
@@ -164,6 +168,7 @@ fun CenterAlignedAppBarNoButtons(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
+        windowInsets = WindowInsets(0),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
 }
@@ -178,7 +183,7 @@ fun CenterAlignedAppBarWithMenuOnly(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineSmall
             )
         },
         navigationIcon = {},
@@ -193,6 +198,7 @@ fun CenterAlignedAppBarWithMenuOnly(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
+        windowInsets = WindowInsets(0),
         modifier = Modifier.shadow(elevation = 6.dp)
     )
 }

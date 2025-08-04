@@ -1,0 +1,26 @@
+package com.codemon.sulrail.exception.code;
+
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
+
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Getter
+public enum MateErrorCode implements ErrorCode {
+    BAD_REQUEST(HttpStatus.BAD_REQUEST, "MT40000", "잘못된 요청입니다"),
+    BAD_REQUEST_PEOPLE(HttpStatus.BAD_REQUEST, "MT40001", "인원 조건은 2명 이상 10명 이하여야 합니다"),
+    BAD_REQUEST_AGE(HttpStatus.BAD_REQUEST, "MT40002", "나이 조건은 18세 이상 60세 이하여야 합니다"),
+    BAD_REQUEST_AGE_ORDER(HttpStatus.BAD_REQUEST, "MT40003", "최소 나이 조건은 최대 나이 조건보다 작거나 같아야 합니다"),
+    BAD_REQUEST_SCHEDULE(HttpStatus.BAD_REQUEST, "MT40004", "한 플랜의 일정만 공유할 수 있습니다"),
+    BAD_REQUEST_BUDGET_ORDER(HttpStatus.BAD_REQUEST, "MT40004", "최소 금액 조건은 최대 금액 조건보다 작거나 같아야 합니다"),
+    BAD_REQUEST_DURATION_ORDER(HttpStatus.BAD_REQUEST, "MT40004", "시작 날짜는 종료 날짜보다 빠르거나 같아야 합니다"),
+
+    FORBIDDEN_SCHEDULE(HttpStatus.FORBIDDEN, "MT40301", "본인의 여행에 대해서만 동행을 구할 수 있습니다"),
+
+    NOT_FOUND_RECRUITMENT_ID(HttpStatus.NOT_FOUND, "MT40402", "ID가 %s인 동행 구인을 찾을 수 없습니다");
+
+    private final HttpStatus httpStatus;
+    private final String code;
+    private final String message;
+}

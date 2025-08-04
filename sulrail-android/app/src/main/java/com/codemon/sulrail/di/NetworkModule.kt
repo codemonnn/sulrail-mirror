@@ -1,6 +1,7 @@
 package com.codemon.sulrail.di
 
 import com.codemon.sulrail.data.remote.api.AuthApi
+import com.codemon.sulrail.data.remote.api.UserApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -11,18 +12,36 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
 
+import com.codemon.sulrail.data.local.TokenManager
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.runBlocking
+
+
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
+    fun provideOkHttpClient(
+        tokenManager: TokenManager
+    ): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
 
         return OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val requestBuilder = chain.request().newBuilder()
+
+                val key = runBlocking { tokenManager.getAccessToken().firstOrNull() }
+
+                if (!key.isNullOrEmpty()) {
+                    requestBuilder.addHeader("key", key)
+                }
+
+                chain.proceed(requestBuilder.build())
+            }
             .addInterceptor(loggingInterceptor)
             .build()
     }
@@ -42,4 +61,11 @@ object NetworkModule {
     fun provideAuthApi(retrofit: Retrofit): AuthApi {
         return retrofit.create(AuthApi::class.java)
     }
+
+    @Provides
+    @Singleton
+    fun provideUserApi(retrofit: Retrofit): UserApi {
+        return retrofit.create(UserApi::class.java)
+    }
+
 }

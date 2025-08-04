@@ -1,0 +1,118 @@
+package com.codemon.sulrail.schedule.application;
+
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.AuthErrorCode;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
+import com.codemon.sulrail.member.domain.Member;
+import com.codemon.sulrail.member.persistence.MemberRepository;
+import com.codemon.sulrail.place.domain.Place;
+import com.codemon.sulrail.place.persistence.PlaceRepository;
+import com.codemon.sulrail.schedule.application.command.CreatePlacePlanCommand;
+import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
+import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
+import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
+import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
+import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
+import com.codemon.sulrail.schedule.domain.PlacePlan;
+import com.codemon.sulrail.schedule.domain.Schedule;
+import com.codemon.sulrail.schedule.persistence.PlanRepository;
+import com.codemon.sulrail.schedule.persistence.ScheduleQueryRepository;
+import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
+import com.codemon.sulrail.security.util.UserPrincipalUtil;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Slice;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+
+import java.time.LocalDate;
+
+@Service
+@Transactional
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+@Slf4j
+public class ScheduleService {
+    private final ScheduleRepository scheduleRepository;
+    private final MemberRepository memberRepository;
+    private final PlanRepository planRepository;
+    private final PlaceRepository placeRepository;
+    private final ScheduleQueryRepository scheduleQueryRepository;
+
+    public CreateScheduleResult createSchedule(CreateScheduleCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member member = memberRepository.getReferenceById(userId);
+
+        Schedule schedule = Schedule.builder()
+                .owner(member)
+                .title(command.title())
+                .startDate(command.startDate())
+                .endDate(command.endDate())
+                .aiCreated(false)
+                .build();
+        scheduleRepository.save(schedule);
+        return new CreateScheduleResult(schedule.getId());
+    }
+
+    public void deleteSchedule(Long scheduleId) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member member = memberRepository.getReferenceById(userId);
+        Schedule schedule = scheduleRepository.findById(scheduleId)
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, scheduleId.toString()));
+
+        schedule.delete(member);
+    }
+
+    public CreatePlacePlanResult createPlacePlan(CreatePlacePlanCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+        Schedule schedule = scheduleRepository.findByIdAndIsDeletedFalse(command.scheduleId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, command.scheduleId().toString()));
+        LocalDate planDate = command.date().toLocalDate();
+
+        if (!schedule.isOwnedBy(requester)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+        if (planDate.isBefore(schedule.getStartDate()) || planDate.isAfter(schedule.getEndDate())) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_DATE_OUT_OF_RANGE, schedule.getStartDate().toString(), schedule.getEndDate().toString());
+        }
+        // NOTE: place 에는 현재 논리 삭제가 존재하지 않아, place 존재 여부만 검사합니다.
+        if (!placeRepository.existsById(command.placeId())) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_PLACE_ID, command.placeId().toString());
+        }
+
+        Place place = placeRepository.getReferenceById(command.placeId());
+        Double lastSequence = planRepository.findMaxSequenceByScheduleIdAndDate(command.scheduleId(), planDate)
+                .orElse(0d);
+
+        PlacePlan plan = PlacePlan.builder()
+                .schedule(schedule)
+                .date(command.date())
+                .sequence(lastSequence + 1d)
+                .place(place)
+                .build();
+        planRepository.save(plan);
+
+        return new CreatePlacePlanResult(plan.getId());
+    }
+
+    @Transactional(readOnly = true)
+    public SearchScheduleResult searchSchedule(SearchScheduleCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+
+        Slice<Schedule> schedules = scheduleQueryRepository.searchSchedule(command, requester);
+
+        List<Long> scheduleIds = schedules.getContent().stream().map(Schedule::getId).toList();
+        Map<Long, List<String>> scheduleIdToSdNamesMap = scheduleQueryRepository.findSdNamesByScheduleIds(scheduleIds);
+
+        return SearchScheduleResult.of(schedules.getContent(), schedules.hasNext(), scheduleIdToSdNamesMap);
+    }
+}
