@@ -1,16 +1,46 @@
 package com.codemon.sulrail.train.presentation.response;
 
+import com.codemon.sulrail.train.application.result.TrainRouteResult;
 import java.util.List;
 
-public class TrainRouteResponse {
-    private final boolean success;
-    private final List<TrainApiResponse.Item> route;
+public record TrainRouteResponse(
+        boolean success,
+        List<Route> route,
+        int totalCount,
+        int pageNo,
+        int numOfRows
+) {
 
-    public TrainRouteResponse(boolean success, List<TrainApiResponse.Item> route) {
-        this.success = success;
-        this.route = route;
+    public static TrainRouteResponse from(TrainRouteResult result) {
+        return new TrainRouteResponse(
+                true,
+                result.routes().stream().map(Route::from).toList(),
+                result.totalCount(),
+                result.pageNo(),
+                result.numOfRows()
+        );
     }
 
-    public boolean isSuccess() { return success; }
-    public List<TrainApiResponse.Item> getRoute() { return route; }
+    public record Route(
+            int trainNo,
+            String depPlaceName,
+            String arrPlaceName,
+            String depPlanTime,
+            String arrPlanTime,
+            String trainGradeName,
+            int adultCharge
+    ) {
+
+        public static Route from(TrainRouteResult.Route r) {
+            return new Route(
+                    r.trainNo(),
+                    r.depPlaceName(),
+                    r.arrPlaceName(),
+                    r.depPlanTime(),
+                    r.arrPlanTime(),
+                    r.trainGradeName(),
+                    r.adultCharge()
+            );
+        }
+    }
 }
