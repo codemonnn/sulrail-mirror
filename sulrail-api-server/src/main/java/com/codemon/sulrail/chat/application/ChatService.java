@@ -1,12 +1,16 @@
 package com.codemon.sulrail.chat.application;
 
 import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
+import com.codemon.sulrail.chat.application.command.SearchChatRoomCommand;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
+import com.codemon.sulrail.chat.application.result.SearchChatRoomResult;
 import com.codemon.sulrail.chat.domain.ChatRoom;
 import com.codemon.sulrail.chat.domain.ChatRoomType;
 import com.codemon.sulrail.chat.domain.Participant;
+import com.codemon.sulrail.chat.persistencce.ChatRoomQueryRepository;
 import com.codemon.sulrail.chat.persistencce.ChatRoomRepository;
 import com.codemon.sulrail.chat.persistencce.ParticipantRepository;
+import com.codemon.sulrail.chat.persistencce.po.ChatRoomPo;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
@@ -28,6 +32,7 @@ import java.util.Optional;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class ChatService {
     private final ChatRoomRepository chatRoomRepository;
+    private final ChatRoomQueryRepository chatRoomQueryRepository;
     private final ParticipantRepository participantRepository;
     private final MemberRepository memberRepository;
     private final MateRecruitmentRepository mateRecruitmentRepository;
@@ -57,6 +62,17 @@ public class ChatService {
 
         inviteToChatRoom(chatRoom, mateRecruitment.getStartPlan().getSchedule().getOwner());
         inviteToChatRoom(chatRoom, guest);
+    }
+
+    @Transactional(readOnly = true)
+    public SearchChatRoomResult searchChatRoom(SearchChatRoomCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member member = memberRepository.getReferenceById(requesterId);
+
+        List<ChatRoomPo> chatRoomPos = chatRoomQueryRepository.findAllChatRooms(member, command.chatRoomType());
+
+        return SearchChatRoomResult.of(chatRoomPos);
     }
 
     @Transactional(readOnly = true)
