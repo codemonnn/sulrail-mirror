@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentFilter
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
 import com.codemon.sulrail.domain.usecase.mate.CreateBookmarkUseCase
 import com.codemon.sulrail.domain.usecase.mate.DeleteBookmarkUseCase
@@ -112,7 +112,7 @@ class MateViewModel @Inject constructor(
         val currentSearchText = uiState.value.searchText
         val currentFilter = uiState.value.filterState
 
-        val filterEntity = MateRecruitmentFilter(
+        val filterEntity = MateRecruitmentSearchFilter(
             // TODO: MVP 이후 실제 필터링 로직 구현
             start = null,
             end = null,

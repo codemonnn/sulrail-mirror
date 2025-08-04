@@ -19,8 +19,11 @@ import com.codemon.sulrail.domain.entity.Gender
 import com.codemon.sulrail.domain.entity.MBTI
 import com.codemon.sulrail.domain.entity.Member
 import com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails
-import com.codemon.sulrail.domain.entity.Schedule
+import com.codemon.sulrail.domain.entity.member.BasicMember
+import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.presentation.theme.SulrailTheme
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 /**
  * 일정 카드 컴포넌트
@@ -140,12 +143,17 @@ fun ScheduleCardPreview() {
         val sampleSchedule = ScheduleWithDetails(
             schedule = Schedule(
                 scheduleId = 1L,
-                ownerId = 1L,
+                owner = BasicMember(
+                    id = 1L,
+                    nickname = "길동이",
+                    profile = "https://example.com/profile.jpg"
+                ),
                 title = "부산 여행",
-                startDate = "2024-08-15",
-                endDate = "2024-08-17",
-                createdAt = "2024-08-15",
-                updatedAt = "2024-08-17"
+                startDate = LocalDate.now(),
+                endDate = LocalDate.now(),
+                createdAt = LocalDateTime.now(),
+                sdNames = emptyList(),
+                plans = emptyList()
             ),
             owner = Member(
                 memberId = 1L,
@@ -185,12 +193,17 @@ fun ScheduleCardLongTitlePreview() {
         val sampleSchedule = ScheduleWithDetails(
             schedule = Schedule(
                 scheduleId = 1L,
-                ownerId = 1L,
-                title = "부산 여행 길고 긴 제목으로 텍스트 오버플로우 테스트하기",
-                startDate = "2024-12-25",
-                endDate = "2024-12-31",
-                createdAt = "2024-08-15",
-                updatedAt = "2024-08-17"
+                owner = BasicMember(
+                    id = 1L,
+                    nickname = "길동이",
+                    profile = "https://example.com/profile.jpg"
+                ),
+                title = "부산 여행",
+                startDate = LocalDate.now(),
+                endDate = LocalDate.now(),
+                createdAt = LocalDateTime.now(),
+                sdNames = emptyList(),
+                plans = emptyList()
             ),
             owner = Member(
                 memberId = 1L,

@@ -1,4 +1,4 @@
-package com.codemon.sulrail.domain.entity.train
+package com.codemon.sulrail.domain.entity.schedule.train
 
 data class Train(
     val id: Long,
