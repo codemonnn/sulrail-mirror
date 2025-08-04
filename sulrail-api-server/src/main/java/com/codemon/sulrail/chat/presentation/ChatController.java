@@ -1,9 +1,12 @@
 package com.codemon.sulrail.chat.presentation;
 
 import com.codemon.sulrail.chat.application.ChatService;
+import com.codemon.sulrail.chat.application.command.SearchChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatRoomCommand;
+import com.codemon.sulrail.chat.application.result.SearchChatMessageResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomResult;
+import com.codemon.sulrail.chat.presentation.response.SearchChatMessageResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatRoomIdsResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatRoomResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -11,9 +14,12 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDateTime;
 
 @Tag(name = "채팅 (REST)")
 @RestController
@@ -36,5 +42,17 @@ public class ChatController {
         SearchChatRoomResult result = chatService.searchChatRoom(command);
 
         return ResponseEntity.ok(SearchChatRoomResponse.from(result));
+    }
+
+    @GetMapping("/{chat-room-id}/message")
+    public ResponseEntity<SearchChatMessageResponse> searchChatMessages(
+            @PathVariable("chat-room-id") Long chatRoomId,
+            @RequestParam(name = "last-sent-at", required = false) LocalDateTime lastSentAt,
+            @RequestParam(name = "size", required = false) Integer size) {
+        SearchChatMessageCommand command = new SearchChatMessageCommand(chatRoomId, lastSentAt, size);
+
+        SearchChatMessageResult result = chatService.searchChatMessage(command);
+
+        return ResponseEntity.ok(SearchChatMessageResponse.from(result));
     }
 }
