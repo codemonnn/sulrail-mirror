@@ -60,10 +60,22 @@ val bottomNavItems = listOf(
 @Composable
 fun SulrailBottomNavigation(
     navController: NavController,
+    chatUnreadCount:  Int = 0,
     modifier: Modifier = Modifier
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+
+    val navItems = bottomNavItems.map {
+        if (it.route == "chat") {
+            it.copy(
+                hasNotification = chatUnreadCount > 0,
+                notificationCount = chatUnreadCount
+            )
+        } else {
+            it
+        }
+    }
 
     Column(modifier = modifier) {
         HorizontalDivider(
@@ -74,7 +86,7 @@ fun SulrailBottomNavigation(
             containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp
         ) {
-        bottomNavItems.forEach { item ->
+        navItems.forEach { item ->
             val isSelected = currentRoute == item.route
 
             NavigationBarItem(

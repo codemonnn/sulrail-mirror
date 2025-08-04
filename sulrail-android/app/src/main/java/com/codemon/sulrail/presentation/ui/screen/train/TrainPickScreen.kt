@@ -151,7 +151,6 @@ fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-
 @Composable
 fun TrainItem(trainType: String, time: String, duration: String) {
     Surface(
