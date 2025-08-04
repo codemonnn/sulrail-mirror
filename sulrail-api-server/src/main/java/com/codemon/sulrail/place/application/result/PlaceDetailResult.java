@@ -1,0 +1,74 @@
+package com.codemon.sulrail.place.application.result;
+
+import com.codemon.sulrail.place.domain.Place;
+import com.codemon.sulrail.place.domain.PlaceSecondCategory;
+import com.codemon.sulrail.region.domain.Region;
+
+import java.time.LocalTime;
+
+public record PlaceDetailResult(
+        RegionResult region,
+        PlaceCategoryResult placeCategory,
+        PlaceResult place
+) {
+    public static PlaceDetailResult of(Region region, Place place, PlaceSecondCategory placeSecondCategory) {
+        return new PlaceDetailResult(
+                RegionResult.from(region),
+                PlaceCategoryResult.from(placeSecondCategory),
+                PlaceResult.from(place)
+        );
+    }
+
+    public record RegionResult(
+            String sdName,
+            String sggName,
+            String umdName,
+            String umdCode
+    ) {
+        public static RegionResult from(Region region) {
+            return new RegionResult(
+                    region.getSdName(),
+                    region.getSggName(),
+                    region.getUmdName(),
+                    region.getCode()
+            );
+        }
+    }
+
+    public record PlaceCategoryResult(
+            Long id,
+            String name
+    ) {
+        public static PlaceCategoryResult from(PlaceSecondCategory placeCategory) {
+            return new PlaceCategoryResult(
+                    placeCategory.getId(),
+                    placeCategory.getName()
+            );
+
+        }
+    }
+
+    public record PlaceResult(
+            String name,
+            String image,
+            String streetAddress,
+            String lotAddress,
+            LocalTime startTime,
+            LocalTime endTime,
+            Double latitude,
+            Double longitude
+    ) {
+        public static PlaceResult from(Place place) {
+            return new PlaceResult(
+                    place.getName(),
+                    null,
+                    place.getStreetAddress(),
+                    place.getLotAddress(),
+                    place.getStartTime(),
+                    place.getEndTime(),
+                    place.getLatitude(),
+                    place.getLongitude()
+            );
+        }
+    }
+}
