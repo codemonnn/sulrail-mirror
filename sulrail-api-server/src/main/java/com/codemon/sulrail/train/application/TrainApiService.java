@@ -18,19 +18,13 @@ public class TrainApiService {
 
     private final RestTemplate restTemplate;
 
-    // 열차 API 호출 메서드 예시
     public List<TrainRouteResult> getTrainRouteList(String apiUrl) {
-        // 1. 최종 호출 URL을 반드시 로그로 남김!
-        log.info("🚂 [TAGO] 최종 호출 URL: {}", apiUrl);
 
-        // 2. 먼저 XML 응답 원문을 String으로 받아서 로그로 남김 (디버깅용!)
         String xmlString = restTemplate.getForObject(apiUrl, String.class);
         log.info("🚂 [TAGO] 실제 API XML 응답: {}", xmlString);
 
-        // 3. 실제 파싱은 객체로 (이 부분에서 파싱 문제시 xmlString을 따로 파싱해볼 수도 있음)
         TrainApiResponse response = restTemplate.getForObject(apiUrl, TrainApiResponse.class);
 
-        // 4. 기존 로직 그대로!
         if (response == null) {
             log.warn("API 응답 자체가 null입니다.");
             return Collections.emptyList();
@@ -52,7 +46,6 @@ public class TrainApiService {
             return Collections.emptyList();
         }
 
-        // 5. 변환 및 리턴
         return items.stream()
                 .map(item -> new TrainRouteResult(
                         item.getTrainNo(),             // camelCase getter

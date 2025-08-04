@@ -73,7 +73,6 @@ public class TrainApiResponse {
 
         public Item() {}
 
-        // XML 태그명 getter
         public int getTrainno() { return trainno; }
         public String getDepplacename() { return depplacename; }
         public String getArrplacename() { return arrplacename; }
@@ -82,7 +81,6 @@ public class TrainApiResponse {
         public String getTraingradename() { return traingradename; }
         public int getAdultcharge() { return adultcharge; }
 
-        // camelCase getter (서비스단에서 쓸 때 편하게)
         public int getTrainNo() { return trainno; }
         public String getDepPlaceName() { return depplacename; }
         public String getArrPlaceName() { return arrplacename; }
