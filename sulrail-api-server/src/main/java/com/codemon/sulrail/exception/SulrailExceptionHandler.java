@@ -51,7 +51,6 @@ public class SulrailExceptionHandler {
         return ResponseEntity.status(code.getHttpStatus()).body(response);
     }
 
-
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException e) {
         if (e.getCause() instanceof ValueInstantiationException valueInstantiationException) {
