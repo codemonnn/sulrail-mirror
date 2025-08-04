@@ -9,7 +9,7 @@ public record SearchChatMessageCommand(
 ) {
     public SearchChatMessageCommand(Long chatRoomId, LocalDateTime lastSentAt, Integer size) {
         this.chatRoomId = chatRoomId;
-        this.lastSentAt = lastSentAt == null ? LocalDateTime.now() : null;
+        this.lastSentAt = lastSentAt == null ? LocalDateTime.now() : lastSentAt;
         this.size = size == null ? 30 : size;
     }
 }
