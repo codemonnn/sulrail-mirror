@@ -1,0 +1,31 @@
+package com.codemon.sulrail.chat.persistencce;
+
+import com.codemon.sulrail.chat.domain.ChatRoom;
+import com.codemon.sulrail.chat.domain.ChatRoomType;
+import com.codemon.sulrail.mate.domain.MateRecruitment;
+import com.codemon.sulrail.member.domain.Member;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
+    @Query("""
+        SELECT cr
+        FROM ChatRoom cr
+        JOIN Participant p ON p.chatRoom = cr
+        WHERE cr.chatRoomType = 'APPLY'
+          AND cr.mateRecruitment = :mateRecruitment
+          AND p.member IN :participants
+        GROUP BY cr.id
+        HAVING COUNT(DISTINCT p.member) = 2""")
+    Optional<ChatRoom> findApplyChatRoomByRecruitmentAndParticipants(MateRecruitment mateRecruitment, List<Member> participants);
+
+    Optional<ChatRoom> findRoomByMateRecruitmentAndChatRoomType(MateRecruitment mateRecruitment, ChatRoomType chatRoomType);
+
+    @Query("SELECT ch FROM Participant p JOIN  p.chatRoom ch WHERE p.member = :member")
+    List<ChatRoom> findAllByMember(Member member);
+}

@@ -19,6 +19,11 @@ public class CustomAuthenticationToken extends AbstractAuthenticationToken {
     }
 
     @Override
+    public String getName() {
+        return ((CustomUserDetails) getDetails()).getId().toString();
+    }
+
+    @Override
     public Object getPrincipal() {
         return getDetails();
     }

@@ -1,0 +1,93 @@
+package com.codemon.sulrail.chat.application;
+
+import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
+import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
+import com.codemon.sulrail.chat.domain.ChatRoom;
+import com.codemon.sulrail.chat.domain.ChatRoomType;
+import com.codemon.sulrail.chat.domain.Participant;
+import com.codemon.sulrail.chat.persistencce.ChatRoomRepository;
+import com.codemon.sulrail.chat.persistencce.ParticipantRepository;
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.AuthErrorCode;
+import com.codemon.sulrail.exception.code.MateErrorCode;
+import com.codemon.sulrail.mate.domain.MateRecruitment;
+import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
+import com.codemon.sulrail.member.domain.Member;
+import com.codemon.sulrail.member.persistence.MemberRepository;
+import com.codemon.sulrail.security.util.UserPrincipalUtil;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@Transactional
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+public class ChatService {
+    private final ChatRoomRepository chatRoomRepository;
+    private final ParticipantRepository participantRepository;
+    private final MemberRepository memberRepository;
+    private final MateRecruitmentRepository mateRecruitmentRepository;
+
+    public void createApplyChatRoom(MateRecruitment mateRecruitment, Member host, Member applier) {
+        Optional<ChatRoom> existingRoom = chatRoomRepository.findApplyChatRoomByRecruitmentAndParticipants(mateRecruitment, List.of(host, applier));
+        if (existingRoom.isPresent()) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_ALREADY_APPLY);
+        }
+
+        ChatRoom chatRoom = new ChatRoom(mateRecruitment, ChatRoomType.APPLY, "TEMP 신청 채팅");
+
+        Participant participant = new Participant(chatRoom, host);
+        Participant participant1 = new Participant(chatRoom, applier);
+
+        chatRoomRepository.save(chatRoom);
+        participantRepository.saveAll(List.of(participant, participant1));
+    }
+
+    public void inviteToMateRoom(InviteMateRoomCommand command) {
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(command.mateRecruitmentId())
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
+        Member guest = memberRepository.getReferenceById(command.guestId());
+
+        ChatRoom chatRoom = chatRoomRepository.findRoomByMateRecruitmentAndChatRoomType(mateRecruitment, ChatRoomType.MATE)
+                .orElse(createChatRoom(mateRecruitment, ChatRoomType.MATE));
+
+        inviteToChatRoom(chatRoom, mateRecruitment.getStartPlan().getSchedule().getOwner());
+        inviteToChatRoom(chatRoom, guest);
+    }
+
+    @Transactional(readOnly = true)
+    public SearchChatRoomIdsResult searchChatRoomIds() {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Member member = memberRepository.getReferenceById(userId);
+
+        List<ChatRoom> chatRooms = chatRoomRepository.findAllByMember(member);
+
+        return SearchChatRoomIdsResult.of(chatRooms);
+    }
+
+    private ChatRoom createChatRoom(MateRecruitment mateRecruitment, ChatRoomType chatRoomType) {
+        ChatRoom chatRoom = new ChatRoom(mateRecruitment, chatRoomType, mateRecruitment.getTitle());
+
+        chatRoomRepository.save(chatRoom);
+
+        return chatRoom;
+    }
+
+    private Boolean inviteToChatRoom(ChatRoom chatRoom, Member member) {
+        Optional<Participant> existingParticipant = participantRepository.findByMemberAndChatRoom(member, chatRoom);
+        if (existingParticipant.isPresent()) {
+            return false;
+        }
+
+        Participant participant = new Participant(chatRoom, member);
+        participantRepository.save(participant);
+
+        return true;
+    }
+}
