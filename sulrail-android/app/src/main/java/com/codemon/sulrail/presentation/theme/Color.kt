@@ -75,3 +75,5 @@ val surfaceContainerHighDark = Color(0xFF262B2C)
 val surfaceContainerHighestDark = Color(0xFF313536)
 
 val success = Color(0xFF327d32)
+val male = Color(0xFF2196F3)
+val female = Color(0xFFE91E63)

@@ -2,12 +2,15 @@ package com.codemon.sulrail.schedule.presentation;
 
 
 import com.codemon.sulrail.schedule.application.ScheduleService;
+import com.codemon.sulrail.schedule.application.command.CreateCustomPlanCommand;
 import com.codemon.sulrail.schedule.application.command.CreatePlacePlanCommand;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
+import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
+import com.codemon.sulrail.schedule.presentation.request.CreateCustomPlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreatePlacePlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreateScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.SearchScheduleRequest;
@@ -60,6 +63,13 @@ public class ScheduleController {
 
         CreatePlacePlanResult result = scheduleService.createPlacePlan(command);
 
+        return ResponseEntity.ok(CreatePlanResponse.from(result));
+    }
+
+    @PostMapping("/plan/custom")
+    public ResponseEntity<CreatePlanResponse> createCustomPlan(@RequestBody @Valid CreateCustomPlanRequest request) {
+        CreateCustomPlanCommand command = request.toCommand();
+        CreateCustomPlanResult result = scheduleService.createCustomPlan(command);
         return ResponseEntity.ok(CreatePlanResponse.from(result));
     }
 
