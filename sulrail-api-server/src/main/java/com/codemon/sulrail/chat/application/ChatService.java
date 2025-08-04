@@ -1,5 +1,6 @@
 package com.codemon.sulrail.chat.application;
 
+import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
 import com.codemon.sulrail.chat.domain.ChatRoom;
 import com.codemon.sulrail.chat.domain.ChatRoomType;
@@ -10,6 +11,7 @@ import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
+import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
@@ -28,6 +30,7 @@ public class ChatService {
     private final ChatRoomRepository chatRoomRepository;
     private final ParticipantRepository participantRepository;
     private final MemberRepository memberRepository;
+    private final MateRecruitmentRepository mateRecruitmentRepository;
 
     public void createApplyChatRoom(MateRecruitment mateRecruitment, Member host, Member applier) {
         Optional<ChatRoom> existingRoom = chatRoomRepository.findApplyChatRoomByRecruitmentAndParticipants(mateRecruitment, List.of(host, applier));
@@ -42,6 +45,18 @@ public class ChatService {
 
         chatRoomRepository.save(chatRoom);
         participantRepository.saveAll(List.of(participant, participant1));
+    }
+
+    public void inviteToMateRoom(InviteMateRoomCommand command) {
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(command.mateRecruitmentId())
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
+        Member guest = memberRepository.getReferenceById(command.guestId());
+
+        ChatRoom chatRoom = chatRoomRepository.findRoomByMateRecruitmentAndChatRoomType(mateRecruitment, ChatRoomType.MATE)
+                .orElse(createChatRoom(mateRecruitment, ChatRoomType.MATE));
+
+        inviteToChatRoom(chatRoom, mateRecruitment.getStartPlan().getSchedule().getOwner());
+        inviteToChatRoom(chatRoom, guest);
     }
 
     @Transactional(readOnly = true)
