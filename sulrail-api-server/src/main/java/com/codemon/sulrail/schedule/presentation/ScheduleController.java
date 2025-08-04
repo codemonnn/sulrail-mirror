@@ -19,11 +19,7 @@ import com.codemon.sulrail.schedule.presentation.request.CreateScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreateTrainPlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.SearchScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.UpdatePlacePlanRequest;
-import com.codemon.sulrail.schedule.presentation.response.CreatePlanResponse;
-import com.codemon.sulrail.schedule.presentation.response.CreateScheduleResponse;
-import com.codemon.sulrail.schedule.presentation.response.DeleteScheduleResponse;
-import com.codemon.sulrail.schedule.presentation.response.SearchScheduleResponse;
-import com.codemon.sulrail.schedule.presentation.response.UpdatePlacePlanResponse;
+import com.codemon.sulrail.schedule.presentation.response.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
@@ -103,5 +99,12 @@ public class ScheduleController {
         CreateTrainPlanResult result = scheduleService.createTrainPlan(command);
 
         return ResponseEntity.ok(CreatePlanResponse.from(result));
+    }
+
+    @DeleteMapping("/plan/{plan-id}")
+    public ResponseEntity<DeletePlanResponse> deletePlan(@PathVariable("plan-id") Long planId) {
+        scheduleService.deletePlan(planId);
+
+        return ResponseEntity.ok(new DeletePlanResponse(true));
     }
 }
