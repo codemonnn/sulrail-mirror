@@ -3,6 +3,7 @@ package com.codemon.sulrail.mate.application;
 import com.codemon.sulrail.chat.application.ChatService;
 import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
 import com.codemon.sulrail.chat.persistencce.ChatRoomRepository;
+import com.codemon.sulrail.chat.persistencce.ParticipantRepository;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
@@ -39,6 +40,7 @@ public class MateService {
     private final PlanRepository planRepository;
     private final MemberRepository memberRepository;
     private final ChatRoomRepository chatRoomRepository;
+    private final ParticipantRepository participantRepository;
 
     public void recruitMate(RecruitMateCommand command) {
         Long userId = UserPrincipalUtil.getId()
@@ -138,6 +140,11 @@ public class MateService {
         Member guest = memberRepository.getReferenceById(command.mateId());
         chatRoomRepository.findApplyChatRoomByRecruitmentAndParticipants(mateRecruitment, List.of(host, guest))
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_APPLICATION));
+
+        participantRepository.findMateByMemberAndMateRecruitment(guest, mateRecruitment)
+                .ifPresent((participant) -> {
+                    throw new SulrailException(MateErrorCode.FORBIDDEN_ALREADY_ACCEPT);
+                });
 
         mateRecruitment.fillSeat();
         chatService.inviteToMateRoom(new InviteMateRoomCommand(mateRecruitment.getId(), guest.getId()));
