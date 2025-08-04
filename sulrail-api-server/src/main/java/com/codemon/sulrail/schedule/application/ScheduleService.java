@@ -92,9 +92,8 @@ public class ScheduleService {
 
         Plan destPlan = planRepository.findByIdAndIsDeletedFalse(command.planId())
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.planId().toString()));
-
         Plan anchorPlan = planRepository.findByIdAndIsDeletedFalse(command.anchorPlanId())
-                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.planId().toString()));
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.anchorPlanId().toString()));
 
         if (!destPlan.getSchedule().equals(anchorPlan.getSchedule())) {
             throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_PLAN_SCHEDULE_MISMATCH);
