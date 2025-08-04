@@ -3,8 +3,9 @@ package com.codemon.sulrail.presentation.ui.screen.mate
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.R
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentListFilterEntity
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummaryEntity
+import com.codemon.sulrail.domain.entity.mate.GenderFilter
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentFilter
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
 import com.codemon.sulrail.domain.usecase.mate.GetMateRecruitmentListUseCase
 import com.codemon.sulrail.presentation.ui.model.mate.MateSummaryData
 import com.codemon.sulrail.presentation.ui.model.mate.MateFilterState
@@ -49,9 +50,21 @@ class MateViewModel @Inject constructor(
         val currentSearchText = uiState.value.searchText
         val currentFilter = uiState.value.filterState
 
-        val filterEntity = MateRecruitmentListFilterEntity(
-            gender = currentFilter.genderFilter,
-            // TODO-jh: 추후 필터 상태에 맞게 추가 매핑
+        val filterEntity = MateRecruitmentFilter(
+            // TODO: 실제 필터링 로직 구현
+            start = null,
+            end = null,
+            regionCodes = null,
+            gender = null,
+            minAge = null,
+            maxAge = null,
+            minBudget = null,
+            maxBudget = null,
+            styles = null,
+            isBookmark = false,
+            lastCreatedAt = null,
+            lastDeadline = null,
+            lastLeftSeat = null
         )
 
         viewModelScope.launch {
@@ -93,15 +106,15 @@ class MateViewModel @Inject constructor(
 }
 
 // Domain Entity → UI 모델 변환 확장 함수
-private fun MateRecruitmentSummaryEntity.toUiModel(): MateSummaryData =
+private fun MateRecruitmentSummary.toUiModel(): MateSummaryData =
     MateSummaryData(
-        recruitmentId = recruitmentId.toString(),
+        recruitmentId = mateRecruitmentId.toString(),
         title = title,
         period = "$startDate ~ $endDate",
-        gender = when (genderFilter.uppercase()) {
-            "MALE" -> "남성"
-            "FEMALE" -> "여성"
-            else -> "성별무관"
+        gender = when (genderFilter) {
+            GenderFilter.MALE -> "남성"
+            GenderFilter.FEMALE -> "여성"
+            GenderFilter.ALL -> "성별무관"
         },
         isLiked = bookmark,
         imageRes = R.drawable.logo

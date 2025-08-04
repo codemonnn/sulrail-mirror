@@ -2,7 +2,7 @@ package com.codemon.sulrail.presentation.ui.model.mate
 
 import androidx.compose.ui.graphics.Color
 import com.codemon.sulrail.R
-import com.codemon.sulrail.domain.entity.MateRecruitment
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
 import com.codemon.sulrail.presentation.theme.female
 import com.codemon.sulrail.presentation.theme.male
 
@@ -22,7 +22,7 @@ data class MateRecruitmentUiModel(
     val ageRange: String
 ) {
     companion object {
-        fun from(mateRecruitment: MateRecruitment, isBookmarked: Boolean = false): MateRecruitmentUiModel {
+        fun from(mateRecruitment: MateRecruitmentDetail, isBookmarked: Boolean = false): MateRecruitmentUiModel {
             return MateRecruitmentUiModel(
                 id = mateRecruitment.mateRecruitmentId,
                 title = mateRecruitment.title,
@@ -40,7 +40,7 @@ data class MateRecruitmentUiModel(
             )
         }
 
-        private fun formatPeriod(startPlanId: Long, endPlanId: Long): String {
+        private fun formatPeriod(startPlanId: Long?, endPlanId: Long?): String {
             // TODO: Plan ID를 기반으로 실제 날짜 조회 및 포맷팅 로직 구현
             return "여행 일정"
         }
@@ -61,7 +61,7 @@ data class MateRecruitmentUiModel(
             }
         }
 
-        private fun calculateDaysLeft(startPlanId: Long): String {
+        private fun calculateDaysLeft(startPlanId: Long?): String {
             // TODO: Plan ID를 기반으로 실제 날짜 계산 로직 구현
             return "D-7"
         }

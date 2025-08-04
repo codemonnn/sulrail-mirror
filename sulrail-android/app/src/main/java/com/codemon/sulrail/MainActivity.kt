@@ -10,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.codemon.sulrail.presentation.navigation.SulrailNavigation
 import com.codemon.sulrail.presentation.theme.SulrailTheme
+import com.codemon.sulrail.presentation.ui.screen.mate.MateScreenTest
 import com.codemon.sulrail.presentation.ui.screen.train.TrainChangeScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
 import dagger.hilt.android.AndroidEntryPoint
@@ -25,12 +26,13 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    SulrailNavigation()
+//                    SulrailNavigation()
 //                    FontTestScreen()
 //                    ColorTestScreen()
 //                    LoadingPage()
 //                    TrainChangeScreen()
 //                    TrainPickScreen()
+                    MateScreenTest()
                 }
             }
         }

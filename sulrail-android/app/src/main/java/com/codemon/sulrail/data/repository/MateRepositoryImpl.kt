@@ -1,17 +1,16 @@
 package com.codemon.sulrail.data.repository
 
-import com.codemon.sulrail.data.mapper.MateMapper.toCreateDto
+import com.codemon.sulrail.data.mapper.MateMapper.toBookmarkCreateRequestDto
 import com.codemon.sulrail.data.mapper.MateMapper.toDto
 import com.codemon.sulrail.data.mapper.MateMapper.toEntity
+import com.codemon.sulrail.data.mapper.MateMapper.toMateRecruitmentCreateDTO
+import com.codemon.sulrail.data.mapper.MateMapper.toMateRecruitmentUpdateDTO
 import com.codemon.sulrail.data.mapper.MateMapper.toQueryMap
-import com.codemon.sulrail.data.mapper.MateMapper.toUpdateDto
 import com.codemon.sulrail.data.remote.api.MateApi
-import com.codemon.sulrail.domain.entity.mate.BookmarkEntity
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetailEntity
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentEntity
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentListFilterEntity
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummaryEntity
-import com.codemon.sulrail.domain.entity.mate.MateReviewEntity
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentFilter
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
+import com.codemon.sulrail.domain.entity.mate.MateReview
 import com.codemon.sulrail.domain.repository.MateRepository
 import javax.inject.Inject
 
@@ -19,9 +18,9 @@ class MateRepositoryImpl @Inject constructor(
     private val mateApi: MateApi
 ) : MateRepository {
 
-    override suspend fun createMateRecruitment(entity: MateRecruitmentEntity): Result<Unit> {
+    override suspend fun createMateRecruitment(entity: MateRecruitmentDetail): Result<Unit> {
         return try {
-            val dto = entity.toCreateDto()
+            val dto = entity.toMateRecruitmentCreateDTO()
             val response = mateApi.createMateRecruitment(dto)
             if (response.success) {
                 Result.success(Unit)
@@ -33,10 +32,10 @@ class MateRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun updateMateRecruitment(mateRecruitmentId: Long, entity: MateRecruitmentEntity): Result<Unit> {
+    override suspend fun updateMateRecruitment(entity: MateRecruitmentDetail): Result<Unit> {
         return try {
-            val dto = entity.toUpdateDto()
-            val response = mateApi.patchMateRecruitment(mateRecruitmentId, dto)
+            val dto = entity.toMateRecruitmentUpdateDTO()
+            val response = mateApi.patchMateRecruitment(entity.mateRecruitmentId, dto)
             if (response.success) {
                 Result.success(Unit)
             } else {
@@ -60,9 +59,9 @@ class MateRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun createBookmark(bookmark: BookmarkEntity): Result<Unit> {
+    override suspend fun createBookmark(entity: MateRecruitmentSummary): Result<Unit> {
         return try {
-            val dto = bookmark.toCreateDto()
+            val dto = entity.toBookmarkCreateRequestDto()
             val response = mateApi.createBookmark(dto)
             if (response.success) {
                 Result.success(Unit)
@@ -87,7 +86,7 @@ class MateRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getMateRecruitmentList(filter: MateRecruitmentListFilterEntity): Result<List<MateRecruitmentSummaryEntity>> {
+    override suspend fun getMateRecruitmentList(filter: MateRecruitmentFilter): Result<List<MateRecruitmentSummary>> {
         return try {
             val dto = filter.toDto()
             val queryMap = dto.toQueryMap()
@@ -103,7 +102,7 @@ class MateRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getMateRecruitmentDetail(mateRecruitmentId: Long): Result<MateRecruitmentDetailEntity> {
+    override suspend fun getMateRecruitmentDetail(mateRecruitmentId: Long): Result<MateRecruitmentDetail> {
         return try {
             val response = mateApi.getMateRecruitmentDetail(mateRecruitmentId)
             if (response.success) {
@@ -116,10 +115,10 @@ class MateRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun postMateReview(userId: Long, review: MateReviewEntity): Result<Unit> {
+    override suspend fun postMateReview(review: MateReview): Result<Unit> {
         return try {
             val dto = review.toDto()
-            val response = mateApi.postMateReview(userId, dto)
+            val response = mateApi.postMateReview(review.userId, dto)
             if (response.success) {
                 Result.success(Unit)
             } else {
