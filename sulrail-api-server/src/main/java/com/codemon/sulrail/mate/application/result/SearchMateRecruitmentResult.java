@@ -32,8 +32,8 @@ public record SearchMateRecruitmentResult(
             return new MateRecruitmentResult(
                     mateRecruitment.getId(),
                     mateRecruitment.getTitle(),
-                    mateRecruitment.getStartPlan().getDate(),
-                    mateRecruitment.getEndPlan().getDate(),
+                    LocalDateTime.of(mateRecruitment.getStartPlan().getDate(), mateRecruitment.getStartPlan().getStartTime()),
+                    LocalDateTime.of(mateRecruitment.getEndPlan().getDate(), mateRecruitment.getEndPlan().getStartTime()),
                     mateRecruitment.getGenderFilter(),
                     false,
                     mateRecruitment.getIsClosed()
