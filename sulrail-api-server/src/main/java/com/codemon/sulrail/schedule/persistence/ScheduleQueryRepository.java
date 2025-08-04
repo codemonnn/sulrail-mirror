@@ -41,7 +41,8 @@ public class ScheduleQueryRepository {
                 .join(placePlan.place, place)
                 .join(place.region, region)
                 .where(
-                        placePlan.schedule.id.in(scheduleIds)
+                        placePlan.schedule.id.in(scheduleIds),
+                        placePlan.isDeleted.isFalse()
                 )
                 .orderBy(placePlan.date.asc(), placePlan.sequence.asc())
                 .fetch()
