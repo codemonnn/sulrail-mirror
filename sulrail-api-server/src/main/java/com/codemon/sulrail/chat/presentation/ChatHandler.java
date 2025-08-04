@@ -31,7 +31,6 @@ public class ChatHandler {
                 .type(MessageType.CHAT)
                 .content(message.content())
                 .senderId(customUserDetails.getId())
-                .senderNickname(customUserDetails.getNickname())
                 .sentAt(LocalDateTime.now())
                 .build();
 

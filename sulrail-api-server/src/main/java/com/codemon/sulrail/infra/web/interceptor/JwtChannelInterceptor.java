@@ -47,12 +47,11 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
 
     private void setAuthentication(String accessToken, StompHeaderAccessor accessor) {
         Long id = jwtService.getIdFromAccessToken(accessToken);
-        String nickname = jwtService.getNicknameFromAccessToken(accessToken);
         List<GrantedAuthority> role = List.of(
                 new SimpleGrantedAuthority(jwtService.getRoleFromAccessToken(accessToken))
         );
 
-        Authentication authentication = new CustomAuthenticationToken(id, nickname, role);
+        Authentication authentication = new CustomAuthenticationToken(id, role);
 
         accessor.setUser(authentication);
     }

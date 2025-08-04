@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 public record SubscribedMessage(
         MessageType type,
         Long senderId,
-        String senderNickname,
         String content,
         LocalDateTime sentAt
 ) {

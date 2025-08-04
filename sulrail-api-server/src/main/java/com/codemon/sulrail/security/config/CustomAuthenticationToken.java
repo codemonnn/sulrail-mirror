@@ -7,10 +7,10 @@ import org.springframework.security.core.GrantedAuthority;
 import java.util.List;
 
 public class CustomAuthenticationToken extends AbstractAuthenticationToken {
-    public CustomAuthenticationToken(Long userId, String nickname, List<GrantedAuthority> authorities) {
+    public CustomAuthenticationToken(Long userId, List<GrantedAuthority> authorities) {
         super(authorities);
         super.setAuthenticated(true);
-        super.setDetails(CustomUserDetails.of(userId, nickname));
+        super.setDetails(CustomUserDetails.of(userId));
     }
 
     @Override

@@ -19,15 +19,13 @@ public class CustomUserDetails implements UserDetails {
     private final String username;
     private final String password;
     private final String role;
-    private final String nickname;
 
     public static CustomUserDetails from(Member member) {
         return new CustomUserDetails(
                 member.getId(),
                 member.getUsername(),
                 member.getPassword(),
-                "User",
-                member.getNickname());
+                "User");
     }
 
     public static CustomUserDetails of(Long id) {
@@ -35,17 +33,7 @@ public class CustomUserDetails implements UserDetails {
                 id,
                 null,
                 null,
-                "User",
-                null);
-    }
-
-    public static CustomUserDetails of(Long id, String nickname) {
-        return new CustomUserDetails(
-                id,
-                null,
-                null,
-                "User",
-                nickname);
+                "User");
     }
 
     @Override
