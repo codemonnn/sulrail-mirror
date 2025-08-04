@@ -1,6 +1,9 @@
 package com.codemon.sulrail.data.remote.dto.mate
 
 import com.google.gson.annotations.SerializedName
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 
 data class MateRecruitmentDetailResponse(
     @SerializedName("success")
@@ -16,37 +19,37 @@ data class MateRecruitmentDetailResponse(
     val content: String,
 
     @SerializedName("startDate")
-    val startDate: String, // yyyy-MM-dd
+    val startDate: LocalDateTime,
 
     @SerializedName("endDate")
-    val endDate: String, // yyyy-MM-dd
+    val endDate: LocalDateTime,
 
     @SerializedName("maximumPeople")
-    val maximumPeople: Int? = null,
+    val maximumPeople: Short? = null,
 
     @SerializedName("genderFilter")
     val genderFilter: String, // "MALE", "FEMALE", "ALL"
 
     @SerializedName("minimumAgeFilter")
-    val minimumAgeFilter: Int, // 20 이상
+    val minimumAgeFilter: Short, // 20 이상
 
     @SerializedName("maximumAgeFilter")
-    val maximumAgeFilter: Int, // 60 이하
+    val maximumAgeFilter: Short, // 60 이하
 
     @SerializedName("budget")
     val budget: Int? = null,
 
-    @SerializedName("mateStyle")
-    val mateStyle: String?, // 여행 스타일, nullable 가능
+    @SerializedName("style")
+    val style: String? = null, // 여행 스타일
 
     @SerializedName("isClosed")
     val isClosed: Boolean,
 
     @SerializedName("createdAt")
-    val createdAt: String, // (2025-08-18)
+    val createdAt: LocalDateTime,
 
     @SerializedName("updatedAt")
-    val updatedAt: String, // (2025-08-18)
+    val updatedAt: LocalDateTime,
 
     @SerializedName("bookmark")
     val bookmark: Boolean,
@@ -94,7 +97,7 @@ data class PlacePlan(
     val id: Long,
 
     @SerializedName("date")
-    val date: String, // ISO8601 DateTime
+    val date: LocalDateTime,
 
     @SerializedName("place")
     val place: Place
@@ -117,10 +120,10 @@ data class Place(
     val address: String,
 
     @SerializedName("startTime")
-    val startTime: String,
+    val startTime: LocalTime,
 
     @SerializedName("endTime")
-    val endTime: String,
+    val endTime: LocalTime,
 
     @SerializedName("latitude")
     val latitude: Double,
@@ -134,7 +137,7 @@ data class TrainPlan(
     val id: Long,
 
     @SerializedName("date")
-    val date: String, // ISO8601 DateTime
+    val date: LocalDateTime,
 
     @SerializedName("train")
     val train: Train,
@@ -174,7 +177,7 @@ data class Section(
     val longitude: Double,
 
     @SerializedName("departureTime")
-    val departureTime: String // 시간 (HH:mm:ss 예상)
+    val departureTime: LocalTime
 )
 
 data class CustomPlan(
@@ -182,7 +185,7 @@ data class CustomPlan(
     val id: Long,
 
     @SerializedName("date")
-    val date: String, // ISO8601 DateTime
+    val date: LocalDateTime,
 
     @SerializedName("title")
     val title: String,

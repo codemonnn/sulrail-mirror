@@ -1,14 +1,15 @@
 package com.codemon.sulrail.data.remote.dto.mate
 
 import com.google.gson.annotations.SerializedName
-import java.util.Date
+import java.time.LocalDate
+import java.time.LocalDateTime
 
-data class MateRecruitmentListRequest(
+data class MateRecruitmentFilterDTO(
     @SerializedName("start")
-    val start: Date? = null, // 여행 시작일
+    val start: LocalDate? = null, // 여행 시작일
 
     @SerializedName("end")
-    val end: Date? = null, // 여행 종료일
+    val end: LocalDate? = null, // 여행 종료일
 
     @SerializedName("regionCode")
     val regionCodes: List<String>? = null, // 2자리 시/도 또는 5자리 시/군/구 코드
@@ -38,10 +39,10 @@ data class MateRecruitmentListRequest(
     val sortKey: String? = "DEADLINE_ASC", // 정렬 조건
 
     @SerializedName("lastCreatedAt")
-    val lastCreatedAt: String? = null, // 마지막 글 생성일 (2025-08-18)
+    val lastCreatedAt: LocalDateTime? = null, // 마지막 글 동행 구인 작성일
 
     @SerializedName("lastDeadline")
-    val lastDeadline: String? = null, // 마지막 글의 여행 시작일 (2025-08-18)
+    val lastDeadline: LocalDateTime? = null, // 마지막 글의 여행 시작일
 
     @SerializedName("lastLeftSeat")
     val lastLeftSeat: Short? = null, // 마지막 글의 빈자리 개수

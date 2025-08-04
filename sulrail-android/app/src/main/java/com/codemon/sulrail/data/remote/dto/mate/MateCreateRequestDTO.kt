@@ -2,7 +2,7 @@ package com.codemon.sulrail.data.remote.dto.mate
 
 import com.google.gson.annotations.SerializedName
 
-data class MateCreateRequest(
+data class MateCreateRequestDTO(
     @SerializedName("title")
     val title: String,
 
@@ -31,5 +31,5 @@ data class MateCreateRequest(
     val maximumAgeFilter: Short? = null,
 
     @SerializedName("style")
-    val style: String // "RELAXED", "ACTIVE", "CULTURAL", "FOODIE"
+    val style: String? = null // "RELAXED", "ACTIVE", "CULTURAL", "FOODIE"
 )

@@ -1,12 +1,12 @@
 package com.codemon.sulrail.data.remote.api
 
 import com.codemon.sulrail.data.remote.dto.CommonResponse
-import com.codemon.sulrail.data.remote.dto.mate.BookmarkCreateRequest
-import com.codemon.sulrail.data.remote.dto.mate.MateCreateRequest
+import com.codemon.sulrail.data.remote.dto.mate.BookmarkCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.MateCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentDetailResponse
-import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentListResponse
-import com.codemon.sulrail.data.remote.dto.mate.MateReviewCreateRequest
-import com.codemon.sulrail.data.remote.dto.mate.MateUpdateRequest
+import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentListResponseDTO
+import com.codemon.sulrail.data.remote.dto.mate.MateReviewCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.MateUpdateRequestDTO
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -20,14 +20,14 @@ interface MateApi {
     // 동행 구인 글 생성
     @POST("/mate")
     suspend fun createMateRecruitment(
-        @Body request: MateCreateRequest
+        @Body request: MateCreateRequestDTO
     ): CommonResponse
 
     // 동행 구인 글 수정
     @PATCH("/mate/{mateRecruitmentId}")
     suspend fun patchMateRecruitment(
         @Path("mateRecruitmentId") mateRecruitmentId: Long,
-        @Body request: MateUpdateRequest
+        @Body request: MateUpdateRequestDTO
     ): CommonResponse
 
     // 동행 구인 글 삭제
@@ -39,7 +39,7 @@ interface MateApi {
     // 동행 구인 글 북마크 등록
     @POST("/mate/bookmark")
     suspend fun createBookmark(
-        @Body request: BookmarkCreateRequest
+        @Body request: BookmarkCreateRequestDTO
     ): CommonResponse
     
     // 동행 구인 글 북마크 삭제
@@ -52,7 +52,7 @@ interface MateApi {
     @GET("/mate")
     suspend fun getMateRecruitmentList(
         @QueryMap params: Map<String, @JvmSuppressWildcards Any?>
-    ): MateRecruitmentListResponse
+    ): MateRecruitmentListResponseDTO
 
     // 동행 구인 글 상세 조회
     @GET("/mate/recruitment/{mateRecruitmentId}")
@@ -64,6 +64,6 @@ interface MateApi {
     @POST("/user/{userId}/mate-review")
     suspend fun postMateReview(
         @Path("userId") userId: Long,
-        @Body request: MateReviewCreateRequest
+        @Body request: MateReviewCreateRequestDTO
     ): CommonResponse
 }

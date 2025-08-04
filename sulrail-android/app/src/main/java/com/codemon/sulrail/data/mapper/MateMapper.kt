@@ -1,135 +1,149 @@
 package com.codemon.sulrail.data.mapper
 
-import com.codemon.sulrail.data.remote.dto.mate.BookmarkCreateRequest
+import com.codemon.sulrail.data.remote.dto.mate.BookmarkCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.CustomPlan
-import com.codemon.sulrail.data.remote.dto.mate.MateCreateRequest
-import com.codemon.sulrail.data.remote.dto.mate.MateRecruitment
+import com.codemon.sulrail.data.remote.dto.mate.MateCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentDTO
 import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentDetailResponse
-import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentListRequest
-import com.codemon.sulrail.data.remote.dto.mate.MateReviewCreateRequest
-import com.codemon.sulrail.data.remote.dto.mate.MateUpdateRequest
+import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentFilterDTO
+import com.codemon.sulrail.data.remote.dto.mate.MateReviewCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.MateUpdateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.Member
 import com.codemon.sulrail.data.remote.dto.mate.Place
 import com.codemon.sulrail.data.remote.dto.mate.PlacePlan
-import com.codemon.sulrail.data.remote.dto.mate.Plan
 import com.codemon.sulrail.data.remote.dto.mate.Section
 import com.codemon.sulrail.data.remote.dto.mate.Train
 import com.codemon.sulrail.data.remote.dto.mate.TrainPlan
-import com.codemon.sulrail.domain.entity.mate.BookmarkEntity
-import com.codemon.sulrail.domain.entity.mate.CustomPlanEntity
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetailEntity
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentEntity
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentListFilterEntity
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummaryEntity
-import com.codemon.sulrail.domain.entity.mate.MateReviewEntity
-import com.codemon.sulrail.domain.entity.mate.MemberEntity
-import com.codemon.sulrail.domain.entity.mate.PlaceEntity
-import com.codemon.sulrail.domain.entity.mate.PlacePlanEntity
-import com.codemon.sulrail.domain.entity.mate.PlanEntity
-import com.codemon.sulrail.domain.entity.mate.SectionEntity
-import com.codemon.sulrail.domain.entity.mate.TrainEntity
-import com.codemon.sulrail.domain.entity.mate.TrainPlanEntity
-import java.text.SimpleDateFormat
+import com.codemon.sulrail.domain.entity.mate.GenderFilter
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentFilter
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
+import com.codemon.sulrail.domain.entity.mate.MateReview
+import com.codemon.sulrail.domain.entity.mate.TravelStyle
+import com.codemon.sulrail.domain.entity.plan.Plan
 
 object MateMapper {
 
-    fun MateRecruitmentEntity.toCreateDto(): MateCreateRequest =
-        MateCreateRequest(
+    // 도메인 MateRecruitmentDetail → 생성용 DTO (MateCreateRequest) 변환
+    fun MateRecruitmentDetail.toMateRecruitmentCreateDTO(): MateCreateRequestDTO {
+        val sId = startPlanId ?: throw IllegalStateException("startPlanId must not be null when creating DTO")
+        val eId = endPlanId ?: throw IllegalStateException("endPlanId must not be null when creating DTO")
+
+        return MateCreateRequestDTO(
             title = title,
             content = content,
-            startPlanId = startPlanId,
-            endPlanId = endPlanId,
+            startPlanId = sId,
+            endPlanId = eId,
             maximumPeople = maximumPeople,
             budget = budget,
-            genderFilter = genderFilter,
+            genderFilter = genderFilter.name,
             minimumAgeFilter = minimumAgeFilter,
             maximumAgeFilter = maximumAgeFilter,
-            style = style
+            style = style?.name
         )
+    }
 
-    fun MateRecruitmentEntity.toUpdateDto(): MateUpdateRequest =
-        MateUpdateRequest(
+    // 도메인 MateRecruitmentDetail → 수정용 DTO (MateUpdateRequest) 변환
+    fun MateRecruitmentDetail.toMateRecruitmentUpdateDTO(): MateUpdateRequestDTO {
+        val sId = startPlanId ?: throw IllegalStateException("startPlanId must not be null when updating DTO")
+        val eId = endPlanId ?: throw IllegalStateException("endPlanId must not be null when updating DTO")
+
+        return MateUpdateRequestDTO(
             title = title,
             content = content,
-            startPlanId = startPlanId,
-            endPlanId = endPlanId,
+            startPlanId = sId,
+            endPlanId = eId,
             maximumPeople = maximumPeople,
             budget = budget,
-            genderFilter = genderFilter,
+            genderFilter = genderFilter.name,
             minimumAgeFilter = minimumAgeFilter,
             maximumAgeFilter = maximumAgeFilter,
-            style = style
+            style = style?.name
         )
+    }
 
-    fun BookmarkEntity.toCreateDto(): BookmarkCreateRequest =
-        BookmarkCreateRequest(id = id)
+    // Bookmark Entity → BookmarkCreateRequest DTO 변환
+    fun MateRecruitmentSummary.toBookmarkCreateRequestDto(): BookmarkCreateRequestDTO =
+        BookmarkCreateRequestDTO(id = mateRecruitmentId)
 
-    fun MateRecruitment.toEntity(): MateRecruitmentSummaryEntity =
-        MateRecruitmentSummaryEntity(
-            recruitmentId = id,
+    // DTO (API Response) MateRecruitment (목록용 DTO) → 도메인 MateRecruitmentSummary 변환
+    fun MateRecruitmentDTO.toEntity(): MateRecruitmentSummary =
+        MateRecruitmentSummary(
+            mateRecruitmentId = id,
             title = title,
             startDate = startDate,
             endDate = endDate,
-            genderFilter = genderFilter,
+            genderFilter = GenderFilter.valueOf(genderFilter),
             isClosed = isClosed,
             bookmark = bookmark
         )
 
-    fun MateRecruitmentListFilterEntity.toDto(): MateRecruitmentListRequest =
-        MateRecruitmentListRequest(
-            start = this.start,
-            end = this.end,
-            regionCodes = this.regionCodes,
-            gender = this.gender,
-            minAge = this.minAge,
-            maxAge = this.maxAge,
-            minBudget = this.minBudget,
-            maxBudget = this.maxBudget,
-            styles = this.styles,
-            isBookmark = this.isBookmark,
-            sortKey = this.sortKey,
-            lastCreatedAt = this.lastCreatedAt,
-            lastDeadline = this.lastDeadline,
-            lastLeftSeat = this.lastLeftSeat,
-            size = this.size
+    // MateRecruitmentListFilterEntity → DTO(MateRecruitmentListRequest) 변환
+    fun MateRecruitmentFilter.toDto(): MateRecruitmentFilterDTO =
+        MateRecruitmentFilterDTO(
+            start = start,
+            end = end,
+            regionCodes = regionCodes,
+            gender = gender?.name,
+            minAge = minAge,
+            maxAge = maxAge,
+            minBudget = minBudget,
+            maxBudget = maxBudget,
+            styles = styles?.map { it.name },
+            isBookmark = isBookmark,
+            sortKey = sortKey.name,
+            lastCreatedAt = lastCreatedAt,
+            lastDeadline = lastDeadline,
+            lastLeftSeat = lastLeftSeat,
+            size = size
         )
 
-    fun MateRecruitmentListRequest.toQueryMap(): Map<String, Any?> {
+    fun MateRecruitmentFilterDTO.toQueryMap(): Map<String, Any?> {
         val map = mutableMapOf<String, Any?>()
-        val dateFormat = SimpleDateFormat("yyyy-MM-dd")
 
-        start?.let { map["start"] = dateFormat.format(it) }
-        end?.let { map["end"] = dateFormat.format(it) }
+        start?.let { map["start"] = it.toString() }
+        end?.let { map["end"] = it.toString() }
+
         regionCodes?.let { map["regionCode"] = it.joinToString(",") }
+
         gender?.let { map["gender"] = it }
+
         minAge?.let { map["minAge"] = it }
         maxAge?.let { map["maxAge"] = it }
+
         minBudget?.let { map["minBudget"] = it }
         maxBudget?.let { map["maxBudget"] = it }
+
         styles?.let { map["style"] = it.joinToString(",") }
+
         isBookmark?.let { map["isBookmark"] = it }
+
         sortKey?.let { map["sortKey"] = it }
-        lastCreatedAt?.let { map["lastCreatedAt"] = it }
-        lastDeadline?.let { map["lastDeadline"] = it }
+
+        lastCreatedAt?.let { map["lastCreatedAt"] = it.toString() }
+        lastDeadline?.let { map["lastDeadline"] = it.toString() }
         lastLeftSeat?.let { map["lastLeftSeat"] = it }
+
         size?.let { map["size"] = it }
 
         return map
     }
 
-    fun MateRecruitmentDetailResponse.toEntity(): MateRecruitmentDetailEntity =
-        MateRecruitmentDetailEntity(
-            id = id,
+
+    // 상세 응답 DTO → 도메인 MateRecruitmentDetail 변환
+    fun MateRecruitmentDetailResponse.toEntity(): MateRecruitmentDetail =
+        MateRecruitmentDetail(
+            mateRecruitmentId = id,
             title = title,
             content = content,
             startDate = startDate,
             endDate = endDate,
             maximumPeople = maximumPeople,
-            genderFilter = genderFilter,
+            genderFilter = GenderFilter.valueOf(genderFilter),
             minimumAgeFilter = minimumAgeFilter,
             maximumAgeFilter = maximumAgeFilter,
             budget = budget,
-            mateStyle = mateStyle,
+            style = style?.let { TravelStyle.valueOf(it) },
             isClosed = isClosed,
             createdAt = createdAt,
             updatedAt = updatedAt,
@@ -139,31 +153,54 @@ object MateMapper {
             plans = plans.map { it.toEntity() }
         )
 
-    fun Member.toEntity(): MemberEntity =
-        MemberEntity(
+    fun Member.toEntity(): com.codemon.sulrail.domain.entity.member.mate.Member =
+        com.codemon.sulrail.domain.entity.member.mate.Member(
             id = id,
             nickname = nickname,
             profile = profile
         )
 
-    fun Plan.toEntity(): PlanEntity =
-        PlanEntity(
-            planType = planType,
-            distance = distance,
-            placePlan = placePlan?.toEntity(),
-            trainPlan = trainPlan?.toEntity(),
-            customPlan = customPlan?.toEntity()
-        )
-
-    fun PlacePlan.toEntity(): PlacePlanEntity =
-        PlacePlanEntity(
+    fun PlacePlan.toEntity(): Plan.PlacePlan =
+        Plan.PlacePlan(
             id = id,
             date = date,
             place = place.toEntity()
         )
 
-    fun Place.toEntity(): PlaceEntity =
-        PlaceEntity(
+    fun TrainPlan.toEntity(): Plan.TrainPlan =
+        Plan.TrainPlan(
+            id = id,
+            date = date,
+            train = train.toEntity(),
+            departureSection = departureSection.toEntity(),
+            arrivalSection = arrivalSection.toEntity()
+        )
+
+    fun CustomPlan.toEntity(): Plan.CustomPlan =
+        Plan.CustomPlan(
+            id = id,
+            date = date,
+            title = title,
+            content = content,
+            address = address,
+            latitude = latitude,
+            longitude = longitude
+        )
+
+    fun com.codemon.sulrail.data.remote.dto.mate.Plan.toEntity(): com.codemon.sulrail.domain.entity.plan.Plan {
+        return when(planType) {
+            "PLACE" -> placePlan?.toEntity()
+                ?: throw IllegalArgumentException("PlacePlan is null")
+            "TRAIN" -> trainPlan?.toEntity()
+                ?: throw IllegalArgumentException("TrainPlan is null")
+            "CUSTOM" -> customPlan?.toEntity()
+                ?: throw IllegalArgumentException("CustomPlan is null")
+            else -> throw IllegalArgumentException("Unknown planType: $planType")
+        }
+    }
+
+    fun Place.toEntity(): com.codemon.sulrail.domain.entity.place.Place =
+        com.codemon.sulrail.domain.entity.place.Place(
             id = id,
             name = name,
             firstCategory = firstCategory,
@@ -175,25 +212,16 @@ object MateMapper {
             longitude = longitude
         )
 
-    fun TrainPlan.toEntity(): TrainPlanEntity =
-        TrainPlanEntity(
-            id = id,
-            date = date,
-            train = train.toEntity(),
-            departureSection = departureSection.toEntity(),
-            arrivalSection = arrivalSection.toEntity()
-        )
-
-    fun Train.toEntity(): TrainEntity =
-        TrainEntity(
+    fun Train.toEntity(): com.codemon.sulrail.domain.entity.train.Train =
+        com.codemon.sulrail.domain.entity.train.Train(
             id = id,
             name = name,
             type = type,
             number = number
         )
 
-    fun Section.toEntity(): SectionEntity =
-        SectionEntity(
+    fun Section.toEntity(): com.codemon.sulrail.domain.entity.train.Section =
+        com.codemon.sulrail.domain.entity.train.Section(
             stationId = stationId,
             name = name,
             latitude = latitude,
@@ -201,20 +229,9 @@ object MateMapper {
             departureTime = departureTime
         )
 
-    fun CustomPlan.toEntity(): CustomPlanEntity =
-        CustomPlanEntity(
-            id = id,
-            date = date,
-            title = title,
-            content = content,
-            address = address,
-            latitude = latitude,
-            longitude = longitude
-        )
-
-    fun MateReviewEntity.toDto(): MateReviewCreateRequest =
-        MateReviewCreateRequest(
-            rating = this.rating,
-            comment = this.comment
+    fun MateReview.toDto(): MateReviewCreateRequestDTO =
+        MateReviewCreateRequestDTO(
+            rating = rating,
+            comment = comment
         )
 }

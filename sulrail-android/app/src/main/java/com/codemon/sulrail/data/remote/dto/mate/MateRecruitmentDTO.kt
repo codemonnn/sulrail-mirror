@@ -1,8 +1,10 @@
 package com.codemon.sulrail.data.remote.dto.mate
 
 import com.google.gson.annotations.SerializedName
+import java.time.LocalDate
+import java.time.LocalDateTime
 
-data class MateRecruitment(
+data class MateRecruitmentDTO(
     @SerializedName("id")
     val id: Long, // 동행 구인 ID
 
@@ -10,10 +12,10 @@ data class MateRecruitment(
     val title: String, // 동행 구인글 제목
 
     @SerializedName("startDate")
-    val startDate: String, // 여행 시작일 (yyyy-MM-dd 포맷)
+    val startDate: LocalDateTime,
 
     @SerializedName("endDate")
-    val endDate: String, // 여행 종료일 (yyyy-MM-dd 포맷)
+    val endDate: LocalDateTime,
 
     @SerializedName("genderFilter")
     val genderFilter: String, // 성별 필터 ("MALE", "FEMALE", "ALL")
