@@ -40,7 +40,7 @@ public class Plan {
     @Column(nullable = false)
     private LocalDate date;
 
-    @Column(nullable = false)
+    @Column
     private LocalTime startTime;
 
     @Column(nullable = false)
@@ -63,5 +63,10 @@ public class Plan {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
+    }
+
+    public void updateTime(LocalTime startTime) {
+        this.updatedAt = LocalDateTime.now();
+        this.startTime = startTime;
     }
 }
