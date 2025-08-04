@@ -111,6 +111,7 @@ public class ScheduleService {
         Long userId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
         Member requester = memberRepository.getReferenceById(userId);
+        // TODO: 불가능한 시간대의 경우 예외처리 해야합니다
 
         Plan plan = planRepository.findById(command.planId())
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.planId().toString()));
