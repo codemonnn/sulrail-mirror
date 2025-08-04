@@ -62,10 +62,6 @@ object MateMapper {
         )
     }
 
-    // Bookmark Entity → BookmarkCreateRequest DTO 변환
-    fun MateRecruitmentSummary.toBookmarkCreateRequestDto(): BookmarkCreateRequestDTO =
-        BookmarkCreateRequestDTO(id = mateRecruitmentId)
-
     // DTO (API Response) MateRecruitment (목록용 DTO) → 도메인 MateRecruitmentSummary 변환
     fun MateRecruitmentDTO.toEntity(): MateRecruitmentSummary =
         MateRecruitmentSummary(

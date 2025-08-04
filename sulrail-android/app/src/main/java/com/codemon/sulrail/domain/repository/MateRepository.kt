@@ -9,7 +9,7 @@ interface MateRepository {
     suspend fun createMateRecruitment(entity: MateRecruitmentDetail): Result<Unit>
     suspend fun updateMateRecruitment(entity: MateRecruitmentDetail): Result<Unit>
     suspend fun deleteMateRecruitment(mateRecruitmentId: Long): Result<Unit>
-    suspend fun createBookmark(entity: MateRecruitmentSummary): Result<Unit>
+    suspend fun createBookmark(mateRecruitmentId: Long): Result<Unit>
     suspend fun deleteBookmark(mateRecruitmentId: Long): Result<Unit>
     suspend fun getMateRecruitmentList(filter: MateRecruitmentFilter): Result<List<MateRecruitmentSummary>>
     suspend fun getMateRecruitmentDetail(mateRecruitmentId: Long): Result<MateRecruitmentDetail>
