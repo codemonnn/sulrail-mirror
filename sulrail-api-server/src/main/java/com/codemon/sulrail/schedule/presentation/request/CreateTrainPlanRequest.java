@@ -1,5 +1,7 @@
 package com.codemon.sulrail.schedule.presentation.request;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.schedule.application.command.CreateTrainPlanCommand;
 import jakarta.validation.constraints.NotNull;
 
@@ -20,6 +22,15 @@ public record CreateTrainPlanRequest(
         @NotNull(message = "도착 시간은 필수입니다")
         LocalDateTime arriveTime
 ) {
+    public CreateTrainPlanRequest{
+        if (!date.isEqual(departTime.toLocalDate())) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_TRAIN_DEPART_TIME);
+        }
+        if (arriveTime.isBefore(departTime) || arriveTime.toLocalDate().isAfter(date.plusDays(1))) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_TRAIN_ARRIVE_TIME);
+        }
+    }
+
     public CreateTrainPlanCommand toCommand() {
         return new CreateTrainPlanCommand(
                 scheduleId,
