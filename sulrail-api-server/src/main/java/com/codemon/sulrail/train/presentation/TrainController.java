@@ -49,8 +49,8 @@ public class TrainController {
             @RequestParam String depPlandTime,
             @RequestParam int pageNo
     ) {
-        TrainRouteResponse response = trainApiService.getTrainRoutes(depPlaceId, arrPlaceId, depPlandTime, pageNo);
-        return ResponseEntity.ok(response);
+        TrainRouteResult result = trainApiService.getTrainRoutes(depPlaceId, arrPlaceId, depPlandTime, pageNo);
+        return ResponseEntity.ok(TrainRouteResponse.from(result));
     }
 
 
