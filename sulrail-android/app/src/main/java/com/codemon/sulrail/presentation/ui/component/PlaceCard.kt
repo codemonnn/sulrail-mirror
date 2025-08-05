@@ -89,14 +89,7 @@ fun PlaceCard(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(
-                        id = when (category) {
-                            PlaceCategory.RESTAURANT -> R.drawable.ic_restaurant_fill
-                            PlaceCategory.ATTRACTION -> R.drawable.ic_place_fill
-                            PlaceCategory.ACCOMMODATION -> R.drawable.ic_hotel_fill
-                            else -> R.drawable.ic_place_fill
-                        }
-                    ),
+                    painter = painterResource(R.drawable.logo),
                     contentDescription = null,
                     modifier = Modifier.size(32.dp),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer

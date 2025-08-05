@@ -381,6 +381,15 @@ internal fun PlaceSearchContent(
             allItemLabel = "전체"
         )
 
+        // AI 추천 장소 텍스트
+        Text(
+            text = "AI 추천 장소",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        )
+
         // 장소 목록 (필터링 적용)
         val filteredPlaces = remember(uiState.places, uiState.selectedCategory) {
             if (uiState.selectedCategory == PlaceCategory.ALL) {
