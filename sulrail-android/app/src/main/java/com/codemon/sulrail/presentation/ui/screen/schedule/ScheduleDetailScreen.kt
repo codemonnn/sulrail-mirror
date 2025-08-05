@@ -60,6 +60,8 @@ fun ScheduleDetailScreen(
     onNavigateBack: () -> Unit = {},
     onNavigateToPlaceDetail: (String) -> Unit = {},
     onNavigateToPlaceSearch: (mapState: com.codemon.sulrail.presentation.ui.component.map.MapState?, markers: List<com.codemon.sulrail.presentation.ui.component.map.TravelMarker>, routes: List<com.codemon.sulrail.presentation.ui.component.map.TravelRoute>, currentDay: Int) -> Unit = { _, _, _, _ -> },
+    onNavigateToTrainPick: () -> Unit,
+    onNavigateToTrainChange: () -> Unit = {},
     selectedPlace: Place? = null,
     selectedPlaceTimestamp: Long = 0L,
     returnToDayIndex: Int = -1,
@@ -361,7 +363,9 @@ fun ScheduleDetailScreen(
             onAddPlaceClick = { 
                 onNavigateToPlaceSearch(uiState.mapState, uiState.markers, uiState.routes, uiState.currentDayIndex)
             },
-            onAddTrainClick = { /* TODO: 기차 추가 */ },
+            onAddTrainClick = {
+                onNavigateToTrainPick()
+            },
             onEditClick = { viewModel.toggleEditMode() },
             onSelectClick = { viewModel.onAiSelectionConfirmed() },
             onDeleteClick = { viewModel.deleteSelectedItems() },
@@ -382,7 +386,7 @@ fun ScheduleDetailScreen(
                 },
                 onAddTrainClick = {
                     viewModel.hideAddScheduleMenu()
-                    // TODO: 기차 추가 로직
+                    onNavigateToTrainPick()
                 },
                 onDismiss = {
                     viewModel.hideAddScheduleMenu()
@@ -416,7 +420,7 @@ fun ScheduleDetailScreen(
                 onChangeTrainClick = {
                     showBottomSheet = false
                     selectedItem = null
-                    // TODO: 기차 변경 로직 구현
+                    onNavigateToTrainChange()
                 },
                 onDeleteClick = {
                     showBottomSheet = false

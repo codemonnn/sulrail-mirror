@@ -23,6 +23,10 @@ import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleCreateScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceSearchScreen
+import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
+import com.codemon.sulrail.presentation.ui.screen.train.TrainChangeScreen
+import com.codemon.sulrail.presentation.ui.component.TravelInfoPage
+import kotlinx.coroutines.delay
 
 @Composable
 fun SulrailNavigation() {
@@ -156,6 +160,12 @@ fun SulrailNavigation() {
                         placeSearchRoutes = routes
                         returnToDayIndex = currentDay
                         navController.navigate("place_search")
+                    },
+                    onNavigateToTrainPick = {
+                        navController.navigate("train_pick")
+                    },
+                    onNavigateToTrainChange = {
+                        navController.navigate("train_change")
                     }
                 )
             }
@@ -183,6 +193,38 @@ fun SulrailNavigation() {
                     placeId = placeId,
                     onNavigateBack = {
                         navController.popBackStack()
+                    }
+                )
+            }
+            
+            // 기차 선택
+            composable("train_pick") {
+                var showLoading by remember { mutableStateOf(true) }
+                
+                LaunchedEffect(Unit) {
+                    delay(2000) // 2초 대기
+                    showLoading = false
+                }
+                
+                if (showLoading) {
+                    TravelInfoPage()
+                } else {
+                    TrainPickScreen(
+                        onNavigateBack = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
+            }
+            
+            // 기차 변경
+            composable("train_change") {
+                TrainChangeScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
+                    onNavigateToTrainPick = {
+                        navController.navigate("train_pick")
                     }
                 )
             }
