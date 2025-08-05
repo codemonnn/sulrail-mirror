@@ -11,6 +11,7 @@ import com.codemon.sulrail.chat.application.result.SearchChatRoomResult;
 import com.codemon.sulrail.chat.domain.ChatMessage;
 import com.codemon.sulrail.chat.domain.ChatRoom;
 import com.codemon.sulrail.chat.domain.ChatRoomType;
+import com.codemon.sulrail.chat.domain.MessageType;
 import com.codemon.sulrail.chat.domain.Participant;
 import com.codemon.sulrail.chat.persistencce.ChatMessageRepository;
 import com.codemon.sulrail.chat.persistencce.ChatRoomQueryRepository;
@@ -157,6 +158,14 @@ public class ChatService {
 
         Participant participant = new Participant(chatRoom, member);
         participantRepository.save(participant);
+
+        ChatMessage joinMessage = ChatMessage.builder()
+                .chatRoom(chatRoom)
+                .sender(member)
+                .type(MessageType.JOIN)
+                .content(null)
+                .build();
+        chatMessageRepository.save(joinMessage);
 
         return true;
     }
