@@ -26,6 +26,17 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
 
     Optional<ChatRoom> findRoomByMateRecruitmentAndChatRoomType(MateRecruitment mateRecruitment, ChatRoomType chatRoomType);
 
+    @Query("""
+        SELECT ch
+        FROM ChatRoom ch
+        JOIN FETCH ch.mateRecruitment mr
+        JOIN FETCH mr.startPlan sp
+        JOIN FETCH sp.schedule sc
+        JOIN FETCH sc.owner o
+        WHERE ch.id = :id
+    """)
+    Optional<ChatRoom> findRoomByIdWithScheduleOwner(Long id);
+
     @Query("SELECT ch FROM Participant p JOIN  p.chatRoom ch WHERE p.member = :member")
     List<ChatRoom> findAllByMember(Member member);
 }
