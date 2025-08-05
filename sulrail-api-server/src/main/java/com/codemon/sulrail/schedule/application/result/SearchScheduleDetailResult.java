@@ -74,6 +74,7 @@ public record SearchScheduleDetailResult(
 
     public record PlanResult(
             String planType,
+            Double distance,
             PlacePlanResult placePlan,
             TrainPlanResult trainPlan,
             CustomPlanResult customPlan
@@ -82,6 +83,7 @@ public record SearchScheduleDetailResult(
             if (plan instanceof PlacePlan placePlan) {
                 return new PlanResult(
                         PlanTypeConstant.PLACE,
+                        null,
                         PlacePlanResult.from(placePlan),
                         null,
                         null
@@ -91,6 +93,7 @@ public record SearchScheduleDetailResult(
                 return new PlanResult(
                         PlanTypeConstant.TRAIN,
                         null,
+                        null,
                         TrainPlanResult.from(trainPlan),
                         null
                 );
@@ -98,6 +101,7 @@ public record SearchScheduleDetailResult(
             else if (plan instanceof CustomPlan customPlan) {
                 return new PlanResult(
                         PlanTypeConstant.CUSTOM,
+                        null,
                         null,
                         null,
                         CustomPlanResult.from(customPlan)
