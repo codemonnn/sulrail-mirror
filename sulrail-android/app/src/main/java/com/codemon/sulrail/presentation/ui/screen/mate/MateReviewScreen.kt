@@ -325,7 +325,7 @@ fun NavigationBar(
             if (hasPreviousTeammate) {
                 Text(
                     text = "← 이전으로",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier
@@ -355,7 +355,7 @@ fun NavigationBar(
         ) {
             Text(
                 text = if (isLastTeammate) "완료" else "다음으로 →",
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
