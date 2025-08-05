@@ -18,10 +18,15 @@ val errorLight = Color(0xFFB4252D)
 val onErrorLight = Color(0xFFFFFFFF)
 val errorContainerLight = Color(0xFFFF5C5C)
 val onErrorContainerLight = Color(0xFF62000C)
-val backgroundLight = Color(0xFFF7FAFA)
+
+//val backgroundLight = Color(0xFFF7FAFA)
+val backgroundLight = Color(0xFFF3F4F6)
 val onBackgroundLight = Color(0xFF181C1D)
-val surfaceLight = Color(0xFFFCF8F9)
+
+//val surfaceLight = Color(0xFFFCF8F9)
+val surfaceLight = Color(0xFFFFFFFF)
 val onSurfaceLight = Color(0xFF1B1B1C)
+
 val surfaceVariantLight = Color(0xFFE1E2E7)
 val onSurfaceVariantLight = Color(0xFF45474B)
 val outlineLight = Color(0xFF75777C)

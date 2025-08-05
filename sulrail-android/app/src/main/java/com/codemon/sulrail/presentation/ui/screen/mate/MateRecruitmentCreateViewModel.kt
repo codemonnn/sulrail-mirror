@@ -5,7 +5,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentCreate
 import com.codemon.sulrail.domain.entity.mate.TravelStyle
 import com.codemon.sulrail.domain.usecase.mate.CreateMateRecruitmentUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,8 +28,6 @@ class MateRecruitmentCreateViewModel @Inject constructor(
         val scheduleId = savedStateHandle.get<Long>("scheduleId") ?: 0L
         val startPlanId = savedStateHandle.get<Long>("startPlanId") ?: 0L
         val endPlanId = savedStateHandle.get<Long>("endPlanId") ?: 0L
-
-        Log.d("MateRecruitmentCreateViewModel", "scheduleId: ${scheduleId} ")
         
         _uiState.update {
             it.copy(
@@ -56,17 +53,6 @@ class MateRecruitmentCreateViewModel @Inject constructor(
             it.copy(
                 mateRecruitment = it.mateRecruitment.copy(content = content),
                 validationError = null
-            ) 
-        }
-    }
-
-    fun updateMaximumPeople(people: String) {
-        _uiState.update { 
-            it.copy(
-                maximumPeopleText = people,
-                mateRecruitment = it.mateRecruitment.copy(
-                    maximumPeople = people.toShortOrNull()
-                )
             ) 
         }
     }
@@ -105,6 +91,17 @@ class MateRecruitmentCreateViewModel @Inject constructor(
         _uiState.update { 
             it.copy(
                 mateRecruitment = it.mateRecruitment.copy(style = style)
+            ) 
+        }
+    }
+
+    fun selectRecruitmentCount(count: Int?) {
+        _uiState.update { 
+            it.copy(
+                selectedRecruitmentCount = count,
+                mateRecruitment = it.mateRecruitment.copy(
+                    maximumPeople = count?.toShort()
+                )
             ) 
         }
     }
