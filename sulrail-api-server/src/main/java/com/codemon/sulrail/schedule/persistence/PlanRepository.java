@@ -1,11 +1,13 @@
 package com.codemon.sulrail.schedule.persistence;
 
 import com.codemon.sulrail.schedule.domain.Plan;
+import com.codemon.sulrail.schedule.domain.Schedule;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -50,4 +52,6 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
         LIMIT 1
         """)
     Optional<Double> findNextSequence(Long scheduleId, LocalDate date, Double anchorSequence);
+
+    List<Plan> findAllByScheduleAndIsDeletedFalseOrderByDateAscSequenceAsc(Schedule schedule);
 }
