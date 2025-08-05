@@ -46,7 +46,7 @@ public class TrainController {
     public ResponseEntity<TrainRouteResponse> getTrainRoute(
             @RequestParam(name = "depPlaceCode") String depPlaceId,
             @RequestParam(name = "arrPlaceCode") String arrPlaceId,
-            @RequestParam String depPlandTime,
+            @RequestParam(name = "depDate") String depPlandTime,
             @RequestParam int pageNo
     ) {
         TrainRouteResult result = trainApiService.getTrainRoutes(depPlaceId, arrPlaceId, depPlandTime, pageNo);
