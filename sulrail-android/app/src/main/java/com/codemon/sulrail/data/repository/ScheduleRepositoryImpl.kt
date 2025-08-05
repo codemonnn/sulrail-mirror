@@ -1,12 +1,13 @@
 package com.codemon.sulrail.data.repository
 
-import com.codemon.sulrail.data.local.TokenManager
-import com.codemon.sulrail.domain.entity.Gender
-import com.codemon.sulrail.domain.entity.MBTI
-import com.codemon.sulrail.domain.entity.Member
-import com.codemon.sulrail.domain.entity.Schedule
+import com.codemon.sulrail.data.mapper.ScheduleMapper.toDTO
+import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
+import com.codemon.sulrail.data.mapper.ScheduleMapper.toQueryMap
+import com.codemon.sulrail.data.remote.api.ScheduleApi
+import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.composite.AiRecommendedCourse
 import com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails
+import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.repository.ScheduleRepository
 import kotlinx.coroutines.delay
 import javax.inject.Inject
@@ -14,7 +15,7 @@ import javax.inject.Singleton
 
 @Singleton
 class ScheduleRepositoryImpl @Inject constructor(
-    // private val scheduleApi: ScheduleApi, // API 준비 전까지 주석 처리
+     private val scheduleApi: ScheduleApi
 ) : ScheduleRepository {
 
     override suspend fun getCurrentSchedules(memberId: Long): List<ScheduleWithDetails> {
@@ -39,6 +40,35 @@ class ScheduleRepositoryImpl @Inject constructor(
         delay(1000)
         // 성공적으로 생성된 것처럼 시뮬레이션
         return (1000..9999).random().toLong()
+    }
+
+    override suspend fun getSchedules(filter: ScheduleSearchFilter): Result<List<Schedule>> {
+        return try {
+            val dto = filter.toDTO()
+            val queryMap = dto.toQueryMap()
+            val response = scheduleApi.getSchedule(queryMap)
+            if (response.success) {
+                val list = response.schedules.map { it.toEntity() }
+                Result.success(list)
+            } else {
+                Result.failure(Exception("Failed to fetch schedule list"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getScheduleDetail(scheduleId: Long): Result<Schedule> {
+        return try {
+            val response = scheduleApi.getScheduleDetail(scheduleId)
+            if (response.success) {
+                Result.success(response.schedule.toEntity())
+            } else {
+                Result.failure(Exception("Failed to fetch schedule detail"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
     private fun getMockSchedules(memberId: Long): List<ScheduleWithDetails> {

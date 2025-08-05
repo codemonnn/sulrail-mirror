@@ -3,88 +3,32 @@ package com.codemon.sulrail.presentation.navigation
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
+import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleCreateScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceSearchScreen
 
 @Composable
-fun SulrailNavigation(
-    navController: NavHostController = rememberNavController()
-) {
-    NavHost(
-        navController = navController,
-//        startDestination = Screen.Login.route
-        startDestination = Screen.Main.route
-    ) {
-        composable(Screen.Login.route) {
-            LoginScreen(
-                onNavigateToHome = {
-                    navController.navigate(Screen.Main.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
-                    }
-                },
-                onNavigateToSignup = {
-                    navController.navigate(Screen.Signup.route)
-                },
-                onNavigateBack = {
-                    navController.popBackStack()
-                }
-            )
-        }
-
-        composable(Screen.Signup.route) {
-            RegisterScreen(
-                navController = navController,
-                onNavigateBack = {
-                    navController.popBackStack()
-                }
-            )
-        }
-
-        // 메인 화면 (Bottom Navigation 포함)
-        composable(Screen.Main.route) {
-            MainScreenWithBottomNav()
-        }
-
-        // Bottom Navigation 탭들
-        composable(Screen.Home.route) {
-            HomeScreen()
-        }
-
-        composable(Screen.Schedule.route) {
-            ScheduleScreen()
-        }
-
-        composable(Screen.Companion.route) {
-            CompanionScreen()
-        }
-
-        composable(Screen.Chat.route) {
-            ChatScreen()
-        }
-
-        composable(Screen.Profile.route) {
-            ProfileScreen()
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MainScreenWithBottomNav() {
-    val bottomNavController = rememberNavController()
+fun SulrailNavigation() {
     
+    val navController = rememberNavController()
+
     // PlaceSearchScreen으로 전달할 지도 데이터를 저장하는 상태
     var placeSearchMapState by remember { mutableStateOf<com.codemon.sulrail.presentation.ui.component.map.MapState?>(null) }
     var placeSearchMarkers by remember { mutableStateOf<List<com.codemon.sulrail.presentation.ui.component.map.TravelMarker>>(emptyList()) }
@@ -99,51 +43,89 @@ fun MainScreenWithBottomNav() {
     // ScheduleDetail의 데이터를 Navigation 레벨에서 보존
     var preservedScheduleData by remember { mutableStateOf<List<com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem>?>(null) }
 
+    val tabScreens = listOf(
+        Screen.Home.route, Screen.Schedule.route, Screen.Mate.route,
+        Screen.Chat.route, Screen.Profile.route
+    )
+
+    val currentRoute = navController.currentBackStackEntryAsState()
+
+    val shouldShowBottomBar by remember {
+        derivedStateOf {
+            currentRoute.value?.destination?.route in tabScreens
+        }
+    }
+
     Scaffold(
         bottomBar = {
-            SulrailBottomNavigation(navController = bottomNavController)
-        }
-    ) { paddingValues ->
-        NavHost(
-            navController = bottomNavController,
-            startDestination = "home",
-            modifier = Modifier.padding(paddingValues)
-        ) {
-            composable("home") {
-                HomeScreen()
+            if (shouldShowBottomBar) {
+                SulrailBottomNavigation(navController = navController)
             }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = Screen.Home.route,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(Screen.Login.route) {
+                LoginScreen(
+                    onNavigateToHome = {
+                        navController.navigate(Screen.Home.route) {
+                            popUpTo(Screen.Login.route) { inclusive = true }
+                        }
+                    },
+                    onNavigateToSignup = { navController.navigate(Screen.Signup.route) },
+                    onNavigateBack = { navController.popBackStack() }
+                )
+            }
+            composable(Screen.Signup.route) {
+                RegisterScreen(
+                    navController = navController,
+                    onNavigateBack = { navController.popBackStack() })
+            }
+
+            composable(Screen.Home.route) { HomeScreen() }
+            composable(Screen.Schedule.route) { ScheduleScreen() }
+            composable(Screen.Mate.route) { MateScreen(navController) }
+            composable(Screen.Chat.route) { ChatScreen() }
+            composable(Screen.Profile.route) { ProfileScreen() }
+
             composable("schedule") {
 //                ScheduleScreen()
                 ScheduleMainScreen(
                     onNavigateToCreateSchedule = {
-                        bottomNavController.navigate("schedule_create/false")
+                        navController.navigate("schedule_create/false")
                     },
                     onNavigateToAiRecommendation = {
-                        bottomNavController.navigate("schedule_create/true")
+                        navController.navigate("schedule_create/true")
                     },
                     onNavigateToScheduleDetail = { scheduleId ->
-                        bottomNavController.navigate("schedule_detail/${scheduleId}?title=내 일정&isFromScheduleMain=true")
+                        navController.navigate("schedule_detail/${scheduleId}?title=내 일정&isFromScheduleMain=true")
                     }
                 )
             }
+
             composable("schedule_create/{isAiMode}") { backStackEntry ->
                 val isAiMode = backStackEntry.arguments?.getString("isAiMode")?.toBoolean() ?: false
                 ScheduleCreateScreen(
                     onNavigateBack = {
-                        bottomNavController.popBackStack()
+                        navController.popBackStack()
                     },
                     onNavigateToScheduleDetail = { scheduleId, title ->
                         val isFromAi = if (isAiMode) "true" else "false"
-                        bottomNavController.navigate("schedule_detail/$scheduleId?title=${title}&isFromAi=${isFromAi}&isFromScheduleMain=false")
+                        navController.navigate("schedule_detail/$scheduleId?title=${title}&isFromAi=${isFromAi}&isFromScheduleMain=false")
                     },
                     isAiRecommendationMode = isAiMode
                 )
             }
+
             composable("schedule_detail/{scheduleId}?title={title}&isFromAi={isFromAi}&isFromScheduleMain={isFromScheduleMain}") { backStackEntry ->
                 val scheduleId = backStackEntry.arguments?.getString("scheduleId") ?: ""
                 val title = backStackEntry.arguments?.getString("title") ?: ""
                 val isFromAi = backStackEntry.arguments?.getString("isFromAi")?.toBoolean() ?: false
-                val isFromScheduleMain = backStackEntry.arguments?.getString("isFromScheduleMain")?.toBoolean() ?: false
+                val isFromScheduleMain =
+                    backStackEntry.arguments?.getString("isFromScheduleMain")?.toBoolean() ?: false
                 ScheduleDetailScreen(
                     scheduleId = scheduleId,
                     scheduleTitle = title,
@@ -200,18 +182,14 @@ fun MainScreenWithBottomNav() {
                 com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen(
                     placeId = placeId,
                     onNavigateBack = {
-                        bottomNavController.popBackStack()
+                        navController.popBackStack()
                     }
                 )
             }
-            composable("companion") {
-                CompanionScreen()
-            }
-            composable("chat") {
-                ChatScreen()
-            }
-            composable("profile") {
-                ProfileScreen()
+
+            // 동행
+            composable("mate_plan_select") {
+                MatePlanSelectScreen(navController)
             }
         }
     }
@@ -220,10 +198,9 @@ fun MainScreenWithBottomNav() {
 sealed class Screen(val route: String) {
     data object Login : Screen("login")
     data object Signup : Screen("signup")
-    data object Main : Screen("main")
     data object Home : Screen("home")
     data object Schedule : Screen("schedule")
-    data object Companion : Screen("companion")
+    data object Mate : Screen("mate")
     data object Chat : Screen("chat")
     data object Profile : Screen("profile")
 }
@@ -278,7 +255,7 @@ fun ScheduleScreen() {
 }
 
 @Composable
-fun CompanionScreen() {
+fun MateScreen(navController: NavHostController) {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -287,16 +264,7 @@ fun CompanionScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "동행",
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = "함께 여행할 동행을 찾아보세요",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            com.codemon.sulrail.presentation.ui.screen.mate.MateScreen(navController = navController)
         }
     }
 }

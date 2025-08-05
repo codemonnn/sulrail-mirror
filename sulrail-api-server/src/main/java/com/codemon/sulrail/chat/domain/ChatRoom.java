@@ -27,7 +27,7 @@ public class ChatRoom {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "schedule_id", nullable = false)
+    @JoinColumn(name = "mate_recruitment_id", nullable = false)
     private MateRecruitment mateRecruitment;
 
     @Enumerated(EnumType.STRING)

@@ -1,7 +1,7 @@
 package com.codemon.sulrail.domain.entity.mate
 
-import com.codemon.sulrail.domain.entity.member.mate.Member
-import com.codemon.sulrail.domain.entity.plan.Plan
+import com.codemon.sulrail.domain.entity.member.BasicMember
+import com.codemon.sulrail.domain.entity.schedule.plan.Plan
 import java.time.LocalDateTime
 
 data class MateRecruitmentDetail(
@@ -22,7 +22,7 @@ data class MateRecruitmentDetail(
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
     val bookmark: Boolean,
-    val host: Member,
-    val guests: List<Member>,
+    val host: BasicMember,
+    val guests: List<BasicMember>,
     val plans: List<Plan>
 )

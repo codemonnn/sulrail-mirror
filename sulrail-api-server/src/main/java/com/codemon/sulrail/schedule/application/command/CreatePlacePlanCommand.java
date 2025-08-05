@@ -1,10 +1,12 @@
 package com.codemon.sulrail.schedule.application.command;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 public record CreatePlacePlanCommand(
         Long scheduleId,
         Long placeId,
-        LocalDateTime date
+        LocalDate date,
+        LocalTime startTime
 ) {
 }

@@ -7,12 +7,13 @@ import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.application.option.MateRecruitmentSort;
 import com.codemon.sulrail.mate.domain.MateStyle;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 public record SearchMateRecruitmentRequest(
-        LocalDateTime start,
-        LocalDateTime end,
+        LocalDate start,
+        LocalDate end,
         List<String> regionCodes,
         GenderFilter gender,
         Short minAge,

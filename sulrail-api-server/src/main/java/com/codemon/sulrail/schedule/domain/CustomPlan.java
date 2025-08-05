@@ -6,8 +6,10 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import lombok.AccessLevel;
 import lombok.Builder;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Entity
 @DiscriminatorValue(value = PlanTypeConstant.CUSTOM)
@@ -30,10 +32,10 @@ public class CustomPlan extends Plan {
     private Double longitude;
 
     @Builder
-    public CustomPlan(Schedule schedule, java.time.LocalDateTime date, Double sequence,
+    public CustomPlan(Schedule schedule, LocalDate date, LocalTime startTime, Double sequence,
                       String title, String content, String address,
                       Double latitude, Double longitude) {
-        super(schedule, date, sequence);
+        super(schedule, date, startTime, sequence);
         this.title = title;
         this.content = content;
         this.address = address;

@@ -17,6 +17,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.LocalDateTime;
 
 @Entity
@@ -36,7 +38,10 @@ public class Plan {
     private Schedule schedule;
 
     @Column(nullable = false)
-    private LocalDateTime date;
+    private LocalDate date;
+
+    @Column
+    private LocalTime startTime;
 
     @Column(nullable = false)
     private Double sequence;
@@ -50,12 +55,18 @@ public class Plan {
     @Column(nullable = false)
     private Boolean isDeleted;
 
-    protected Plan(Schedule schedule, LocalDateTime date, Double sequence) {
+    protected Plan(Schedule schedule, LocalDate date, LocalTime startTime, Double sequence) {
         this.schedule = schedule;
         this.date = date;
+        this.startTime = startTime;
         this.sequence = sequence;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
+    }
+
+    public void updateTime(LocalTime startTime) {
+        this.updatedAt = LocalDateTime.now();
+        this.startTime = startTime;
     }
 }

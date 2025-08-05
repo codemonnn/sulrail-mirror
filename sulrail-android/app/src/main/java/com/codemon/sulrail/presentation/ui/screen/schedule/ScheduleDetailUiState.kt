@@ -1,6 +1,6 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
-import com.codemon.sulrail.domain.entity.Schedule
+import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
 import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.presentation.ui.component.map.MapState

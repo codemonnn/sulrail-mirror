@@ -4,15 +4,15 @@ import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.application.option.MateRecruitmentSort;
 import com.codemon.sulrail.mate.domain.MateStyle;
 import lombok.Builder;
-import lombok.ToString;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Builder
 public record SearchMateRecruitmentCommand(
-        LocalDateTime start,
-        LocalDateTime end,
+        LocalDate start,
+        LocalDate end,
         List<String> regionCodes,
         GenderFilter genderFilter,
         Short minimumAge,
@@ -27,11 +27,11 @@ public record SearchMateRecruitmentCommand(
         Short lastLeftSeat,
         Integer size
 ) {
-    public SearchMateRecruitmentCommand(LocalDateTime start, LocalDateTime end, List<String> regionCodes, GenderFilter genderFilter, Short minimumAge, Short maximumAge,
+    public SearchMateRecruitmentCommand(LocalDate start, LocalDate end, List<String> regionCodes, GenderFilter genderFilter, Short minimumAge, Short maximumAge,
                                         Integer minimumBudget, Integer maximumBudget, List<MateStyle> styles, Boolean isBookmark,
                                         MateRecruitmentSort sortKey, LocalDateTime lastCreatedAt, LocalDateTime lastDeadline, Short lastLeftSeat, Integer size) {
         this.start = start;
-        this.end = end;
+        this.end = end == null ? null : end.plusDays(1);
         this.regionCodes = regionCodes;
         this.genderFilter = genderFilter;
         this.minimumAge = minimumAge;

@@ -1,6 +1,6 @@
 package com.codemon.sulrail.domain.entity.composite
 
-import com.codemon.sulrail.domain.entity.Schedule
+import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.Member
 
 data class ScheduleWithDetails(
