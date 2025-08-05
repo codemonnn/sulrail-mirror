@@ -22,7 +22,6 @@ import java.util.List;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class PlaceQueryRepository {
-
     private final JPAQueryFactory queryFactory;
 
     public Slice<Place> searchPlaces(
@@ -50,7 +49,6 @@ public class PlaceQueryRepository {
                 .join(sc.placeFirstCategory, fc)
                 .where(builder)
                 .orderBy(
-                        // 단일 CaseBuilder로 "우선순위 점수" 부여
                         new CaseBuilder()
                                 .when(sc.name.contains(keyword)).then(3)
                                 .when(fc.name.contains(keyword)).then(2)
