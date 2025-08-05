@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 fun PlaceSearchScreen(
     onNavigateBack: () -> Unit = {},
     onNavigateToPlaceDetail: (String) -> Unit = {},
+    onNavigateToPersonalPlace: () -> Unit = {},
     onPlaceSelected: (Place) -> Unit = {},
     viewModel: PlaceSearchViewModel = hiltViewModel(),
     mapState: MapState? = null,
@@ -83,6 +84,7 @@ fun PlaceSearchScreen(
         onTabSelected = viewModel::selectCategory,
         onPlaceClick = onNavigateToPlaceDetail,
         onPlaceSelected = onPlaceSelected,
+        onNavigateToPersonalPlace = onNavigateToPersonalPlace,
         onMapStateChange = viewModel::updateMapState,
         onFocusedPlaceChange = viewModel::setFocusedPlace,
         cameraPositionState = cameraPositionState,
@@ -192,6 +194,7 @@ internal fun PlaceSearchContent(
     onTabSelected: (PlaceCategory) -> Unit,
     onPlaceClick: (String) -> Unit,
     onPlaceSelected: (Place) -> Unit,
+    onNavigateToPersonalPlace: () -> Unit,
     onMapStateChange: (MapState) -> Unit,
     onFocusedPlaceChange: (Int) -> Unit,
     cameraPositionState: com.google.maps.android.compose.CameraPositionState,
@@ -401,35 +404,43 @@ internal fun PlaceSearchContent(
             }
         }
         
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(filteredPlaces.size) { index ->
-                val place = filteredPlaces[index]
-                // 원본 리스트에서의 실제 인덱스 찾기
-                val originalIndex = uiState.places.indexOf(place)
-                PlaceCard(
-                    imageUrl = place.imageUrl,
-                    name = place.name,
-                    address = place.address,
-                    category = place.category,
-                    tags = place.tags,
-                    rating = place.rating,
-                    reviewCount = place.reviewCount,
-                    distance = place.distance,
-                    position = place.position,
-                    isFocused = originalIndex == uiState.focusedPlaceIndex,
-                    onCardClick = { 
-                        onFocusedPlaceChange(originalIndex)
-                        onPlaceClick(place.id) 
-                    },
-                    onSelectClick = { 
-                        onPlaceSelected(place)
-                    }
-                )
+        if (filteredPlaces.isEmpty()) {
+            // 검색 결과가 없을 때 EmptyPlaceSearchContent 표시
+            EmptyPlaceSearchContent(
+                onSuggestLocation = onNavigateToPersonalPlace,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(filteredPlaces.size) { index ->
+                    val place = filteredPlaces[index]
+                    // 원본 리스트에서의 실제 인덱스 찾기
+                    val originalIndex = uiState.places.indexOf(place)
+                    PlaceCard(
+                        imageUrl = place.imageUrl,
+                        name = place.name,
+                        address = place.address,
+                        category = place.category,
+                        tags = place.tags,
+                        rating = place.rating,
+                        reviewCount = place.reviewCount,
+                        distance = place.distance,
+                        position = place.position,
+                        isFocused = originalIndex == uiState.focusedPlaceIndex,
+                        onCardClick = { 
+                            onFocusedPlaceChange(originalIndex)
+                            onPlaceClick(place.id) 
+                        },
+                        onSelectClick = { 
+                            onPlaceSelected(place)
+                        }
+                    )
+                }
             }
         }
     }
@@ -525,6 +536,7 @@ fun PlaceSearchContentPreview() {
             onTabSelected = {},
             onPlaceClick = {},
             onPlaceSelected = {},
+            onNavigateToPersonalPlace = {},
             onMapStateChange = {},
             onFocusedPlaceChange = {},
             cameraPositionState = cameraPositionState

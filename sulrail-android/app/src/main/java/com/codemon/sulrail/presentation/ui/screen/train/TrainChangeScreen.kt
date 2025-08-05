@@ -27,6 +27,7 @@ import com.codemon.sulrail.presentation.ui.component.DatePickerModal
 @Composable
 fun TrainChangeScreen(
     onNavigateBack: () -> Unit = {},
+    onNavigateToTrainPick: () -> Unit = {},
     viewModel: TrainChangeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -53,7 +54,7 @@ fun TrainChangeScreen(
         },
         bottomBar = {
             Button(
-                onClick = {},
+                onClick = onNavigateToTrainPick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
