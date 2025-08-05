@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.ui.screen.place
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -7,10 +8,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.codemon.sulrail.presentation.ui.component.map.MapState
+import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
+import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import javax.inject.Inject
 
 @HiltViewModel
 class PlaceSearchViewModel @Inject constructor(
+    private val savedStateHandle: SavedStateHandle
     // TODO-jh: Repository 의존성 추가 예정
 ) : ViewModel() {
     
@@ -58,5 +63,44 @@ class PlaceSearchViewModel @Inject constructor(
     
     fun clearError() {
         _uiState.value = _uiState.value.copy(errorMessage = null)
+    }
+    
+    fun setMapData(mapState: MapState?, markers: List<TravelMarker>, routes: List<TravelRoute>) {
+        _uiState.value = _uiState.value.copy(
+            mapState = mapState,
+            markers = markers,
+            routes = routes
+        )
+    }
+    
+    fun selectCategory(category: PlaceCategory) {
+        _uiState.value = _uiState.value.copy(selectedCategory = category)
+    }
+    
+    fun updateMapState(newMapState: MapState) {
+        _uiState.value = _uiState.value.copy(mapState = newMapState)
+    }
+    
+    fun setFocusedPlace(index: Int) {
+        val currentState = _uiState.value
+        if (index >= 0 && index < currentState.places.size) {
+            _uiState.value = currentState.copy(focusedPlaceIndex = index)
+        }
+    }
+    
+    fun focusNextPlace() {
+        val currentState = _uiState.value
+        val nextIndex = (currentState.focusedPlaceIndex + 1) % currentState.places.size
+        setFocusedPlace(nextIndex)
+    }
+    
+    fun focusPreviousPlace() {
+        val currentState = _uiState.value
+        val prevIndex = if (currentState.focusedPlaceIndex == 0) {
+            currentState.places.size - 1
+        } else {
+            currentState.focusedPlaceIndex - 1
+        }
+        setFocusedPlace(prevIndex)
     }
 }

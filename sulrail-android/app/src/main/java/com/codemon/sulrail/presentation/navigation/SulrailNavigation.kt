@@ -2,6 +2,7 @@ package com.codemon.sulrail.presentation.navigation
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -21,10 +22,26 @@ import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleCreateScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailScreen
+import com.codemon.sulrail.presentation.ui.screen.place.PlaceSearchScreen
 
 @Composable
 fun SulrailNavigation() {
+    
     val navController = rememberNavController()
+
+    // PlaceSearchScreen으로 전달할 지도 데이터를 저장하는 상태
+    var placeSearchMapState by remember { mutableStateOf<com.codemon.sulrail.presentation.ui.component.map.MapState?>(null) }
+    var placeSearchMarkers by remember { mutableStateOf<List<com.codemon.sulrail.presentation.ui.component.map.TravelMarker>>(emptyList()) }
+    var placeSearchRoutes by remember { mutableStateOf<List<com.codemon.sulrail.presentation.ui.component.map.TravelRoute>>(emptyList()) }
+    
+    // 선택된 장소를 저장하는 상태 - 타임스탬프 포함으로 변경
+    var selectedPlaceForSchedule by remember { mutableStateOf<Pair<com.codemon.sulrail.presentation.ui.screen.place.Place, Long>?>(null) }
+    
+    // PlaceSearch에서 돌아갈 때 유지할 day 정보
+    var returnToDayIndex by remember { mutableStateOf(0) }
+    
+    // ScheduleDetail의 데이터를 Navigation 레벨에서 보존
+    var preservedScheduleData by remember { mutableStateOf<List<com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem>?>(null) }
 
     val tabScreens = listOf(
         Screen.Home.route, Screen.Schedule.route, Screen.Mate.route,
@@ -114,6 +131,56 @@ fun SulrailNavigation() {
                     scheduleTitle = title,
                     isFromAiRecommendation = isFromAi,
                     isFromScheduleMain = isFromScheduleMain,
+                    selectedPlace = selectedPlaceForSchedule?.first,
+                    selectedPlaceTimestamp = selectedPlaceForSchedule?.second ?: 0L,
+                    returnToDayIndex = returnToDayIndex,
+                    preservedScheduleData = preservedScheduleData,
+                    onDataPreserved = { scheduleData ->
+                        preservedScheduleData = scheduleData
+                    },
+                    onPlaceAdded = {
+                        println("DEBUG: Navigation - Place added, keeping state for accumulation")
+                        // 상태를 초기화하지 않음 - 누적 추가를 위해
+                        // selectedPlaceForSchedule = null  // 이 줄을 주석 처리
+                    },
+                    onNavigateBack = {
+                        selectedPlaceForSchedule = null // 뒤로가기 시에만 상태 초기화
+                        preservedScheduleData = null // 데이터도 초기화
+                        returnToDayIndex = 0
+                        navController.popBackStack()
+                    },
+                    onNavigateToPlaceSearch = { mapState, markers, routes, currentDay ->
+                        // 지도 데이터와 현재 day 정보 저장
+                        placeSearchMapState = mapState
+                        placeSearchMarkers = markers
+                        placeSearchRoutes = routes
+                        returnToDayIndex = currentDay
+                        navController.navigate("place_search")
+                    }
+                )
+            }
+            composable("place_search") {
+                PlaceSearchScreen(
+                    mapState = placeSearchMapState,
+                    markers = placeSearchMarkers,
+                    routes = placeSearchRoutes,
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
+                    onNavigateToPlaceDetail = { placeId ->
+                        navController.navigate("place_detail/$placeId")
+                    },
+                    onPlaceSelected = { place ->
+                        // 선택된 장소를 타임스탬프와 함께 저장하고 ScheduleDetailScreen으로 복귀
+                        selectedPlaceForSchedule = Pair(place, System.currentTimeMillis())
+                        navController.popBackStack()
+                    }
+                )
+            }
+            composable("place_detail/{placeId}") { backStackEntry ->
+                val placeId = backStackEntry.arguments?.getString("placeId") ?: ""
+                com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen(
+                    placeId = placeId,
                     onNavigateBack = {
                         navController.popBackStack()
                     }
