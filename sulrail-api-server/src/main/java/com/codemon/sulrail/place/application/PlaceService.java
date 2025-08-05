@@ -2,6 +2,7 @@ package com.codemon.sulrail.place.application;
 
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.PlaceErrorCode;
+import com.codemon.sulrail.place.application.command.PlaceSearchCommand;
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
 import com.codemon.sulrail.place.application.result.PlaceSearchResult;
 import com.codemon.sulrail.place.domain.Place;
@@ -34,16 +35,9 @@ public class PlaceService {
         return result;
     }
 
-    public PlaceSearchResult searchPlaces(String keyword, Long firstCategoryId, String code, Pageable pageable, Long lastPlaceId) {
-        if (keyword == null || keyword.isBlank()) {
-            throw new SulrailException(PlaceErrorCode.BAD_REQUEST_EMPTY_KEYWORD, null);
-        }
+    public PlaceSearchResult searchPlaces(PlaceSearchCommand command, Pageable pageable) {
+        Slice<Place> slice = placeQueryRepository.searchPlaces(command.keyword(), command.firstCategoryId(), command.code(), pageable, command.lastPlaceId());
 
-        Slice<Place> slice = placeQueryRepository.searchPlaces(keyword, firstCategoryId, code, pageable, lastPlaceId);
-
-        if (slice.isEmpty()) {
-            throw new SulrailException(PlaceErrorCode.NOT_FOUND_SEARCH_RESULT, keyword);
-        }
         return PlaceSearchResult.from(slice);
     }
 }

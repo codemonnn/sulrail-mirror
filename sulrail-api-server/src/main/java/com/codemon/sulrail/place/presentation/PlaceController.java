@@ -1,11 +1,14 @@
 package com.codemon.sulrail.place.presentation;
 
 import com.codemon.sulrail.place.application.PlaceService;
+import com.codemon.sulrail.place.application.command.PlaceSearchCommand;
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
 import com.codemon.sulrail.place.application.result.PlaceSearchResult;
+import com.codemon.sulrail.place.presentation.request.PlaceSearchRequest;
 import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
 import com.codemon.sulrail.place.presentation.response.PlaceSearchResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -28,15 +31,13 @@ public class PlaceController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<PlaceSearchResponse> searchPlace(
-            @RequestParam String keyword,
-            @RequestParam(required = false) Long firstCategoryId,
-            @RequestParam(required = false) String code,
-            @RequestParam(defaultValue = "20") int size,
-            @RequestParam(required = false) Long lastPlaceId
-    ) {
-        Pageable pageable = PageRequest.of(0, size);
-        PlaceSearchResult result = placeService.searchPlaces(keyword, firstCategoryId, code, pageable, lastPlaceId);
+    public ResponseEntity<PlaceSearchResponse> searchPlace(@Valid @ModelAttribute PlaceSearchRequest request) {
+        PlaceSearchCommand command = request.toCommand();
+
+        int pageSize = (request.size() != null) ? request.size() : 20;
+        Pageable pageable = PageRequest.of(0, pageSize);
+
+        PlaceSearchResult result = placeService.searchPlaces(command, pageable);
 
         return ResponseEntity.ok(PlaceSearchResponse.from(result));
     }
