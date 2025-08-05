@@ -126,11 +126,8 @@ public class ScheduleService {
         if (!(plan instanceof PlacePlan)) {
             throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_INVALID_PLAN_TYPE);
         }
-        if (!plan.getSchedule().isOwnedBy(requester)) {
-            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
-        }
 
-        plan.updateTime(command.startTime());
+        plan.updateTime(requester, command.startTime());
     }
 
     public CreateCustomPlanResult createCustomPlan(CreateCustomPlanCommand command) {
@@ -211,6 +208,17 @@ public class ScheduleService {
         planRepository.save(trainPlan);
 
         return new CreateTrainPlanResult(trainPlan.getId());
+    }
+
+    public void deletePlan(Long planId) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+
+        Plan plan = planRepository.findById(planId)
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, planId.toString()));
+
+        plan.delete(requester);
     }
 
     @Transactional(readOnly = true)
