@@ -14,6 +14,7 @@ import com.codemon.sulrail.train.domain.Station;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -51,6 +52,16 @@ public record SearchScheduleDetailResult(
             }
         }
 
+        List<PlanResult> planResults = new ArrayList<>();
+        if (!plans.isEmpty()) {
+            PlanResult prevPlanResult = PlanResult.from(plans.get(0));
+            for (int i = 1; i < plans.size(); i++) {
+                PlanResult currPlanResult = PlanResult.of(plans.get(i), prevPlanResult);
+                planResults.add(currPlanResult);
+                prevPlanResult = currPlanResult;
+            }
+        }
+
         return new SearchScheduleDetailResult(
                 schedule.getId(),
                 schedule.getTitle(),
@@ -59,7 +70,7 @@ public record SearchScheduleDetailResult(
                 schedule.getAiCreated(),
                 MemberResult.from(schedule.getOwner()),
                 name,
-                plans.stream().map(PlanResult::from).toList()
+                planResults
         );
     }
 
@@ -79,6 +90,63 @@ public record SearchScheduleDetailResult(
             TrainPlanResult trainPlan,
             CustomPlanResult customPlan
     ) {
+        private static double haversine(double lat1, double lon1, double lat2, double lon2) {
+            double dLat = Math.toRadians(lat2 - lat1);
+            double dLon = Math.toRadians(lon2 - lon1);
+
+            double a = Math.pow(Math.sin(dLat / 2), 2)
+                    + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                    * Math.pow(Math.sin(dLon / 2), 2);
+
+            double c = 2 * Math.asin(Math.sqrt(a));
+            return 6371.0 * c;
+        }
+
+        private static List<Double> getLatLng(PlanResult plan) {
+            if (plan == null) {
+                return null;
+            }
+
+            if (plan.placePlan != null && plan.placePlan.place != null) {
+                return plan.placePlan.place.latitude != null && plan.placePlan.place.longitude != null
+                        ? List.of(plan.placePlan.place.latitude, plan.placePlan.place.longitude)
+                        : null;
+            }
+
+            else if (plan.trainPlan != null && plan.trainPlan.departureStation != null) {
+                return plan.trainPlan.departureStation.latitude != null && plan.trainPlan.departureStation.longitude != null
+                        ? List.of(plan.trainPlan.departureStation.latitude, plan.trainPlan.departureStation.longitude)
+                        : null;
+            }
+
+            else if (plan.customPlan != null) {
+                return plan.customPlan.latitude != null && plan.customPlan.longitude != null
+                        ? List.of(plan.customPlan.latitude, plan.customPlan.longitude)
+                        : null;
+            }
+
+            return null;
+        }
+
+        public static PlanResult of(Plan plan, PlanResult prevPlan) {
+            PlanResult curr = PlanResult.from(plan);
+
+            List<Double> prevLetLng = getLatLng(prevPlan);
+            List<Double> currLetLng = getLatLng(curr);
+
+            if (prevLetLng == null || currLetLng == null) {
+                return curr;
+            }
+
+            return new PlanResult(
+                    curr.planType(),
+                    haversine(prevLetLng.getFirst(), prevLetLng.getLast(), currLetLng.getFirst(), currLetLng.getLast()),
+                    curr.placePlan,
+                    curr.trainPlan,
+                    curr.customPlan
+            );
+        }
+
         public static PlanResult from(Plan plan) {
             if (plan instanceof PlacePlan placePlan) {
                 return new PlanResult(
