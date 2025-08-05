@@ -154,7 +154,8 @@ fun CenterAlignedAppBarWithTwoActions(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CenterAlignedAppBarNoButtons(
-    title: String
+    title: String,
+    showNavigationIcon: Boolean = true
 ) {
     CenterAlignedTopAppBar(
         title = {
