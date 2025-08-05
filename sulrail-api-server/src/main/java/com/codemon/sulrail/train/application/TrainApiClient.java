@@ -25,14 +25,14 @@ public class TrainApiClient {
         this.trainApiRestTemplate = trainApiRestTemplate;
     }
 
-    public TrainRouteResult getTrainSchedule(String depPlaceId, String arrPlaceId, String depDate, int pageNo) {
+    public TrainRouteResult getTrainSchedule(String depPlaceCode, String arrPlaceCode, String depDate, int pageNo) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(trainApiUrl)
                 .queryParam("serviceKey", serviceKey)
-                .queryParam("depPlaceId", depPlaceId)
-                .queryParam("arrPlaceId", arrPlaceId)
+                .queryParam("depPlaceId", depPlaceCode)
+                .queryParam("arrPlaceId", arrPlaceCode)
                 .queryParam("depPlandTime", depDate)
                 .queryParam("_type", "json")
-                .queryParam("numOfRows", 20)   // 원하는 값으로 조정
+                .queryParam("numOfRows", 20)
                 .queryParam("pageNo", pageNo);
 
         URI uri = builder.build(true).toUri();
@@ -46,11 +46,6 @@ public class TrainApiClient {
                 ? body.getItems().getItem().stream().map(TrainRouteResult.Route::from).toList()
                 : List.of();
 
-        return TrainRouteResult.of(
-                routes,
-                body.getTotalCount(),
-                body.getPageNo(),
-                body.getNumOfRows()
-        );
+        return TrainRouteResult.of(routes, body.getTotalCount(), body.getPageNo(), body.getNumOfRows());
     }
 }

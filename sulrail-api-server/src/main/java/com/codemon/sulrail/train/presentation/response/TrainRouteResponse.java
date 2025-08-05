@@ -1,6 +1,8 @@
 package com.codemon.sulrail.train.presentation.response;
 
 import com.codemon.sulrail.train.application.result.TrainRouteResult;
+
+import java.time.LocalDateTime;
 import java.util.List;
 
 public record TrainRouteResponse(
@@ -25,8 +27,8 @@ public record TrainRouteResponse(
             int trainNo,
             String depPlaceName,
             String arrPlaceName,
-            String depPlanTime,
-            String arrPlanTime,
+            LocalDateTime depPlanTime,
+            LocalDateTime  arrPlanTime,
             String trainGradeName,
             int adultCharge
     ) {
