@@ -8,11 +8,10 @@ import com.codemon.sulrail.schedule.application.option.ScheduleSort;
 import com.codemon.sulrail.schedule.domain.QPlacePlan;
 import com.codemon.sulrail.schedule.domain.QSchedule;
 import com.codemon.sulrail.schedule.domain.Schedule;
+import com.querydsl.core.Tuple;
 import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -21,22 +20,45 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Repository
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class ScheduleQueryRepository {
     private final JPAQueryFactory jpaQueryFactory;
+    private final Set<String> provinceNames = new HashSet<>();
+    private final Set<String> threeCharCityNames = new HashSet<>();
+
+    protected ScheduleQueryRepository(JPAQueryFactory jpaQueryFactory) {
+        this.jpaQueryFactory = jpaQueryFactory;
+        provinceNames.add("경기도");
+        provinceNames.add("강원도");
+        provinceNames.add("강원특별자치도");
+        provinceNames.add("충청북도");
+        provinceNames.add("충청남도");
+        provinceNames.add("경상북도");
+        provinceNames.add("경상남도");
+        provinceNames.add("전라북도");
+        provinceNames.add("전라남도");
+
+        threeCharCityNames.add("남양주시");
+        threeCharCityNames.add("의정부시");
+        threeCharCityNames.add("동두천시");
+    }
 
     public Map<Long, List<String>> findSdNamesByScheduleIds(List<Long> scheduleIds) {
         QPlacePlan placePlan = QPlacePlan.placePlan;
         QPlace place = QPlace.place;
         QRegion region = QRegion.region;
 
-        Map<Long, List<String>> scheduleIdToSdNamesMap = jpaQueryFactory
-                .select(Projections.tuple(placePlan.schedule.id, region.sdName))
+        Map<Long, List<Tuple>> scheduleIdToSdNamesMap = jpaQueryFactory
+                .select(Projections.tuple(placePlan.schedule.id, region.sdName, region.sggName))
                 .from(placePlan)
                 .join(placePlan.place, place)
                 .join(place.region, region)
@@ -48,22 +70,32 @@ public class ScheduleQueryRepository {
                 .stream()
                 .collect(
                         Collectors.groupingBy(tuple -> tuple.get(0, Long.class),
-                        Collectors.mapping(tuple -> tuple.get(1, String.class), Collectors.toList())
+                        Collectors.mapping(tuple -> tuple, Collectors.toList())
                 ));
 
         Map<Long, List<String>> processedMap = new HashMap<>();
-        for (Map.Entry<Long, List<String>> entry : scheduleIdToSdNamesMap.entrySet()) {
+        for (Map.Entry<Long, List<Tuple>> entry : scheduleIdToSdNamesMap.entrySet()) {
             List<String> filtered = new ArrayList<>();
             String prev = null;
-            for (String sdName : entry.getValue()) {
-                if (!sdName.equals(prev)) {
-                    filtered.add(sdName);
-                    prev = sdName;
+            for (Tuple regionRow : entry.getValue()) {
+                String regionName = getRegionName(regionRow);
+                if (!regionName.equals(prev)) {
+                    filtered.add(regionName);
+                    prev = regionName;
                 }
             }
             processedMap.put(entry.getKey(), filtered);
         }
         return processedMap;
+    }
+
+    private String getRegionName(Tuple tuple) {
+        String sdName = tuple.get(1, String.class);
+        String sggName = tuple.get(2, String.class);
+
+        String regionName = provinceNames.contains(sdName) ? sggName : sdName;
+        regionName = regionName.substring(0, threeCharCityNames.contains(sggName) ? 3 : 2);
+        return regionName;
     }
 
     public Slice<Schedule> searchSchedule(SearchScheduleCommand command, Member requester) {
