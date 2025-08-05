@@ -27,7 +27,7 @@ public record SearchScheduleResponse(
             LocalDate endDate,
             Boolean aiCreated,
             Owner owner,
-            List<String> sdNames,
+            List<String> regionNames,
             LocalDateTime createdAt
     ) {
         public static Schedule from(ScheduleResult result) {
@@ -38,7 +38,7 @@ public record SearchScheduleResponse(
                     result.endDate(),
                     result.aiCreated(),
                     Owner.from(result.owner()),
-                    result.sdNames(),
+                    result.regionNames(),
                     result.createdAt()
             );
         }
