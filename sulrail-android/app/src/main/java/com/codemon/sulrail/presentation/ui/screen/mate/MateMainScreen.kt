@@ -217,7 +217,7 @@ fun MateScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         
                         Button(
-                            onClick = { /* TODO: 자세히 보기 화면으로 이동 */ },
+                            onClick = { navController.navigate("mate_management") },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
