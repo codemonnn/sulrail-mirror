@@ -14,9 +14,9 @@ public record SearchScheduleResult(
         List<ScheduleResult> scheduleResults,
         Boolean hasNext
 ) {
-    public static SearchScheduleResult of(List<Schedule> schedules, Boolean hasNext, Map<Long, List<String>> scheduleIdToSdNamesMap) {
+    public static SearchScheduleResult of(List<Schedule> schedules, Boolean hasNext, Map<Long, List<String>> scheduleIdToRegionNamesMap) {
         List<ScheduleResult> scheduleResults = schedules.stream()
-                .map(schedule -> ScheduleResult.from(schedule, scheduleIdToSdNamesMap.get(schedule.getId())))
+                .map(schedule -> ScheduleResult.from(schedule, scheduleIdToRegionNamesMap.get(schedule.getId())))
                 .toList();
         return new SearchScheduleResult(
                 scheduleResults,
@@ -31,10 +31,10 @@ public record SearchScheduleResult(
             LocalDate endDate,
             Boolean aiCreated,
             OwnerResult owner,
-            List<String> sdNames,
+            List<String> regionNames,
             LocalDateTime createdAt
     ) {
-        public static ScheduleResult from(Schedule schedule, List<String> sdNames) {
+        public static ScheduleResult from(Schedule schedule, List<String> regionNames) {
             return new ScheduleResult(
                     schedule.getId(),
                     schedule.getTitle(),
@@ -42,7 +42,7 @@ public record SearchScheduleResult(
                     schedule.getEndDate(),
                     schedule.getAiCreated(),
                     OwnerResult.from(schedule.getOwner()),
-                    sdNames == null ? new ArrayList<>() : sdNames,
+                    regionNames == null ? new ArrayList<>() : regionNames,
                     schedule.getCreatedAt()
             );
         }

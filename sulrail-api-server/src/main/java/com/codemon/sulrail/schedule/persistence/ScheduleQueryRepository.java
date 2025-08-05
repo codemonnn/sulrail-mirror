@@ -52,7 +52,7 @@ public class ScheduleQueryRepository {
         threeCharCityNames.add("동두천시");
     }
 
-    public Map<Long, List<String>> findSdNamesByScheduleIds(List<Long> scheduleIds) {
+    public Map<Long, List<String>> findRegionNamesByScheduleIds(List<Long> scheduleIds) {
         QPlacePlan placePlan = QPlacePlan.placePlan;
         QPlace place = QPlace.place;
         QRegion region = QRegion.region;

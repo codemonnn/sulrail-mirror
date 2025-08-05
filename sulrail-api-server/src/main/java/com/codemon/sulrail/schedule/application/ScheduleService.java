@@ -222,8 +222,8 @@ public class ScheduleService {
         Slice<Schedule> schedules = scheduleQueryRepository.searchSchedule(command, requester);
 
         List<Long> scheduleIds = schedules.getContent().stream().map(Schedule::getId).toList();
-        Map<Long, List<String>> scheduleIdToSdNamesMap = scheduleQueryRepository.findSdNamesByScheduleIds(scheduleIds);
+        Map<Long, List<String>> scheduleIdToRegionNamesMap = scheduleQueryRepository.findRegionNamesByScheduleIds(scheduleIds);
 
-        return SearchScheduleResult.of(schedules.getContent(), schedules.hasNext(), scheduleIdToSdNamesMap);
+        return SearchScheduleResult.of(schedules.getContent(), schedules.hasNext(), scheduleIdToRegionNamesMap);
     }
 }
