@@ -1,9 +1,9 @@
-package com.codemon.sulrail.data.remote.dto.schedule
+package com.codemon.sulrail.data.remote.dto.schedule.common
 
 import com.google.gson.annotations.SerializedName
 import java.time.LocalTime
 
-data class SectionDTO(
+data class StationDTO(
     @SerializedName("stationId")
     val stationId: Long,
 
@@ -14,8 +14,5 @@ data class SectionDTO(
     val latitude: Double,
 
     @SerializedName("longitude")
-    val longitude: Double,
-
-    @SerializedName("departureTime")
-    val departureTime: LocalTime
+    val longitude: Double
 )

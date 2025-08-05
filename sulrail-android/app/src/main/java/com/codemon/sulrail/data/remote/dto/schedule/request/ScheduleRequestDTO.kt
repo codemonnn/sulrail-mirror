@@ -1,4 +1,4 @@
-package com.codemon.sulrail.data.remote.dto.schedule
+package com.codemon.sulrail.data.remote.dto.schedule.request
 
 import com.google.gson.annotations.SerializedName
 import java.time.LocalDate

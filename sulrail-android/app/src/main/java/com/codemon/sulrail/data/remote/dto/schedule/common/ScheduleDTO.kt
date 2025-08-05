@@ -1,4 +1,4 @@
-package com.codemon.sulrail.data.remote.dto.schedule
+package com.codemon.sulrail.data.remote.dto.schedule.common
 
 import com.codemon.sulrail.data.remote.dto.member.MemberDTO
 import com.google.gson.annotations.SerializedName
@@ -31,5 +31,5 @@ data class ScheduleDTO(
     val createdAt: LocalDateTime? = null,
 
     @SerializedName("plans")
-    val plans: List<PlanDTO>
+    val plans: List<PlanDTO>? = null
 )

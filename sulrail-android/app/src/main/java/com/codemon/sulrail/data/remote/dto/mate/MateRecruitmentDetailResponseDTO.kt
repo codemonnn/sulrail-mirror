@@ -1,7 +1,7 @@
 package com.codemon.sulrail.data.remote.dto.mate
 
 import com.codemon.sulrail.data.remote.dto.member.MemberDTO
-import com.codemon.sulrail.data.remote.dto.schedule.PlanDTO
+import com.codemon.sulrail.data.remote.dto.schedule.common.PlanDTO
 import com.google.gson.annotations.SerializedName
 import java.time.LocalDateTime
 
