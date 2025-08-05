@@ -1,4 +1,4 @@
-package com.codemon.sulrail.presentation.ui.screen.mate
+package com.codemon.sulrail.presentation.ui.model.mate
 
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 
