@@ -26,13 +26,13 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-//                    SulrailNavigation()
+                    SulrailNavigation()
 //                    FontTestScreen()
 //                    ColorTestScreen()
 //                    LoadingPage()
 //                    TrainChangeScreen()
 //                    TrainPickScreen()
-                    MateScreenTest()
+//                    MateScreenTest()
                 }
             }
         }
