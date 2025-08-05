@@ -4,7 +4,7 @@ import com.codemon.sulrail.domain.entity.mate.MateReview
 import com.codemon.sulrail.domain.repository.MateRepository
 import javax.inject.Inject
 
-class CreateMateReviewUseCase @Inject constructor(
+class SubmitMateReviewUseCase @Inject constructor(
     private val mateRepository: MateRepository
 ) {
     suspend operator fun invoke(review: MateReview): Result<Unit> {
