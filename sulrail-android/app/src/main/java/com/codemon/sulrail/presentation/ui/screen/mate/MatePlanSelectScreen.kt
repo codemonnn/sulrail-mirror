@@ -103,7 +103,7 @@ fun MatePlanSelectScreen(
                             schedule = schedule,
                             onClick = {
                                 Log.d("MatePlanSelect", "Selected schedule: ${schedule.scheduleId}")
-                                onScheduleSelected(schedule)
+                                navController.navigate("mate_create/${schedule.scheduleId}")
                             }
                         )
                     }

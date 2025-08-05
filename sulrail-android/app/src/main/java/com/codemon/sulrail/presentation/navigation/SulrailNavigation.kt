@@ -30,6 +30,7 @@ import com.codemon.sulrail.presentation.ui.screen.place.PlaceSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainChangeScreen
 import com.codemon.sulrail.presentation.ui.component.TravelInfoPage
+import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScreen
 import kotlinx.coroutines.delay
 
 @Composable
@@ -250,6 +251,13 @@ fun SulrailNavigation() {
                     navController = navController,
                     onReviewComplete = { navController.popBackStack() }
                 )
+            }
+
+            composable(
+                "mate_create/{scheduleId}",
+                arguments = listOf(navArgument("scheduleId") { type = NavType.LongType })
+            ) {
+                MateRecruitmentCreateScreen(navController)
             }
         }
     }
