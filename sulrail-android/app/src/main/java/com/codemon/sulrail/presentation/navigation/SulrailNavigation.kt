@@ -147,7 +147,7 @@ fun SulrailNavigation() {
                         selectedPlaceForSchedule = null // 뒤로가기 시에만 상태 초기화
                         preservedScheduleData = null // 데이터도 초기화
                         returnToDayIndex = 0
-                        bottomNavController.popBackStack()
+                        navController.popBackStack()
                     },
                     onNavigateToPlaceSearch = { mapState, markers, routes, currentDay ->
                         // 지도 데이터와 현재 day 정보 저장
@@ -155,7 +155,7 @@ fun SulrailNavigation() {
                         placeSearchMarkers = markers
                         placeSearchRoutes = routes
                         returnToDayIndex = currentDay
-                        bottomNavController.navigate("place_search")
+                        navController.navigate("place_search")
                     }
                 )
             }
@@ -165,15 +165,15 @@ fun SulrailNavigation() {
                     markers = placeSearchMarkers,
                     routes = placeSearchRoutes,
                     onNavigateBack = {
-                        bottomNavController.popBackStack()
+                        navController.popBackStack()
                     },
                     onNavigateToPlaceDetail = { placeId ->
-                        bottomNavController.navigate("place_detail/$placeId")
+                        navController.navigate("place_detail/$placeId")
                     },
                     onPlaceSelected = { place ->
                         // 선택된 장소를 타임스탬프와 함께 저장하고 ScheduleDetailScreen으로 복귀
                         selectedPlaceForSchedule = Pair(place, System.currentTimeMillis())
-                        bottomNavController.popBackStack()
+                        navController.popBackStack()
                     }
                 )
             }
