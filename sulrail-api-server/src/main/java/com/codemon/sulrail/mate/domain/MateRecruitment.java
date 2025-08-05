@@ -1,5 +1,7 @@
 package com.codemon.sulrail.mate.domain;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.schedule.domain.Plan;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -91,5 +93,13 @@ public class MateRecruitment {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
+    }
+
+    public void fillSeat() {
+        if (this.leftSeat == 0) {
+            throw new SulrailException(MateErrorCode.CONFLICT_SEAT_FULL);
+        }
+
+        this.leftSeat--;
     }
 }

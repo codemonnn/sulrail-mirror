@@ -39,8 +39,8 @@ val bottomNavItems = listOf(
         icon = R.drawable.ic_schedule_fill
     ),
     BottomNavItem(
-        route = "companion",
-        titleRes = R.string.bottom_nav_companion,
+        route = "mate",
+        titleRes = R.string.bottom_nav_mate,
         icon = R.drawable.ic_group_unfill
     ),
     BottomNavItem(
@@ -264,7 +264,7 @@ fun SulrailBottomNavigationPreview2() {
 @Composable
 fun SulrailBottomNavigationPreview3() {
     SulrailTheme {
-        SulrailBottomNavigationPreview(selectedRoute = "companion")
+        SulrailBottomNavigationPreview(selectedRoute = "mate")
     }
 }
 
@@ -308,7 +308,7 @@ fun MainScreen(
                 text = when (currentRoute) {
                     "home" -> "홈 화면"
                     "schedule" -> "여행 화면"
-                    "companion" -> "동행 화면"
+                    "mate" -> "동행 화면"
                     "chat" -> "채팅 화면"
                     "profile" -> "마이페이지 화면"
                     else -> "알 수 없는 화면"

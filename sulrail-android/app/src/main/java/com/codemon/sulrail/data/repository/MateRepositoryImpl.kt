@@ -1,19 +1,21 @@
 package com.codemon.sulrail.data.repository
 
-import com.codemon.sulrail.data.mapper.MateMapper.toBookmarkCreateRequestDto
 import com.codemon.sulrail.data.mapper.MateMapper.toDto
 import com.codemon.sulrail.data.mapper.MateMapper.toEntity
 import com.codemon.sulrail.data.mapper.MateMapper.toMateRecruitmentCreateDTO
 import com.codemon.sulrail.data.mapper.MateMapper.toMateRecruitmentUpdateDTO
 import com.codemon.sulrail.data.mapper.MateMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.MateApi
+import com.codemon.sulrail.data.remote.dto.mate.BookmarkCreateRequestDTO
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentFilter
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
 import com.codemon.sulrail.domain.entity.mate.MateReview
 import com.codemon.sulrail.domain.repository.MateRepository
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class MateRepositoryImpl @Inject constructor(
     private val mateApi: MateApi
 ) : MateRepository {
@@ -59,9 +61,9 @@ class MateRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun createBookmark(entity: MateRecruitmentSummary): Result<Unit> {
+    override suspend fun createBookmark(mateRecruitmentId: Long): Result<Unit> {
         return try {
-            val dto = entity.toBookmarkCreateRequestDto()
+            val dto = BookmarkCreateRequestDTO(mateRecruitmentId)
             val response = mateApi.createBookmark(dto)
             if (response.success) {
                 Result.success(Unit)
@@ -86,7 +88,7 @@ class MateRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getMateRecruitmentList(filter: MateRecruitmentFilter): Result<List<MateRecruitmentSummary>> {
+    override suspend fun getMateRecruitmentList(filter: MateRecruitmentSearchFilter): Result<List<MateRecruitmentSummary>> {
         return try {
             val dto = filter.toDto()
             val queryMap = dto.toQueryMap()

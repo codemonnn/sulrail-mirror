@@ -3,6 +3,7 @@ package com.codemon.sulrail.presentation.ui.component.map
 import android.content.Context
 import android.content.res.Resources.Theme
 import android.graphics.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -11,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -20,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.primaryLight
+import com.codemon.sulrail.presentation.ui.component.ListFilter
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.*
 import com.google.maps.android.compose.*
@@ -40,7 +43,8 @@ data class TravelMarker(
     val subtitle: String? = null,
     val type: MarkerType,
     val number: Int? = null,
-    val isSelected: Boolean = false
+    val isSelected: Boolean = false,
+    val isPlaceMarker: Boolean = false
 )
 
 data class TravelRoute(
@@ -144,16 +148,27 @@ fun TravelMapComponent(
                 }
 
                 filteredMarkers.forEach { marker ->
+                    val isSelected = marker.isSelected || mapState.selectedMarkerId == marker.id
+                    
                     Marker(
                         state = MarkerState(position = marker.position),
                         title = marker.title,
                         snippet = marker.subtitle,
-                        icon = createCustomNumberedMarker(
-                            context = context,
-                            marker = marker,
-                            isSelected = mapState.selectedMarkerId == marker.id,
-                            density = density.density
-                        ),
+                        icon = if (marker.isPlaceMarker) {
+                            createAnimatedPlaceMarker(
+                                context = context,
+                                marker = marker,
+                                isSelected = isSelected,
+                                density = density.density
+                            )
+                        } else {
+                            createCustomNumberedMarker(
+                                context = context,
+                                marker = marker,
+                                isSelected = isSelected,
+                                density = density.density
+                            )
+                        },
                         onClick = {
                             onMarkerClick(marker)
                             if (!shouldMaintainZoom) {
@@ -168,6 +183,7 @@ fun TravelMapComponent(
                             true
                         }
                     )
+                    
                 }
             }
         }
@@ -191,12 +207,10 @@ fun TravelMapComponent(
         )
 
         // 필터 컨트롤 UI
-        MapFilterOverlay(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(16.dp),
-            currentFilter = mapState.markerTypeFilter,
-            onFilterChange = { filter ->
+        ListFilter(
+            items = listOf(MarkerType.ATTRACTION, MarkerType.RESTAURANT),
+            selectedItem = mapState.markerTypeFilter,
+            onItemSelected = { filter ->
                 onMapStateChange(mapState.copy(markerTypeFilter = filter))
                 coroutineScope.launch {
                     val filteredMarkers = if (filter != null) {
@@ -208,9 +222,100 @@ fun TravelMapComponent(
                         MapUtils.fitBounds(cameraPositionState, filteredMarkers, padding = 150)
                     }
                 }
-            }
+            },
+            itemToString = { markerType ->
+                when (markerType) {
+                    MarkerType.ATTRACTION -> stringResource(R.string.sights)
+                    MarkerType.RESTAURANT -> stringResource(R.string.restaurant)
+                    MarkerType.TRAIN -> "기차"
+                    MarkerType.HOTEL -> "호텔"
+                    MarkerType.CUSTOM -> "기타"
+                }
+            },
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp),
+            allItemLabel = stringResource(R.string.all),
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedLabelColor = Color.White,
+            containerColor = Color.White
         )
     }
+}
+
+/**
+ * 장소 마커 생성 함수 (번호 없는 도트 스타일)
+ */
+private fun createCustomPlaceMarker(
+    context: Context,
+    marker: TravelMarker,
+    isSelected: Boolean,
+    density: Float
+): BitmapDescriptor {
+    // 마커 크기 설정 (더 작게)
+    val size = if (isSelected) (40 * density).toInt() else (32 * density).toInt()
+
+    // 마커 타입별 색상 설정
+    val backgroundColor = when (marker.type) {
+        MarkerType.ATTRACTION -> android.graphics.Color.parseColor("#45CEDB")
+        MarkerType.RESTAURANT -> android.graphics.Color.parseColor("#FF6B6B")
+        MarkerType.TRAIN -> android.graphics.Color.parseColor("#4ECDC4")
+        MarkerType.HOTEL -> android.graphics.Color.parseColor("#9B59B6")
+        MarkerType.CUSTOM -> android.graphics.Color.parseColor("#808080")
+    }
+
+    // 선택된 마커는 더 밝은 색상
+    val finalBackgroundColor = if (isSelected) {
+        adjustColorBrightness(backgroundColor, 1.3f)
+    } else {
+        backgroundColor
+    }
+
+    // 비트맵 생성
+    val bitmap = Bitmap.createBitmap(size, size + (6 * density).toInt(), Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+
+    // 마커 그리기
+    val paint = Paint().apply {
+        isAntiAlias = true
+    }
+
+    // 그림자 그리기
+    paint.color = android.graphics.Color.argb(60, 0, 0, 0)
+    canvas.drawCircle(
+        size / 2f,
+        size / 2f + (2 * density),
+        (size / 2f) - (1 * density),
+        paint
+    )
+
+    // 외곽선 그리기 (더 두껍게)
+    paint.color = android.graphics.Color.WHITE
+    paint.strokeWidth = 4 * density
+    paint.style = Paint.Style.FILL
+    canvas.drawCircle(size / 2f, size / 2f, (size / 2f) - (1 * density), paint)
+
+    // 배경 원 그리기 (더 작게)
+    paint.color = finalBackgroundColor
+    canvas.drawCircle(size / 2f, size / 2f, (size / 2f) - (3 * density), paint)
+
+    // 중앙에 작은 흰색 점 추가
+    paint.color = android.graphics.Color.WHITE
+    canvas.drawCircle(size / 2f, size / 2f, 3 * density, paint)
+
+    // 선택된 마커에는 강조 링 추가 (더 두껍게)
+    if (isSelected) {
+        paint.color = android.graphics.Color.WHITE
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = 6 * density
+        canvas.drawCircle(size / 2f, size / 2f, (size / 2f) + (2 * density), paint)
+        
+        // 추가 내부 링
+        paint.strokeWidth = 2 * density
+        canvas.drawCircle(size / 2f, size / 2f, (size / 2f) - (1 * density), paint)
+    }
+
+    return BitmapDescriptorFactory.fromBitmap(bitmap)
 }
 
 /**
@@ -381,47 +486,76 @@ private fun EnhancedMapControlsOverlay(
     }
 }
 
-@Composable
-private fun MapFilterOverlay(
-    modifier: Modifier = Modifier,
-    currentFilter: MarkerType?,
-    onFilterChange: (MarkerType?) -> Unit
-) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        FilterChip(
-            selected = currentFilter == null,
-            onClick = { onFilterChange(null) },
-            label = { Text(stringResource(R.string.all), style = MaterialTheme.typography.bodyMedium) },
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                selectedLabelColor = Color.White,
-                containerColor = Color.White
-            )
-        )
-
-        FilterChip(
-            selected = currentFilter == MarkerType.ATTRACTION,
-            onClick = { onFilterChange(MarkerType.ATTRACTION) },
-            label = { Text(stringResource(R.string.sights), style = MaterialTheme.typography.bodyMedium) },
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                selectedLabelColor = Color.White,
-                containerColor = Color.White
-            )
-        )
-
-        FilterChip(
-            selected = currentFilter == MarkerType.RESTAURANT,
-            onClick = { onFilterChange(MarkerType.RESTAURANT) },
-            label = { Text(stringResource(R.string.restaurant), style = MaterialTheme.typography.bodyMedium) },
-            colors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                selectedLabelColor = Color.White,
-                containerColor = Color.White
-            )
-        )
+/**
+ * 애니메이션이 적용된 장소 마커 생성 함수
+ */
+private fun createAnimatedPlaceMarker(
+    context: Context,
+    marker: TravelMarker,
+    isSelected: Boolean,
+    density: Float
+): BitmapDescriptor {
+    // 기본 마커 크기 설정 (선택된 마커는 더 크게)
+    val baseSize = if (isSelected) (50 * density).toInt() else (32 * density).toInt()
+    
+    // 마커 타입별 색상 설정
+    val backgroundColor = when (marker.type) {
+        MarkerType.ATTRACTION -> android.graphics.Color.parseColor("#45CEDB")
+        MarkerType.RESTAURANT -> android.graphics.Color.parseColor("#FF6B6B")
+        MarkerType.TRAIN -> android.graphics.Color.parseColor("#4ECDC4")
+        MarkerType.HOTEL -> android.graphics.Color.parseColor("#9B59B6")
+        MarkerType.CUSTOM -> android.graphics.Color.parseColor("#808080")
     }
+
+    // 선택된 마커는 더 강한 색상과 특별한 효과
+    val finalBackgroundColor = if (isSelected) {
+        android.graphics.Color.parseColor("#FF4444") // 강한 빨간색으로 변경
+    } else {
+        backgroundColor
+    }
+
+    // 비트맵 생성 (선택된 마커는 더 큰 캔버스 사용)
+    val canvasSize = if (isSelected) (baseSize * 1.5f).toInt() else baseSize
+    val bitmap = Bitmap.createBitmap(canvasSize, canvasSize + (8 * density).toInt(), Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+
+    val paint = Paint().apply {
+        isAntiAlias = true
+    }
+
+    val centerX = canvasSize / 2f
+    val centerY = canvasSize / 2f
+
+    // 선택된 마커에만 펄스 링 추가
+    if (isSelected) {
+        // 외부 펄스 링 (반투명)
+        paint.color = android.graphics.Color.argb(80, 255, 68, 68)
+        canvas.drawCircle(centerX, centerY, baseSize / 2f + (8 * density), paint)
+        
+        // 중간 펄스 링
+        paint.color = android.graphics.Color.argb(120, 255, 68, 68)
+        canvas.drawCircle(centerX, centerY, baseSize / 2f + (4 * density), paint)
+    }
+
+    // 그림자 그리기
+    paint.color = android.graphics.Color.argb(100, 0, 0, 0)
+    canvas.drawCircle(centerX, centerY + (2 * density), (baseSize / 2f) - (1 * density), paint)
+
+    // 외곽선 그리기
+    paint.color = android.graphics.Color.WHITE
+    paint.strokeWidth = if (isSelected) 6 * density else 4 * density
+    paint.style = Paint.Style.FILL
+    canvas.drawCircle(centerX, centerY, (baseSize / 2f) - (1 * density), paint)
+
+    // 배경 원 그리기
+    paint.color = finalBackgroundColor
+    canvas.drawCircle(centerX, centerY, (baseSize / 2f) - (if (isSelected) 4 * density else 3 * density), paint)
+
+    // 중앙에 작은 흰색 점 추가
+    paint.color = android.graphics.Color.WHITE
+    canvas.drawCircle(centerX, centerY, if (isSelected) 4 * density else 3 * density, paint)
+
+    return BitmapDescriptorFactory.fromBitmap(bitmap)
 }
+
+

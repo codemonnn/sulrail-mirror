@@ -1,5 +1,8 @@
 package com.codemon.sulrail.schedule.domain;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
+import com.codemon.sulrail.member.domain.Member;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorType;
@@ -17,6 +20,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.LocalDateTime;
 
 @Entity
@@ -36,7 +41,10 @@ public class Plan {
     private Schedule schedule;
 
     @Column(nullable = false)
-    private LocalDateTime date;
+    private LocalDate date;
+
+    @Column
+    private LocalTime startTime;
 
     @Column(nullable = false)
     private Double sequence;
@@ -50,12 +58,44 @@ public class Plan {
     @Column(nullable = false)
     private Boolean isDeleted;
 
-    protected Plan(Schedule schedule, LocalDateTime date, Double sequence) {
+    protected Plan(Schedule schedule, LocalDate date, LocalTime startTime, Double sequence) {
         this.schedule = schedule;
         this.date = date;
+        this.startTime = startTime;
         this.sequence = sequence;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
+    }
+
+    public void updateSequence(Member member, Double sequence) {
+        if (!this.schedule.isOwnedBy(member)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+        if (this.isDeleted) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, this.id.toString());
+        }
+
+        this.updatedAt = LocalDateTime.now();
+        this.sequence = sequence;
+    }
+
+    public void updateTime(Member member, LocalTime startTime) {
+        if (!this.schedule.isOwnedBy(member)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+        this.updatedAt = LocalDateTime.now();
+        this.startTime = startTime;
+    }
+
+    public void delete(Member member) {
+        if (!this.schedule.isOwnedBy(member)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+        if (this.isDeleted) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, this.id.toString());
+        }
+        this.isDeleted = true;
+        this.updatedAt = LocalDateTime.now();
     }
 }

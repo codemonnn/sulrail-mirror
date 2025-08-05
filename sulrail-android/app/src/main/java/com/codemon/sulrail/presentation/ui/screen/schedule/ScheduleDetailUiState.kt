@@ -1,6 +1,6 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
-import com.codemon.sulrail.domain.entity.Schedule
+import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
 import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.presentation.ui.component.map.MapState
@@ -26,8 +26,9 @@ data class ScheduleDetailUiState(
     val selectedMarker: TravelMarker? = null,
     val isMapExpanded: Boolean = false,
     val shouldMaintainZoom: Boolean = false,
-    val scheduleItems: List<ScheduleDetailItem> = emptyList(),
-    val scheduleItemsByDay: Map<Int, List<ScheduleDetailItem>> = emptyMap(),
+    val scheduleItems: List<ScheduleDetailItem> = emptyList(), // 현재 표시할 day의 아이템들
+    val scheduleItemsByDay: Map<Int, List<ScheduleDetailItem>> = emptyMap(), // day별 아이템 (파생 데이터)
+    val allScheduleItems: List<ScheduleDetailItem> = emptyList(), // 모든 day의 전체 아이템 (단일 소스)
     val errorMessage: String? = null,
     // 새로 추가된 상태들
     val isFromAiRecommendation: Boolean = false, // AI 추천으로 생성된 일정인지

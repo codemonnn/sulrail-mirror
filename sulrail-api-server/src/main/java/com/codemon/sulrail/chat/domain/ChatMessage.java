@@ -3,6 +3,8 @@ package com.codemon.sulrail.chat.domain;
 import com.codemon.sulrail.member.domain.Member;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -33,16 +35,20 @@ public class ChatMessage {
     @JoinColumn(name = "chat_room_id", nullable = false)
     private ChatRoom chatRoom;
 
-    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, updatable = false)
+    private MessageType type;
+
     private String content;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime sentAt;
 
     @Builder
-    public ChatMessage(Member sender, ChatRoom chatRoom, String content) {
+    public ChatMessage(Member sender, ChatRoom chatRoom, String content, MessageType type) {
         this.sender = sender;
         this.chatRoom = chatRoom;
+        this.type = type;
         this.content = content;
         this.sentAt = LocalDateTime.now();
     }

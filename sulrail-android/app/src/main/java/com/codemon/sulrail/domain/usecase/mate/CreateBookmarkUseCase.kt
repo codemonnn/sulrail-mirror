@@ -7,7 +7,7 @@ import javax.inject.Inject
 class CreateBookmarkUseCase @Inject constructor(
     private val mateRepository: MateRepository
 ) {
-    suspend operator fun invoke(mateRecruitmentSummary: MateRecruitmentSummary): Result<Unit> {
-        return mateRepository.createBookmark(mateRecruitmentSummary)
+    suspend operator fun invoke(mateRecruitmentId: Long): Result<Unit> {
+        return mateRepository.createBookmark(mateRecruitmentId)
     }
 }

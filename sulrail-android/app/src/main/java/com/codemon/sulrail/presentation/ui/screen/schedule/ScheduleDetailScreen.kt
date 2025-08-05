@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.primaryLight
+import com.codemon.sulrail.presentation.ui.screen.place.Place
 import com.codemon.sulrail.presentation.ui.component.map.TravelMapComponent
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarWithTwoActions
 import com.codemon.sulrail.presentation.ui.component.SectionTitle
@@ -58,6 +59,15 @@ fun ScheduleDetailScreen(
     isFromScheduleMain: Boolean = false,
     onNavigateBack: () -> Unit = {},
     onNavigateToPlaceDetail: (String) -> Unit = {},
+    onNavigateToPlaceSearch: (mapState: com.codemon.sulrail.presentation.ui.component.map.MapState?, markers: List<com.codemon.sulrail.presentation.ui.component.map.TravelMarker>, routes: List<com.codemon.sulrail.presentation.ui.component.map.TravelRoute>, currentDay: Int) -> Unit = { _, _, _, _ -> },
+    onNavigateToTrainPick: () -> Unit,
+    onNavigateToTrainChange: () -> Unit = {},
+    selectedPlace: Place? = null,
+    selectedPlaceTimestamp: Long = 0L,
+    returnToDayIndex: Int = -1,
+    onPlaceAdded: () -> Unit = {},
+    preservedScheduleData: List<ScheduleDetailItem>? = null,
+    onDataPreserved: (List<ScheduleDetailItem>) -> Unit = {},
     viewModel: ScheduleDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -122,10 +132,20 @@ fun ScheduleDetailScreen(
         }
     }
 
-    // 스케줄 ID가 있으면 데이터 로드
-    LaunchedEffect(scheduleId) {
-        if (scheduleId.isNotEmpty()) {
+    // 보존된 데이터가 있으면 복원, 없으면 스케줄 로드
+    LaunchedEffect(scheduleId, preservedScheduleData) {
+        if (preservedScheduleData != null) {
+            println("DEBUG: Restoring preserved data with ${preservedScheduleData.size} items")
+            viewModel.restoreScheduleData(preservedScheduleData)
+        } else if (scheduleId.isNotEmpty()) {
             viewModel.loadScheduleDetail(scheduleId)
+        }
+    }
+    
+    // 데이터 변경 시 상위로 보존
+    LaunchedEffect(uiState.allScheduleItems) {
+        if (uiState.allScheduleItems.isNotEmpty()) {
+            onDataPreserved(uiState.allScheduleItems)
         }
     }
 
@@ -137,6 +157,15 @@ fun ScheduleDetailScreen(
     // ScheduleMain에서 온 모드 설정
     LaunchedEffect(isFromScheduleMain) {
         viewModel.setFromScheduleMain(isFromScheduleMain)
+    }
+    
+    // 선택된 장소가 있으면 일정에 추가 - 타임스탬프 변경 시마다 실행
+    LaunchedEffect(selectedPlaceTimestamp) {
+        if (selectedPlaceTimestamp > 0L && selectedPlace != null) {
+            println("DEBUG: Processing place: ${selectedPlace.name} with id: ${selectedPlace.id} at timestamp: $selectedPlaceTimestamp")
+            viewModel.addSelectedPlace(selectedPlace, returnToDayIndex)
+            onPlaceAdded() // 처리 완료 콜백 호출 (하지만 상태는 초기화하지 않음)
+        }
     }
 
     // 에러 처리
@@ -236,7 +265,6 @@ fun ScheduleDetailScreen(
                 )
             }
 
-            // 일정 섹션
             LazyColumn(
                 state = lazyListState,
                 modifier = Modifier
@@ -332,8 +360,12 @@ fun ScheduleDetailScreen(
         BottomActionButtons(
             modifier = Modifier.align(Alignment.BottomCenter),
             uiState = uiState,
-            onAddPlaceClick = { /* TODO: 장소 추가 */ },
-            onAddTrainClick = { /* TODO: 기차 추가 */ },
+            onAddPlaceClick = { 
+                onNavigateToPlaceSearch(uiState.mapState, uiState.markers, uiState.routes, uiState.currentDayIndex)
+            },
+            onAddTrainClick = {
+                onNavigateToTrainPick()
+            },
             onEditClick = { viewModel.toggleEditMode() },
             onSelectClick = { viewModel.onAiSelectionConfirmed() },
             onDeleteClick = { viewModel.deleteSelectedItems() },
@@ -350,11 +382,11 @@ fun ScheduleDetailScreen(
             AddScheduleContextMenu(
                 onAddPlaceClick = {
                     viewModel.hideAddScheduleMenu()
-                    // TODO: 장소 추가 로직
+                    onNavigateToPlaceSearch(uiState.mapState, uiState.markers, uiState.routes, uiState.currentDayIndex)
                 },
                 onAddTrainClick = {
                     viewModel.hideAddScheduleMenu()
-                    // TODO: 기차 추가 로직
+                    onNavigateToTrainPick()
                 },
                 onDismiss = {
                     viewModel.hideAddScheduleMenu()
@@ -388,7 +420,7 @@ fun ScheduleDetailScreen(
                 onChangeTrainClick = {
                     showBottomSheet = false
                     selectedItem = null
-                    // TODO: 기차 변경 로직 구현
+                    onNavigateToTrainChange()
                 },
                 onDeleteClick = {
                     showBottomSheet = false
@@ -424,23 +456,6 @@ fun ScheduleDetailScreen(
                 }
             )
         }
-    }
-    
-    // 일정 추가 Context Menu
-    if (uiState.showAddScheduleMenu) {
-        AddScheduleContextMenu(
-            onAddPlaceClick = {
-                viewModel.hideAddScheduleMenu()
-                // TODO: 장소 추가 기능 구현
-            },
-            onAddTrainClick = {
-                viewModel.hideAddScheduleMenu()
-                // TODO: 기차 추가 기능 구현
-            },
-            onDismiss = {
-                viewModel.hideAddScheduleMenu()
-            }
-        )
     }
 }
 
@@ -566,7 +581,9 @@ private fun TicketInfo(
     }
 }
 
-// 날짜 형식 변환 함수
+/**
+ * 날짜 형식 변환 함수
+ */
 private fun formatDateString(startDate: String, dayOffset: Int): String {
     return try {
         val parts = startDate.split(".")

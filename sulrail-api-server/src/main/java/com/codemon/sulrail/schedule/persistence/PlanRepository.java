@@ -24,4 +24,30 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
         WHERE   p.schedule.id = :scheduleId AND DATE(p.date) = :date
         """)
     Optional<Double> findMaxSequenceByScheduleIdAndDate(Long scheduleId, LocalDate date);
+
+    Optional<Plan> findByIdAndIsDeletedFalse(Long id);
+
+    @Query("""
+        SELECT  p.sequence sequence
+        FROM    Plan p
+        WHERE   p.schedule.id = :scheduleId
+            AND DATE(p.date) = :date
+            AND p.sequence < :anchorSequence
+            AND p.isDeleted = false
+        ORDER BY p.sequence DESC
+        LIMIT 1
+        """)
+    Optional<Double> findPrevSequence(Long scheduleId, LocalDate date, Double anchorSequence);
+
+    @Query("""
+        SELECT  p.sequence sequence
+        FROM    Plan p
+        WHERE   p.schedule.id = :scheduleId
+            AND DATE(p.date) = :date
+            AND p.sequence > :anchorSequence
+            AND p.isDeleted = false
+        ORDER BY p.sequence ASC
+        LIMIT 1
+        """)
+    Optional<Double> findNextSequence(Long scheduleId, LocalDate date, Double anchorSequence);
 }

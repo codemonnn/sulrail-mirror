@@ -78,136 +78,140 @@ fun ScheduleDetailItemCard(
             } else null,
             elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 4.dp else 2.dp)
         ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // 편집 모드/일정 조정 모드에 따른 아이콘 표시
-                when {
-                    isEditMode && !isScheduleAdjustMode -> {
-                        // 편집 모드: 체크박스
-                        Checkbox(
-                            checked = isSelectedForEdit,
-                            onCheckedChange = { onToggleEditSelection() },
-                            colors = CheckboxDefaults.colors(
-                                checkedColor = primaryLight
-                            )
-                        )
-                    }
-                    isScheduleAdjustMode -> {
-                        // 일정 조정 모드: 라디오 버튼
-                        RadioButton(
-                            selected = selectedItemForAdjust == item.id,
-                            onClick = { onClick() },
-                            colors = RadioButtonDefaults.colors(
-                                selectedColor = primaryLight
-                            )
-                        )
-                    }
-                    else -> {
-                        // 일반 모드: 순서 번호/아이콘
-                        ScheduleItemIcon(
-                            item = item,
-                            isSelected = isSelected,
-                            isCompleted = item.isCompleted
-                        )
-                    }
-                }
-
-                // 일정 정보
-                Column(
-                    modifier = Modifier.weight(1f)
+            Surface {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = item.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (isSelected) primaryLight else MaterialTheme.colorScheme.onSurface
-                    )
+                    // 편집 모드/일정 조정 모드에 따른 아이콘 표시
+                    when {
+                        isEditMode && !isScheduleAdjustMode -> {
+                            // 편집 모드: 체크박스
+                            Checkbox(
+                                checked = isSelectedForEdit,
+                                onCheckedChange = { onToggleEditSelection() },
+                                colors = CheckboxDefaults.colors(
+                                    checkedColor = primaryLight
+                                )
+                            )
+                        }
 
-                    item.subtitle?.let { subtitle ->
+                        isScheduleAdjustMode -> {
+                            // 일정 조정 모드: 라디오 버튼
+                            RadioButton(
+                                selected = selectedItemForAdjust == item.id,
+                                onClick = { onClick() },
+                                colors = RadioButtonDefaults.colors(
+                                    selectedColor = primaryLight
+                                )
+                            )
+                        }
+
+                        else -> {
+                            // 일반 모드: 순서 번호/아이콘
+                            ScheduleItemIcon(
+                                item = item,
+                                isSelected = isSelected,
+                                isCompleted = item.isCompleted
+                            )
+                        }
+                    }
+
+                    // 일정 정보
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
                         Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = item.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isSelected) primaryLight else MaterialTheme.colorScheme.onSurface
                         )
-                    }
 
-                    // 기차 정보
-                    item.trainInfo?.let { trainInfo ->
-                        TrainInfoChip(trainInfo = trainInfo)
-                    }
-
-                    // 시간과 거리 정보
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.padding(top = 4.dp)
-                    ) {
-                        item.time?.let { time ->
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.AccessTime,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = time,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                        item.subtitle?.let { subtitle ->
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
 
-                        item.distance?.let { distance ->
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.DirectionsWalk,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(14.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = distance,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                        // 기차 정보
+                        item.trainInfo?.let { trainInfo ->
+                            TrainInfoChip(trainInfo = trainInfo)
+                        }
+
+                        // 시간과 거리 정보
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) {
+                            item.time?.let { time ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.AccessTime,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = time,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+
+                            item.distance?.let { distance ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.DirectionsWalk,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = distance,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
-                }
 
-                // 편집 모드에서만 드래그 핸들 표시 (일정 조정 모드에서는 드래그 불가)
-                if (isEditMode && !isScheduleAdjustMode) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .pointerInput(Unit) {
-                                detectDragGestures(
-                                    onDragStart = {
-                                        onDragStart(index)
-                                    },
-                                    onDragEnd = {
-                                        onDragEnd(index, index)
-                                    },
-                                    onDrag = { change, dragAmount ->
-                                        onDrag(dragAmount)
-                                    }
-                                )
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "순서 변경",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    // 편집 모드에서만 드래그 핸들 표시 (일정 조정 모드에서는 드래그 불가)
+                    if (isEditMode && !isScheduleAdjustMode) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .pointerInput(Unit) {
+                                    detectDragGestures(
+                                        onDragStart = {
+                                            onDragStart(index)
+                                        },
+                                        onDragEnd = {
+                                            onDragEnd(index, index)
+                                        },
+                                        onDrag = { change, dragAmount ->
+                                            onDrag(dragAmount)
+                                        }
+                                    )
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Menu,
+                                contentDescription = "순서 변경",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -247,6 +251,7 @@ private fun ScheduleItemIcon(
                         ScheduleItemType.ACCOMMODATION -> Color(0xFFAB7EC8)
                         else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     }
+
                     else -> when (item.type) {
                         ScheduleItemType.ATTRACTION -> primaryLight
                         ScheduleItemType.RESTAURANT -> Color(0xFFFF6B6B)

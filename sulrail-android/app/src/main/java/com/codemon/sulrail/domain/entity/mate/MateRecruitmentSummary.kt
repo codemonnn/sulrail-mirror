@@ -9,5 +9,6 @@ data class MateRecruitmentSummary(
     val endDate: LocalDateTime,
     val genderFilter: GenderFilter,
     val isClosed: Boolean,
-    val bookmark: Boolean
+    val bookmark: Boolean,
+    val sdNames: List<String> = emptyList()
 )
