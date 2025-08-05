@@ -1,5 +1,6 @@
 package com.codemon.sulrail.schedule.domain;
 
+import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.constant.PlanTypeConstant;
 import com.codemon.sulrail.train.domain.Station;
 import jakarta.persistence.Column;
@@ -19,6 +20,9 @@ import java.time.LocalTime;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @DiscriminatorValue(value = PlanTypeConstant.TRAIN)
 public class TrainPlan extends Plan {
+    @Column(nullable = false)
+    private TrainType trainType;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "start_station_id")
     private Station startStation;
@@ -38,12 +42,14 @@ public class TrainPlan extends Plan {
             Schedule schedule,
             LocalTime startTime,
             Double sequence,
+            TrainType trainType,
             Station startStation,
             Station endStation,
             LocalDateTime departTime,
             LocalDateTime arriveTime
     ) {
         super(schedule, departTime.toLocalDate(), startTime, sequence);
+        this.trainType = trainType;
         this.startStation = startStation;
         this.endStation = endStation;
         this.departTime = departTime;

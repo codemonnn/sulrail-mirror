@@ -205,6 +205,7 @@ public class ScheduleService {
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
         Member requester = memberRepository.getReferenceById(userId);
 
+        // TODO: KTX 빈도 제한을 추가하여야 합니다
         Schedule schedule = scheduleRepository.findByIdAndIsDeletedFalse(command.scheduleId())
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, command.scheduleId().toString()));
         LocalDate planDate = command.departTime().toLocalDate();
@@ -232,6 +233,7 @@ public class ScheduleService {
                 .schedule(schedule)
                 .startTime(command.departTime().toLocalTime())
                 .sequence(lastSequence + 10000d)
+                .trainType(command.trainType())
                 .startStation(startStation)
                 .endStation(endStation)
                 .departTime(command.departTime())
