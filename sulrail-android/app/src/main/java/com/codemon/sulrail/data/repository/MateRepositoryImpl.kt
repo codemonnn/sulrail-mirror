@@ -7,6 +7,7 @@ import com.codemon.sulrail.data.mapper.MateMapper.toMateRecruitmentUpdateDTO
 import com.codemon.sulrail.data.mapper.MateMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.MateApi
 import com.codemon.sulrail.data.remote.dto.mate.BookmarkCreateRequestDTO
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentCreate
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
@@ -20,7 +21,7 @@ class MateRepositoryImpl @Inject constructor(
     private val mateApi: MateApi
 ) : MateRepository {
 
-    override suspend fun createMateRecruitment(entity: MateRecruitmentDetail): Result<Unit> {
+    override suspend fun createMateRecruitment(entity: MateRecruitmentCreate): Result<Unit> {
         return try {
             val dto = entity.toMateRecruitmentCreateDTO()
             val response = mateApi.createMateRecruitment(dto)

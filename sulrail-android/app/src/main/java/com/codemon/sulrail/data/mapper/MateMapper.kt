@@ -10,6 +10,7 @@ import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentFilterDTO
 import com.codemon.sulrail.data.remote.dto.mate.MateReviewCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.MateUpdateRequestDTO
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentCreate
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
@@ -19,15 +20,12 @@ import com.codemon.sulrail.domain.entity.mate.TravelStyle
 object MateMapper {
 
     // 도메인 MateRecruitmentDetail → 생성용 DTO (MateCreateRequest) 변환
-    fun MateRecruitmentDetail.toMateRecruitmentCreateDTO(): MateCreateRequestDTO {
-        val sId = startPlanId ?: throw IllegalStateException("startPlanId must not be null when creating DTO")
-        val eId = endPlanId ?: throw IllegalStateException("endPlanId must not be null when creating DTO")
-
+    fun MateRecruitmentCreate.toMateRecruitmentCreateDTO(): MateCreateRequestDTO {
         return MateCreateRequestDTO(
             title = title,
             content = content,
-            startPlanId = sId,
-            endPlanId = eId,
+            startPlanId = startPlanId,
+            endPlanId = endPlanId,
             maximumPeople = maximumPeople,
             budget = budget,
             genderFilter = genderFilter.name,
