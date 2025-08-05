@@ -1,20 +1,20 @@
 package com.codemon.sulrail.data.mapper
 
 import com.codemon.sulrail.data.mapper.MemberMapper.toEntity
-import com.codemon.sulrail.data.remote.dto.schedule.CustomPlanDTO
-import com.codemon.sulrail.data.remote.dto.schedule.PlaceDTO
-import com.codemon.sulrail.data.remote.dto.schedule.PlacePlanDTO
-import com.codemon.sulrail.data.remote.dto.schedule.PlanDTO
-import com.codemon.sulrail.data.remote.dto.schedule.ScheduleDTO
-import com.codemon.sulrail.data.remote.dto.schedule.ScheduleRequestDTO
-import com.codemon.sulrail.data.remote.dto.schedule.SectionDTO
-import com.codemon.sulrail.data.remote.dto.schedule.TrainDTO
-import com.codemon.sulrail.data.remote.dto.schedule.TrainPlanDTO
+import com.codemon.sulrail.data.remote.dto.schedule.common.CustomPlanDTO
+import com.codemon.sulrail.data.remote.dto.schedule.common.PlaceDTO
+import com.codemon.sulrail.data.remote.dto.schedule.common.PlacePlanDTO
+import com.codemon.sulrail.data.remote.dto.schedule.common.PlanDTO
+import com.codemon.sulrail.data.remote.dto.schedule.common.ScheduleDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.common.StationDTO
+import com.codemon.sulrail.data.remote.dto.schedule.common.TrainDTO
+import com.codemon.sulrail.data.remote.dto.schedule.common.TrainPlanDTO
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.entity.schedule.place.Place
 import com.codemon.sulrail.domain.entity.schedule.plan.Plan
-import com.codemon.sulrail.domain.entity.schedule.train.Section
+import com.codemon.sulrail.domain.entity.schedule.train.Station
 import com.codemon.sulrail.domain.entity.schedule.train.Train
 
 object ScheduleMapper {
@@ -27,7 +27,7 @@ object ScheduleMapper {
             endDate = endDate,
             aiCreated = aiCreated,
             sdNames = sdNames,
-            plans = plans.map { it.toEntity() }
+            plans = plans?.map { it.toEntity() }
         )
 
     fun ScheduleSearchFilter.toDTO(): ScheduleRequestDTO =
@@ -57,6 +57,7 @@ object ScheduleMapper {
         Plan.PlacePlan(
             id = id,
             date = date,
+            startTime = startTime,
             place = place.toEntity()
         )
 
@@ -64,15 +65,19 @@ object ScheduleMapper {
         Plan.TrainPlan(
             id = id,
             date = date,
+            startTime = startTime,
             train = train.toEntity(),
-            departureSection = departureSection.toEntity(),
-            arrivalSection = arrivalSection.toEntity()
+            departureStation = departureStation.toEntity(),
+            arrivalStation = arrivalStation.toEntity(),
+            departureTime = arrivalTime,
+            arrivalTime = arrivalTime
         )
 
     fun CustomPlanDTO.toEntity(): Plan.CustomPlan =
         Plan.CustomPlan(
             id = id,
             date = date,
+            startTime = startTime,
             title = title,
             content = content,
             address = address,
@@ -113,12 +118,11 @@ object ScheduleMapper {
             number = number
         )
 
-    fun SectionDTO.toEntity(): Section =
-        Section(
+    fun StationDTO.toEntity(): Station =
+        Station(
             stationId = stationId,
             name = name,
             latitude = latitude,
-            longitude = longitude,
-            departureTime = departureTime
+            longitude = longitude
         )
 }

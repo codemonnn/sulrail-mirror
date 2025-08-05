@@ -1,7 +1,7 @@
 package com.codemon.sulrail.data.remote.api
 
-import com.codemon.sulrail.data.remote.dto.schedule.ScheduleDetailResponseDTO
-import com.codemon.sulrail.data.remote.dto.schedule.ScheduleResponseDTO
+import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleDetailResponseDTO
+import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleResponseDTO
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.QueryMap
