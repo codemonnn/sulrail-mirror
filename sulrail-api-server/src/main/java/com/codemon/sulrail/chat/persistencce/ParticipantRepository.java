@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -23,4 +24,7 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
         AND ch.chatRoomType = 'MATE'
         AND mr = :mateRecruitment""")
     Optional<Participant> findMateByMemberAndMateRecruitment(Member member, MateRecruitment mateRecruitment);
+
+    @Query("SELECT p FROM Participant p JOIN FETCH p.chatRoom JOIN FETCH p.member WHERE p.chatRoom = :chatRoom AND p.isLeft = false")
+    List<Participant> findAllByChatRoomWithMember(ChatRoom chatRoom);
 }
