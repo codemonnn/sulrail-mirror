@@ -8,12 +8,14 @@ import com.codemon.sulrail.data.mapper.MateMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.MateApi
 import com.codemon.sulrail.data.remote.dto.mate.BookmarkCreateRequestDTO
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentFilter
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
 import com.codemon.sulrail.domain.entity.mate.MateReview
 import com.codemon.sulrail.domain.repository.MateRepository
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class MateRepositoryImpl @Inject constructor(
     private val mateApi: MateApi
 ) : MateRepository {
@@ -86,7 +88,7 @@ class MateRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getMateRecruitmentList(filter: MateRecruitmentFilter): Result<List<MateRecruitmentSummary>> {
+    override suspend fun getMateRecruitmentList(filter: MateRecruitmentSearchFilter): Result<List<MateRecruitmentSummary>> {
         return try {
             val dto = filter.toDto()
             val queryMap = dto.toQueryMap()

@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.ui.screen.mate
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,11 +23,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -34,25 +38,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.R
+import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
+import java.time.format.DateTimeFormatter
 
-data class TravelPlan(
-    val id: String,
-    val title: String,
-    val dateRange: String,
-    val destinations: List<String>
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MatePlanSelectScreen(
     navController: NavController,
-    onPlanSelected: (TravelPlan) -> Unit = {}
+    onScheduleSelected: (Schedule) -> Unit = {},
+    viewModel: MatePlanSelectViewModel = hiltViewModel()
 ) {
+    val uiState by viewModel.uiState.collectAsState()
     Scaffold(
         topBar = {
             CenterAlignedAppBar(
@@ -61,27 +64,58 @@ fun MatePlanSelectScreen(
             )
         }
     ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 16.dp)
-        ) {
-            items(getSampleTravelPlans()) { plan ->
-                TravelPlanCard(
-                    plan = plan,
-                    onClick = { onPlanSelected(plan) }
-                )
+        when {
+            uiState.isLoading -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+            uiState.error != null -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = uiState.error ?: "알 수 없는 오류가 발생했습니다",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+            }
+            else -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 16.dp)
+                ) {
+                    items(uiState.schedules) { schedule ->
+                        SchedulePlanCard(
+                            schedule = schedule,
+                            onClick = {
+                                Log.d("MatePlanSelect", "Selected schedule: ${schedule.scheduleId}")
+                                onScheduleSelected(schedule)
+                            }
+                        )
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-fun TravelPlanCard(
-    plan: TravelPlan,
+fun SchedulePlanCard(
+    schedule: Schedule,
     onClick: () -> Unit
 ) {
     Card(
@@ -100,7 +134,7 @@ fun TravelPlanCard(
                 .padding(20.dp)
         ) {
             Text(
-                text = plan.title,
+                text = schedule.title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -120,7 +154,7 @@ fun TravelPlanCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = plan.dateRange,
+                    text = "${schedule.startDate.format(DateTimeFormatter.ofPattern("yyyy.MM.dd"))} ~ ${schedule.endDate.format(DateTimeFormatter.ofPattern("yyyy.MM.dd"))}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -128,7 +162,7 @@ fun TravelPlanCard(
             
             Spacer(modifier = Modifier.height(16.dp))
 
-            TrainRouteDisplay(destinations = plan.destinations)
+            TrainRouteDisplay(destinations = schedule.sdNames)
         }
     }
 }
@@ -190,47 +224,6 @@ fun TrainRouteDisplay(
 }
 
 
-// 샘플 데이터
-fun getSampleTravelPlans(): List<TravelPlan> {
-    return listOf(
-        TravelPlan(
-            id = "1",
-            title = "서울 - 구미 - 대구 - 부산 4박 5일",
-            dateRange = "2032.12.32 ~ 2033.01.35",
-            destinations = listOf("서울", "구미", "부산")
-        ),
-        TravelPlan(
-            id = "2",
-            title = "전국 일주 기차 여행",
-            dateRange = "2033.03.15 ~ 2033.03.25",
-            destinations = listOf("서울", "대전", "대구", "부산")
-        ),
-        TravelPlan(
-            id = "3",
-            title = "남부 지방 맛집 투어",
-            dateRange = "2033.05.10 ~ 2033.05.17",
-            destinations = listOf("서울", "대전", "대구", "광주", "부산")
-        ),
-        TravelPlan(
-            id = "4",
-            title = "동해안 해안 기차 여행",
-            dateRange = "2033.07.01 ~ 2033.07.10",
-            destinations = listOf("서울", "강릉", "동해", "포항", "부산", "여수")
-        ),
-        TravelPlan(
-            id = "5",
-            title = "호남선 완주 여행",
-            dateRange = "2033.09.20 ~ 2033.09.30",
-            destinations = listOf("서울", "대전", "익산", "광주", "목포", "순천", "여수")
-        ),
-        TravelPlan(
-            id = "6",
-            title = "2개 지역 테스트",
-            dateRange = "2033.09.20 ~ 2033.09.30",
-            destinations = listOf("서울", "대전")
-        )
-    )
-}
 
 @Preview(showBackground = true)
 @Composable

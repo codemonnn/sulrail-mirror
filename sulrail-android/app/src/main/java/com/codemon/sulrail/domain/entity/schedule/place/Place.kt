@@ -1,9 +1,9 @@
-package com.codemon.sulrail.domain.entity.place
+package com.codemon.sulrail.domain.entity.schedule.place
 
 import java.time.LocalTime
 
 data class Place(
-    val id: Long,
+    val placeId: Long,
     val name: String,
     val firstCategory: String,
     val secondCategory: String,

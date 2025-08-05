@@ -14,6 +14,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
 
 import com.codemon.sulrail.data.local.TokenManager
+import com.codemon.sulrail.data.remote.api.ScheduleApi
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 
@@ -73,6 +74,12 @@ object NetworkModule {
     @Singleton
     fun provideMateApi(retrofit: Retrofit): MateApi {
         return retrofit.create(MateApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideScheduleApi(retrofit: Retrofit): ScheduleApi {
+        return retrofit.create(ScheduleApi::class.java)
     }
 
 }
