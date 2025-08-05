@@ -11,14 +11,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
+import com.codemon.sulrail.presentation.ui.screen.mate.MateManagementScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
+import com.codemon.sulrail.presentation.ui.screen.mate.MateReviewScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleCreateScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailScreen
@@ -232,6 +236,20 @@ fun SulrailNavigation() {
             // 동행
             composable("mate_plan_select") {
                 MatePlanSelectScreen(navController)
+            }
+
+            composable("mate_management") {
+                MateManagementScreen(navController)
+            }
+
+            composable(
+                "mate_review/{mateRecruitmentId}",
+                arguments = listOf(navArgument("mateRecruitmentId") { type = NavType.LongType })
+            ) { 
+                MateReviewScreen(
+                    navController = navController,
+                    onReviewComplete = { navController.popBackStack() }
+                )
             }
         }
     }

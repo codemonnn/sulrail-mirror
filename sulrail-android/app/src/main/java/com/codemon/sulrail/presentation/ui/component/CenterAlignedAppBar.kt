@@ -52,7 +52,7 @@ fun CenterAlignedAppBar(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         windowInsets = WindowInsets(0),
-        modifier = Modifier.shadow(elevation = 6.dp)
+        modifier = Modifier.shadow(elevation = 2.dp)
     )
 }
 
@@ -95,7 +95,7 @@ fun CenterAlignedAppBarWithOneAction(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         windowInsets = WindowInsets(0),
-        modifier = Modifier.shadow(elevation = 6.dp)
+        modifier = Modifier.shadow(elevation = 2.dp)
     )
 }
 
@@ -147,7 +147,7 @@ fun CenterAlignedAppBarWithTwoActions(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         windowInsets = WindowInsets(0),
-        modifier = Modifier.shadow(elevation = 6.dp)
+        modifier = Modifier.shadow(elevation = 2.dp)
     )
 }
 
@@ -169,7 +169,7 @@ fun CenterAlignedAppBarNoButtons(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         windowInsets = WindowInsets(0),
-        modifier = Modifier.shadow(elevation = 6.dp)
+        modifier = Modifier.shadow(elevation = 2.dp)
     )
 }
 
@@ -199,7 +199,7 @@ fun CenterAlignedAppBarWithMenuOnly(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         windowInsets = WindowInsets(0),
-        modifier = Modifier.shadow(elevation = 6.dp)
+        modifier = Modifier.shadow(elevation = 2.dp)
     )
 }
 
