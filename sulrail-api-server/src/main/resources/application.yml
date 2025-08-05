@@ -48,6 +48,11 @@ springdoc:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+    urls:
+      - name: DEVELOP
+        url: https://i13d105.p.ssafy.io/api-docs
+      - name: LOCAL
+        url: http://localhost:8080/api-docs
 
 domain: i13d105.p.ssafy.io
 
