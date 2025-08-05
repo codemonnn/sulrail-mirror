@@ -13,6 +13,9 @@ public enum ScheduleErrorCode implements ErrorCode {
     BAD_REQUEST_DATE_OUT_OF_RANGE(HttpStatus.BAD_REQUEST, "SC40002", "플랜 날짜는 스케줄 시작일(%s)과 종료일(%s) 사이여야 합니다"),
     BAD_REQUEST_INVALID_PLAN_TYPE(HttpStatus.BAD_REQUEST, "SC40003", "플레이스 플랜에 대해서만 수정할 수 있습니다"),
     BAD_REQUEST_TRAIN_ARRIVE_TIME(HttpStatus.BAD_REQUEST, "SC40004", "기차 도착 시간은 출발 시간 이전이거나 1일 이상 차이날 수 없습니다"),
+    BAD_REQUEST_PLAN_SCHEDULE_MISMATCH(HttpStatus.BAD_REQUEST, "SC40005", "앵커 플랜은 다른 스케줄의 플랜일 수 없습니다"),
+    BAD_REQUEST_SAME_PLAN_AND_ANCHOR(HttpStatus.BAD_REQUEST, "SC40006", "플랜과 앵커 플랜은 동일할 수 없습니다"),
+    BAD_REQUEST_DIFFERENT_DATE_FROM_ANCHOR(HttpStatus.BAD_REQUEST, "SC40007", "플랜과 앵커 플랜의 날짜는 다를 수 없습니다"),
 
     FORBIDDEN(HttpStatus.FORBIDDEN, "SC40300", "권한이 없습니다"),
 

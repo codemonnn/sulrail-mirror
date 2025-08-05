@@ -8,6 +8,7 @@ import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.CreateTrainPlanCommand;
 import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.UpdatePlacePlanCommand;
+import com.codemon.sulrail.schedule.application.command.UpdatePlanSequenceCommand;
 import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
@@ -19,12 +20,14 @@ import com.codemon.sulrail.schedule.presentation.request.CreateScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreateTrainPlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.SearchScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.UpdatePlacePlanRequest;
+import com.codemon.sulrail.schedule.presentation.request.UpdatePlanSequenceRequest;
 import com.codemon.sulrail.schedule.presentation.response.CreatePlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.CreateScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeletePlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeleteScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.SearchScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.UpdatePlacePlanResponse;
+import com.codemon.sulrail.schedule.presentation.response.UpdatePlanSequenceResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
@@ -70,6 +73,15 @@ public class ScheduleController {
         scheduleService.deleteSchedule(scheduleId);
 
         return ResponseEntity.ok(new DeleteScheduleResponse(true));
+    }
+
+    @PatchMapping("/plan/sequence")
+    public ResponseEntity<UpdatePlanSequenceResponse> updatePlanSequence(@RequestBody @Valid UpdatePlanSequenceRequest request) {
+        UpdatePlanSequenceCommand command = request.toCommand();
+
+        scheduleService.updatePlanSequence(command);
+
+        return ResponseEntity.ok(new UpdatePlanSequenceResponse(true));
     }
 
     @PostMapping("/plan/place")

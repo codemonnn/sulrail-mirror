@@ -13,6 +13,8 @@ import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.CreateTrainPlanCommand;
 import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.UpdatePlacePlanCommand;
+import com.codemon.sulrail.schedule.application.command.UpdatePlanSequenceCommand;
+import com.codemon.sulrail.schedule.application.option.SequencePair;
 import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
@@ -81,6 +83,36 @@ public class ScheduleService {
         schedule.delete(member);
     }
 
+    public void updatePlanSequence(UpdatePlanSequenceCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+
+        // TODO: 너무 많은 중간값 사용시 충돌이 발생할 수 있으므로, 특정 조건(예: nextSequence - prevSequence < 1e-8)이 되는경우 재정렬이 필요합니다.
+
+        if (command.planId().equals(command.anchorPlanId())) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_SAME_PLAN_AND_ANCHOR);
+        }
+
+        Plan destPlan = planRepository.findByIdAndIsDeletedFalse(command.planId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.planId().toString()));
+        Plan anchorPlan = planRepository.findByIdAndIsDeletedFalse(command.anchorPlanId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.anchorPlanId().toString()));
+
+        if (!destPlan.getSchedule().equals(anchorPlan.getSchedule())) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_PLAN_SCHEDULE_MISMATCH);
+        }
+        if (!destPlan.getDate().equals(anchorPlan.getDate())) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_DIFFERENT_DATE_FROM_ANCHOR);
+        }
+
+        SequencePair sequencePair = command.direction()
+                .getRange(planRepository, destPlan.getSchedule().getId(), anchorPlan.getDate(), anchorPlan.getSequence());
+
+        Double newSequence = (sequencePair.prev() + sequencePair.next()) / 2d;
+        destPlan.updateSequence(requester, newSequence);
+    }
+
     public CreatePlacePlanResult createPlacePlan(CreatePlacePlanCommand command) {
         Long userId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
@@ -106,7 +138,7 @@ public class ScheduleService {
         PlacePlan plan = PlacePlan.builder()
                 .schedule(schedule)
                 .date(command.date())
-                .sequence(lastSequence + 1d)
+                .sequence(lastSequence + 10000d)
                 .place(place)
                 .build();
         planRepository.save(plan);
@@ -154,7 +186,7 @@ public class ScheduleService {
                 .schedule(schedule)
                 .date(command.date())
                 .startTime(command.startTime())
-                .sequence(lastSequence + 1d)
+                .sequence(lastSequence + 10000d)
                 .title(command.title())
                 .content(command.content())
                 .address(command.address())
@@ -199,7 +231,7 @@ public class ScheduleService {
         TrainPlan trainPlan = TrainPlan.builder()
                 .schedule(schedule)
                 .startTime(command.departTime().toLocalTime())
-                .sequence(lastSequence + 1d)
+                .sequence(lastSequence + 10000d)
                 .startStation(startStation)
                 .endStation(endStation)
                 .departTime(command.departTime())

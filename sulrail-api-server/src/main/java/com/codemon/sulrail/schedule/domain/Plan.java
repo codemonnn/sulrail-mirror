@@ -68,6 +68,18 @@ public class Plan {
         this.isDeleted = false;
     }
 
+    public void updateSequence(Member member, Double sequence) {
+        if (!this.schedule.isOwnedBy(member)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+        if (this.isDeleted) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, this.id.toString());
+        }
+
+        this.updatedAt = LocalDateTime.now();
+        this.sequence = sequence;
+    }
+
     public void updateTime(Member member, LocalTime startTime) {
         if (!this.schedule.isOwnedBy(member)) {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
