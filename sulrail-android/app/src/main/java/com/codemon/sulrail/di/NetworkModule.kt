@@ -1,5 +1,8 @@
 package com.codemon.sulrail.di
 
+import com.codemon.sulrail.data.auth.AuthTokenManager
+import com.codemon.sulrail.data.auth.AuthEventManager
+import com.codemon.sulrail.data.auth.TokenAuthenticator
 import com.codemon.sulrail.data.remote.api.AuthApi
 import com.codemon.sulrail.data.remote.api.MateApi
 import com.codemon.sulrail.data.remote.api.PlaceApi
@@ -9,20 +12,33 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import okhttp3.Authenticator
 import okhttp3.CookieJar
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import javax.inject.Qualifier
 import javax.inject.Singleton
+
+// Qualifier annotations
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class AuthClient
+
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ApiClient
 
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
+    // Auth 전용 클라이언트 (토큰 갱신용, Authenticator 없음)
     @Provides
     @Singleton
-    fun provideOkHttpClient(cookieJar: CookieJar): OkHttpClient {
+    @AuthClient
+    fun provideAuthOkHttpClient(cookieJar: CookieJar): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
@@ -33,9 +49,47 @@ object NetworkModule {
             .build()
     }
 
+    // 일반 API 클라이언트 (Authenticator 포함)
     @Provides
     @Singleton
-    fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
+    @ApiClient
+    fun provideApiOkHttpClient(
+        cookieJar: CookieJar,
+        authenticator: Authenticator
+    ): OkHttpClient {
+        val loggingInterceptor = HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+
+        return OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .cookieJar(cookieJar)
+            .authenticator(authenticator)
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideTokenAuthenticator(
+        @AuthClient authClient: OkHttpClient,
+        authTokenManager: AuthTokenManager,
+        authEventManager: AuthEventManager
+    ): Authenticator {
+        // Auth 전용 Retrofit과 AuthApi 생성
+        val authRetrofit = Retrofit.Builder()
+            .baseUrl("https://i13d105.p.ssafy.io/")
+            .client(authClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+        
+        val authApi = authRetrofit.create(AuthApi::class.java)
+        
+        return TokenAuthenticator(authApi, authTokenManager, authEventManager)
+    }
+
+    @Provides
+    @Singleton
+    fun provideRetrofit(@ApiClient okHttpClient: OkHttpClient): Retrofit {
         return Retrofit.Builder()
             .baseUrl("https://i13d105.p.ssafy.io/")
             .client(okHttpClient)

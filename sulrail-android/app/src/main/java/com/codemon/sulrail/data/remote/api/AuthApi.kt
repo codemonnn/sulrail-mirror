@@ -9,11 +9,6 @@ import retrofit2.http.POST
 
 interface AuthApi {
 
-//    @POST("auth/sign-in/basic")
-//    suspend fun basicLogin(
-//        @Body request: BasicLoginRequestDTO
-//    ): Response<BasicLoginResponseDTO>
-
     @POST("auth/sign-in/basic")
     @FormUrlEncoded
     suspend fun basicLogin(
