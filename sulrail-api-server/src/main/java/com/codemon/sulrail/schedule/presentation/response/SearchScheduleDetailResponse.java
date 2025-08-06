@@ -61,7 +61,7 @@ public record SearchScheduleDetailResponse(
     record PlacePlan(
             Long id,
             LocalDate date,
-            LocalTime time,
+            LocalTime startTime,
             Place place
     ) {
         static PlacePlan from(SearchScheduleDetailResult.PlacePlanResult result) {
