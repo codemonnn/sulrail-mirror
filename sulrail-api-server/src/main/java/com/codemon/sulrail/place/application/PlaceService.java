@@ -2,14 +2,19 @@ package com.codemon.sulrail.place.application;
 
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.PlaceErrorCode;
+import com.codemon.sulrail.place.application.command.PlaceSearchCommand;
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
+import com.codemon.sulrail.place.application.result.PlaceSearchResult;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.domain.PlaceSecondCategory;
+import com.codemon.sulrail.place.persistence.PlaceQueryRepository;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class PlaceService {
     private final PlaceRepository placeRepository;
+    private final PlaceQueryRepository placeQueryRepository;
 
     public PlaceDetailResult getPlaceDetail(Long placeId) {
         Place place = placeRepository.findById(placeId)
@@ -27,5 +33,11 @@ public class PlaceService {
         PlaceDetailResult result = PlaceDetailResult.of(place.getRegion(), place, place.getPlaceSecondCategory());
 
         return result;
+    }
+
+    public PlaceSearchResult searchPlaces(PlaceSearchCommand command, Pageable pageable) {
+        Slice<Place> slice = placeQueryRepository.searchPlaces(command.keyword(), command.firstCategoryId(), command.code(), pageable, command.lastPlaceId());
+
+        return PlaceSearchResult.from(slice);
     }
 }
