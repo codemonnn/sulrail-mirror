@@ -1,5 +1,6 @@
 package com.codemon.sulrail.schedule.presentation.response;
 
+import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleDetailResult;
 
 import java.time.LocalDate;
@@ -99,7 +100,8 @@ public record SearchScheduleDetailResponse(
             LocalDateTime departureTime,
             LocalDateTime arrivalTime,
             Station departureStation,
-            Station arrivalStation
+            Station arrivalStation,
+            TrainType trainType
     ) {
         static TrainPlan from(SearchScheduleDetailResult.TrainPlanResult result) {
             return result == null
@@ -109,7 +111,8 @@ public record SearchScheduleDetailResponse(
                             result.departureTime(),
                             result.arrivalTime(),
                             Station.from(result.departureStation()),
-                            Station.from(result.arrivalStation()));
+                            Station.from(result.arrivalStation()),
+                            result.trainType());
         }
     }
 
