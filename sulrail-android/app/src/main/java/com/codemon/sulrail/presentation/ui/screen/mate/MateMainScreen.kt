@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -33,7 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -59,8 +57,10 @@ import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarNoButtons
-import com.codemon.sulrail.presentation.ui.model.mate.MateSummaryData
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
+import com.codemon.sulrail.domain.entity.mate.GenderFilter
 import kotlinx.coroutines.launch
+import java.time.format.DateTimeFormatter
 
 /**
  * 동행 메인 화면
@@ -112,12 +112,11 @@ fun MateScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 16.dp)
+                        .padding(horizontal = 12.dp, vertical = 12.dp)
                         .clickable { navController.navigate("mate_plan_select") },
                     colors = CardDefaults.cardColors(
                         containerColor = Color.Transparent
                     ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Box(
@@ -160,11 +159,8 @@ fun MateScreen(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                        .padding(horizontal = 12.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Column(
@@ -233,17 +229,14 @@ fun MateScreen(
                     }
                 }
                 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(12.dp))
                 
                 // 동행 찾기 섹션
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                        .padding(horizontal = 12.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Column(
@@ -251,55 +244,43 @@ fun MateScreen(
                             .fillMaxWidth()
                             .padding(20.dp)
                     ) {
-                        Text(
-                            text = "동행 찾기",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(bottom = 16.dp)
-                        )
-                        
-                        // 검색바와 필터 버튼
+                        // 제목과 버튼들
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            OutlinedTextField(
-                                value = uiState.searchText,
-                                onValueChange = viewModel::updateSearchText,
-                                placeholder = { Text("검색어를 입력하세요") },
-                                leadingIcon = {
-                                    IconButton(onClick = viewModel::searchMates) {
-                                        Icon(
-                                            imageVector = Icons.Default.Search,
-                                            contentDescription = "검색"
-                                        )
-                                    }
-                                },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(56.dp),
-                                shape = RoundedCornerShape(12.dp)
+                            Text(
+                                text = "동행 찾기",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             
-                            IconButton(
-                                onClick = {
-                                    coroutineScope.launch {
-                                        drawerState.open()
-                                    }
-                                }
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_filter_fill),
-                                    contentDescription = "필터"
-                                )
-                            }
-                            
-                            IconButton(onClick = { /* TODO: 즐겨찾기 */ }) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_favorite_unfill),
-                                    contentDescription = "즐겨찾기"
-                                )
+                                IconButton(
+                                    onClick = {
+                                        coroutineScope.launch {
+                                            drawerState.open()
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_filter_fill),
+                                        contentDescription = "필터"
+                                    )
+                                }
+                                
+                                IconButton(
+                                    onClick = {
+                                        // TODO: 북마크
+                                }) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_favorite_unfill),
+                                        contentDescription = "북마크"
+                                    )
+                                }
                             }
                         }
                         
@@ -315,9 +296,9 @@ fun MateScreen(
                             }
                         } else {
                             MateCardList(
-                                mates = uiState.mates,
+                                recruitments = uiState.recruitments,
                                 onMateClick = { /* TODO: 상세보기 */ },
-                                onLikeClick = viewModel::toggleLike
+                                onBookmarkClick = viewModel::toggleBookmark
                             )
                         }
                     }
@@ -332,19 +313,19 @@ fun MateScreen(
  */
 @Composable
 fun MateCardList(
-    mates: List<MateSummaryData>,
-    onMateClick: (MateSummaryData) -> Unit,
-    onLikeClick: (String) -> Unit
+    recruitments: List<MateRecruitmentSummary>,
+    onMateClick: (MateRecruitmentSummary) -> Unit,
+    onBookmarkClick: (Long) -> Unit
 ) {
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items(mates) { mate ->
+        items(recruitments) { recruitment ->
             MateCard(
-                mate = mate,
-                onClick = { onMateClick(mate) },
-                onLikeClick = { onLikeClick(mate.recruitmentId) }
+                recruitment = recruitment,
+                onClick = { onMateClick(recruitment) },
+                onBookmarkClick = { onBookmarkClick(recruitment.mateRecruitmentId) }
             )
         }
     }
@@ -355,10 +336,13 @@ fun MateCardList(
  */
 @Composable
 fun MateCard(
-    mate: MateSummaryData,
+    recruitment: MateRecruitmentSummary,
     onClick: () -> Unit,
-    onLikeClick: () -> Unit
+    onBookmarkClick: () -> Unit
 ) {
+    val formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd")
+    val period = "${recruitment.startDate.format(formatter)} ~ ${recruitment.endDate.format(formatter)}"
+    
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -366,13 +350,13 @@ fun MateCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(12.dp)
     ) {
         Box {
             // 배경 이미지
             Image(
-                painter = painterResource(id = mate.imageRes),
+                painter = painterResource(id = R.drawable.logo),
                 contentDescription = "동행 이미지",
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
@@ -407,27 +391,27 @@ fun MateCard(
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = when(mate.gender){
-                        "남성" -> "♂"
-                        "여성" -> "♀"
-                        else -> "성별 무관"
+                    text = when(recruitment.genderFilter){
+                        GenderFilter.MALE -> "♂"
+                        GenderFilter.FEMALE -> "♀"
+                        GenderFilter.ALL -> "성별무관"
                     },
                     color = Color.White,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
             
-            // 좋아요 버튼 (우상단)
+            // 북마크 버튼 (우상단)
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(12.dp)
-                    .clickable { onLikeClick() }
+                    .clickable { onBookmarkClick() }
             ) {
                 Icon(
-                    imageVector = if (mate.isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = "좋아요",
-                    tint = if (mate.isLiked) Color.Red else Color.White,
+                    imageVector = if (recruitment.bookmark) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                    contentDescription = "북마크",
+                    tint = if (recruitment.bookmark) Color.Red else Color.White,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -439,7 +423,7 @@ fun MateCard(
                     .padding(16.dp)
             ) {
                 Text(
-                    text = mate.title,
+                    text = recruitment.title,
                     style = MaterialTheme.typography.titleMedium,
                     color = Color.White,
                     maxLines = 1,
@@ -448,7 +432,8 @@ fun MateCard(
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8
+                        .dp)
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.calendar),
@@ -456,9 +441,9 @@ fun MateCard(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = mate.period,
+                        text = period,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White.copy(alpha = 0.9f)
+                        color = Color.White
                     )
                 }
             }
