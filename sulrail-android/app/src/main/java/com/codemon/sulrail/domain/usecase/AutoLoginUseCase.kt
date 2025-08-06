@@ -8,31 +8,8 @@ class AutoLoginUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(): AutoLoginResult {
         return try {
-            // 1. 저장된 토큰 확인
-            if (!authRepository.hasStoredTokens()) {
-                return AutoLoginResult.NoTokens
-            }
-
-            // 2. 액세스 토큰 검증
-            authRepository.validateToken()
-                .onSuccess {
-                    return AutoLoginResult.Success
-                }
-                .onFailure { tokenValidationError ->
-                    // 3. 액세스 토큰 만료 시 리프레시 토큰으로 재발급 시도
-                    return authRepository.reissueToken()
-                        .fold(
-                            onSuccess = { AutoLoginResult.Success },
-                            onFailure = { reissueError ->
-                                // 4. 리프레시 토큰도 만료된 경우
-                                AutoLoginResult.TokenExpired(
-                                    "토큰 갱신 실패: ${reissueError.message}"
-                                )
-                            }
-                        )
-                }
-
-            AutoLoginResult.NetworkError("알 수 없는 오류")
+            // 로직 구현 필요
+            AutoLoginResult.NoTokens
         } catch (e: Exception) {
             // 네트워크 오류 등의 예외 처리
             AutoLoginResult.NetworkError("자동 로그인 중 오류 발생: ${e.message}")
