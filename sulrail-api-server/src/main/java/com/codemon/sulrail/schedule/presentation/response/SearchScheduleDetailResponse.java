@@ -9,6 +9,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 public record SearchScheduleDetailResponse(
+        Boolean success,
         Long id,
         String title,
         LocalDate startDate,
@@ -20,6 +21,7 @@ public record SearchScheduleDetailResponse(
 ) {
     public static SearchScheduleDetailResponse from(SearchScheduleDetailResult result) {
         return new SearchScheduleDetailResponse(
+                true,
                 result.id(),
                 result.title(),
                 result.startDate(),
