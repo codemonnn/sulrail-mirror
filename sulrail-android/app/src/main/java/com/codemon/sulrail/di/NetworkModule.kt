@@ -66,4 +66,9 @@ object NetworkModule {
         return retrofit.create(ScheduleApi::class.java)
     }
 
+    @Provides
+    @Singleton
+    fun providePlaceApi(retrofit: Retrofit): PlaceApi {
+        return retrofit.create(PlaceApi::class.java)
+    }
 }
