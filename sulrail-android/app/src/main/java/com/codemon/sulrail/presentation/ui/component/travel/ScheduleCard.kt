@@ -33,6 +33,7 @@ import java.time.LocalDateTime
 fun ScheduleCard(
     scheduleWithDetails: ScheduleWithDetails,
     onClick: () -> Unit,
+    onDeleteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -101,35 +102,59 @@ fun ScheduleCard(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                Row {
-                    if (scheduleWithDetails.trainCount > 0) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row {
+                        if (scheduleWithDetails.trainCount > 0) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_train_fill),
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = " ${scheduleWithDetails.trainCount}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium
+                            )
+
+                            Spacer(modifier = Modifier.width(8.dp))
+                        }
+
                         Icon(
-                            painter = painterResource(id = R.drawable.ic_train_fill),
+                            painter = painterResource(id = R.drawable.ic_place_fill),
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            text = " ${scheduleWithDetails.trainCount}",
+                            text = " ${scheduleWithDetails.planCount}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    
+                    OutlinedButton(
+                        onClick = onDeleteClick,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp, 
+                            MaterialTheme.colorScheme.error
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = "일정 삭제하기",
+                            style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium
                         )
-
-                        Spacer(modifier = Modifier.width(8.dp))
                     }
-
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_place_fill),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = " ${scheduleWithDetails.planCount}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             }
         }
@@ -152,7 +177,7 @@ fun ScheduleCardPreview() {
                 startDate = LocalDate.now(),
                 endDate = LocalDate.now(),
                 createdAt = LocalDateTime.now(),
-                sdNames = emptyList(),
+                regionNames = emptyList(),
                 plans = emptyList()
             ),
             owner = Member(
@@ -181,7 +206,8 @@ fun ScheduleCardPreview() {
 
         ScheduleCard(
             scheduleWithDetails = sampleSchedule,
-            onClick = {}
+            onClick = {},
+            onDeleteClick = {}
         )
     }
 }
@@ -202,7 +228,7 @@ fun ScheduleCardLongTitlePreview() {
                 startDate = LocalDate.now(),
                 endDate = LocalDate.now(),
                 createdAt = LocalDateTime.now(),
-                sdNames = emptyList(),
+                regionNames = emptyList(),
                 plans = emptyList()
             ),
             owner = Member(
@@ -231,7 +257,8 @@ fun ScheduleCardLongTitlePreview() {
         
         ScheduleCard(
             scheduleWithDetails = sampleSchedule,
-            onClick = {}
+            onClick = {},
+            onDeleteClick = {}
         )
     }
 }

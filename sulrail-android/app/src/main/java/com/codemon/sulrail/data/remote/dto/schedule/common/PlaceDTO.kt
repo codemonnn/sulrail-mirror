@@ -17,10 +17,10 @@ data class PlaceDTO(
     val secondCategory: String,
 
     @SerializedName("streetAddress")
-    val streetAddress: String,
+    val streetAddress: String? = null,
 
     @SerializedName("lotAddress")
-    val lotAddress: String,
+    val lotAddress: String? = null,
 
     @SerializedName("latitude")
     val latitude: Double,

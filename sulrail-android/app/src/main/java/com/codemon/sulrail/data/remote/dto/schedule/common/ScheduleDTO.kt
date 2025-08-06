@@ -13,10 +13,10 @@ data class ScheduleDTO(
     val title: String,
 
     @SerializedName("startDate")
-    val startDate: LocalDate,
+    val startDate: String,
 
     @SerializedName("endDate")
-    val endDate: LocalDate,
+    val endDate: String,
 
     @SerializedName("aiCreated")
     val aiCreated: Boolean,
@@ -24,11 +24,11 @@ data class ScheduleDTO(
     @SerializedName("owner")
     val owner: MemberDTO,
 
-    @SerializedName("sdNames")
-    val sdNames: List<String>,
+    @SerializedName("regionNames")
+    val regionNames: List<String>,
 
     @SerializedName("createdAt")
-    val createdAt: LocalDateTime? = null,
+    val createdAt: String? = null,
 
     @SerializedName("plans")
     val plans: List<PlanDTO>? = null

@@ -23,10 +23,11 @@ object ScheduleMapper {
             scheduleId = id,
             owner = owner.toEntity(),
             title = title,
-            startDate = startDate,
-            endDate = endDate,
+            startDate = java.time.LocalDate.parse(startDate),
+            endDate = java.time.LocalDate.parse(endDate),
             aiCreated = aiCreated,
-            sdNames = sdNames,
+            regionNames = this@toEntity.regionNames,
+            createdAt = createdAt?.let { java.time.LocalDateTime.parse(it) },
             plans = plans?.map { it.toEntity() }
         )
 
@@ -101,7 +102,8 @@ object ScheduleMapper {
             name = name,
             firstCategory = firstCategory,
             secondCategory = secondCategory,
-            address = streetAddress,
+            streetAddress = streetAddress ?: "",
+            lotAddress = lotAddress ?: "",
             latitude = latitude,
             longitude = longitude
         )
