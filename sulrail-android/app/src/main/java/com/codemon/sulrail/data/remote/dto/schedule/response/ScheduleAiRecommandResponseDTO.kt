@@ -1,6 +1,7 @@
 package com.codemon.sulrail.data.remote.dto.schedule.response
 
 import com.codemon.sulrail.data.remote.dto.schedule.common.PlanDTO
+import com.codemon.sulrail.data.remote.dto.schedule.common.RecommandDTO
 import com.google.gson.annotations.SerializedName
 
 data class ScheduleAiRecommandResponseDTO(

@@ -8,8 +8,6 @@ data class Place(
     val firstCategory: String,
     val secondCategory: String,
     val address: String,
-    val startTime: LocalTime,
-    val endTime: LocalTime,
     val latitude: Double,
     val longitude: Double
 )
