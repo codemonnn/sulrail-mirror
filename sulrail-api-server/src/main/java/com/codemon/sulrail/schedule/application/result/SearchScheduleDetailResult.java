@@ -3,6 +3,7 @@ package com.codemon.sulrail.schedule.application.result;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.region.domain.Region;
+import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.constant.PlanTypeConstant;
 import com.codemon.sulrail.schedule.domain.CustomPlan;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
@@ -220,7 +221,8 @@ public record SearchScheduleDetailResult(
             LocalDateTime departureTime,
             LocalDateTime arrivalTime,
             StationResult departureStation,
-            StationResult arrivalStation
+            StationResult arrivalStation,
+            TrainType trainType
     ) {
         public static TrainPlanResult from(TrainPlan plan) {
             return new TrainPlanResult(
@@ -228,7 +230,8 @@ public record SearchScheduleDetailResult(
                     plan.getArriveTime(),
                     plan.getArriveTime(),
                     StationResult.from(plan.getStartStation()),
-                    StationResult.from(plan.getEndStation())
+                    StationResult.from(plan.getEndStation()),
+                    plan.getTrainType()
             );
         }
     }
