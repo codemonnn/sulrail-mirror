@@ -18,7 +18,7 @@ public enum ScheduleErrorCode implements ErrorCode {
     BAD_REQUEST_DIFFERENT_DATE_FROM_ANCHOR(HttpStatus.BAD_REQUEST, "SC40007", "플랜과 앵커 플랜의 날짜는 다를 수 없습니다"),
 
     FORBIDDEN(HttpStatus.FORBIDDEN, "SC40300", "권한이 없습니다"),
-    FORBIDDEN_NOT_OWNER(HttpStatus.FORBIDDEN, "SC40301", "여해의 주인만 조회할 수 있습니다"),
+    FORBIDDEN_NOT_OWNER(HttpStatus.FORBIDDEN, "SC40301", "여행의 주인만 조회할 수 있습니다"),
 
     NOT_FOUND_SCHEDULE_ID(HttpStatus.NOT_FOUND, "SC40401", "ID가 %s인 스케줄을 찾을 수 없습니다"),
     NOT_FOUND_PLAN_ID(HttpStatus.NOT_FOUND, "SC40402", "ID가 %s인 플랜을 찾을 수 없습니다"),
