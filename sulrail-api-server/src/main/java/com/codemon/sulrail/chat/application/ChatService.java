@@ -115,7 +115,7 @@ public class ChatService {
 
         boolean isParticipant = participants.stream().anyMatch(p -> p.getMember().equals(requester));
         if (!isParticipant) {
-            throw new SulrailException(ChatErrorCode.NOT_FOUND_ROOM_ID, chatRoomId.toString());
+            throw new SulrailException(ChatErrorCode.FORBIDDEN_NOT_PARTICIPANT);
         }
 
         return SearchChatDetailResult.of(chatRoom, participants, requester);
