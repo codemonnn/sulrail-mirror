@@ -29,10 +29,8 @@ public record SearchMateRecruitmentPlanResult(
                 PlanResult currPlanResult = PlanResult.of(plans.get(i), prevPlanResult);
                 planResults.add(currPlanResult);
                 prevPlanResult = currPlanResult;
-                log.info(planResults.toString());
             }
         }
-
 
         return new SearchMateRecruitmentPlanResult(planResults);
     }
