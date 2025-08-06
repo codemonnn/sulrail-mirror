@@ -1,0 +1,35 @@
+package com.codemon.sulrail.chat.presentation.response;
+
+import com.codemon.sulrail.chat.application.result.SearchChatDetailResult;
+import com.codemon.sulrail.chat.domain.ChatRoomType;
+
+import java.util.List;
+
+public record SearchChatDetailResponse(
+        Boolean success,
+        String	title,
+        ChatRoomType type,
+        Boolean isHost,
+        List<Member> participants
+) {
+    public static SearchChatDetailResponse from(SearchChatDetailResult result) {
+        return new SearchChatDetailResponse(
+                true,
+                result.title(),
+                result.type(),
+                result.isHost(),
+                result.participants().stream().map(Member::from).toList()
+        );
+    }
+
+    record Member(
+            Long id,
+            String nickname,
+            String profile
+    ) {
+        static Member from(SearchChatDetailResult.MemberResult result) {
+            return new Member(result.id(), result.nickname(), result.profile());
+        }
+
+    }
+}
