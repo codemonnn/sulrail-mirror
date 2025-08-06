@@ -14,7 +14,9 @@ import com.codemon.sulrail.mate.presentation.response.AcceptApplicationResponse;
 import com.codemon.sulrail.mate.presentation.response.ApplyMateResponse;
 import com.codemon.sulrail.mate.presentation.response.RecruitMateResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentDetailResponse;
+import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentPlanResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentResponse;
+import com.codemon.sulrail.schedule.application.result.SearchMateRecruitmentPlanResult;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
@@ -60,6 +62,13 @@ public class MateController {
         SearchMateRecruitmentDetailResult result = mateService.searchDetail(mateRecruitmentId);
 
         return ResponseEntity.ok(SearchMateRecruitmentDetailResponse.from(result));
+    }
+
+    @GetMapping("/{mate-recruitment-id}/plan")
+    public ResponseEntity<SearchMateRecruitmentPlanResponse> searchPlan(@PathVariable("mate-recruitment-id") Long mateRecruitmentId) {
+        SearchMateRecruitmentPlanResult result = mateService.searchPlanOfMateRecruitment(mateRecruitmentId);
+
+        return ResponseEntity.ok(SearchMateRecruitmentPlanResponse.from(result));
     }
 
     @PostMapping("/application")
