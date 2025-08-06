@@ -19,6 +19,7 @@ data class ScheduleCreateUiState(
     val errorMessage: String? = null,
     val isCreateButtonEnabled: Boolean = false,
     val isScheduleCreated: Boolean = false,
+    val createdScheduleId: Long? = null,
     val isAiRecommendationMode: Boolean = true
 ) {
     val isValidPeriod: Boolean

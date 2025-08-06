@@ -42,7 +42,7 @@ class MatePlanSelectViewModel @Inject constructor(
                 startDate = LocalDate.of(2025, 7, 28),
                 endDate = LocalDate.of(2025, 8, 1),
                 aiCreated = false,
-                sdNames = listOf("서울", "구미", "대구", "부산"),
+                regionNames = listOf("서울", "구미", "대구", "부산"),
                 createdAt = null,
                 plans = null
             ),
@@ -57,7 +57,7 @@ class MatePlanSelectViewModel @Inject constructor(
                 startDate = LocalDate.of(2025, 3, 15),
                 endDate = LocalDate.of(2025, 3, 25),
                 aiCreated = true,
-                sdNames = listOf("서울", "대전", "대구", "부산"),
+                regionNames = listOf("서울", "대전", "대구", "부산"),
                 createdAt = null,
                 plans = null
             ),
@@ -72,7 +72,7 @@ class MatePlanSelectViewModel @Inject constructor(
                 startDate = LocalDate.of(2025, 5, 10),
                 endDate = LocalDate.of(2025, 5, 17),
                 aiCreated = false,
-                sdNames = listOf("서울", "대전", "대구", "광주", "부산"),
+                regionNames = listOf("서울", "대전", "대구", "광주", "부산"),
                 createdAt = null,
                 plans = null
             ),
@@ -87,7 +87,7 @@ class MatePlanSelectViewModel @Inject constructor(
                 startDate = LocalDate.of(2025, 7, 1),
                 endDate = LocalDate.of(2025, 7, 10),
                 aiCreated = false,
-                sdNames = listOf("서울", "강릉", "동해", "포항", "부산", "여수"),
+                regionNames = listOf("서울", "강릉", "동해", "포항", "부산", "여수"),
                 createdAt = null,
                 plans = null
             ),
@@ -102,7 +102,7 @@ class MatePlanSelectViewModel @Inject constructor(
                 startDate = LocalDate.of(2025, 9, 20),
                 endDate = LocalDate.of(2025, 9, 30),
                 aiCreated = true,
-                sdNames = listOf("서울", "대전", "익산", "광주", "목포", "순천", "여수"),
+                regionNames = listOf("서울", "대전", "익산", "광주", "목포", "순천", "여수"),
                 createdAt = null,
                 plans = null
             ),
@@ -117,7 +117,7 @@ class MatePlanSelectViewModel @Inject constructor(
                 startDate = LocalDate.of(2025, 9, 20),
                 endDate = LocalDate.of(2025, 9, 30),
                 aiCreated = true,
-                sdNames = listOf("서울", "대전", "익산", "광주", "목포", "순천", "여수"),
+                regionNames = listOf("서울", "대전", "익산", "광주", "목포", "순천", "여수"),
                 createdAt = null,
                 plans = null
             ),
@@ -132,7 +132,7 @@ class MatePlanSelectViewModel @Inject constructor(
                 startDate = LocalDate.of(2025, 9, 20),
                 endDate = LocalDate.of(2025, 9, 30),
                 aiCreated = true,
-                sdNames = listOf("서울", "대전", "익산", "광주", "목포", "순천", "여수"),
+                regionNames = listOf("서울", "대전", "익산", "광주", "목포", "순천", "여수"),
                 createdAt = null,
                 plans = null
             )

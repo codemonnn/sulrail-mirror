@@ -65,8 +65,8 @@ fun ScheduleCreateScreen(
 
     // 일정 생성 성공 시 ScheduleDetailScreen으로 이동
     LaunchedEffect(uiState.isScheduleCreated) {
-        if (uiState.isScheduleCreated) {
-            onNavigateToScheduleDetail("sample_schedule_id", uiState.title)
+        if (uiState.isScheduleCreated && uiState.createdScheduleId != null) {
+            onNavigateToScheduleDetail(uiState.createdScheduleId.toString(), uiState.title)
             viewModel.resetScheduleCreatedFlag()
         }
     }
