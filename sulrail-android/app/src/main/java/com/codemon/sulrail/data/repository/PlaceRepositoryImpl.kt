@@ -1,8 +1,10 @@
 package com.codemon.sulrail.data.repository
 
+import com.codemon.sulrail.data.mapper.PlaceMapper.toDTO
 import com.codemon.sulrail.data.mapper.PlaceMapper.toEntity
 import com.codemon.sulrail.data.remote.api.PlaceApi
 import com.codemon.sulrail.domain.entity.place.PlaceDetail
+import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
 import com.codemon.sulrail.domain.repository.PlaceRepository
 import javax.inject.Inject
 
@@ -17,6 +19,20 @@ class PlaceRepositoryImpl @Inject constructor(
                 Result.success(response.toEntity())
             } else {
                 Result.failure(Exception("Failed to fetch place detail"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getPlaces(filter: PlaceSearchFilter): Result<List<PlaceDetail>> {
+        return try {
+            val request = filter.toDTO()
+            val response = placeApi.getPlaces(request)
+            if (response.success) {
+                Result.success(response.toEntity())
+            } else {
+                Result.failure(Exception("Failed to fetch place list"))
             }
         } catch (e: Exception) {
             Result.failure(e)

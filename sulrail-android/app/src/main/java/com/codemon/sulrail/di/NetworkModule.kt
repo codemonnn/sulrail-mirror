@@ -2,6 +2,7 @@ package com.codemon.sulrail.di
 
 import com.codemon.sulrail.data.remote.api.AuthApi
 import com.codemon.sulrail.data.remote.api.MateApi
+import com.codemon.sulrail.data.remote.api.PlaceApi
 import com.codemon.sulrail.data.remote.api.UserApi
 import com.codemon.sulrail.data.remote.api.ScheduleApi
 import dagger.Module
