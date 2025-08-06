@@ -1,8 +1,7 @@
 package com.codemon.sulrail.mate.presentation.response;
 
 import com.codemon.sulrail.schedule.application.option.TrainType;
-import com.codemon.sulrail.schedule.application.result.SearchMateRecruitmentPlanResult;
-import com.codemon.sulrail.schedule.presentation.response.SearchScheduleDetailResponse;
+import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentPlanResult;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

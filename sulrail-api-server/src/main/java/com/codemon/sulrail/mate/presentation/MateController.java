@@ -16,7 +16,7 @@ import com.codemon.sulrail.mate.presentation.response.RecruitMateResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentDetailResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentPlanResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentResponse;
-import com.codemon.sulrail.schedule.application.result.SearchMateRecruitmentPlanResult;
+import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentPlanResult;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;

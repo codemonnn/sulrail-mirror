@@ -20,7 +20,7 @@ import com.codemon.sulrail.mate.persistence.MateQueryRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
-import com.codemon.sulrail.schedule.application.result.SearchMateRecruitmentPlanResult;
+import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentPlanResult;
 import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleQueryRepository;

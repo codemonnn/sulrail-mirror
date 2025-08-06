@@ -1,4 +1,4 @@
-package com.codemon.sulrail.schedule.application.result;
+package com.codemon.sulrail.mate.application.result;
 
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.schedule.application.option.TrainType;
