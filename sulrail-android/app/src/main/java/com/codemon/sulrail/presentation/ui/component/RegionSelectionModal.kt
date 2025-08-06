@@ -17,10 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.codemon.sulrail.domain.entity.Region
 
 @Composable
@@ -66,6 +68,7 @@ fun RegionSelectionModal(
                 usePlatformDefaultWidth = false
             )
         ) {
+            (LocalView.current.parent as DialogWindowProvider)?.window?.setDimAmount(0.2f)
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()

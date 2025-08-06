@@ -9,14 +9,16 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import lombok.AccessLevel;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 
 @Entity
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @DiscriminatorValue(value = PlanTypeConstant.PLACE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class PlacePlan extends Plan {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "place_id", nullable = false)

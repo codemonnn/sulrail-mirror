@@ -16,14 +16,11 @@ data class PlaceDTO(
     @SerializedName("secondCategory")
     val secondCategory: String,
 
-    @SerializedName("address")
-    val address: String,
+    @SerializedName("streetAddress")
+    val streetAddress: String,
 
-    @SerializedName("startTime")
-    val startTime: LocalTime,
-
-    @SerializedName("endTime")
-    val endTime: LocalTime,
+    @SerializedName("lotAddress")
+    val lotAddress: String,
 
     @SerializedName("latitude")
     val latitude: Double,

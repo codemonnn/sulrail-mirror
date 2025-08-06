@@ -85,4 +85,19 @@ class TokenManager @Inject constructor(
             preferences.remove(MEMBER_ID_KEY)
         }
     }
+
+    suspend fun hasTokens(): Boolean {
+        val preferences = dataStore.data.first()
+        val accessToken = preferences[ACCESS_TOKEN_KEY]
+        val refreshToken = preferences[REFRESH_TOKEN_KEY]
+        return !accessToken.isNullOrBlank() && !refreshToken.isNullOrBlank()
+    }
+
+    suspend fun getAccessTokenValue(): String? {
+        return dataStore.data.first()[ACCESS_TOKEN_KEY]
+    }
+
+    suspend fun getRefreshTokenValue(): String? {
+        return dataStore.data.first()[REFRESH_TOKEN_KEY]
+    }
 }

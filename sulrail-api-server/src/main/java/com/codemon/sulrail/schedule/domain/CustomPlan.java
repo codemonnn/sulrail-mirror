@@ -6,6 +6,7 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import lombok.AccessLevel;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
@@ -14,6 +15,7 @@ import java.time.LocalTime;
 @Entity
 @DiscriminatorValue(value = PlanTypeConstant.CUSTOM)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class CustomPlan extends Plan {
 
     @Column(nullable = false)

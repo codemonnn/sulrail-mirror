@@ -25,7 +25,8 @@ public record SearchMateRecruitmentDetailResponse(
         LocalDateTime updatedAt,
         Boolean bookmark,
         Member host,
-        List<Member> guests
+        List<Member> guests,
+        List<String> regionNames
 ) {
     public static SearchMateRecruitmentDetailResponse from(SearchMateRecruitmentDetailResult result) {
         return new SearchMateRecruitmentDetailResponse(
@@ -45,7 +46,8 @@ public record SearchMateRecruitmentDetailResponse(
                 result.updatedAt(),
                 result.bookmark(),
                 Member.from(result.host()),
-                result.guests().stream().map(Member::from).toList()
+                result.guests().stream().map(Member::from).toList(),
+                result.regionNames()
         );
     }
 

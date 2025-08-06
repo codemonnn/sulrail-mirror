@@ -3,10 +3,12 @@ package com.codemon.sulrail.chat.presentation;
 import com.codemon.sulrail.chat.application.ChatService;
 import com.codemon.sulrail.chat.application.command.SearchChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatRoomCommand;
+import com.codemon.sulrail.chat.application.result.SearchChatDetailResult;
 import com.codemon.sulrail.chat.application.result.SearchChatMessageResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomResult;
 import com.codemon.sulrail.chat.presentation.response.SearchChatMessageResponse;
+import com.codemon.sulrail.chat.presentation.response.SearchChatDetailResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatRoomIdsResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatRoomResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -42,6 +44,13 @@ public class ChatController {
         SearchChatRoomResult result = chatService.searchChatRoom(command);
 
         return ResponseEntity.ok(SearchChatRoomResponse.from(result));
+    }
+
+    @GetMapping("/{chat-room-id}/detail")
+    public ResponseEntity<SearchChatDetailResponse> searchChatDetail(@PathVariable("chat-room-id") Long chatRoomId) {
+        SearchChatDetailResult result = chatService.searchChatDetail(chatRoomId);
+
+        return ResponseEntity.ok(SearchChatDetailResponse.from(result));
     }
 
     @GetMapping("/{chat-room-id}/message")

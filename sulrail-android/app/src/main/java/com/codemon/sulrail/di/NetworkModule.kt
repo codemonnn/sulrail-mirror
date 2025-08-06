@@ -3,22 +3,17 @@ package com.codemon.sulrail.di
 import com.codemon.sulrail.data.remote.api.AuthApi
 import com.codemon.sulrail.data.remote.api.MateApi
 import com.codemon.sulrail.data.remote.api.UserApi
+import com.codemon.sulrail.data.remote.api.ScheduleApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import okhttp3.CookieJar
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
-
-import com.codemon.sulrail.data.local.TokenManager
-import com.codemon.sulrail.data.remote.api.PlaceApi
-import com.codemon.sulrail.data.remote.api.ScheduleApi
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.runBlocking
-
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -26,26 +21,14 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(
-        tokenManager: TokenManager
-    ): OkHttpClient {
+    fun provideOkHttpClient(cookieJar: CookieJar): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
 
         return OkHttpClient.Builder()
-            .addInterceptor { chain ->
-                val requestBuilder = chain.request().newBuilder()
-
-                val key = runBlocking { tokenManager.getAccessToken().firstOrNull() }
-
-                if (!key.isNullOrEmpty()) {
-                    requestBuilder.addHeader("key", key)
-                }
-
-                chain.proceed(requestBuilder.build())
-            }
             .addInterceptor(loggingInterceptor)
+            .cookieJar(cookieJar)
             .build()
     }
 

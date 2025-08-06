@@ -4,12 +4,14 @@ import com.codemon.sulrail.chat.application.command.CreateApplyChatRoomCommand;
 import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatRoomCommand;
+import com.codemon.sulrail.chat.application.result.SearchChatDetailResult;
 import com.codemon.sulrail.chat.application.result.SearchChatMessageResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomResult;
 import com.codemon.sulrail.chat.domain.ChatMessage;
 import com.codemon.sulrail.chat.domain.ChatRoom;
 import com.codemon.sulrail.chat.domain.ChatRoomType;
+import com.codemon.sulrail.chat.domain.MessageType;
 import com.codemon.sulrail.chat.domain.Participant;
 import com.codemon.sulrail.chat.persistencce.ChatMessageRepository;
 import com.codemon.sulrail.chat.persistencce.ChatRoomQueryRepository;
@@ -101,6 +103,25 @@ public class ChatService {
     }
 
     @Transactional(readOnly = true)
+    public SearchChatDetailResult searchChatDetail(Long chatRoomId) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Member requester = memberRepository.getReferenceById(requesterId);
+
+        ChatRoom chatRoom = chatRoomRepository.findRoomByIdWithScheduleOwner(chatRoomId)
+                .orElseThrow(() -> new SulrailException(ChatErrorCode.NOT_FOUND_ROOM_ID, chatRoomId.toString()));
+        List<Participant> participants = participantRepository.findAllByChatRoomWithMember(chatRoom);
+
+        boolean isParticipant = participants.stream().anyMatch(p -> p.getMember().equals(requester));
+        if (!isParticipant) {
+            throw new SulrailException(ChatErrorCode.FORBIDDEN_NOT_PARTICIPANT);
+        }
+
+        return SearchChatDetailResult.of(chatRoom, participants, requester);
+    }
+
+    @Transactional(readOnly = true)
     public SearchChatMessageResult searchChatMessage(SearchChatMessageCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
@@ -137,6 +158,14 @@ public class ChatService {
 
         Participant participant = new Participant(chatRoom, member);
         participantRepository.save(participant);
+
+        ChatMessage joinMessage = ChatMessage.builder()
+                .chatRoom(chatRoom)
+                .sender(member)
+                .type(MessageType.JOIN)
+                .content(null)
+                .build();
+        chatMessageRepository.save(joinMessage);
 
         return true;
     }

@@ -23,10 +23,10 @@ sealed class Plan {
 
     data class TrainPlan(
         override val id: Long,
-        override val date: LocalDate,
+        override val date: LocalDate = LocalDate.now(),
         override val startTime: LocalTime? = null,
         override val distance: Double? = null,
-        val train: Train,
+        val trainType: String,
         val departureStation: Station,
         val arrivalStation: Station,
         val departureTime: LocalDateTime,
@@ -44,4 +44,6 @@ sealed class Plan {
         val latitude: Double,
         val longitude: Double
     ): Plan()
+
+    companion object
 }

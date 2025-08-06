@@ -13,6 +13,7 @@ import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.application.result.CreateTrainPlanResult;
+import com.codemon.sulrail.schedule.application.result.SearchScheduleDetailResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
 import com.codemon.sulrail.schedule.presentation.request.CreateCustomPlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreatePlacePlanRequest;
@@ -25,6 +26,7 @@ import com.codemon.sulrail.schedule.presentation.response.CreatePlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.CreateScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeletePlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeleteScheduleResponse;
+import com.codemon.sulrail.schedule.presentation.response.SearchScheduleDetailResponse;
 import com.codemon.sulrail.schedule.presentation.response.SearchScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.UpdatePlacePlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.UpdatePlanSequenceResponse;
@@ -123,5 +125,12 @@ public class ScheduleController {
         scheduleService.deletePlan(planId);
 
         return ResponseEntity.ok(new DeletePlanResponse(true));
+    }
+
+    @GetMapping("/{schedule-id}")
+    public ResponseEntity<SearchScheduleDetailResponse> searchSheduleDetail(@PathVariable("schedule-id") Long scheduleId) {
+        SearchScheduleDetailResult result = scheduleService.searchScheduleDetail(scheduleId);
+
+        return ResponseEntity.ok(SearchScheduleDetailResponse.from(result));
     }
 }

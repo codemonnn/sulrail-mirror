@@ -48,6 +48,7 @@ public record PlaceDetailResponse(
     }
 
     public record Place(
+            Long id,
             String name,
             String image,
             String streetAddress,
@@ -59,6 +60,7 @@ public record PlaceDetailResponse(
     ) {
         public static Place from(PlaceDetailResult.PlaceResult place) {
             return new Place(
+                    place.id(),
                     place.name(),
                     place.image(),
                     place.streetAddress(),

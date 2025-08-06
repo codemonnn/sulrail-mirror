@@ -27,10 +27,19 @@ public record SearchMateRecruitmentResponse(
             LocalDateTime endDate,
             GenderFilter genderFilter,
             Boolean bookmark,
-            Boolean isClosed
+            Boolean isClosed,
+            List<String> regionNames
     ) {
         public static MateRecruitment from(MateRecruitmentResult result) {
-            return new MateRecruitment(result.id(), result.title(), result.startDate(), result.endDate(), result.genderFilter(), result.bookmark(), result.isClosed());
+            return new MateRecruitment(
+                    result.id(),
+                    result.title(),
+                    result.startDate(),
+                    result.endDate(),
+                    result.genderFilter(),
+                    result.bookmark(),
+                    result.isClosed(),
+                    result.regionNames());
         }
     }
 }
