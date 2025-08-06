@@ -56,6 +56,7 @@ public record SearchScheduleDetailResult(
         List<PlanResult> planResults = new ArrayList<>();
         if (!plans.isEmpty()) {
             PlanResult prevPlanResult = PlanResult.from(plans.get(0));
+            planResults.add(prevPlanResult);
             for (int i = 1; i < plans.size(); i++) {
                 PlanResult currPlanResult = PlanResult.of(plans.get(i), prevPlanResult);
                 planResults.add(currPlanResult);

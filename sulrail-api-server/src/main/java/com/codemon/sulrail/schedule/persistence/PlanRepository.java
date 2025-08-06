@@ -54,4 +54,17 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
     Optional<Double> findNextSequence(Long scheduleId, LocalDate date, Double anchorSequence);
 
     List<Plan> findAllByScheduleAndIsDeletedFalseOrderByDateAscSequenceAsc(Schedule schedule);
+
+    @Query("""
+        SELECT p
+        FROM Plan p
+        WHERE p.schedule = :schedule
+        AND (
+            (p.date = :startDate AND p.sequence >= :startSequence)
+            OR (p.date > :startDate AND p.date < :endDate)
+            OR (p.date = :endDate AND p.sequence <= :endSequence))
+        AND p.isDeleted = false
+        ORDER BY p.date ASC, p.sequence ASC
+    """)
+    List<Plan> findAllByMateRecruitmentOrderByDateAscSequenceAsc(Schedule schedule, LocalDate startDate, LocalDate endDate, Double startSequence, Double endSequence);
 }
