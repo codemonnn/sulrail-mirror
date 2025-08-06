@@ -1,11 +1,9 @@
 package com.codemon.sulrail.presentation.ui.screen.place
 
+import com.codemon.sulrail.domain.entity.place.PlaceDetail
+
 data class PlaceDetailUiState(
-    val placeId: String = "",
-    val placeName: String = "",
-    val category: String = "",
-    val address: String = "",
-    val image: String = "",
+    val placeDetail: PlaceDetail? = null,
     val currentImageIndex: Int = 0,
     val isLiked: Boolean = false,
     val likeCount: Int = 0,

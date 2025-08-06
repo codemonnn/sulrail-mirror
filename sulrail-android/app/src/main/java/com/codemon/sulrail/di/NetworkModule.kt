@@ -14,6 +14,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
 
 import com.codemon.sulrail.data.local.TokenManager
+import com.codemon.sulrail.data.remote.api.PlaceApi
 import com.codemon.sulrail.data.remote.api.ScheduleApi
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
@@ -82,4 +83,9 @@ object NetworkModule {
         return retrofit.create(ScheduleApi::class.java)
     }
 
+    @Provides
+    @Singleton
+    fun providePlaceApi(retrofit: Retrofit): PlaceApi {
+        return retrofit.create(PlaceApi::class.java)
+    }
 }
