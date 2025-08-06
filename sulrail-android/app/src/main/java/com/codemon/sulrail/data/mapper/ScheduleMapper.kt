@@ -64,12 +64,10 @@ object ScheduleMapper {
     fun TrainPlanDTO.toEntity(): Plan.TrainPlan =
         Plan.TrainPlan(
             id = id,
-            date = date,
-            startTime = startTime,
-            train = train.toEntity(),
+            trainType = trainType,
             departureStation = departureStation.toEntity(),
             arrivalStation = arrivalStation.toEntity(),
-            departureTime = arrivalTime,
+            departureTime = departureTime,
             arrivalTime = arrivalTime
         )
 
@@ -79,10 +77,10 @@ object ScheduleMapper {
             date = date,
             startTime = startTime,
             title = title,
-            content = content,
+            content = content ?: "",
             address = address,
-            latitude = latitude,
-            longitude = longitude
+            latitude = latitude ?: 0.0,
+            longitude = longitude ?: 0.0
         )
 
     fun PlanDTO.toEntity(): Plan {
@@ -103,9 +101,7 @@ object ScheduleMapper {
             name = name,
             firstCategory = firstCategory,
             secondCategory = secondCategory,
-            address = address,
-            startTime = startTime,
-            endTime = endTime,
+            address = streetAddress,
             latitude = latitude,
             longitude = longitude
         )
