@@ -11,14 +11,16 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import lombok.AccessLevel;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Entity
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @DiscriminatorValue(value = PlanTypeConstant.TRAIN)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
 public class TrainPlan extends Plan {
     @Column(nullable = false)
     private TrainType trainType;

@@ -19,6 +19,7 @@ import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.application.result.CreateTrainPlanResult;
+import com.codemon.sulrail.schedule.application.result.SearchScheduleDetailResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
 import com.codemon.sulrail.schedule.domain.CustomPlan;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
@@ -267,5 +268,23 @@ public class ScheduleService {
         Map<Long, List<String>> scheduleIdToRegionNamesMap = scheduleQueryRepository.findRegionNamesByScheduleIds(scheduleIds);
 
         return SearchScheduleResult.of(schedules.getContent(), schedules.hasNext(), scheduleIdToRegionNamesMap);
+    }
+
+    // TODO: 상속 N+1 해결
+    @Transactional(readOnly = true)
+    public SearchScheduleDetailResult searchScheduleDetail(Long scheduleId) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Schedule schedule = scheduleRepository.findWithOwnerByIdAndIsDeletedFalse(scheduleId)
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, scheduleId.toString()));
+
+        if (!schedule.getOwner().getId().equals(requesterId)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN_NOT_OWNER);
+        }
+
+        List<Plan> plans = planRepository.findAllByScheduleAndIsDeletedFalseOrderByDateAscSequenceAsc(schedule);
+
+        return SearchScheduleDetailResult.of(schedule, plans);
     }
 }
