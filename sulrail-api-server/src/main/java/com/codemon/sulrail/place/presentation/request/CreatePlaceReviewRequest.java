@@ -1,0 +1,19 @@
+package com.codemon.sulrail.place.presentation.request;
+
+import com.codemon.sulrail.place.application.command.CreatePlaceReviewCommand;
+import jakarta.validation.constraints.NotNull;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+public record CreatePlaceReviewRequest(
+        MultipartFile receiptImage,
+        List<MultipartFile> images,
+        @NotNull(message = "별점은 필수 입력값입니다.")
+        Short rating,
+        String content
+) {
+        public CreatePlaceReviewCommand toCommand(){
+                return new CreatePlaceReviewCommand(receiptImage, images, rating, content);
+        }
+}
