@@ -19,14 +19,14 @@ data class CustomPlanDTO(
     val title: String,
 
     @SerializedName("content")
-    val content: String,
+    val content: String? = null,
 
     @SerializedName("address")
     val address: String,
 
     @SerializedName("latitude")
-    val latitude: Double,
+    val latitude: Double? = null,
 
     @SerializedName("longitude")
-    val longitude: Double
+    val longitude: Double? = null
 )

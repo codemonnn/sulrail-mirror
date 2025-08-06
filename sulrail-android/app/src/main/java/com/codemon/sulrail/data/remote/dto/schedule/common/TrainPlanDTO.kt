@@ -9,14 +9,8 @@ data class TrainPlanDTO(
     @SerializedName("id")
     val id: Long,
 
-    @SerializedName("date")
-    val date: LocalDate,
-
-    @SerializedName("startTime")
-    val startTime: LocalTime? = null,
-
-    @SerializedName("train")
-    val train: TrainDTO,
+    @SerializedName("trainType")
+    val trainType: String,
 
     @SerializedName("departureStation")
     val departureStation: StationDTO,
