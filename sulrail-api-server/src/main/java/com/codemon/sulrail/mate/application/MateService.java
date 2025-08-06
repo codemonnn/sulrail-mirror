@@ -20,6 +20,7 @@ import com.codemon.sulrail.mate.persistence.MateQueryRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
+import com.codemon.sulrail.schedule.application.result.SearchMateRecruitmentPlanResult;
 import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleQueryRepository;
@@ -109,6 +110,21 @@ public class MateService {
         );
 
         return SearchMateRecruitmentDetailResult.of(mateRecruitment, host, guests, scheduleToRegions.get(mateRecruitment.getStartPlan().getSchedule().getId()));
+    }
+
+    @Transactional(readOnly = true)
+    public SearchMateRecruitmentPlanResult searchPlanOfMateRecruitment(Long mateRecruitmentId) {
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(mateRecruitmentId)
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, mateRecruitmentId.toString()));
+
+        List<Plan> plans = planRepository.findAllByMateRecruitmentOrderByDateAscSequenceAsc(
+                mateRecruitment.getStartPlan().getSchedule(),
+                mateRecruitment.getStartPlan().getDate(),
+                mateRecruitment.getEndPlan().getDate(),
+                mateRecruitment.getStartPlan().getSequence(),
+                mateRecruitment.getEndPlan().getSequence());
+
+        return SearchMateRecruitmentPlanResult.from(plans);
     }
 
     public void apply(Long mateRecruitmentId) {
