@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.codemon.sulrail.R
 import java.time.LocalDate
 import java.time.YearMonth
@@ -142,6 +144,7 @@ fun DatePickerModal(
                 dismissOnClickOutside = true
             )
         ) {
+            (LocalView.current.parent as DialogWindowProvider)?.window?.setDimAmount(0.2f)
             DatePickerContent(
                 initialYearMonth = initialYearMonth,
                 selectedDate = selectedDate,
