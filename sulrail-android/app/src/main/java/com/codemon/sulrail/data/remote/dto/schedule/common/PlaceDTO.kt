@@ -1,7 +1,6 @@
 package com.codemon.sulrail.data.remote.dto.schedule.common
 
 import com.google.gson.annotations.SerializedName
-import java.time.LocalTime
 
 data class PlaceDTO(
     @SerializedName("id")
