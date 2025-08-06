@@ -38,12 +38,6 @@ public class Member {
     @Column(nullable = false)
     private String password;
 
-    @Column
-    private String googleEmail;
-
-    @Column
-    private String kakaoEmail;
-
     @Column(unique = true)
     private String phone;
 

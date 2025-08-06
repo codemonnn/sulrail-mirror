@@ -31,6 +31,7 @@ import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainChangeScreen
 import com.codemon.sulrail.presentation.ui.component.TravelInfoPage
 import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScreen
+import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
 import kotlinx.coroutines.delay
 
 @Composable
@@ -74,6 +75,7 @@ fun SulrailNavigation() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
+//            startDestination = Screen.Home.route,
             startDestination = Screen.Login.route,
             modifier = Modifier.padding(innerPadding)
         ) {
@@ -192,10 +194,10 @@ fun SulrailNavigation() {
                     }
                 )
             }
-            composable("place_detail/{placeId}") { backStackEntry ->
-                val placeId = backStackEntry.arguments?.getString("placeId") ?: ""
-                com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen(
-                    placeId = placeId,
+            composable("place_detail/{placeId}",
+                arguments = listOf(navArgument("placeId") { type = NavType.LongType })
+                ) { backStackEntry ->
+                PlaceDetailScreen(
                     onNavigateBack = {
                         navController.popBackStack()
                     }
