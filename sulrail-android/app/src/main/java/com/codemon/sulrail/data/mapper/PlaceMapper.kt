@@ -49,4 +49,16 @@ object PlaceMapper {
             lastPlaceId = lastPlaceId
         )
     }
+
+    fun PlaceSearchRequestDTO.toQueryMap(): Map<String, Any?> {
+        val map = mutableMapOf<String, Any?>()
+
+        keyword.let { map["keyword"] = it }
+        firstCategoryId?.let { map["firstCategoryId"] = it }
+        code?.let { map["code"] = it }
+        size?.let { map["size"] = it }
+        lastPlaceId?.let { map["lastPlaceId"] = it }
+
+        return map
+    }
 }

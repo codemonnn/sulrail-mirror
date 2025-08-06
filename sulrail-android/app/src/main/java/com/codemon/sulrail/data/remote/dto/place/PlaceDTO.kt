@@ -19,15 +19,15 @@ data class PlaceDTO(
     @SerializedName("lotAddress")
     val lotAddress: String?,
 
-    @SerializedName("id")
+    @SerializedName("latitude")
     val latitude: Double?,
 
-    @SerializedName("id")
+    @SerializedName("longitude")
     val longitude: Double?,
 
-    @SerializedName("id")
+    @SerializedName("firstCategoryName")
     val firstCategory: String,
 
-    @SerializedName("id")
+    @SerializedName("SecondCategoryName")
     val secondCategory: String
 )

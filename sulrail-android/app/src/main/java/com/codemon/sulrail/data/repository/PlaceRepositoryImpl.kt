@@ -2,6 +2,7 @@ package com.codemon.sulrail.data.repository
 
 import com.codemon.sulrail.data.mapper.PlaceMapper.toDTO
 import com.codemon.sulrail.data.mapper.PlaceMapper.toEntity
+import com.codemon.sulrail.data.mapper.PlaceMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.PlaceApi
 import com.codemon.sulrail.domain.entity.place.PlaceDetail
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
@@ -27,7 +28,8 @@ class PlaceRepositoryImpl @Inject constructor(
 
     override suspend fun getPlaces(filter: PlaceSearchFilter): Result<List<PlaceDetail>> {
         return try {
-            val request = filter.toDTO()
+            val dto = filter.toDTO()
+            val request = dto.toQueryMap()
             val response = placeApi.getPlaces(request)
             if (response.success) {
                 Result.success(response.toEntity())

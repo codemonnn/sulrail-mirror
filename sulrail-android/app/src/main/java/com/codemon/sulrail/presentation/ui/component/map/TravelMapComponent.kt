@@ -207,39 +207,39 @@ fun TravelMapComponent(
         )
 
         // 필터 컨트롤 UI
-        ListFilter(
-            items = listOf(MarkerType.ATTRACTION, MarkerType.RESTAURANT),
-            selectedItem = mapState.markerTypeFilter,
-            onItemSelected = { filter ->
-                onMapStateChange(mapState.copy(markerTypeFilter = filter))
-                coroutineScope.launch {
-                    val filteredMarkers = if (filter != null) {
-                        markers.filter { it.type == filter }
-                    } else {
-                        markers
-                    }
-                    if (filteredMarkers.isNotEmpty()) {
-                        MapUtils.fitBounds(cameraPositionState, filteredMarkers, padding = 150)
-                    }
-                }
-            },
-            itemToString = { markerType ->
-                when (markerType) {
-                    MarkerType.ATTRACTION -> stringResource(R.string.sights)
-                    MarkerType.RESTAURANT -> stringResource(R.string.restaurant)
-                    MarkerType.TRAIN -> "기차"
-                    MarkerType.HOTEL -> "호텔"
-                    MarkerType.CUSTOM -> "기타"
-                }
-            },
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(16.dp),
-            allItemLabel = stringResource(R.string.all),
-            selectedContainerColor = MaterialTheme.colorScheme.primary,
-            selectedLabelColor = Color.White,
-            containerColor = Color.White
-        )
+//        ListFilter(
+//            items = listOf(MarkerType.ATTRACTION, MarkerType.RESTAURANT),
+//            selectedItem = mapState.markerTypeFilter,
+//            onItemSelected = { filter ->
+//                onMapStateChange(mapState.copy(markerTypeFilter = filter))
+//                coroutineScope.launch {
+//                    val filteredMarkers = if (filter != null) {
+//                        markers.filter { it.type == filter }
+//                    } else {
+//                        markers
+//                    }
+//                    if (filteredMarkers.isNotEmpty()) {
+//                        MapUtils.fitBounds(cameraPositionState, filteredMarkers, padding = 150)
+//                    }
+//                }
+//            },
+//            itemToString = { markerType ->
+//                when (markerType) {
+//                    MarkerType.ATTRACTION -> stringResource(R.string.sights)
+//                    MarkerType.RESTAURANT -> stringResource(R.string.restaurant)
+//                    MarkerType.TRAIN -> "기차"
+//                    MarkerType.HOTEL -> "호텔"
+//                    MarkerType.CUSTOM -> "기타"
+//                }
+//            },
+//            modifier = Modifier
+//                .align(Alignment.TopStart)
+//                .padding(16.dp),
+//            allItemLabel = stringResource(R.string.all),
+//            selectedContainerColor = MaterialTheme.colorScheme.primary,
+//            selectedLabelColor = Color.White,
+//            containerColor = Color.White
+//        )
     }
 }
 
