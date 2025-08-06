@@ -11,14 +11,10 @@ public record PlaceSearchResult(
 ) {
 
     public static PlaceSearchResult from(Slice<Place> slice) {
-        return of(slice.getContent(), slice.hasNext());
-    }
-
-    public static PlaceSearchResult of(List<Place> places, boolean hasNext) {
-        List<PlaceResult> resultList = places.stream()
+        List<PlaceResult> resultList = slice.getContent().stream()
                 .map(PlaceResult::from)
                 .toList();
-        return new PlaceSearchResult(resultList, hasNext);
+        return new PlaceSearchResult(resultList, slice.hasNext());
     }
 
     public record PlaceResult(

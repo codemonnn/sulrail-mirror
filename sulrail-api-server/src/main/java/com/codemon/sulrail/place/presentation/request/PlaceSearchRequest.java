@@ -13,6 +13,7 @@ public record PlaceSearchRequest(
         Long lastPlaceId
 ) {
     public PlaceSearchCommand toCommand(){
-        return new PlaceSearchCommand(keyword, firstCategoryId, code, size, lastPlaceId);
+        int validSize = (size != null) ? size : 20;
+        return new PlaceSearchCommand(keyword, firstCategoryId, code, validSize, lastPlaceId);
     }
 }

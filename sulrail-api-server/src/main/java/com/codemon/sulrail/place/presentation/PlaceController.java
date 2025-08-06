@@ -33,10 +33,7 @@ public class PlaceController {
     @GetMapping("/search")
     public ResponseEntity<PlaceSearchResponse> searchPlace(@Valid @ModelAttribute PlaceSearchRequest request) {
         PlaceSearchCommand command = request.toCommand();
-
-        int pageSize = (request.size() != null) ? request.size() : 20;
-        Pageable pageable = PageRequest.of(0, pageSize);
-
+        Pageable pageable = command.toPageable();
         PlaceSearchResult result = placeService.searchPlaces(command, pageable);
 
         return ResponseEntity.ok(PlaceSearchResponse.from(result));
