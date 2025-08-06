@@ -31,7 +31,7 @@ public class Review {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reviewer_id", nullable = false)
-    private Member reviewer_id;
+    private Member reviewer;
 
     @Column(nullable = false)
     private Short rating;
@@ -51,9 +51,9 @@ public class Review {
     private Boolean isVerified;
 
     @Builder
-    public Review(Place place, Member reviewer_id, Short rating, String content, LocalDateTime created_at, LocalDateTime updated_at, Boolean isDeleted, Boolean isVerified) {
+    public Review(Place place, Member reviewer, Short rating, String content, LocalDateTime created_at, LocalDateTime updated_at, Boolean isDeleted, Boolean isVerified) {
         this.place = place;
-        this.reviewer_id = reviewer_id;
+        this.reviewer = reviewer;
         this.rating = rating;
         this.content = content;
         this.created_at = LocalDateTime.now();
