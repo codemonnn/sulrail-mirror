@@ -1,12 +1,13 @@
 package com.codemon.sulrail.domain.repository
 
+import com.codemon.sulrail.domain.entity.mate.MateRecruitmentCreate
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
 import com.codemon.sulrail.domain.entity.mate.MateReview
 
 interface MateRepository {
-    suspend fun createMateRecruitment(entity: MateRecruitmentDetail): Result<Unit>
+    suspend fun createMateRecruitment(entity: MateRecruitmentCreate): Result<Unit>
     suspend fun updateMateRecruitment(entity: MateRecruitmentDetail): Result<Unit>
     suspend fun deleteMateRecruitment(mateRecruitmentId: Long): Result<Unit>
     suspend fun createBookmark(mateRecruitmentId: Long): Result<Unit>
