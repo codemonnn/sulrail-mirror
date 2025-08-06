@@ -49,6 +49,7 @@ public record PlaceDetailResult(
     }
 
     public record PlaceResult(
+            Long id,
             String name,
             String image,
             String streetAddress,
@@ -60,8 +61,9 @@ public record PlaceDetailResult(
     ) {
         public static PlaceResult from(Place place) {
             return new PlaceResult(
+                    place.getId(),
                     place.getName(),
-                    null,
+                    null,   // 추후 리뷰기능 구현 후 리뷰에서 가져 올 예정
                     place.getStreetAddress(),
                     place.getLotAddress(),
                     place.getStartTime(),
