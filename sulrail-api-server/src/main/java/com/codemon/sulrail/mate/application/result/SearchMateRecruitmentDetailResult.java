@@ -4,8 +4,10 @@ import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.mate.domain.MateStyle;
 import com.codemon.sulrail.member.domain.Member;
+import com.codemon.sulrail.schedule.domain.Plan;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 public record SearchMateRecruitmentDetailResult(
@@ -25,9 +27,20 @@ public record SearchMateRecruitmentDetailResult(
         LocalDateTime updatedAt,
         Boolean bookmark,
         MemberResult host,
-        List<MemberResult> guests
+        List<MemberResult> guests,
+        List<String> regionNames
 ) {
-    public static SearchMateRecruitmentDetailResult of(MateRecruitment mateRecruitment, Member host, List<Member> guests) {
+    private static LocalTime getTime(Plan plan) {
+        return plan.getStartTime() == null
+                ? LocalTime.parse("00:00:00")
+                : plan.getStartTime();
+    }
+
+    public static SearchMateRecruitmentDetailResult of(
+            MateRecruitment mateRecruitment,
+            Member host,
+            List<Member> guests,
+            List<String> regionNames) {
         List<MemberResult> guestResults = guests.stream()
                 .map(MemberResult::from)
                 .toList();
@@ -36,8 +49,8 @@ public record SearchMateRecruitmentDetailResult(
                 mateRecruitment.getId(),
                 mateRecruitment.getTitle(),
                 mateRecruitment.getContent(),
-                LocalDateTime.of(mateRecruitment.getStartPlan().getDate(), mateRecruitment.getStartPlan().getStartTime()),
-                LocalDateTime.of(mateRecruitment.getEndPlan().getDate(), mateRecruitment.getEndPlan().getStartTime()),
+                LocalDateTime.of(mateRecruitment.getStartPlan().getDate(), getTime(mateRecruitment.getStartPlan())),
+                LocalDateTime.of(mateRecruitment.getEndPlan().getDate(), getTime(mateRecruitment.getEndPlan())),
                 mateRecruitment.getMaximumPeople(),
                 mateRecruitment.getGenderFilter(),
                 mateRecruitment.getMinimumAgeFilter(),
@@ -49,7 +62,8 @@ public record SearchMateRecruitmentDetailResult(
                 mateRecruitment.getUpdatedAt(),
                 false,
                 MemberResult.from(host),
-                guestResults
+                guestResults,
+                regionNames
         );
     }
 

@@ -22,6 +22,7 @@ import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
+import com.codemon.sulrail.schedule.persistence.ScheduleQueryRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -39,6 +41,7 @@ public class MateService {
     private final MateRecruitmentRepository mateRecruitmentRepository;
     private final MateQueryRepository mateQueryRepository;
     private final PlanRepository planRepository;
+    private final ScheduleQueryRepository scheduleQueryRepository;
     private final MemberRepository memberRepository;
     private final ChatRoomRepository chatRoomRepository;
     private final ParticipantRepository participantRepository;
@@ -87,8 +90,11 @@ public class MateService {
                 .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_MEMBER_ID, userId.toString()));
 
         Slice<MateRecruitment> mateRecruitments = mateQueryRepository.searchMateRecruitment(command, requester);
+        Map<Long, List<String>> scheduleToRegions = scheduleQueryRepository.findRegionNamesByScheduleIds(
+                mateRecruitments.getContent().stream().map((mr) -> mr.getStartPlan().getSchedule().getId()).toList()
+        );
 
-        return SearchMateRecruitmentResult.of(mateRecruitments.getContent(), mateRecruitments.hasNext());
+        return SearchMateRecruitmentResult.of(mateRecruitments.getContent(), scheduleToRegions, mateRecruitments.hasNext());
     }
 
     @Transactional(readOnly = true)
@@ -98,10 +104,11 @@ public class MateService {
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
 
         List<Member> guests = memberRepository.findAllGuestByMateRecruitment(mateRecruitment);
+        Map<Long, List<String>> scheduleToRegions = scheduleQueryRepository.findRegionNamesByScheduleIds(
+                List.of(mateRecruitment.getStartPlan().getSchedule().getId())
+        );
 
-        // TODO: 관련 Plan 조회
-
-        return SearchMateRecruitmentDetailResult.of(mateRecruitment, host, guests);
+        return SearchMateRecruitmentDetailResult.of(mateRecruitment, host, guests, scheduleToRegions.get(mateRecruitment.getStartPlan().getSchedule().getId()));
     }
 
     public void apply(Long mateRecruitmentId) {
