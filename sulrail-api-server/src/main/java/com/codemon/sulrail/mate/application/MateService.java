@@ -104,10 +104,11 @@ public class MateService {
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
 
         List<Member> guests = memberRepository.findAllGuestByMateRecruitment(mateRecruitment);
+        Map<Long, List<String>> scheduleToRegions = scheduleQueryRepository.findRegionNamesByScheduleIds(
+                List.of(mateRecruitment.getStartPlan().getSchedule().getId())
+        );
 
-        // TODO: 관련 Plan 조회
-
-        return SearchMateRecruitmentDetailResult.of(mateRecruitment, host, guests);
+        return SearchMateRecruitmentDetailResult.of(mateRecruitment, host, guests, scheduleToRegions.get(mateRecruitment.getStartPlan().getSchedule().getId()));
     }
 
     public void apply(Long mateRecruitmentId) {
