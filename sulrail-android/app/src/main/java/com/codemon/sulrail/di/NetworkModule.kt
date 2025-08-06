@@ -7,6 +7,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import okhttp3.CookieJar
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -28,23 +29,14 @@ object NetworkModule {
     fun provideOkHttpClient(
         tokenManager: TokenManager
     ): OkHttpClient {
+    fun provideOkHttpClient(cookieJar: CookieJar): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
         }
 
         return OkHttpClient.Builder()
-            .addInterceptor { chain ->
-                val requestBuilder = chain.request().newBuilder()
-
-                val key = runBlocking { tokenManager.getAccessToken().firstOrNull() }
-
-                if (!key.isNullOrEmpty()) {
-                    requestBuilder.addHeader("key", key)
-                }
-
-                chain.proceed(requestBuilder.build())
-            }
             .addInterceptor(loggingInterceptor)
+            .cookieJar(cookieJar)
             .build()
     }
 

@@ -25,4 +25,7 @@ interface AuthApi {
 
     @POST("/auth/sign-out")
     suspend fun signOut(): Response<ApiResponse>
+
+    @POST("/auth/token/validate")
+    suspend fun validateToken(): Response<ApiResponse>
 }
