@@ -20,6 +20,7 @@ import java.util.List;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class TrainApiClient {
     private final RestTemplate trainApiRestTemplate;
+    private final ObjectMapper objectMapper;
 
     @Value("${external.api.train-url}")
     private String trainApiUrl;
@@ -43,29 +44,31 @@ public class TrainApiClient {
         String bodyString = response.getBody();
 
         try {
-
-            ObjectMapper objectMapper = new ObjectMapper();
             TrainApiResponse apiResponse = objectMapper.readValue(bodyString, TrainApiResponse.class);
 
-            if (apiResponse == null ||
-                    apiResponse.getResponse() == null ||
-                    apiResponse.getResponse().getBody() == null ||
-                    apiResponse.getResponse().getBody().getItems() == null ||
-                    apiResponse.getResponse().getBody().getItems().getItem() == null ||
-                    apiResponse.getResponse().getBody().getItems().getItem().isEmpty()) {
-                throw new SulrailException(TrainErrorCode.NOT_FOUND_ROUTE);
+            List<TrainRouteResult.Route> routes = List.of();
+            int totalCount = 0, page = 0, rows = 0;
+
+            if (apiResponse != null &&
+                    apiResponse.getResponse() != null &&
+                    apiResponse.getResponse().getBody() != null &&
+                    apiResponse.getResponse().getBody().getItems() != null &&
+                    apiResponse.getResponse().getBody().getItems().getItem() != null
+            ) {
+                routes = apiResponse.getResponse().getBody().getItems().getItem().stream()
+                        .map(TrainRouteResult.Route::from)
+                        .toList();
+                TrainApiResponse.Body body = apiResponse.getResponse().getBody();
+                totalCount = body.getTotalCount();
+                page = body.getPageNo();
+                rows = body.getNumOfRows();
             }
 
-            TrainApiResponse.Body body = apiResponse.getResponse().getBody();
-            List<TrainRouteResult.Route> routes = body.getItems().getItem().stream()
-                    .map(TrainRouteResult.Route::from)
-                    .toList();
-
-            return TrainRouteResult.of(routes, body.getTotalCount(), body.getPageNo(), body.getNumOfRows());
+            return TrainRouteResult.of(routes, totalCount, page, rows);
 
         } catch (Exception e) {
 
-            throw new SulrailException(TrainErrorCode.NOT_FOUND_ROUTE);
+            return TrainRouteResult.of(List.of(), 0, 0, 0);
         }
     }
 }
