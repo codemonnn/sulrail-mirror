@@ -36,6 +36,7 @@ public class TrainController {
 
         List<AllStationResponse.Station> station = result.stations().stream()
                 .map(stationResult -> new AllStationResponse.Station(
+                        stationResult.id(),
                         stationResult.stationCode(),
                         stationResult.stationName()
                 ))

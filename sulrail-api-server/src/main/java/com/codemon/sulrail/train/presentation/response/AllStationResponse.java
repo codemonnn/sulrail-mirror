@@ -7,6 +7,7 @@ public record AllStationResponse(
         List<AllStationResponse.Station> stations
 ) {
     public record Station(
+            Long id,
             String stationCode,
             String stationName
     ) {
