@@ -1,12 +1,15 @@
 package com.codemon.sulrail.train.application;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.TrainErrorCode;
 import com.codemon.sulrail.train.application.result.TrainRouteResult;
 import com.codemon.sulrail.train.presentation.response.TrainApiResponse;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -35,16 +38,35 @@ public class TrainApiClient {
                 .queryParam("pageNo", pageNo);
 
         URI uri = builder.build(true).toUri();
-        System.out.println("최종 호출 URI = " + uri.toString());
-        ResponseEntity<TrainApiResponse> response = trainApiRestTemplate.getForEntity(uri, TrainApiResponse.class);
-        TrainApiResponse apiResponse = response.getBody();
+        System.out.println("최종 호출 URI = " + uri);
 
-        TrainApiResponse.Body body = apiResponse.getResponse().getBody();
+        ResponseEntity<String> response = trainApiRestTemplate.getForEntity(uri, String.class);
+        String bodyString = response.getBody();
 
-        List<TrainRouteResult.Route> routes = (body.getItems() != null)
-                ? body.getItems().getItem().stream().map(TrainRouteResult.Route::from).toList()
-                : List.of();
+        try {
 
-        return TrainRouteResult.of(routes, body.getTotalCount(), body.getPageNo(), body.getNumOfRows());
+            ObjectMapper objectMapper = new ObjectMapper();
+            TrainApiResponse apiResponse = objectMapper.readValue(bodyString, TrainApiResponse.class);
+
+            if (apiResponse == null ||
+                    apiResponse.getResponse() == null ||
+                    apiResponse.getResponse().getBody() == null ||
+                    apiResponse.getResponse().getBody().getItems() == null ||
+                    apiResponse.getResponse().getBody().getItems().getItem() == null ||
+                    apiResponse.getResponse().getBody().getItems().getItem().isEmpty()) {
+                throw new SulrailException(TrainErrorCode.NOT_FOUND_ROUTE);
+            }
+
+            TrainApiResponse.Body body = apiResponse.getResponse().getBody();
+            List<TrainRouteResult.Route> routes = body.getItems().getItem().stream()
+                    .map(TrainRouteResult.Route::from)
+                    .toList();
+
+            return TrainRouteResult.of(routes, body.getTotalCount(), body.getPageNo(), body.getNumOfRows());
+
+        } catch (Exception e) {
+
+            throw new SulrailException(TrainErrorCode.NOT_FOUND_ROUTE);
+        }
     }
 }
