@@ -4,6 +4,9 @@ import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.PlaceErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
+import com.codemon.sulrail.infra.file.application.FileStore;
+import com.codemon.sulrail.infra.file.application.command.UploadFileCommand;
+import com.codemon.sulrail.infra.file.domain.FileType;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.place.application.command.CreatePlaceReviewCommand;
@@ -15,9 +18,11 @@ import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.domain.PlaceFirstCategory;
 import com.codemon.sulrail.place.domain.PlaceSecondCategory;
 import com.codemon.sulrail.place.domain.Review;
+import com.codemon.sulrail.place.domain.ReviewImage;
 import com.codemon.sulrail.place.persistence.PlaceFirstCategoryRepository;
 import com.codemon.sulrail.place.persistence.PlaceQueryRepository;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
+import com.codemon.sulrail.place.persistence.ReviewImageRepository;
 import com.codemon.sulrail.place.persistence.ReviewRepository;
 import com.codemon.sulrail.schedule.domain.Schedule;
 import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
@@ -29,7 +34,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -43,6 +50,8 @@ public class PlaceService {
     private final ReviewRepository reviewRepository;
     private final PlaceFirstCategoryRepository placeFirstCategoryRepository;
     private final ScheduleRepository scheduleRepository;
+    private final ReviewImageRepository reviewImageRepository;
+    private final FileStore fileStore;
 
     public PlaceDetailResult getPlaceDetail(Long placeId) {
         Place place = placeRepository.findById(placeId)
@@ -87,10 +96,26 @@ public class PlaceService {
                 .build();
 
         reviewRepository.save(review);
+
+        List<String> imageUrls = saveReviewImages(command.images(), review.getId());
+        for (int i = 0; i < imageUrls.size(); i++) {
+            ReviewImage reviewImage = new ReviewImage(review, imageUrls.get(i), (short) (i + 1));
+            reviewImageRepository.save(reviewImage);
+        }
     }
 
     public AllFirstCategoryResult getAllFirstCategories() {
         List<PlaceFirstCategory> categoryList = placeFirstCategoryRepository.findAllByOrderByIdAsc();
         return AllFirstCategoryResult.from(categoryList);
+    }
+
+    private List<String> saveReviewImages(List<MultipartFile> images, Long reviewId) {
+        List<UploadFileCommand.File> files = new ArrayList<>();
+        for (MultipartFile image : images) {
+            files.add(new UploadFileCommand.File(image, reviewId.toString() + "/", FileType.REVIEW));
+        }
+        UploadFileCommand command = new UploadFileCommand(files);
+
+        return fileStore.store(command);
     }
 }
