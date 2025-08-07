@@ -38,7 +38,6 @@ public class TrainApiClient {
                 .queryParam("pageNo", pageNo);
 
         URI uri = builder.build(true).toUri();
-        System.out.println("최종 호출 URI = " + uri);
 
         ResponseEntity<String> response = trainApiRestTemplate.getForEntity(uri, String.class);
         String bodyString = response.getBody();
