@@ -7,7 +7,8 @@ data class Place(
     val name: String,
     val firstCategory: String,
     val secondCategory: String,
-    val address: String,
+    val streetAddress: String?,
+    val lotAddress: String?,
     val latitude: Double,
     val longitude: Double
 )

@@ -45,7 +45,6 @@ public class MateController {
         mateService.recruitMate(command);
 
         return ResponseEntity.ok(new RecruitMateResponse(true));
-
     }
 
     @GetMapping

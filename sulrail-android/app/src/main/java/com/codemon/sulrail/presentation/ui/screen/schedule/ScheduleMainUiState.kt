@@ -10,5 +10,6 @@ data class ScheduleMainUiState(
     val travelChecklist: List<TravelChecklist> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
-    val currentMemberId: Long = 0L
+    val currentMemberId: Long = 0L,
+    val toastMessage: String? = null
 )

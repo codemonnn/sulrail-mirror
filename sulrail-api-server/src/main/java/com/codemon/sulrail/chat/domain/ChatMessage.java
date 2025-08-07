@@ -45,6 +45,15 @@ public class ChatMessage {
     private LocalDateTime sentAt;
 
     @Builder
+    public ChatMessage(Member sender, ChatRoom chatRoom, String content, MessageType type, LocalDateTime sentAt) {
+        this.sender = sender;
+        this.chatRoom = chatRoom;
+        this.type = type;
+        this.content = content;
+        this.sentAt = sentAt;
+    }
+
+    @Builder
     public ChatMessage(Member sender, ChatRoom chatRoom, String content, MessageType type) {
         this.sender = sender;
         this.chatRoom = chatRoom;

@@ -3,6 +3,7 @@ package com.codemon.sulrail.presentation.ui.screen.schedule
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.domain.entity.Region
+import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ScheduleCreateViewModel @Inject constructor(
-    // 향후 ScheduleRepository, RegionRepository 등 추가 예정
+    private val createScheduleUseCase: CreateScheduleUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleCreateUiState())
@@ -133,14 +134,27 @@ class ScheduleCreateViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             try {
-                // TODO: API 구현 후 실제 일정 생성 로직 추가
-                // scheduleRepository.createSchedule(...)
+                val result = createScheduleUseCase(
+                    title = currentState.title,
+                    startDate = currentState.startDate.toString(),
+                    endDate = currentState.endDate.toString()
+                )
 
-                // 임시로 성공 처리
-                kotlinx.coroutines.delay(1000) // API 호출 시뮬레이션
-
-                _uiState.update { it.copy(isLoading = false, isScheduleCreated = true) }
-                // 성공 시 화면 전환 등 처리
+                result.fold(
+                    onSuccess = { scheduleId ->
+                        _uiState.update { it.copy(
+                            isLoading = false, 
+                            isScheduleCreated = true,
+                            createdScheduleId = scheduleId
+                        ) }
+                    },
+                    onFailure = { error ->
+                        _uiState.update { it.copy(
+                            isLoading = false,
+                            errorMessage = "일정 생성에 실패했습니다: ${error.message}"
+                        ) }
+                    }
+                )
 
             } catch (e: Exception) {
                 _uiState.update {

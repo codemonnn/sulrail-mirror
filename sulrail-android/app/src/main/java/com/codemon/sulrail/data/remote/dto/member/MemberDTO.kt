@@ -10,5 +10,5 @@ data class MemberDTO(
     val nickname: String,
 
     @SerializedName("profile")
-    val profile: String
+    val profile: String?
 )

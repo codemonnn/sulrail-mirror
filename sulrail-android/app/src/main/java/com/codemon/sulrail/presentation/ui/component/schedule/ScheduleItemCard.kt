@@ -111,6 +111,7 @@ fun ScheduleDetailItemCard(
                             // 일반 모드: 순서 번호/아이콘
                             ScheduleItemIcon(
                                 item = item,
+                                index = index,
                                 isSelected = isSelected,
                                 isCompleted = item.isCompleted
                             )
@@ -134,6 +135,17 @@ fun ScheduleDetailItemCard(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                        }
+
+                        // 주소 정보 (별도 줄에 표시)
+                        item.address?.let { address ->
+                            if (address.isNotEmpty()) {
+                                Text(
+                                    text = address,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                                )
+                            }
                         }
 
                         // 기차 정보
@@ -235,6 +247,7 @@ fun ScheduleDetailItemCard(
 @Composable
 private fun ScheduleItemIcon(
     item: ScheduleDetailItem,
+    index: Int,
     isSelected: Boolean,
     isCompleted: Boolean
 ) {
@@ -287,7 +300,7 @@ private fun ScheduleItemIcon(
             }
             else -> {
                 Text(
-                    text = item.sequence.toString(),
+                    text = (index + 1).toString(),
                     color = MaterialTheme.colorScheme.onPrimary,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold

@@ -1,22 +1,26 @@
 package com.codemon.sulrail.place.presentation;
 
 import com.codemon.sulrail.place.application.PlaceService;
+import com.codemon.sulrail.place.application.command.CreatePlaceReviewCommand;
 import com.codemon.sulrail.place.application.command.PlaceSearchCommand;
+import com.codemon.sulrail.place.application.result.AllFirstCategoryResult;
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
 import com.codemon.sulrail.place.application.result.PlaceSearchResult;
+import com.codemon.sulrail.place.presentation.request.CreatePlaceReviewRequest;
 import com.codemon.sulrail.place.presentation.request.PlaceSearchRequest;
+import com.codemon.sulrail.place.presentation.response.AllFirstCategoryResponse;
+import com.codemon.sulrail.place.presentation.response.CreatePlaceReviewResponse;
 import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
 import com.codemon.sulrail.place.presentation.response.PlaceSearchResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@Tag(name = "place")
+@Tag(name = "플레이스")
 @RestController
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @RequestMapping("/place")
@@ -37,6 +41,22 @@ public class PlaceController {
         PlaceSearchResult result = placeService.searchPlaces(command, pageable);
 
         return ResponseEntity.ok(PlaceSearchResponse.from(result));
+    }
+
+    @PostMapping("/{place-id}/review")
+    public ResponseEntity<CreatePlaceReviewResponse> createReview(@PathVariable("place-id") Long placeId, @Valid @ModelAttribute CreatePlaceReviewRequest request) {
+        CreatePlaceReviewCommand command = request.toCommand(placeId);
+
+        placeService.createPlaceReview(command);
+
+        return ResponseEntity.ok(new CreatePlaceReviewResponse(true));
+
+    }
+
+    @GetMapping("/category")
+    public ResponseEntity<AllFirstCategoryResponse> getAllFirstCategories() {
+        AllFirstCategoryResult result = placeService.getAllFirstCategories();
+        return ResponseEntity.ok(AllFirstCategoryResponse.from(result));
     }
 
 }

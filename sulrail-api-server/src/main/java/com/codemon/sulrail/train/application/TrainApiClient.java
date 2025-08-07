@@ -1,12 +1,15 @@
 package com.codemon.sulrail.train.application;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.TrainErrorCode;
 import com.codemon.sulrail.train.application.result.TrainRouteResult;
 import com.codemon.sulrail.train.presentation.response.TrainApiResponse;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -17,6 +20,7 @@ import java.util.List;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class TrainApiClient {
     private final RestTemplate trainApiRestTemplate;
+    private final ObjectMapper objectMapper;
 
     @Value("${external.api.train-url}")
     private String trainApiUrl;
@@ -35,16 +39,36 @@ public class TrainApiClient {
                 .queryParam("pageNo", pageNo);
 
         URI uri = builder.build(true).toUri();
-        System.out.println("최종 호출 URI = " + uri.toString());
-        ResponseEntity<TrainApiResponse> response = trainApiRestTemplate.getForEntity(uri, TrainApiResponse.class);
-        TrainApiResponse apiResponse = response.getBody();
 
-        TrainApiResponse.Body body = apiResponse.getResponse().getBody();
+        ResponseEntity<String> response = trainApiRestTemplate.getForEntity(uri, String.class);
+        String bodyString = response.getBody();
 
-        List<TrainRouteResult.Route> routes = (body.getItems() != null)
-                ? body.getItems().getItem().stream().map(TrainRouteResult.Route::from).toList()
-                : List.of();
+        try {
+            TrainApiResponse apiResponse = objectMapper.readValue(bodyString, TrainApiResponse.class);
 
-        return TrainRouteResult.of(routes, body.getTotalCount(), body.getPageNo(), body.getNumOfRows());
+            List<TrainRouteResult.Route> routes = List.of();
+            int totalCount = 0, page = 0, rows = 0;
+
+            if (apiResponse != null &&
+                    apiResponse.getResponse() != null &&
+                    apiResponse.getResponse().getBody() != null &&
+                    apiResponse.getResponse().getBody().getItems() != null &&
+                    apiResponse.getResponse().getBody().getItems().getItem() != null
+            ) {
+                routes = apiResponse.getResponse().getBody().getItems().getItem().stream()
+                        .map(TrainRouteResult.Route::from)
+                        .toList();
+                TrainApiResponse.Body body = apiResponse.getResponse().getBody();
+                totalCount = body.getTotalCount();
+                page = body.getPageNo();
+                rows = body.getNumOfRows();
+            }
+
+            return TrainRouteResult.of(routes, totalCount, page, rows);
+
+        } catch (Exception e) {
+
+            return TrainRouteResult.of(List.of(), 0, 0, 0);
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.navigation
 
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,11 +20,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.codemon.sulrail.data.auth.AuthEvent
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatRoomScreen
+import com.codemon.sulrail.presentation.ui.screen.auth.LogoutScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateManagementScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateReviewScreen
@@ -32,29 +35,67 @@ import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleCreateScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
-import com.codemon.sulrail.presentation.ui.screen.train.TrainChangeScreen
+import com.codemon.sulrail.presentation.ui.screen.train.TrainSelectScreen
 import com.codemon.sulrail.presentation.ui.component.TravelInfoPage
 import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScreen
+import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
 import kotlinx.coroutines.delay
 
 @Composable
 fun SulrailNavigation() {
 
     val navController = rememberNavController()
+    val navigationViewModel = hiltViewModel<NavigationViewModel>()
+
+    // AuthEvent 구독 및 로그인 화면으로 네비게이션 처리
+    LaunchedEffect(Unit) {
+        navigationViewModel.authEventManager.authEvents.collect { event ->
+            when (event) {
+                is AuthEvent.TokenExpired,
+                is AuthEvent.UnauthorizedAccess -> {
+                    // 로그인 화면으로 이동
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            }
+        }
+    }
 
     // PlaceSearchScreen으로 전달할 지도 데이터를 저장하는 상태
-    var placeSearchMapState by remember { mutableStateOf<com.codemon.sulrail.presentation.ui.component.map.MapState?>(null) }
-    var placeSearchMarkers by remember { mutableStateOf<List<com.codemon.sulrail.presentation.ui.component.map.TravelMarker>>(emptyList()) }
-    var placeSearchRoutes by remember { mutableStateOf<List<com.codemon.sulrail.presentation.ui.component.map.TravelRoute>>(emptyList()) }
+    var placeSearchMapState by remember {
+        mutableStateOf<com.codemon.sulrail.presentation.ui.component.map.MapState?>(
+            null
+        )
+    }
+    var placeSearchMarkers by remember {
+        mutableStateOf<List<com.codemon.sulrail.presentation.ui.component.map.TravelMarker>>(
+            emptyList()
+        )
+    }
+    var placeSearchRoutes by remember {
+        mutableStateOf<List<com.codemon.sulrail.presentation.ui.component.map.TravelRoute>>(
+            emptyList()
+        )
+    }
 
     // 선택된 장소를 저장하는 상태 - 타임스탬프 포함으로 변경
-    var selectedPlaceForSchedule by remember { mutableStateOf<Pair<com.codemon.sulrail.presentation.ui.screen.place.Place, Long>?>(null) }
+    var selectedPlaceForSchedule by remember {
+        mutableStateOf<Pair<com.codemon.sulrail.presentation.ui.screen.place.Place, Long>?>(
+            null
+        )
+    }
 
     // PlaceSearch에서 돌아갈 때 유지할 day 정보
     var returnToDayIndex by remember { mutableStateOf(0) }
 
     // ScheduleDetail의 데이터를 Navigation 레벨에서 보존
-    var preservedScheduleData by remember { mutableStateOf<List<com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem>?>(null) }
+    var preservedScheduleData by remember {
+        mutableStateOf<List<com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem>?>(
+            null
+        )
+    }
 
     val tabScreens = listOf(
         Screen.Home.route, Screen.Schedule.route, Screen.Mate.route,
@@ -111,7 +152,17 @@ fun SulrailNavigation() {
                 )
             }
 
-            composable(Screen.Profile.route) { ProfileScreen() }
+            composable(Screen.Profile.route) {
+//                ProfileScreen()
+                // 마이페이지 구현 전까지 임시 로그아웃 페이지
+                LogoutScreen(
+                    onNavigateToLogin = {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                )
+            }
 
             composable("schedule") {
 //                ScheduleScreen()
@@ -179,11 +230,11 @@ fun SulrailNavigation() {
                         returnToDayIndex = currentDay
                         navController.navigate("place_search")
                     },
-                    onNavigateToTrainPick = {
-                        navController.navigate("train_pick")
+                    onNavigateToTrainPick = { scheduleId ->
+                        navController.navigate("train_select/${scheduleId}")
                     },
                     onNavigateToTrainChange = {
-                        navController.navigate("train_change")
+
                     }
                 )
             }
@@ -205,10 +256,11 @@ fun SulrailNavigation() {
                     }
                 )
             }
-            composable("place_detail/{placeId}") { backStackEntry ->
-                val placeId = backStackEntry.arguments?.getString("placeId") ?: ""
-                com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen(
-                    placeId = placeId,
+            composable(
+                "place_detail/{placeId}",
+                arguments = listOf(navArgument("placeId") { type = NavType.LongType })
+            ) { backStackEntry ->
+                PlaceDetailScreen(
                     onNavigateBack = {
                         navController.popBackStack()
                     }
@@ -216,33 +268,53 @@ fun SulrailNavigation() {
             }
 
             // 기차 선택
-            composable("train_pick") {
-                var showLoading by remember { mutableStateOf(true) }
-
-                LaunchedEffect(Unit) {
-                    delay(2000) // 2초 대기
-                    showLoading = false
-                }
-
-                if (showLoading) {
-                    TravelInfoPage()
-                } else {
-                    TrainPickScreen(
-                        onNavigateBack = {
-                            navController.popBackStack()
-                        }
-                    )
-                }
-            }
-
-            // 기차 변경
-            composable("train_change") {
-                TrainChangeScreen(
+            composable(
+                "train_pick?scheduleId={scheduleId}&startStationId={startStationId}&endStationId={endStationId}&depPlaceCode={depPlaceCode}&arrPlaceCode={arrPlaceCode}&depPlaceName={depPlaceName}&arrPlaceName={arrPlaceName}&depDate={depDate}&selectedAmPm={selectedAmPm}&selectedHour={selectedHour}",
+                arguments = listOf(
+                    navArgument("scheduleId") { type = NavType.LongType },
+                    navArgument("startStationId") { type = NavType.LongType },
+                    navArgument("endStationId") { type = NavType.LongType },
+                    navArgument("depPlaceCode") { type = NavType.StringType; nullable = true },
+                    navArgument("arrPlaceCode") { type = NavType.StringType; nullable = true },
+                    navArgument("depPlaceName") { type = NavType.StringType; nullable = true },
+                    navArgument("arrPlaceName") { type = NavType.StringType; nullable = true },
+                    navArgument("depDate") { type = NavType.StringType; nullable = true },
+                    navArgument("selectedAmPm") { type = NavType.StringType; nullable = true },
+                    navArgument("selectedHour") { type = NavType.StringType; nullable = true }
+                )
+            ) {
+                TrainPickScreen(
                     onNavigateBack = {
                         navController.popBackStack()
                     },
-                    onNavigateToTrainPick = {
-                        navController.navigate("train_pick")
+                    onNavigateToScheduleDetail = {
+                        navController.popBackStack("schedule_detail/{scheduleId}", inclusive = false)
+                    }
+                )
+            }
+
+            // 기차 변경
+            composable("train_select/{scheduleId}",
+                arguments = listOf(navArgument("scheduleId") { type = NavType.LongType})) {
+                TrainSelectScreen(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
+                    onNavigateToTrainPick = { params ->
+                        val scheduleId = params["scheduleId"] ?: 0L
+                        val startStationId = params["startStationId"] ?: 0L
+                        val endStationId = params["endStationId"] ?: 0L
+                        val depPlaceCode = params["depPlaceCode"] ?: ""
+                        val arrPlaceCode = params["arrPlaceCode"] ?: ""
+                        val depPlaceName = params["depPlaceName"] ?: ""
+                        val arrPlaceName = params["arrPlaceName"] ?: ""
+                        val depDate = params["depDate"] ?: ""
+                        val selectedAmPm = params["selectedAmPm"] ?: ""
+                        val selectedHour = params["selectedHour"] ?: ""
+
+                        navController.navigate(
+                            "train_pick?scheduleId=$scheduleId&startStationId=$startStationId&endStationId=$endStationId&depPlaceCode=$depPlaceCode&arrPlaceCode=$arrPlaceCode&depPlaceName=$depPlaceName&arrPlaceName=$arrPlaceName&depDate=$depDate&selectedAmPm=$selectedAmPm&selectedHour=$selectedHour"
+                        )
                     }
                 )
             }
@@ -291,6 +363,7 @@ fun SulrailNavigation() {
 sealed class Screen(val route: String) {
     data object Login : Screen("login")
     data object Signup : Screen("signup")
+    data object Logout : Screen("logout")
     data object Home : Screen("home")
     data object Schedule : Screen("schedule")
     data object Mate : Screen("mate")

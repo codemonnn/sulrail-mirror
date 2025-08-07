@@ -1,7 +1,6 @@
 package com.codemon.sulrail.data.remote.dto.schedule.request
 
 import com.google.gson.annotations.SerializedName
-import java.time.LocalDateTime
 
 data class TrainPlanCreateRequestDTO(
     @SerializedName("scheduleId")
@@ -17,8 +16,8 @@ data class TrainPlanCreateRequestDTO(
     val endStationId: Long,
 
     @SerializedName("departTime")
-    val departTime: LocalDateTime,
+    val departTime: String,
 
     @SerializedName("arriveTime")
-    val arriveTime: LocalDateTime,
+    val arriveTime: String,
 )

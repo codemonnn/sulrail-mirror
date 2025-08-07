@@ -16,6 +16,7 @@ import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
 import com.codemon.sulrail.domain.entity.mate.MateReview
 import com.codemon.sulrail.domain.entity.mate.TravelStyle
+import java.time.LocalDateTime
 
 object MateMapper {
 
@@ -59,8 +60,8 @@ object MateMapper {
         MateRecruitmentSummary(
             mateRecruitmentId = id,
             title = title,
-            startDate = startDate,
-            endDate = endDate,
+            startDate = LocalDateTime.parse(startDate),
+            endDate = LocalDateTime.parse(endDate),
             genderFilter = GenderFilter.valueOf(genderFilter),
             isClosed = isClosed,
             bookmark = bookmark

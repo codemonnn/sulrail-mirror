@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
+import android.util.Log
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,35 +18,55 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
+import com.codemon.sulrail.domain.entity.schedule.Schedule
+import com.codemon.sulrail.domain.entity.schedule.plan.Plan
+import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
+private const val TAG = "ScheduleDetailViewModel"
 @HiltViewModel
 class ScheduleDetailViewModel @Inject constructor(
-    // TODO: Repository 주입 후 사용
-    // private val scheduleRepository: ScheduleRepository
+    private val getScheduleDetailUseCase: GetScheduleDetailUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleDetailUiState())
     val uiState: StateFlow<ScheduleDetailUiState> = _uiState.asStateFlow()
 
-    init {
-        // 임시 데이터로 초기화 (데이터가 없을 때만)
-        if (_uiState.value.allScheduleItems.isEmpty()) {
-            loadSampleData()
-        }
-    }
 
     fun loadScheduleDetail(scheduleId: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
             try {
-                // TODO: API 연동 후 실제 데이터 로드
-                // val schedule = scheduleRepository.getScheduleDetail(scheduleId)
-
-                // 현재는 샘플 데이터 사용
-                loadSampleData()
+                val result = getScheduleDetailUseCase(scheduleId.toLongOrNull() ?: 0L)
+                result.fold(
+                    onSuccess = { schedule ->
+                        Log.d(TAG, "loadScheduleDetail: Successfully loaded schedule: ${schedule.title}")
+                        convertScheduleToItems(schedule)
+                        _uiState.update { it.copy(
+                            isLoading = false,
+                            scheduleTitle = schedule.title,
+                            startDate = schedule.startDate.toString().replace("-", "."),
+                            endDate = schedule.endDate.toString().replace("-", "."),
+                            totalDays = try {
+                                calculateTotalDays(schedule.startDate, schedule.endDate)
+                            } catch (e: Exception) {
+                                1
+                            }
+                        ) }
+                    },
+                    onFailure = { error ->
+                        Log.d(TAG, "loadScheduleDetail: Failed to load schedule: ${error.message}")
+                        _uiState.update { it.copy(
+                            isLoading = false,
+                            errorMessage = "일정을 불러오는 데 실패했습니다: ${error.message}"
+                        ) }
+                    }
+                )
 
             } catch (e: Exception) {
+                Log.d(TAG, "loadScheduleDetail: Exception loading schedule: ${e.message}")
                 _uiState.update { it.copy(
                     isLoading = false,
                     errorMessage = e.message
@@ -54,150 +75,152 @@ class ScheduleDetailViewModel @Inject constructor(
         }
     }
 
-    private fun loadSampleData() {
-        val allScheduleItems = createSampleScheduleItems()
-        val scheduleItemsByDay = allScheduleItems.groupBy { it.dayIndex }
+    /**
+     * Schedule 엔티티를 ScheduleDetailItem 목록으로 변환
+     */
+    private fun convertScheduleToItems(schedule: Schedule) {
+        val scheduleItems = mutableListOf<ScheduleDetailItem>()
+        
+        schedule.plans?.forEachIndexed { index, plan ->
+            try {
+                val item = when (plan) {
+                    is Plan.PlacePlan -> {
+                        Log.d(TAG, "convertScheduleToItems: 장소 플랜 -> $plan")
+                        val placeType = when (plan.place.firstCategory.lowercase()) {
+                            "명소" -> ScheduleItemType.ATTRACTION
+                            "가게" -> ScheduleItemType.SHOP
+                            "음식점" -> ScheduleItemType.RESTAURANT
+                            "축제" -> ScheduleItemType.FESTIVAL
+                            "숙소" -> ScheduleItemType.ACCOMMODATION
+                            "시장" -> ScheduleItemType.MARKET
+                            else -> ScheduleItemType.ATTRACTION // 기본값
+                        }
+                        
+                        ScheduleDetailItem(
+                            id = "${plan.id}",
+                            type = placeType,
+                            title = plan.place.name,
+                            subtitle = "${plan.place.firstCategory} · ${plan.place.secondCategory}",
+                            address = plan.place.streetAddress,
+                            time = plan.startTime?.toString(),
+                            sequence = index,
+                            dayIndex = calculateDayIndex(schedule.startDate, plan.date),
+                            latitude = plan.place.latitude,
+                            longitude = plan.place.longitude,
+                            isCompleted = false
+                        )
+                    }
+                    is Plan.TrainPlan -> {
+                        Log.d(TAG, "convertScheduleToItems: 기차 플랜 -> $plan")
+                        ScheduleDetailItem(
+                            id = "${plan.id}",
+                            type = ScheduleItemType.TRAIN,
+                            title = "${plan.departureStation.name}-${plan.arrivalStation.name}",
+                            subtitle = plan.trainType,
+                            time = plan.startTime?.toString() ?: try { 
+                                plan.departureTime.toLocalTime().toString()
+                            } catch (e: Exception) { 
+                                ""
+                            },
+                            sequence = index,
+                            dayIndex = calculateDayIndex(schedule.startDate, plan.date),
+                            trainInfo = TrainInfo(
+                                trainNumber = plan.trainType,
+                                departureTime = try { 
+                                    plan.departureTime.toLocalTime().toString()
+                                } catch (e: Exception) { 
+                                    "Unknown"
+                                },
+                                arrivalTime = try { 
+                                    plan.arrivalTime.toLocalTime().toString()
+                                } catch (e: Exception) { 
+                                    "Unknown"
+                                },
+                                duration = try {
+                                    "${java.time.Duration.between(plan.departureTime, plan.arrivalTime).toMinutes()}분"
+                                } catch (e: Exception) { 
+                                    "Unknown"
+                                },
+                                trainType = plan.trainType
+                            ),
+                            isCompleted = false
+                        )
+                    }
+                    is Plan.CustomPlan -> {
+                        Log.d(TAG, "convertScheduleToItems: 커스텀 플랜 -> $plan")
+                        ScheduleDetailItem(
+                            id = "${plan.id}",
+                            type = ScheduleItemType.CUSTOM,
+                            title = plan.title,
+                            subtitle = plan.content,
+                            address = plan.address,
+                            time = plan.startTime?.toString(),
+                            sequence = index,
+                            dayIndex = calculateDayIndex(schedule.startDate, plan.date),
+                            latitude = plan.latitude,
+                            longitude = plan.longitude,
+                            isCompleted = false
+                        )
+                    }
+                }
+                scheduleItems.add(item)
+            } catch (e: Exception) {
+                Log.e(TAG, "convertScheduleToItems: Error processing plan at index $index", e)
+                // 오류가 발생한 plan은 건너뛰고 계속 진행
+            }
+        }
+        
+        // UI 상태 업데이트
+        val scheduleItemsByDay = scheduleItems.groupBy { it.dayIndex }
         val currentDayItems = scheduleItemsByDay[0] ?: emptyList()
         val markers = createMarkersFromScheduleItems(currentDayItems)
         val routes = createRoutesFromMarkers(markers)
-
+        
+        // 빈 상태일 때 남한 전체를 보여주는 지도 상태 설정
+        val defaultMapState = if (markers.isEmpty()) {
+            MapState(
+                showMarkers = true,
+                showRoutes = true,
+                selectedMarkerId = null,
+                markerTypeFilter = null,
+                cameraPosition = CameraPosition.fromLatLngZoom(
+                    LatLng(36.5, 127.5), // 남한 전체 보기
+                    7f
+                )
+            )
+        } else {
+            _uiState.value.mapState
+        }
+        
         _uiState.update { it.copy(
-            isLoading = false,
-            scheduleTitle = "부산여행",
-            startDate = "2025.08.11",
-            endDate = "2025.08.13",
-            currentDayIndex = 0,
-            totalDays = 3,
-            allScheduleItems = allScheduleItems, // 전체 아이템 저장
+            allScheduleItems = scheduleItems,
             scheduleItems = currentDayItems,
             scheduleItemsByDay = scheduleItemsByDay,
             markers = markers,
-            routes = routes
+            routes = routes,
+            currentDayIndex = 0,
+            mapState = defaultMapState
         ) }
     }
 
-    private fun createSampleScheduleItems(): List<ScheduleDetailItem> {
-        return listOf(
-            // Day 1 (dayIndex = 0)
-            ScheduleDetailItem(
-                id = "1",
-                title = "김해 국제공항",
-                subtitle = "관광명소 · 부산 김해시",
-                type = ScheduleItemType.ATTRACTION,
-                time = "09:00",
-                distance = "16.3km",
-                address = "부산광역시 강서구 공항진입로 108",
-                latitude = 35.2281,
-                longitude = 128.6811,
-                sequence = 1,
-                dayIndex = 0
-            ),
-            ScheduleDetailItem(
-                id = "2",
-                title = "돈조구 광안점",
-                subtitle = "음식점 · 부산 수영구",
-                type = ScheduleItemType.RESTAURANT,
-                time = "12:30",
-                distance = "3.3km",
-                address = "부산광역시 수영구 광안로 219",
-                latitude = 35.1515,
-                longitude = 129.1310,
-                sequence = 2,
-                dayIndex = 0
-            ),
-            ScheduleDetailItem(
-                id = "3",
-                title = "해운대 해수욕장",
-                subtitle = "관광명소 · 해운대",
-                type = ScheduleItemType.ATTRACTION,
-                time = "15:00",
-                distance = "726m",
-                address = "부산광역시 해운대구 해운대해변로 264",
-                latitude = 35.1584,
-                longitude = 129.1604,
-                sequence = 3,
-                dayIndex = 0
-            ),
-            
-            // Day 2 (dayIndex = 1)
-            ScheduleDetailItem(
-                id = "4",
-                title = "감천문화마을",
-                subtitle = "관광명소 · 부산 사하구",
-                type = ScheduleItemType.ATTRACTION,
-                time = "10:00",
-                distance = "2.1km",
-                address = "부산광역시 사하구 감내2로 203",
-                latitude = 35.0976,
-                longitude = 129.0109,
-                sequence = 1,
-                dayIndex = 1
-            ),
-            ScheduleDetailItem(
-                id = "5",
-                title = "자갈치시장",
-                subtitle = "시장 · 부산 중구",
-                type = ScheduleItemType.ATTRACTION,
-                time = "14:00",
-                distance = "1.5km",
-                address = "부산광역시 중구 자갈치해안로 52",
-                latitude = 35.0966,
-                longitude = 129.0305,
-                sequence = 2,
-                dayIndex = 1
-            ),
-            ScheduleDetailItem(
-                id = "6",
-                title = "부산타워",
-                subtitle = "관광명소 · 부산 중구",
-                type = ScheduleItemType.ATTRACTION,
-                time = "17:00",
-                distance = "800m",
-                address = "부산광역시 중구 용두산길 37-55",
-                latitude = 35.1013,
-                longitude = 129.0322,
-                sequence = 3,
-                dayIndex = 1
-            ),
-            
-            // Day 3 (dayIndex = 2)
-            ScheduleDetailItem(
-                id = "7",
-                title = "서울-부산",
-                subtitle = "KTX",
-                type = ScheduleItemType.TRAIN,
-                time = "19:54",
-                distance = "83m",
-                trainInfo = TrainInfo(
-                    trainType = "KTX",
-                    departureTime = "19:54",
-                    arrivalTime = "21:40",
-                    duration = "1시간46분",
-                    trainNumber = "KTX 246호",
-                    seatType = "직통"
-                ),
-                latitude = 35.1796,
-                longitude = 129.0756,
-                sequence = 1,
-                dayIndex = 2
-            ),
-            ScheduleDetailItem(
-                id = "8",
-                title = "금송떡미",
-                subtitle = "카페/디저트 · 부산 해운대구",
-                type = ScheduleItemType.RESTAURANT,
-                time = "21:30",
-                address = "부산광역시 해운대구 구남로 21",
-                latitude = 35.1598,
-                longitude = 129.1635,
-                sequence = 2,
-                dayIndex = 2
-            )
-        )
+    /**
+     * 시작 날짜와 계획 날짜 사이의 일 차이를 계산
+     */
+    private fun calculateDayIndex(startDate: LocalDate, planDate: LocalDate): Int {
+        return ChronoUnit.DAYS.between(startDate, planDate).toInt()
     }
 
+    /**
+     * 총 일수 계산
+     */
+    private fun calculateTotalDays(startDate: LocalDate, endDate: LocalDate): Int {
+        return (ChronoUnit.DAYS.between(startDate, endDate) + 1).toInt()
+    }
+
+
+
     private fun createMarkersFromScheduleItems(items: List<ScheduleDetailItem>): List<TravelMarker> {
-        return items.mapNotNull { item ->
+        return items.mapIndexedNotNull { index, item ->
             if (item.latitude != null && item.longitude != null) {
                 TravelMarker(
                     id = item.id,
@@ -211,7 +234,7 @@ class ScheduleDetailViewModel @Inject constructor(
                         ScheduleItemType.ACCOMMODATION -> MarkerType.HOTEL
                         else -> MarkerType.CUSTOM
                     },
-                    number = item.sequence,
+                    number = index + 1, // 각 날짜별로 1부터 시작
                     isSelected = _uiState.value.selectedMarker?.id == item.id
                 )
             } else null
@@ -336,6 +359,24 @@ class ScheduleDetailViewModel @Inject constructor(
             // scheduleItemsByDay도 최신 상태로 업데이트
             val updatedItemsByDay = currentState.allScheduleItems.groupBy { it.dayIndex }
             
+            // 빈 페이지일 때 남한 전체 보기로 지도 상태 설정
+            val mapState = if (markers.isEmpty()) {
+                MapState(
+                    showMarkers = true,
+                    showRoutes = true,
+                    selectedMarkerId = null,
+                    markerTypeFilter = null,
+                    cameraPosition = CameraPosition.fromLatLngZoom(
+                        LatLng(36.5, 127.5), // 남한 전체 보기
+                        7f
+                    )
+                )
+            } else {
+                currentState.mapState.copy(
+                    selectedMarkerId = null
+                )
+            }
+            
             _uiState.update { it.copy(
                 currentDayIndex = dayIndex,
                 scheduleItems = dayItems,
@@ -343,15 +384,16 @@ class ScheduleDetailViewModel @Inject constructor(
                 markers = markers,
                 routes = routes,
                 selectedMarker = null, // 선택된 마커 초기화
-                shouldMaintainZoom = false // zoom 유지 플래그 해제
+                shouldMaintainZoom = false, // zoom 유지 플래그 해제
+                mapState = mapState
             ) }
         }
     }
 
     fun toggleItemCompletion(itemId: String) {
         val currentState = _uiState.value
-        
-        println("DEBUG: toggleItemCompletion - itemId: $itemId")
+
+        Log.d(TAG, "toggleItemCompletion: toggleItemCompletion - itemId: $itemId")
         
         // allScheduleItems를 단일 소스로 업데이트 (가장 중요!)
         val updatedAllItems = currentState.allScheduleItems.map { item ->
@@ -399,7 +441,7 @@ class ScheduleDetailViewModel @Inject constructor(
     }
     
     fun restoreScheduleData(preservedItems: List<ScheduleDetailItem>) {
-        println("DEBUG: Restoring ${preservedItems.size} preserved items")
+        Log.d(TAG, "restoreScheduleData: Restoring ${preservedItems.size} preserved items")
         val scheduleItemsByDay = preservedItems.groupBy { it.dayIndex }
         val currentDayItems = scheduleItemsByDay[_uiState.value.currentDayIndex] ?: emptyList()
         val markers = createMarkersFromScheduleItems(currentDayItems)
@@ -420,29 +462,29 @@ class ScheduleDetailViewModel @Inject constructor(
             try {
                 val currentState = _uiState.value
                 val selectedDayIndex = if (targetDayIndex >= 0) targetDayIndex else currentState.currentDayIndex
-                
-                println("DEBUG: ============= BEFORE PROCESSING =============")
-                println("DEBUG: Current allScheduleItems count: ${currentState.allScheduleItems.size}")
-                println("DEBUG: AllScheduleItems detailed:")
+
+                Log.d(TAG, "addSelectedPlace: ============= BEFORE PROCESSING =============")
+                Log.d(TAG, "addSelectedPlace: Current allScheduleItems count: ${currentState.allScheduleItems.size}")
+                Log.d(TAG, "addSelectedPlace: AllScheduleItems detailed:")
                 currentState.allScheduleItems.forEachIndexed { index, item ->
-                    println("DEBUG:   [$index] Day${item.dayIndex}: ${item.title} (id: ${item.id}, seq: ${item.sequence})")
+                    Log.d(TAG, "addSelectedPlace: [$index] Day${item.dayIndex}: ${item.title} (id: ${item.id}, seq: ${item.sequence})")
                 }
-                println("DEBUG: Items by day BEFORE: ${currentState.allScheduleItems.groupBy { it.dayIndex }.mapValues { it.value.size }}")
+                Log.d(TAG, "addSelectedPlace: Items by day BEFORE: ${currentState.allScheduleItems.groupBy { it.dayIndex }.mapValues { it.value.size }}")
                 
                 // allScheduleItems를 단일 소스로 사용 - 불변 리스트로 처리
                 val allItems = currentState.allScheduleItems.toMutableList()
                 
                 // 중복 방지 로직 임시 제거 - 테스트용
-                println("DEBUG: Skipping duplicate check for testing")
-                
-                println("DEBUG: Adding place to day $selectedDayIndex, place: ${place.name}")
+                Log.d(TAG, "addSelectedPlace: Skipping duplicate check for testing")
+
+                Log.d(TAG, "addSelectedPlace: Adding place to day $selectedDayIndex, place: ${place.name}")
                 
                 // 새로운 일정 아이템 생성
                 val newItem = ScheduleDetailItem(
                     id = "place_${place.id}_${System.currentTimeMillis()}",
                     title = place.name,
                     subtitle = place.address,
-                    time = "추가됨", // 임시 시간
+                    time = null, // startTime이 없으므로 시계 아이콘 숨김
                     type = when (place.category) {
                         com.codemon.sulrail.presentation.ui.screen.place.PlaceCategory.RESTAURANT -> ScheduleItemType.RESTAURANT
                         com.codemon.sulrail.presentation.ui.screen.place.PlaceCategory.ATTRACTION -> ScheduleItemType.ATTRACTION
@@ -461,20 +503,20 @@ class ScheduleDetailViewModel @Inject constructor(
                 
                 // 전체 리스트에 추가 - 기존 아이템들을 보존하면서 새 아이템 추가
                 allItems.add(newItem)
-                
-                println("DEBUG: ============= AFTER ADDING =============")
-                println("DEBUG: Updated allItems count: ${allItems.size}")
-                println("DEBUG: Updated allItems detailed:")
+
+                Log.d(TAG, "addSelectedPlace: ============= AFTER ADDING =============")
+                Log.d(TAG, "addSelectedPlace: Updated allItems count: ${allItems.size}")
+                Log.d(TAG, "addSelectedPlace: Updated allItems detailed:")
                 allItems.forEachIndexed { index, item ->
-                    println("DEBUG:   [$index] Day${item.dayIndex}: ${item.title} (id: ${item.id}, seq: ${item.sequence})")
+                    Log.d(TAG, "addSelectedPlace: [$index] Day${item.dayIndex}: ${item.title} (id: ${item.id}, seq: ${item.sequence})")
                 }
                 
                 // scheduleItemsByDay 업데이트 - allItems 기준으로 재생성
                 val updatedItemsByDay = allItems.groupBy { it.dayIndex }
-                
-                println("DEBUG: Updated items by day: ${updatedItemsByDay.mapValues { it.value.size }}")
+
+                Log.d(TAG, "addSelectedPlace: Updated items by day: ${updatedItemsByDay.mapValues { it.value.size }}")
                 updatedItemsByDay.forEach { (day, items) ->
-                    println("DEBUG: Day $day items: ${items.map { "${it.title}(${it.sequence})" }}")
+                    Log.d(TAG, "addSelectedPlace: Day $day items: ${items.map { "${it.title}(${it.sequence})" }}")
                 }
                 
                 // 현재 day의 아이템들만 scheduleItems에 표시
@@ -483,10 +525,10 @@ class ScheduleDetailViewModel @Inject constructor(
                 // 현재 day의 마커와 루트만 생성
                 val updatedMarkers = createMarkersFromScheduleItems(currentDayItems)
                 val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
-                
-                println("DEBUG: Current day ($selectedDayIndex) items: ${currentDayItems.size}")
-                println("DEBUG: New item added: ${newItem.title} (seq: ${newItem.sequence})")
-                println("DEBUG: =============================================")
+
+                Log.d(TAG, "addSelectedPlace: Current day ($selectedDayIndex) items: ${currentDayItems.size}")
+                Log.d(TAG, "addSelectedPlace: New item added: ${newItem.title} (seq: ${newItem.sequence})")
+                Log.d(TAG, "addSelectedPlace: =============================================")
                 
                 // 상태 업데이트 - 현재 화면의 day만 업데이트하고 currentDayIndex는 유지
                 _uiState.update { currentUiState ->
@@ -504,15 +546,14 @@ class ScheduleDetailViewModel @Inject constructor(
                         // currentDayIndex는 그대로 유지 - day 변경하지 않음
                         mapState = currentUiState.mapState // 지도 상태도 변경하지 않음
                     )
-                    
-                    println("DEBUG: State updated - new allScheduleItems count: ${newState.allScheduleItems.size}")
-                    println("DEBUG: Current day maintained at: ${newState.currentDayIndex}, added to day: $selectedDayIndex")
-                    println("DEBUG: Display items count: ${displayDayItems.size}")
+
+                    Log.d(TAG, "addSelectedPlace: State updated - new allScheduleItems count: ${newState.allScheduleItems.size}")
+                    Log.d(TAG, "addSelectedPlace: Current day maintained at: ${newState.currentDayIndex}, added to day: $selectedDayIndex")
+                    Log.d(TAG, "addSelectedPlace: Display items count: ${displayDayItems.size}")
                     newState
                 }
                 
             } catch (e: Exception) {
-                println("DEBUG: Error adding place: ${e.message}")
                 e.printStackTrace()
                 _uiState.update { it.copy(errorMessage = "장소 추가 중 오류가 발생했습니다: ${e.message}") }
             }
@@ -606,8 +647,8 @@ class ScheduleDetailViewModel @Inject constructor(
     private fun moveItemToDay(itemId: String, targetDayIndex: Int) {
         val currentState = _uiState.value
         val item = currentState.allScheduleItems.find { it.id == itemId } ?: return
-        
-        println("DEBUG: moveItemToDay - itemId: $itemId, from day: ${item.dayIndex}, to day: $targetDayIndex")
+
+        Log.d(TAG, "moveItemToDay: moveItemToDay - itemId: $itemId, from day: ${item.dayIndex}, to day: $targetDayIndex")
         
         // allScheduleItems에서 해당 아이템을 대상 day로 이동하고 sequence 재정렬 (단일 소스 업데이트)
         val updatedAllItems = currentState.allScheduleItems.map { existingItem ->
@@ -666,8 +707,8 @@ class ScheduleDetailViewModel @Inject constructor(
     fun deleteSelectedItems() {
         val currentState = _uiState.value
         val selectedIds = currentState.selectedItemsForEdit
-        
-        println("DEBUG: deleteSelectedItems - selectedIds: $selectedIds")
+
+        Log.d(TAG, "deleteSelectedItems: deleteSelectedItems - selectedIds: $selectedIds")
         
         // allScheduleItems에서 선택된 아이템들 제거 (단일 소스 업데이트)
         val updatedAllItems = currentState.allScheduleItems.filterNot { selectedIds.contains(it.id) }
@@ -700,8 +741,8 @@ class ScheduleDetailViewModel @Inject constructor(
     // 개별 아이템 삭제 함수 추가
     fun deleteSingleItem(itemId: String) {
         val currentState = _uiState.value
-        
-        println("DEBUG: deleteSingleItem - itemId: $itemId")
+
+        Log.d(TAG, "deleteSingleItem: deleteSingleItem - itemId: $itemId")
         
         // allScheduleItems에서 해당 아이템 제거 (단일 소스 업데이트)
         val updatedAllItems = currentState.allScheduleItems.filterNot { it.id == itemId }
@@ -735,8 +776,8 @@ class ScheduleDetailViewModel @Inject constructor(
     fun moveItem(fromIndex: Int, toIndex: Int) {
         val currentState = _uiState.value
         val currentDayItems = currentState.scheduleItems.toMutableList()
-        
-        println("DEBUG: moveItem - fromIndex: $fromIndex, toIndex: $toIndex")
+
+        Log.d(TAG, "moveItem: moveItem - fromIndex: $fromIndex, toIndex: $toIndex")
         
         if (fromIndex in currentDayItems.indices && toIndex in currentDayItems.indices) {
             val item = currentDayItems.removeAt(fromIndex)

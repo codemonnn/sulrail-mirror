@@ -14,7 +14,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
-public class StationService {
+public class TrainService {
     private final StationRepository stationRepository;
 
     public AllStationResult getAllStations() {
