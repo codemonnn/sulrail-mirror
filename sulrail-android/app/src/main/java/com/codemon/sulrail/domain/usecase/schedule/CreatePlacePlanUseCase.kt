@@ -1,6 +1,9 @@
 package com.codemon.sulrail.domain.usecase.schedule
 
 import com.codemon.sulrail.domain.repository.ScheduleRepository
+import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
+import java.time.LocalDate
+import java.time.LocalDateTime
 import javax.inject.Inject
 
 class CreatePlacePlanUseCase @Inject constructor(
@@ -12,6 +15,12 @@ class CreatePlacePlanUseCase @Inject constructor(
         date: String, 
         startTime: String?
     ): Result<Long> {
-        return repository.createPlacePlan(scheduleId, placeId, date, startTime)
+        val placePlanCreate = PlacePlanCreate(
+            scheduleId = scheduleId,
+            placeId = placeId,
+            date = LocalDate.parse(date),
+            time = startTime?.let { LocalDateTime.parse(it) }
+        )
+        return repository.createPlacePlan(placePlanCreate)
     }
 }
