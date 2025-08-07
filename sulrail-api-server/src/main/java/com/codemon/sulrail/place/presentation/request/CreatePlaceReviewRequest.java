@@ -9,9 +9,11 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 public record CreatePlaceReviewRequest(
+        @NotNull(message = "스케줄 ID는 필수입니다")
+        Long scheduleId,
         MultipartFile receiptImage,
         List<MultipartFile> images,
-        @NotNull(message = "별점은 필수 입력값입니다.")
+        @NotNull(message = "별점은 필수 입력값입니다")
         Short rating,
         String content
 ) {
@@ -20,7 +22,8 @@ public record CreatePlaceReviewRequest(
                         throw new SulrailException(PlaceErrorCode.BAD_REQUEST_TOO_MANY_IMAGES);
                 }
         }
-        public CreatePlaceReviewCommand toCommand(){
-                return new CreatePlaceReviewCommand(receiptImage, images, rating, content);
+
+        public CreatePlaceReviewCommand toCommand(Long placeId){
+                return new CreatePlaceReviewCommand(placeId, scheduleId, receiptImage, images, rating, content);
         }
 }
