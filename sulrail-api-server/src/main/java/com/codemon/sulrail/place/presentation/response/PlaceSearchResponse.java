@@ -25,7 +25,8 @@ public record PlaceSearchResponse(
             Double latitude,
             Double longitude,
             String firstCategoryName,
-            String SecondCategoryName
+            String SecondCategoryName,
+            String image
     ) {
         public static Place from(PlaceSearchResult.PlaceResult result) {
             return new Place(
@@ -36,7 +37,8 @@ public record PlaceSearchResponse(
                     result.latitude(),
                     result.longitude(),
                     result.firstCategoryName(),
-                    result.secondCategoryName()
+                    result.secondCategoryName(),
+                    result.image()
             );
         }
     }
