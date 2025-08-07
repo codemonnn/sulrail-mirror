@@ -26,8 +26,7 @@ public class StationController {
         List<AllStationResponse.Station> station = result.stations().stream()
                 .map(stationResult -> new AllStationResponse.Station(
                         stationResult.stationCode(),
-                        stationResult.stationName(),
-                        stationResult.regionCode()
+                        stationResult.stationName()
                 ))
                 .toList();
         return new AllStationResponse(true, station);
