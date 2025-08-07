@@ -31,7 +31,7 @@ file:
   path:
     image: ${IMAGE_DIR}
     profile: ${PROFILE_DIR}
-    default-profile:  ${file.path.profile}/default.jpg
+    default-profile: ${PROFILE_DEFAULT}
     review: ${REVIEW_DIR}
 
 jwt:
