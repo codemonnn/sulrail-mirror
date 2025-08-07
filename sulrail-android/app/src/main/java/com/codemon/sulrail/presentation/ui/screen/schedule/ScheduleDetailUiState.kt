@@ -30,7 +30,7 @@ data class ScheduleDetailUiState(
     val scheduleItemsByDay: Map<Int, List<ScheduleDetailItem>> = emptyMap(), // day별 아이템 (파생 데이터)
     val allScheduleItems: List<ScheduleDetailItem> = emptyList(), // 모든 day의 전체 아이템 (단일 소스)
     val errorMessage: String? = null,
-    // 새로 추가된 상태들
+
     val isFromAiRecommendation: Boolean = false, // AI 추천으로 생성된 일정인지
     val isAiSelectionMode: Boolean = false, // AI 추천 후 "선택" 버튼을 아직 누르지 않은 상태
     val isEditMode: Boolean = false, // 편집 모드 여부
@@ -68,13 +68,14 @@ data class TrainInfo(
 )
 
 enum class ScheduleItemType {
-    ATTRACTION,     // 관광명소
+    ATTRACTION,     // 명소
+    SHOP,          // 가게
     RESTAURANT,     // 음식점
+    FESTIVAL,      // 축제
     ACCOMMODATION,  // 숙소
+    MARKET,        // 시장
     TRAIN,         // 기차
-    CUSTOM,        // 사용자 정의
-    SHOPPING,      // 쇼핑
-    ACTIVITY       // 액티비티
+    CUSTOM         // 사용자 정의
 }
 
 data class DayInfo(
