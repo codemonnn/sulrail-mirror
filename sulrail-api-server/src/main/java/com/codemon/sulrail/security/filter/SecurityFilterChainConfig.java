@@ -58,7 +58,8 @@ public class SecurityFilterChainConfig {
                 "/api-docs/**",
                 "/swagger-ui/**",
                 "/swagger-ui.html",
-                "/ws-connect"
+                "/ws-connect",
+                "/images/**"
         );
     }
 }
