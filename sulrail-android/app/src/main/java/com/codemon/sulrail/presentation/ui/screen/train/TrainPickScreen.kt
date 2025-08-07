@@ -13,8 +13,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.train.TrainSchedule
 import com.codemon.sulrail.presentation.theme.secondaryLight
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
@@ -227,7 +229,7 @@ fun TrainScheduleItem(
                         color = MaterialTheme.colorScheme.secondary
                     )
                 }
-                
+
                 // 화살표
                 Text(
                     text = "→",
@@ -253,11 +255,12 @@ fun TrainScheduleItem(
                 }
             }
         }
-        
-        Spacer(modifier = Modifier.width(12.dp))
-        
+
+        Spacer(modifier = Modifier.width(50.dp))
+
         TextButton(
-            onClick = { /* 선택 처리 */ }
+            onClick = { /* 선택 처리 */ },
+            modifier = Modifier.padding(top = 4.dp)
         ) {
             Text(
                 text = "선택",
