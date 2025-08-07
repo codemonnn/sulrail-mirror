@@ -1,77 +1,76 @@
 package com.codemon.sulrail.presentation.ui.screen.train
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.codemon.sulrail.domain.entity.train.TrainScheduleGet
+import com.codemon.sulrail.domain.usecase.train.GetTrainSchedulesUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import javax.inject.Inject
 
-enum class TrainFilter {
-    ALL, DIRECT, TRANSFER
-}
+@HiltViewModel
+class TrainPickViewModel @Inject constructor(
+    private val getTrainSchedulesUseCase: GetTrainSchedulesUseCase,
+    savedStateHandle: SavedStateHandle
+) : ViewModel() {
 
-data class TrainItemUi(
-    val type: String,
-    val time: String,
-    val duration: String,
-    val isDirect: Boolean,
-    val isRecommended: Boolean = false
-)
-
-class TrainPickViewModel : ViewModel() {
-
-    private val _isAiRecommended = MutableStateFlow(false)
-    val isAiRecommended: StateFlow<Boolean> = _isAiRecommended
-
-    private val _allTrains = MutableStateFlow<List<TrainItemUi>>(emptyList())
-    private val _filter = MutableStateFlow(TrainFilter.ALL)
-
-    val trainList: StateFlow<List<TrainItemUi>> = combine(_allTrains, _filter) { trains, filter ->
-        when (filter) {
-            TrainFilter.ALL -> trains
-            TrainFilter.DIRECT -> trains.filter { it.isDirect }
-            TrainFilter.TRANSFER -> trains.filter { !it.isDirect }
-        }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    val recommendedTrains: StateFlow<List<TrainItemUi>> = _allTrains
-        .map { list -> list.filter { it.isRecommended } }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    private val _uiState = MutableStateFlow(
+        TrainPickUiState(
+            depPlaceCode = savedStateHandle.get<String>("depPlaceCode") ?: "",
+            arrPlaceCode = savedStateHandle.get<String>("arrPlaceCode") ?: "",
+            depPlaceName = savedStateHandle.get<String>("depPlaceName") ?: "",
+            arrPlaceName = savedStateHandle.get<String>("arrPlaceName") ?: "",
+            depDate = savedStateHandle.get<String>("depDate")?.let { LocalDate.parse(it) },
+            selectedAmPm = savedStateHandle.get<String>("selectedAmPm") ?: "오전",
+            selectedHour = savedStateHandle.get<String>("selectedHour")?.toIntOrNull() ?: 0
+        )
+    )
+    val uiState: StateFlow<TrainPickUiState> = _uiState.asStateFlow()
 
     init {
-        refreshTrainList()
+        loadTrainSchedules()
+    }
+
+    private fun loadTrainSchedules() {
+        val currentState = _uiState.value
+        if (currentState.depPlaceCode.isEmpty() || currentState.arrPlaceCode.isEmpty() || currentState.depDate == null) {
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            
+            val request = TrainScheduleGet(
+                depPlaceCode = currentState.depPlaceCode,
+                arrPlaceCode = currentState.arrPlaceCode,
+                depDate = currentState.depDate!!,
+                pageNo = currentState.pageNo
+            )
+            
+            getTrainSchedulesUseCase(request).fold(
+                onSuccess = { scheduleInfo ->
+                    _uiState.value = _uiState.value.copy(
+                        trainSchedules = scheduleInfo.trainSchedule,
+                        totalCount = scheduleInfo.totalCount,
+                        isLoading = false
+                    )
+                },
+                onFailure = { throwable ->
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = throwable.message ?: "열차 정보를 불러오는데 실패했습니다."
+                    )
+                }
+            )
+        }
     }
 
     fun refreshTrainList() {
-        _isAiRecommended.value = false
-        _allTrains.value = listOf(
-            TrainItemUi("KTX", "19:54 - 21:40", "1시간46분 (직통)", isDirect = true),
-            TrainItemUi("KTX-ITX", "19:58 - 21:50", "1시간52분 (경유)", isDirect = false),
-            TrainItemUi("KTX", "20:13 - 22:00", "1시간47분 (직통)", isDirect = true),
-            TrainItemUi("ITX", "20:18 - 23:47", "3시간29분 (직통)", isDirect = true),
-            TrainItemUi("KTX", "20:28 - 22:12", "1시간44분 (직통)", isDirect = true)
-        )
+        loadTrainSchedules()
     }
-
-    fun loadRecommendedTrains() {
-        _isAiRecommended.value = true
-        _allTrains.value = _allTrains.value.mapIndexed { index, train ->
-            if (index == 0) train.copy(isRecommended = true)
-            else train
-        }
-    }
-
-    fun clearRecommendedTrains() {
-        _isAiRecommended.value = false
-        _allTrains.value = _allTrains.value.map { it.copy(isRecommended = false) }
-    }
-
-    fun setFilter(filter: TrainFilter) {
-        _filter.value = filter
-    }
-
-    val currentFilter: StateFlow<TrainFilter> = _filter
 }
