@@ -21,18 +21,18 @@ import java.util.UUID;
 public class FileManager implements FileStore {
     private final Path profileDirectory;
     private final Path reviewDirectory;
-    private final String remoteProfileDir;
-    private final String remoteReviewDir;
+    private final String profileFullDir;
+    private final String reviewFullDir;
 
     public FileManager(@Value("${file.path.profile}") String profileImagePath,
                        @Value("${file.path.review}") String reviewImagePath,
-                       @Value("${file.full_path.profile}") String remoteProfileDir,
-                       @Value("${file.full_path.review}") String remoteReviewDir
+                       @Value("${file.full_path.profile}") String profileFullDir,
+                       @Value("${file.full_path.review}") String reviewFullDir
                        ) {
         this.profileDirectory = Paths.get(profileImagePath);
         this.reviewDirectory = Paths.get(reviewImagePath);
-        this.remoteProfileDir = remoteProfileDir;
-        this.remoteReviewDir = remoteReviewDir;
+        this.profileFullDir = profileFullDir;
+        this.reviewFullDir = reviewFullDir;
     }
 
     public List<String> store(UploadFileCommand command) {
@@ -60,8 +60,8 @@ public class FileManager implements FileStore {
                 file.file().transferTo(filePath.toFile());
 
                 String dir = switch (file.type()) {
-                    case PROFILE -> remoteProfileDir;
-                    case REVIEW -> remoteReviewDir + file.path();
+                    case PROFILE -> profileFullDir;
+                    case REVIEW -> reviewFullDir + file.path();
                 };
 
                 savedFileNames.add(dir + fileName);
