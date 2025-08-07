@@ -4,7 +4,6 @@ import com.codemon.sulrail.place.application.PlaceService;
 import com.codemon.sulrail.place.application.command.CreatePlaceReviewCommand;
 import com.codemon.sulrail.place.application.command.PlaceSearchCommand;
 import com.codemon.sulrail.place.application.result.AllFirstCategoryResult;
-import com.codemon.sulrail.place.application.result.CreatePlaceReviewResult;
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
 import com.codemon.sulrail.place.application.result.PlaceSearchResult;
 import com.codemon.sulrail.place.presentation.request.CreatePlaceReviewRequest;
@@ -13,12 +12,10 @@ import com.codemon.sulrail.place.presentation.response.AllFirstCategoryResponse;
 import com.codemon.sulrail.place.presentation.response.CreatePlaceReviewResponse;
 import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
 import com.codemon.sulrail.place.presentation.response.PlaceSearchResponse;
-import com.codemon.sulrail.schedule.presentation.response.DeleteScheduleResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -48,11 +45,11 @@ public class PlaceController {
 
     @PostMapping("/{place-id}/review")
     public ResponseEntity<CreatePlaceReviewResponse> createReview(@PathVariable("place-id") Long placeId, @Valid @ModelAttribute CreatePlaceReviewRequest request) {
-        CreatePlaceReviewCommand command = request.toCommand();
-        CreatePlaceReviewResult result = placeService.createPlaceReview(placeId, command);
-        CreatePlaceReviewResponse response = new CreatePlaceReviewResponse(result.success());
+        CreatePlaceReviewCommand command = request.toCommand(placeId);
 
-        return ResponseEntity.ok(response);
+        placeService.createPlaceReview(command);
+
+        return ResponseEntity.ok(new CreatePlaceReviewResponse(true));
 
     }
 
