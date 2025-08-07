@@ -37,6 +37,7 @@ public class ReviewController {
                 .lastLikeCount(lastLikeCount)
                 .lastCreatedAt(lastCreatedAt)
                 .sortKey(sortKey)
+                .size(size)
                 .build();
 
         SearchReviewResult result = reviewService.searchReviews(command);
