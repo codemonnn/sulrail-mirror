@@ -14,16 +14,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.crown
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarNoButtons
-import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,8 +32,6 @@ fun ChatLobbyScreen(
     LaunchedEffect(Unit) {
         viewModel.loadChatRooms()
     }
-
-    val totalUnreadCount = uiState.chatList.sumOf { it.unreadCount }
 
     val filteredList = when (uiState.selectedFilter) {
         ChatFilter.ALL -> uiState.chatList

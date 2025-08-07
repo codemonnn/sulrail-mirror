@@ -37,8 +37,6 @@ class ChatRoomViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ChatRoomUiState())
     val uiState: StateFlow<ChatRoomUiState> = _uiState
 
-    val currentUserId = 1L // 임시 하드코딩
-
     val fakeMessages = listOf(
         ChatMessage(1, "안녕하세요", LocalDateTime.parse("2025-07-21T09:00:00"), 1, "CHAT"),
         ChatMessage(2, "두둥근님", LocalDateTime.parse("2025-07-21T09:01:00"), 1, "CHAT"),

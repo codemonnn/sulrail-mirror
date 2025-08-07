@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.codemon.sulrail.R
-import com.codemon.sulrail.data.local.TokenManager
 import com.codemon.sulrail.domain.entity.chat.ChatMessage
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarWithTwoActions
 import com.codemon.sulrail.presentation.ui.component.NormalModal
@@ -49,9 +48,6 @@ fun ChatRoomScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    // websocket
-//    val socketMessages by socketViewModel.messages.collectAsState()
-
     var showBottomSheet by remember { mutableStateOf(false) }
     var showReportDialog by remember { mutableStateOf(false) }
     var showBlockDialog by remember { mutableStateOf(false) }
@@ -60,9 +56,11 @@ fun ChatRoomScreen(
 
     var message by remember { mutableStateOf("") }
 
+    var currentUserId by remember { mutableStateOf<Long?>(null) }
     val tokenViewModel: TokenViewModel = hiltViewModel()
 
     LaunchedEffect(Unit) {
+        currentUserId = tokenViewModel.tokenManager.getMemberId()
         Log.d("STOMP", "LaunchedEffect 진입")
 
         val token = tokenViewModel.tokenManager.getAccessTokenValue()
@@ -139,7 +137,7 @@ fun ChatRoomScreen(
                     navController.popBackStack()
                 },
                 firstActionIcon = R.drawable.ic_search_fill,
-                onFirstActionClick = { /* 검색 */ },
+                onFirstActionClick = { /* TODO: 검색 기능 구현 */ },
                 firstActionContentDescription = "검색",
                 secondActionIcon = R.drawable.ic_menu_fill,
                 onSecondActionClick = { showBottomSheet = true },
@@ -154,7 +152,7 @@ fun ChatRoomScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // 왼쪽 + 버튼
-                IconButton(onClick = { /* 파일 추가, 사진 선택 등 */ }) {
+                IconButton(onClick = { /* TODO: 추가 기능 구현 */ }) {
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = "추가"
@@ -190,7 +188,7 @@ fun ChatRoomScreen(
             uiState.messages.groupBy { it.sentAt.toLocalDate() }.forEach { (date, messagesOnDate) ->
 
                 items(messagesOnDate) { message ->
-                    val isMe = message.senderId == viewModel.currentUserId
+                    val isMe = message.senderId == currentUserId
 
                     when (message.messageType) {
                         "CHAT" -> ChatBubble(message.content.orEmpty(), isMe = isMe)
@@ -204,25 +202,6 @@ fun ChatRoomScreen(
         }
     }
 }
-
-//            // 날짜별 그룹핑된 메시지들
-//            uiState.messages.groupBy { it.sentAt.toLocalDate() }.forEach { (date, messagesOnDate) ->
-//                item {
-//                    DateSeparator(date.toString()) // 날짜 포맷은 추후 Formatter 처리 가능
-//                }
-//                items(items = messagesOnDate) { message ->
-//                    val isMe = message.senderId == viewModel.currentUserId // 본인 메시지 여부
-//                    when (message.messageType) {
-//                        "CHAT" -> ChatBubble(message.content ?: "", isMe = isMe)
-//                        "JOIN" -> SystemMessage("${message.senderId}님이 입장하셨습니다")
-//                        "LEAVE" -> SystemMessage("${message.senderId}님이 퇴장하셨습니다")
-//                    }
-//
-//                }
-//            }
-//        }
-//    }
-//}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -245,7 +224,7 @@ fun ChatRoomBottomSheet(
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = Color.White,
-                tonalElevation = 1.dp, // 살짝 음영
+                tonalElevation = 1.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
@@ -268,7 +247,7 @@ fun ChatRoomBottomSheet(
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = Color.White,
-                tonalElevation = 1.dp, // 살짝 음영
+                tonalElevation = 1.dp,
                 modifier = Modifier.fillMaxWidth().clickable(onClick = onDismiss)
             ) {
                 SheetItem(
@@ -318,7 +297,6 @@ fun SheetItem(
         )
     }
 }
-
 
 @Composable
 fun ChatBubble(text: String, isMe: Boolean) {
@@ -467,13 +445,11 @@ fun FullChatRoomScreenPreview() {
                             contentDescription = "추가"
                         )
                     }
-
                     CustomTextField(
                         value = message,
                         onValueChange = { message = it },
                         modifier = Modifier.weight(1f)
                     )
-
                     IconButton(onClick = {}) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_send_unfill),
@@ -507,4 +483,3 @@ fun FullChatRoomScreenPreview() {
         }
     }
 }
-
