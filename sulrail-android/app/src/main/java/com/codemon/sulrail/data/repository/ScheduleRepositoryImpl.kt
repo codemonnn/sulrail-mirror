@@ -5,10 +5,10 @@ import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.ScheduleApi
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
-import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanCreateRequestDTO
-import com.codemon.sulrail.data.remote.dto.schedule.request.CustomPlanCreateRequestDTO
-import com.codemon.sulrail.data.remote.dto.schedule.request.TrainPlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlanSequenceUpdateRequestDTO
+import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.composite.AiRecommendedCourse
 import com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails
@@ -45,7 +45,7 @@ class ScheduleRepositoryImpl @Inject constructor(
     }
 
     // 새로운 API 연동 메서드들
-    override suspend fun createSchedule(title: String, startDate: String, endDate: String): Result<Long> {
+    override suspend fun createSchedule(title: String, startDate: LocalDateTime, endDate: LocalDateTime): Result<Long> {
         return try {
             val request = ScheduleCreateRequestDTO(
                 title = title,
@@ -72,17 +72,9 @@ class ScheduleRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun createPlacePlan(scheduleId: Long, placeId: Long, date: String, startTime: String?): Result<Long> {
+    override suspend fun createPlacePlan(placePlanCreate: PlacePlanCreate): Result<Long> {
         return try {
-            val localDate = LocalDate.parse(date)
-            val dateTime = startTime?.let { LocalDateTime.parse("${date}T${it}:00") }
-            
-            val request = PlacePlanCreateRequestDTO(
-                scheduleId = scheduleId,
-                placeId = placeId,
-                date = localDate,
-                time = dateTime
-            )
+            val request = placePlanCreate.toDTO()
             val response = scheduleApi.createPlacePlan(request)
             Result.success(response.planId)
         } catch (e: Exception) {
@@ -90,16 +82,9 @@ class ScheduleRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun createTrainPlan(scheduleId: Long, trainType: String, departureStationId: Long, arrivalStationId: Long, departureTime: String, arrivalTime: String): Result<Long> {
+    override suspend fun createTrainPlan(trainPlanCreate: TrainPlanCreate): Result<Long> {
         return try {
-            val request = TrainPlanCreateRequestDTO(
-                scheduleId = scheduleId,
-                trainType = trainType,
-                startStationId = departureStationId,
-                endStationId = arrivalStationId,
-                departTime = LocalDateTime.parse(departureTime),
-                arriveTime = LocalDateTime.parse(arrivalTime)
-            )
+            val request = trainPlanCreate.toDTO()
             val response = scheduleApi.createTrainPlan(request)
             Result.success(response.planId)
         } catch (e: Exception) {
@@ -107,19 +92,9 @@ class ScheduleRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun createCustomPlan(scheduleId: Long, date: String, startTime: String?, title: String, content: String?, address: String, latitude: Double?, longitude: Double?): Result<Long> {
+    override suspend fun createCustomPlan(customPlanCreate: CustomPlanCreate): Result<Long> {
         return try {
-            val localDate = LocalDate.parse(date)
-            val dateTime = startTime?.let { LocalDateTime.parse("${date}T${it}:00") }
-            
-            val request = CustomPlanCreateRequestDTO(
-                scheduleId = scheduleId,
-                date = localDate,
-                startTime = dateTime,
-                title = title,
-                content = content,
-                address = address
-            )
+            val request = customPlanCreate.toDTO()
             val response = scheduleApi.createCustomPlan(request)
             Result.success(response.planId)
         } catch (e: Exception) {

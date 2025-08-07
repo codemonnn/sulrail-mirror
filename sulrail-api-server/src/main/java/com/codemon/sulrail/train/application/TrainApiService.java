@@ -28,10 +28,6 @@ public class TrainApiService {
                 trainApiClient.getTrainSchedule(command.depPlaceCode(), command.arrPlaceCode(), depDateString, command.pageNo())
         ).orElseThrow(() -> new SulrailException(TrainErrorCode.EXTERNAL_API_ERROR));
 
-        Optional.ofNullable(result.routes())
-                .filter(list -> !list.isEmpty())
-                .orElseThrow(() -> new SulrailException(TrainErrorCode.NOT_FOUND_ROUTE));
-
         return result;
     }
 }

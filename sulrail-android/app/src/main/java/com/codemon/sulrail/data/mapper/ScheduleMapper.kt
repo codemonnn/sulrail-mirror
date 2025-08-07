@@ -8,6 +8,9 @@ import com.codemon.sulrail.data.remote.dto.schedule.common.PlanDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.ScheduleDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleDetailResponseDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.TrainPlanCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.CustomPlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.StationDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.TrainDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.TrainPlanDTO
@@ -16,6 +19,9 @@ import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.entity.schedule.place.Place
 import com.codemon.sulrail.domain.entity.schedule.plan.Plan
+import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.train.Station
 import com.codemon.sulrail.domain.entity.schedule.train.Train
 
@@ -260,5 +266,34 @@ object ScheduleMapper {
             name = name ?: "Unknown Station",
             latitude = latitude ?: 0.0,
             longitude = longitude ?: 0.0
+        )
+
+    // Entity to DTO 변환 함수들
+    fun PlacePlanCreate.toDTO(): PlacePlanCreateRequestDTO =
+        PlacePlanCreateRequestDTO(
+            scheduleId = scheduleId,
+            placeId = placeId,
+            date = date,
+            time = time
+        )
+
+    fun TrainPlanCreate.toDTO(): TrainPlanCreateRequestDTO =
+        TrainPlanCreateRequestDTO(
+            scheduleId = scheduleId,
+            trainType = trainType,
+            startStationId = startStationId,
+            endStationId = endStationId,
+            departTime = departTime,
+            arriveTime = arriveTime
+        )
+
+    fun CustomPlanCreate.toDTO(): CustomPlanCreateRequestDTO =
+        CustomPlanCreateRequestDTO(
+            scheduleId = scheduleId,
+            date = date,
+            startTime = startTime,
+            title = title,
+            content = content,
+            address = address
         )
 }

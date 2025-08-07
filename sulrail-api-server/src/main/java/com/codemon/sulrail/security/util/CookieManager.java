@@ -16,7 +16,7 @@ public final class CookieManager {
         return ResponseCookie.from(cookieName, cookieValue)
                 .secure(true)
                 .path("/")
-                .httpOnly(true)
+                .httpOnly(false)
                 .domain(domain)
                 .build();
     }

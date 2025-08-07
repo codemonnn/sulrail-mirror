@@ -8,8 +8,7 @@ public record AllStationResponse(
 ) {
     public record Station(
             String stationCode,
-            String stationName,
-            String regionCode
+            String stationName
     ) {
     }
 }

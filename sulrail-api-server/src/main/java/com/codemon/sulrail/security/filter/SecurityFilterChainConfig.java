@@ -43,7 +43,6 @@ public class SecurityFilterChainConfig {
                                 .requestMatchers("/private/auth/verify-code", "/auth/verify-code", "/auth/issue-code", "/user/nickname/uniqueness", "/user/sign-up", "/user/username/uniqueness").permitAll()
                                 .requestMatchers("/region").permitAll()
                                 .requestMatchers("/error").permitAll()
-                                .requestMatchers("/ws-connect").permitAll()
                                 .anyRequest().authenticated()
                 );
 
@@ -58,7 +57,8 @@ public class SecurityFilterChainConfig {
         return (web) -> web.ignoring().requestMatchers(
                 "/api-docs/**",
                 "/swagger-ui/**",
-                "/swagger-ui.html"
+                "/swagger-ui.html",
+                "/ws-connect"
         );
     }
 }

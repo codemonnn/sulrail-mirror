@@ -19,12 +19,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -71,7 +68,6 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun PlaceDetailScreen(
-    placeId: String,
     onNavigateBack: () -> Unit,
     viewModel: PlaceDetailViewModel = hiltViewModel()
 ) {
@@ -79,10 +75,6 @@ fun PlaceDetailScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
-
-    LaunchedEffect(placeId) {
-        viewModel.loadPlaceDetail(placeId)
-    }
 
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { message ->
@@ -116,15 +108,17 @@ fun PlaceDetailScreen(
                     .padding(paddingValues)
             ) {
                 // 장소 헤더 (이미지 + 정보)
-                PlaceHeaderCard(
-                    image = uiState.image,
-                    placeName = uiState.placeName,
-                    category = uiState.category,
-                    address = uiState.address,
-                    isLiked = uiState.isLiked,
-                    likeCount = uiState.likeCount,
-                    onLikeClick = viewModel::toggleLike
-                )
+                uiState.placeDetail?.let { placeDetail ->
+                    PlaceHeaderCard(
+                        image = placeDetail.image ?: "",
+                        placeName = placeDetail.name,
+                        category = placeDetail.category,
+                        address = placeDetail.streetAddress,
+                        isLiked = uiState.isLiked,
+                        likeCount = uiState.likeCount,
+                        onLikeClick = viewModel::toggleLike
+                    )
+                }
 
                 // 메뉴/리뷰 탭
                 TabRow(
@@ -244,11 +238,18 @@ fun PlaceDetailScreen(
 @Composable
 fun placeDetailScreenTest() {
     var uiState by remember { mutableStateOf(PlaceDetailUiState(
-        placeId = "1",
-        placeName = "떡볶이 참 잘하는 집",
-        category = "음식점",
-        address = "부산광역시 수영구",
-        image = "",
+        placeDetail = com.codemon.sulrail.domain.entity.place.PlaceDetail(
+            placeId = 1L,
+            category = "음식점",
+            name = "떡볶이 참 잘하는 집",
+            image = null,
+            streetAddress = "부산광역시 수영구",
+            lotAddress = "부산광역시 수영구",
+            startTime = "09:00",
+            endTime = "22:00",
+            latitude = 35.1661,
+            longitude = 129.1334
+        ),
         currentImageIndex = 0,
         isLiked = false,
         likeCount = 4,
@@ -302,20 +303,22 @@ fun placeDetailScreenTest() {
                     .padding(paddingValues)
             ) {
                 // 장소 헤더 (이미지 + 정보)
-                PlaceHeaderCard(
-                    image = uiState.image,
-                    placeName = uiState.placeName,
-                    category = uiState.category,
-                    address = uiState.address,
-                    isLiked = uiState.isLiked,
-                    likeCount = uiState.likeCount,
-                    onLikeClick = { 
-                        uiState = uiState.copy(
-                            isLiked = !uiState.isLiked,
-                            likeCount = if (!uiState.isLiked) uiState.likeCount + 1 else uiState.likeCount - 1
-                        )
-                    }
-                )
+                uiState.placeDetail?.let { placeDetail ->
+                    PlaceHeaderCard(
+                        image = placeDetail.image ?: "",
+                        placeName = placeDetail.name,
+                        category = placeDetail.category,
+                        address = placeDetail.streetAddress,
+                        isLiked = uiState.isLiked,
+                        likeCount = uiState.likeCount,
+                        onLikeClick = { 
+                            uiState = uiState.copy(
+                                isLiked = !uiState.isLiked,
+                                likeCount = if (!uiState.isLiked) uiState.likeCount + 1 else uiState.likeCount - 1
+                            )
+                        }
+                    )
+                }
 
                 // 탭 바
                 TabRow(
@@ -498,26 +501,6 @@ fun PlaceHeaderCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
-                )
-            }
-            
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Icon(
-                    imageVector = if (isLiked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                    contentDescription = if (isLiked) "좋아요 취소" else "좋아요",
-                    tint = if (isLiked) Color.Red else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clickable { onLikeClick() }
-                        .padding(2.dp)
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = likeCount.toString(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
