@@ -3,11 +3,13 @@ package com.codemon.sulrail.place.presentation;
 import com.codemon.sulrail.place.application.PlaceService;
 import com.codemon.sulrail.place.application.command.CreatePlaceReviewCommand;
 import com.codemon.sulrail.place.application.command.PlaceSearchCommand;
+import com.codemon.sulrail.place.application.result.AllFirstCategoryResult;
 import com.codemon.sulrail.place.application.result.CreatePlaceReviewResult;
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
 import com.codemon.sulrail.place.application.result.PlaceSearchResult;
 import com.codemon.sulrail.place.presentation.request.CreatePlaceReviewRequest;
 import com.codemon.sulrail.place.presentation.request.PlaceSearchRequest;
+import com.codemon.sulrail.place.presentation.response.AllFirstCategoryResponse;
 import com.codemon.sulrail.place.presentation.response.CreatePlaceReviewResponse;
 import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
 import com.codemon.sulrail.place.presentation.response.PlaceSearchResponse;
@@ -52,6 +54,12 @@ public class PlaceController {
 
         return ResponseEntity.ok(response);
 
+    }
+
+    @GetMapping("/category")
+    public ResponseEntity<AllFirstCategoryResponse> getAllFirstCategories() {
+        AllFirstCategoryResult result = placeService.getAllFirstCategories();
+        return ResponseEntity.ok(AllFirstCategoryResponse.from(result));
     }
 
 }
