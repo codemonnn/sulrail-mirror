@@ -100,7 +100,7 @@ public class MateService {
 
     @Transactional(readOnly = true)
     public SearchMateRecruitmentDetailResult searchDetail(Long id) {
-        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(id)
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(id)
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, id.toString()));
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
 
@@ -114,7 +114,7 @@ public class MateService {
 
     @Transactional(readOnly = true)
     public SearchMateRecruitmentPlanResult searchPlanOfMateRecruitment(Long mateRecruitmentId) {
-        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(mateRecruitmentId)
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(mateRecruitmentId)
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, mateRecruitmentId.toString()));
 
         List<Plan> plans = planRepository.findAllByMateRecruitmentOrderByDateAscSequenceAsc(
@@ -131,7 +131,7 @@ public class MateService {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
-        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(mateRecruitmentId)
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(mateRecruitmentId)
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, mateRecruitmentId.toString()));
 
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
@@ -153,7 +153,7 @@ public class MateService {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
-        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(command.mateRecruitmentId())
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
 
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();

@@ -51,7 +51,7 @@ public class ChatService {
     private final ChatMessageRepository chatMessageRepository;
 
     public void createApplyChatRoom(CreateApplyChatRoomCommand command) {
-        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(command.mateRecruitmentId())
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
         Member applier = memberRepository.findById(command.applierId())
@@ -68,7 +68,7 @@ public class ChatService {
     }
 
     public void inviteToMateRoom(InviteMateRoomCommand command) {
-        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(command.mateRecruitmentId())
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
         Member guest = memberRepository.getReferenceById(command.guestId());
 
