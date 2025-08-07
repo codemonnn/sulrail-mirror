@@ -6,21 +6,21 @@ import java.util.List;
 
 public record AllFirstCategoryResult(
         boolean success,
-        List<Category> categories
+        List<CategoryResult> categories
 ) {
-    public static AllFirstCategoryResult from(List<PlaceFirstCategory> result) {
-        List<Category> resultList = result.stream()
-                .map(Category::from)
+    public static AllFirstCategoryResult from(List<PlaceFirstCategory> categories) {
+        List<CategoryResult> resultList = categories.stream()
+                .map(CategoryResult::from)
                 .toList();
         return new AllFirstCategoryResult(true, resultList);
     }
 
-    public record Category(
+    public record CategoryResult(
             Long id,
             String name
     ) {
-        public static Category from(PlaceFirstCategory category) {
-            return new Category(
+        public static CategoryResult from(PlaceFirstCategory category) {
+            return new CategoryResult(
                     category.getId(),
                     category.getName()
             );

@@ -20,7 +20,7 @@ public record AllFirstCategoryResponse(
             Long id,
             String name
     ) {
-        public static Category from(AllFirstCategoryResult.Category category) {
+        public static Category from(AllFirstCategoryResult.CategoryResult category) {
             return new Category(
                     category.id(),
                     category.name()
