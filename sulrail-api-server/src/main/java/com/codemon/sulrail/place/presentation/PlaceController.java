@@ -45,5 +45,4 @@ public class PlaceController {
         AllFirstCategoryResult result = placeService.getAllFirstCategories();
         return ResponseEntity.ok(AllFirstCategoryResponse.from(result));
     }
-
 }

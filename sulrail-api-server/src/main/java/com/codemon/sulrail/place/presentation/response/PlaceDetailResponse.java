@@ -8,14 +8,16 @@ public record PlaceDetailResponse(
         boolean success,
         Region region,
         PlaceCategory placeCategory,
-        Place place
+        Place place,
+        Review review
 ) {
     public static PlaceDetailResponse from(PlaceDetailResult result) {
         return new PlaceDetailResponse(
                 true,
                 Region.from(result.region()),
                 PlaceCategory.from(result.placeCategory()),
-                Place.from(result.place())
+                Place.from(result.place()),
+                Review.from(result.review())
         );
     }
 
@@ -74,6 +76,15 @@ public record PlaceDetailResponse(
                     place.latitude(),
                     place.longitude()
             );
+        }
+    }
+
+    record Review(
+        Integer count,
+        Double positiveRatio
+    ) {
+        static Review from(PlaceDetailResult.ReviewResult result) {
+            return new Review(result.reviewCount(), result.positiveRatio());
         }
     }
 }
