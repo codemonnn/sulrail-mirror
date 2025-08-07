@@ -3,6 +3,7 @@ package com.codemon.sulrail.place.presentation.response;
 import com.codemon.sulrail.place.application.result.SearchReviewResult;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public record SearchReviewResponse(
@@ -16,15 +17,27 @@ public record SearchReviewResponse(
 
     record Review(
             Long id,
+            String content,
+            Short rating,
             LocalDate startDate,
+            List<String> images,
             Boolean isVerified,
+            LocalDateTime createdAt,
+            Integer likeCount,
+            Boolean isLiked,
             Member reviewer
     ) {
         static Review from(SearchReviewResult.ReviewResult review) {
             return new Review(
                     review.id(),
+                    review.content(),
+                    review.rating(),
                     review.startDate(),
+                    review.images(),
                     review.isVerified(),
+                    review.createdAt(),
+                    review.likeCount(),
+                    review.isLiked(),
                     Member.from(review.reviewer())
             );
         }
