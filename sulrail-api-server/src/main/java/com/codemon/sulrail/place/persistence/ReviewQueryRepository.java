@@ -3,6 +3,7 @@ package com.codemon.sulrail.place.persistence;
 import com.codemon.sulrail.place.application.option.ReviewSortKey;
 import com.codemon.sulrail.place.domain.QReview;
 import com.codemon.sulrail.place.domain.Review;
+import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.AccessLevel;
@@ -38,7 +39,7 @@ public class ReviewQueryRepository {
                         QReview.review.isDeleted.isFalse()
                 )
                 .limit(size + 1)
-                .orderBy(sortKey.getOrder())
+                .orderBy(sortKey.getOrders().toArray(OrderSpecifier[]::new))
                 .fetch();
 
         boolean hasNext = reviews.size() > size;
