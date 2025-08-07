@@ -59,7 +59,6 @@ public class PlaceService {
         Member member = memberRepository.getReferenceById(userId);
         Place place = placeRepository.findById(placeId)
                 .orElseThrow(() -> new SulrailException(PlaceErrorCode.NOT_FOUND_PLACE_ID, placeId.toString()));
-        System.out.println("member: " + member); // null이면 문제!
 
         Review review = Review.builder()
                 .reviewer(member)
