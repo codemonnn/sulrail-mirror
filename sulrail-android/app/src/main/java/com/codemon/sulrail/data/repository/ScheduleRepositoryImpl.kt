@@ -5,7 +5,6 @@ import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.ScheduleApi
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
-import com.codemon.sulrail.data.remote.dto.schedule.request.PlanSequenceUpdateRequestDTO
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
@@ -15,9 +14,6 @@ import com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.repository.ScheduleRepository
 import kotlinx.coroutines.delay
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -45,12 +41,12 @@ class ScheduleRepositoryImpl @Inject constructor(
     }
 
     // 새로운 API 연동 메서드들
-    override suspend fun createSchedule(title: String, startDate: LocalDateTime, endDate: LocalDateTime): Result<Long> {
+    override suspend fun createSchedule(title: String, startDate: String, endDate: String): Result<Long> {
         return try {
             val request = ScheduleCreateRequestDTO(
                 title = title,
-                startDate = startDate,
-                endDate = endDate
+                startDate = startDate.toString(),
+                endDate = endDate.toString()
             )
             val response = scheduleApi.createSchedule(request)
             Result.success(response.scheduleId)

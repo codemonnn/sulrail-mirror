@@ -28,7 +28,6 @@ class ScheduleMainViewModel @Inject constructor(
     private val updateChecklistItemUseCase: UpdateChecklistItemUseCase,
     private val getSchedulesUseCase: GetSchedulesUseCase,
     private val deleteScheduleUseCase: DeleteScheduleUseCase,
-    private val tokenManager: TokenManager // 실제 TokenManager 사용
     private val userDataManager: UserDataManager
 
 ) : ViewModel() {

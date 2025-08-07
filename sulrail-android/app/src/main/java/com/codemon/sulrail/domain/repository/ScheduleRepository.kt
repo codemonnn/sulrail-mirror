@@ -7,7 +7,6 @@ import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
-import java.time.LocalDateTime
 
 interface ScheduleRepository {
     // 기존 메서드들
@@ -18,7 +17,7 @@ interface ScheduleRepository {
     suspend fun getScheduleDetail(scheduleId: Long): Result<Schedule>
     
     // API 연동을 위한 새로운 메서드들
-    suspend fun createSchedule(title: String, startDate: LocalDateTime, endDate: LocalDateTime): Result<Long>
+    suspend fun createSchedule(title: String, startDate: String, endDate: String): Result<Long>
     suspend fun deleteSchedule(scheduleId: Long): Result<Unit>
     suspend fun createPlacePlan(placePlanCreate: PlacePlanCreate): Result<Long>
     suspend fun createTrainPlan(trainPlanCreate: TrainPlanCreate): Result<Long>

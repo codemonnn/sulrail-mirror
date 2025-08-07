@@ -190,7 +190,7 @@ fun ScheduleDetailScreen(
         ) {
         // 상단 앱바
         CenterAlignedAppBarWithTwoActions(
-            title = scheduleTitle.ifEmpty { uiState.scheduleTitle },
+            title = uiState.scheduleTitle ,
             onNavigationClick = onNavigateBack,
             firstActionIcon = R.drawable.ic_shared_fill,
             onFirstActionClick = { /* 공유 기능 */ },
