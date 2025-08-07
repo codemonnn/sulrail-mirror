@@ -1,8 +1,5 @@
 package com.codemon.sulrail.presentation.ui.screen.train
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -15,13 +12,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.codemon.sulrail.presentation.theme.backgroundLight
-import com.codemon.sulrail.presentation.theme.primaryLight
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.codemon.sulrail.domain.entity.train.TrainSchedule
 import com.codemon.sulrail.presentation.theme.secondaryLight
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 
@@ -29,17 +23,14 @@ import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 @Composable
 fun TrainPickScreen(
     onNavigateBack: () -> Unit = {},
-    viewModel: TrainPickViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    viewModel: TrainPickViewModel = hiltViewModel()
 ) {
-    val trainList by viewModel.trainList.collectAsState()
-    val recommendedTrains by viewModel.recommendedTrains.collectAsState()
-    val selectedFilter by viewModel.currentFilter.collectAsState()
-    val isAiRecommended by viewModel.isAiRecommended.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(
         topBar = {
             CenterAlignedAppBar(
-                title = "탑승 열차 변경",
+                title = "기차 시간표 조회",
                 onNavigationClick = onNavigateBack
             )
         }
@@ -47,220 +38,232 @@ fun TrainPickScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp)
+                .padding(top = innerPadding.calculateTopPadding())
+                .padding(12.dp)
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // 출발역 -> 도착역
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(backgroundLight)
-                    .padding(12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "서울 → 부산",
-                    color = secondaryLight,
-                    fontSize = 16.sp
-                )
-            }
-
-            // 날짜 + 새로고침
-            Row(
+            // 기차 정보 카드
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
-                Text(
-                    text = "2025년 7월 25일 (목) 오후 2시 이후",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                IconButton(
-                    onClick = { viewModel.refreshTrainList() },
-                    modifier = Modifier.size(20.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = "새로고침",
-                        modifier = Modifier.size(16.dp)
+                    // 출발역 -> 도착역
+                    Text(
+                        text = "${uiState.depPlaceName} → ${uiState.arrPlaceName}",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    
+                    // 날짜 + 새로고침
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = uiState.formattedDateTime,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = secondaryLight
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        IconButton(
+                            onClick = { viewModel.refreshTrainList() },
+                            modifier = Modifier.size(20.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = "새로고침",
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // 필터링 + ai 추천
+            if (uiState.isLoading) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else if (uiState.errorMessage != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = uiState.errorMessage ?: "알 수 없는 오류가 발생했습니다.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            } else {
+                // 열차 목록 카드
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxHeight()
+                    ) {
+                        // 열차 목록 헤더
+                        Text(
+                            text = "기차 목록",
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                        
+                        // 열차 리스트 - LazyColumn으로 스크롤 가능
+                        LazyColumn(
+                            modifier = Modifier.fillMaxHeight()
+                        ) {
+                            items(uiState.trainSchedules) { trainSchedule ->
+                                TrainScheduleItem(
+                                    trainSchedule = trainSchedule
+                                )
+                                
+                                // 마지막 아이템이 아닌 경우 구분선 추가
+                                if (uiState.trainSchedules.indexOf(trainSchedule) < uiState.trainSchedules.size - 1) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.padding(horizontal = 16.dp),
+                                        color = Color(0xFFE0E0E0)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+fun formatTrainTime(time: String): String {
+    return try {
+        // LocalDateTime 형식인 경우 (ex: "2024-01-25T14:30:00")
+        if (time.contains("T")) {
+            val dateTime = java.time.LocalDateTime.parse(time)
+            String.format("%02d-%02d %02d:%02d", 
+                dateTime.monthValue, 
+                dateTime.dayOfMonth,
+                dateTime.hour, 
+                dateTime.minute)
+        }
+        // "HHmm" 형식인 경우
+        else if (time.length == 4 && time.all { it.isDigit() }) {
+            val hour = time.substring(0, 2).toInt()
+            val minute = time.substring(2, 4).toInt()
+            String.format("%02d:%02d", hour, minute)
+        }
+        // "HH:mm" 형식인 경우
+        else if (time.contains(":") && time.length <= 5) {
+            time
+        }
+        else {
+            // 다른 형식인 경우 그대로 반환
+            time
+        }
+    } catch (e: Exception) {
+        time // 파싱 실패 시 원본 반환
+    }
+}
+
+@Composable
+fun TrainScheduleItem(
+    trainSchedule: TrainSchedule
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
+            // 기차 등급
+            Text(
+                text = trainSchedule.trainGradeName,
+                style = MaterialTheme.typography.titleMedium
+            )
+            
+            Spacer(modifier = Modifier.height(8.dp))
+            
+            // 출발/도착 시간 정보
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row {
-                    FilterChip(
-                        text = "전체",
-                        selected = selectedFilter == TrainFilter.ALL,
-                        onClick = { viewModel.setFilter(TrainFilter.ALL) }
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    FilterChip(
-                        text = "직통",
-                        selected = selectedFilter == TrainFilter.DIRECT,
-                        onClick = { viewModel.setFilter(TrainFilter.DIRECT) }
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    FilterChip(
-                        text = "경유",
-                        selected = selectedFilter == TrainFilter.TRANSFER,
-                        onClick = { viewModel.setFilter(TrainFilter.TRANSFER) }
-                    )
-                }
-
-                TextButton(onClick = {
-                    if (recommendedTrains.isEmpty()) viewModel.loadRecommendedTrains()
-                    else viewModel.clearRecommendedTrains()
-                }) {
+                // 출발 시각
+                Column(
+                    horizontalAlignment = Alignment.Start
+                ) {
                     Text(
-                        text = if (isAiRecommended) "추천 숨기기" else "AI 추천 받기",
-                        fontSize = 13.sp,
-                        color = secondaryLight
+                        text = "출발",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            LazyColumn {
-
-//                // ai 추천을 받을 때 추천 열차 표출
-//                if (recommendedTrains.isNotEmpty()) {
-//                    item {
-//                        Text(
-//                            text = "AI 추천 열차",
-//                            style = MaterialTheme.typography.titleMedium,
-//                            modifier = Modifier.padding(vertical = 8.dp)
-//                        )
-//                    }
-//                    items(recommendedTrains) { train ->
-//                        TrainItem(
-//                            trainType = train.type,
-//                            time = train.time,
-//                            duration = train.duration,
-//                            isRecommended = true
-//                        )
-//                        Spacer(modifier = Modifier.height(24.dp))
-//                    }
-//                }
-
-                // 일반 열차 목록
-                item {
                     Text(
-                        text = "열차 목록",
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(vertical = 8.dp)
-                    )
-                    Column {
-                        trainList.forEach { train ->
-                            TrainItem(
-                                trainType = train.type,
-                                time = train.time,
-                                duration = train.duration,
-                                isRecommended = train.isRecommended
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = if (selected) primaryLight else Color.White,
-        border = BorderStroke(1.dp, primaryLight),
-        modifier = Modifier
-            .height(32.dp)
-            .clickable { onClick() }
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.padding(horizontal = 12.dp)
-        ) {
-            Text(text = text, style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
-fun TrainItem(trainType: String, time: String, duration: String, isRecommended: Boolean) {
-    val borderColor = if (isRecommended) secondaryLight else Color.Transparent
-
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        tonalElevation = 1.dp,
-        border = BorderStroke(2.dp, borderColor),
-        color = Color.White,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (isRecommended) {
-                        Box(
-                            modifier = Modifier
-                                .background(secondaryLight, RoundedCornerShape(6.dp))
-                                .padding(horizontal = 6.dp, vertical = 1.dp)
-                        ) {
-                            Text(
-                                text = "AI 추천",
-                                color = Color.White,
-                                fontSize = 12.sp,
-                                lineHeight = 12.sp
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
-
-                    Text(
-                        text = trainType,
-                        style = MaterialTheme.typography.titleMedium
+                        text = formatTrainTime(trainSchedule.depPlanTime),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.secondary
                     )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
+                
+                // 화살표
                 Text(
-                    text = "$time   $duration",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = secondaryLight
+                    text = "→",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp)
                 )
-            }
-            Button(
-                onClick = { /* 선택 처리 */ },
-                shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = primaryLight)
-            ) {
-                Text("선택")
+                
+                // 도착 시각
+                Column(
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Text(
+                        text = "도착",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = formatTrainTime(trainSchedule.arrPlanTime),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                }
             }
         }
-    }
-}
-
-@Preview(showBackground = true, name = "Train Pick Preview")
-@Composable
-fun TrainPickScreenPreview() {
-    MaterialTheme {
-        TrainPickScreen()
+        
+        Spacer(modifier = Modifier.width(12.dp))
+        
+        TextButton(
+            onClick = { /* 선택 처리 */ }
+        ) {
+            Text(
+                text = "선택",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }
