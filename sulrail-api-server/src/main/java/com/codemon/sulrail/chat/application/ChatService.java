@@ -97,7 +97,7 @@ public class ChatService {
 
         Member member = memberRepository.getReferenceById(userId);
 
-        List<ChatRoom> chatRooms = chatRoomRepository.findAllByMember(member);
+        List<ChatRoom> chatRooms = chatRoomRepository.findAllByMemberAndIsLeftFalse(member);
 
         return SearchChatRoomIdsResult.of(chatRooms);
     }
