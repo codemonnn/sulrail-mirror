@@ -75,6 +75,8 @@ public class PlaceService {
         Place place = placeRepository.findById(command.placeId())
                 .orElseThrow(() -> new SulrailException(PlaceErrorCode.NOT_FOUND_PLACE_ID, command.placeId().toString()));
 
+        // TODO: 이미 리뷰를 등록한 적 있는지 확인
+
         // TODO: 영수증 사진 OCR 후 인증 처리
         Review review = Review.builder()
                 .schedule(schedule)
