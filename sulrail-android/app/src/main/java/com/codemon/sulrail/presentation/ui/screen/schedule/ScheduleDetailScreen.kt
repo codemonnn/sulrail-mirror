@@ -62,7 +62,7 @@ fun ScheduleDetailScreen(
     onNavigateBack: () -> Unit = {},
     onNavigateToPlaceDetail: (String) -> Unit = {},
     onNavigateToPlaceSearch: (mapState: com.codemon.sulrail.presentation.ui.component.map.MapState?, markers: List<com.codemon.sulrail.presentation.ui.component.map.TravelMarker>, routes: List<com.codemon.sulrail.presentation.ui.component.map.TravelRoute>, currentDay: Int) -> Unit = { _, _, _, _ -> },
-    onNavigateToTrainPick: () -> Unit,
+    onNavigateToTrainPick: (scheduleId: Long) -> Unit,
     onNavigateToTrainChange: () -> Unit = {},
     selectedPlace: Place? = null,
     selectedPlaceTimestamp: Long = 0L,
@@ -367,7 +367,7 @@ fun ScheduleDetailScreen(
                 onNavigateToPlaceSearch(uiState.mapState, uiState.markers, uiState.routes, uiState.currentDayIndex)
             },
             onAddTrainClick = {
-                onNavigateToTrainPick()
+                onNavigateToTrainPick(uiState.schedule?.scheduleId ?: 0L)
             },
             onEditClick = { viewModel.toggleEditMode() },
             onSelectClick = { viewModel.onAiSelectionConfirmed() },
@@ -389,7 +389,7 @@ fun ScheduleDetailScreen(
                 },
                 onAddTrainClick = {
                     viewModel.hideAddScheduleMenu()
-                    onNavigateToTrainPick()
+                    onNavigateToTrainPick(scheduleId.toLong())
                 },
                 onDismiss = {
                     viewModel.hideAddScheduleMenu()

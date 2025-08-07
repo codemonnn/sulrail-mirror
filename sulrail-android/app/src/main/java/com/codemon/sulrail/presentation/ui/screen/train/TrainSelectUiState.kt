@@ -5,6 +5,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 data class TrainChangeUiState(
+    val scheduleId: Long,
     val departure: TrainStation? = null,
     val arrival: TrainStation? = null,
     val selectedDate: LocalDate? = null,
