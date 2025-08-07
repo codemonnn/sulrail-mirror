@@ -42,7 +42,7 @@ public class ReviewQueryRepository {
                 .fetch();
 
         boolean hasNext = reviews.size() > size;
-        if (!reviews.isEmpty()) {
+        if (hasNext) {
             reviews.removeLast();
         }
 
