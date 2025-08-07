@@ -4,12 +4,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -20,6 +22,8 @@ import androidx.navigation.navArgument
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
+import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyScreen
+import com.codemon.sulrail.presentation.ui.screen.chat.ChatRoomScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateManagementScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateReviewScreen
@@ -35,20 +39,20 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun SulrailNavigation() {
-    
+
     val navController = rememberNavController()
 
     // PlaceSearchScreen으로 전달할 지도 데이터를 저장하는 상태
     var placeSearchMapState by remember { mutableStateOf<com.codemon.sulrail.presentation.ui.component.map.MapState?>(null) }
     var placeSearchMarkers by remember { mutableStateOf<List<com.codemon.sulrail.presentation.ui.component.map.TravelMarker>>(emptyList()) }
     var placeSearchRoutes by remember { mutableStateOf<List<com.codemon.sulrail.presentation.ui.component.map.TravelRoute>>(emptyList()) }
-    
+
     // 선택된 장소를 저장하는 상태 - 타임스탬프 포함으로 변경
     var selectedPlaceForSchedule by remember { mutableStateOf<Pair<com.codemon.sulrail.presentation.ui.screen.place.Place, Long>?>(null) }
-    
+
     // PlaceSearch에서 돌아갈 때 유지할 day 정보
     var returnToDayIndex by remember { mutableStateOf(0) }
-    
+
     // ScheduleDetail의 데이터를 Navigation 레벨에서 보존
     var preservedScheduleData by remember { mutableStateOf<List<com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem>?>(null) }
 
@@ -74,7 +78,7 @@ fun SulrailNavigation() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = Screen.Home.route,
+            startDestination = Screen.Login.route,
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Login.route) {
@@ -97,7 +101,16 @@ fun SulrailNavigation() {
             composable(Screen.Home.route) { HomeScreen() }
             composable(Screen.Schedule.route) { ScheduleScreen() }
             composable(Screen.Mate.route) { MateScreen(navController) }
-            composable(Screen.Chat.route) { ChatScreen() }
+
+            // 전체 채팅방 화면
+            composable(Screen.Chat.route) {
+                ChatLobbyScreen(
+                    onNavigateToChatRoom = { chatRoomId ->
+                        navController.navigate("chat_room/$chatRoomId")
+                    }
+                )
+            }
+
             composable(Screen.Profile.route) { ProfileScreen() }
 
             composable("schedule") {
@@ -201,16 +214,16 @@ fun SulrailNavigation() {
                     }
                 )
             }
-            
+
             // 기차 선택
             composable("train_pick") {
                 var showLoading by remember { mutableStateOf(true) }
-                
+
                 LaunchedEffect(Unit) {
                     delay(2000) // 2초 대기
                     showLoading = false
                 }
-                
+
                 if (showLoading) {
                     TravelInfoPage()
                 } else {
@@ -221,7 +234,7 @@ fun SulrailNavigation() {
                     )
                 }
             }
-            
+
             // 기차 변경
             composable("train_change") {
                 TrainChangeScreen(
@@ -246,7 +259,7 @@ fun SulrailNavigation() {
             composable(
                 "mate_review/{mateRecruitmentId}",
                 arguments = listOf(navArgument("mateRecruitmentId") { type = NavType.LongType })
-            ) { 
+            ) {
                 MateReviewScreen(
                     navController = navController,
                     onReviewComplete = { navController.popBackStack() }
@@ -259,6 +272,18 @@ fun SulrailNavigation() {
             ) {
                 MateRecruitmentCreateScreen(navController)
             }
+
+            // 상세 채팅방 화면
+            composable("chat_room/{chatRoomId}",
+                arguments = listOf(navArgument("chatRoomId") { type = NavType.LongType })
+            ) { backStackEntry ->
+                val chatRoomId = backStackEntry.arguments?.getLong("chatRoomId") ?: return@composable
+                ChatRoomScreen(
+                    navController = navController,
+                    viewModel = hiltViewModel(backStackEntry)
+                )
+            }
+
         }
     }
 }
