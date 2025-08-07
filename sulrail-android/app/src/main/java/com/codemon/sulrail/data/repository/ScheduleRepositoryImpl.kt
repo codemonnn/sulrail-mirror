@@ -4,12 +4,20 @@ import com.codemon.sulrail.data.mapper.ScheduleMapper.toDTO
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.ScheduleApi
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.PlanSequenceUpdateRequestDTO
+import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.composite.AiRecommendedCourse
 import com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.repository.ScheduleRepository
 import kotlinx.coroutines.delay
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -36,10 +44,86 @@ class ScheduleRepositoryImpl @Inject constructor(
         }?.schedule
     }
 
-    override suspend fun createSchedule(schedule: Schedule): Long {
-        delay(1000)
-        // 성공적으로 생성된 것처럼 시뮬레이션
-        return (1000..9999).random().toLong()
+    // 새로운 API 연동 메서드들
+    override suspend fun createSchedule(title: String, startDate: LocalDateTime, endDate: LocalDateTime): Result<Long> {
+        return try {
+            val request = ScheduleCreateRequestDTO(
+                title = title,
+                startDate = startDate,
+                endDate = endDate
+            )
+            val response = scheduleApi.createSchedule(request)
+            Result.success(response.scheduleId)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun deleteSchedule(scheduleId: Long): Result<Unit> {
+        return try {
+            val response = scheduleApi.deleteSchedule(scheduleId)
+            if (response.success) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("Failed to delete schedule"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun createPlacePlan(placePlanCreate: PlacePlanCreate): Result<Long> {
+        return try {
+            val request = placePlanCreate.toDTO()
+            val response = scheduleApi.createPlacePlan(request)
+            Result.success(response.planId)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun createTrainPlan(trainPlanCreate: TrainPlanCreate): Result<Long> {
+        return try {
+            val request = trainPlanCreate.toDTO()
+            val response = scheduleApi.createTrainPlan(request)
+            Result.success(response.planId)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun createCustomPlan(customPlanCreate: CustomPlanCreate): Result<Long> {
+        return try {
+            val request = customPlanCreate.toDTO()
+            val response = scheduleApi.createCustomPlan(request)
+            Result.success(response.planId)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun updatePlanSequence(planSequences: List<Pair<Long, Int>>): Result<Unit> {
+        return try {
+            // PlanSequenceUpdateRequestDTO의 실제 구조에 맞게 수정 필요
+            // 현재 구조로는 단일 플랜의 위치 변경만 가능해 보임
+            // 실제 API 스펙에 맞게 구현해야 함
+            Result.failure(Exception("updatePlanSequence needs proper implementation based on actual API spec"))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun deletePlan(planId: Long): Result<Unit> {
+        return try {
+            val response = scheduleApi.deletePlan(planId)
+            if (response.success) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("Failed to delete plan"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
     override suspend fun getSchedules(filter: ScheduleSearchFilter): Result<List<Schedule>> {

@@ -20,6 +20,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import com.codemon.sulrail.R
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codemon.sulrail.domain.entity.composite.AiRecommendedCourse
@@ -42,6 +44,20 @@ fun ScheduleMainScreen(
     onNavigateToScheduleDetail: (Long) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
+    
+    // 화면이 다시 보여질 때마다 스케줄 목록 새로고침
+    LaunchedEffect(Unit) {
+        viewModel.refreshSchedules()
+    }
+    
+    // Toast 메시지 처리
+    LaunchedEffect(uiState.toastMessage) {
+        uiState.toastMessage?.let { message ->
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            viewModel.clearToastMessage()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -70,6 +86,7 @@ fun ScheduleMainScreen(
                 item {
                     CurrentScheduleSection(
                         schedules = uiState.currentSchedules,
+                        viewModel = viewModel,
                         onCreateScheduleClick = {
                             viewModel.onCreateScheduleClick()
                             onNavigateToCreateSchedule()
@@ -78,10 +95,7 @@ fun ScheduleMainScreen(
                             viewModel.onAiCourseRecommendationClick()
                             onNavigateToAiRecommendation()
                         },
-                        onScheduleClick = { scheduleId ->
-                            viewModel.onScheduleClick(scheduleId)
-                            onNavigateToScheduleDetail(scheduleId)
-                        }
+                        onNavigateToScheduleDetail = onNavigateToScheduleDetail
                     )
                 }
 
@@ -107,9 +121,10 @@ fun ScheduleMainScreen(
 @Composable
 private fun CurrentScheduleSection(
     schedules: List<ScheduleWithDetails>,
+    viewModel: ScheduleMainViewModel,
     onCreateScheduleClick: () -> Unit,
     onAiRecommendationClick: () -> Unit,
-    onScheduleClick: (Long) -> Unit
+    onNavigateToScheduleDetail: (Long) -> Unit
 ) {
     Column {
         // 기존 Text를 SectionTitle로 교체
@@ -133,8 +148,33 @@ private fun CurrentScheduleSection(
                 items(schedules) { scheduleWithDetails ->
                     ScheduleCard(
                         scheduleWithDetails = scheduleWithDetails,
-                        onClick = { onScheduleClick(scheduleWithDetails.schedule.scheduleId) }
+                        onClick = { onNavigateToScheduleDetail(scheduleWithDetails.schedule.scheduleId) },
+                        onDeleteClick = { viewModel.deleteSchedule(scheduleWithDetails.schedule.scheduleId) }
                     )
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            // 일정이 있어도 새로운 일정 생성 버튼들 표시
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onCreateScheduleClick,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("직접 일정 생성하기")
+                }
+                
+                Button(
+                    onClick = onAiRecommendationClick,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("AI 코스 추천 받기")
                 }
             }
         }
@@ -191,112 +231,6 @@ private fun TravelChecklistSection(
     }
 }
 
-@Composable
-private fun ScheduleCard(
-    scheduleWithDetails: ScheduleWithDetails,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier
-            .width(280.dp)
-            .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Column {
-            // 이미지 또는 배경
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(120.dp)
-                    .background(
-                        brush = Brush.linearGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.primaryContainer
-                            )
-                        )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_train_fill),
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.onPrimary
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = scheduleWithDetails.route ?: "설레일 여행",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier.padding(16.dp)
-            ) {
-                Text(
-                    text = scheduleWithDetails.schedule.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = "${scheduleWithDetails.schedule.startDate} ~ ${scheduleWithDetails.schedule.endDate}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Row {
-                    if (scheduleWithDetails.trainCount > 0) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_train_fill),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = " ${scheduleWithDetails.trainCount}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.Medium
-                        )
-
-                        Spacer(modifier = Modifier.width(8.dp))
-                    }
-
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_place_fill),
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = " ${scheduleWithDetails.planCount}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun AiCourseCard(
