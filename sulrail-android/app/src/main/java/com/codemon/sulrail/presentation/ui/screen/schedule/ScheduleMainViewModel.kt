@@ -3,7 +3,7 @@ package com.codemon.sulrail.presentation.ui.screen.schedule
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.codemon.sulrail.data.local.TokenManager
+import com.codemon.sulrail.data.local.UserDataManager
 import com.codemon.sulrail.domain.usecase.schedule.GetAiRecommendedCoursesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetCurrentSchedulesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetTravelChecklistUseCase
@@ -29,6 +29,8 @@ class ScheduleMainViewModel @Inject constructor(
     private val getSchedulesUseCase: GetSchedulesUseCase,
     private val deleteScheduleUseCase: DeleteScheduleUseCase,
     private val tokenManager: TokenManager // 실제 TokenManager 사용
+    private val userDataManager: UserDataManager
+
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleMainUiState())
@@ -43,7 +45,7 @@ class ScheduleMainViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
 
             try {
-                val memberId = tokenManager.getMemberId() ?: 1L
+                val memberId = userDataManager.getMemberId() ?: 1L
                 _uiState.update { it.copy(currentMemberId = memberId) }
 
                 // 스케줄 목록을 실제 API로 조회
