@@ -52,11 +52,11 @@ public class ReviewQueryRepository {
 
     private BooleanExpression offset(Integer lastLikeCount, LocalDateTime lastCreatedAt, ReviewSortKey sortKey) {
         if (sortKey == ReviewSortKey.RECENT) {
-            return QReview.review.created_at.before(lastCreatedAt);
+            return QReview.review.createdAt.before(lastCreatedAt);
         }
 
         if (sortKey == ReviewSortKey.MOST_LICKED) {
-            return QReview.review.likeCount.loe(lastLikeCount).and(QReview.review.created_at.before(lastCreatedAt));
+            return QReview.review.likeCount.loe(lastLikeCount).and(QReview.review.createdAt.before(lastCreatedAt));
         }
 
         return null;

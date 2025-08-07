@@ -37,7 +37,7 @@ public record SearchReviewResult(
                     List.of(),
                     review.getSchedule().getStartDate().withDayOfMonth(1),
                     review.getIsVerified(),
-                    review.getCreated_at(),
+                    review.getCreatedAt(),
                     review.getLikeCount(),
                     false,
                     MemberResult.from(review.getReviewer())

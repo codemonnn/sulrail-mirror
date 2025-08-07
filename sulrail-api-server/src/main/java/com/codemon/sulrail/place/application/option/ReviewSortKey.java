@@ -11,8 +11,8 @@ import java.util.List;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 public enum ReviewSortKey {
-    RECENT("CREATED_AT", false, List.of(QReview.review.created_at.desc())),
-    MOST_LICKED("LIKE", false, List.of(QReview.review.likeCount.desc(), QReview.review.created_at.desc()));
+    RECENT("CREATED_AT", false, List.of(QReview.review.createdAt.desc())),
+    MOST_LICKED("LIKE", false, List.of(QReview.review.likeCount.desc(), QReview.review.createdAt.desc()));
 
     private final String fieldName;
     private final Boolean isAsc;

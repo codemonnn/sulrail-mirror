@@ -43,14 +43,14 @@ public class Review {
 
     private String content;
 
-    @Column(nullable = false, updatable = false)
-    private LocalDateTime created_at;
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
 
     @Column(nullable = false)
     private Integer likeCount;
 
-    @Column(nullable = false)
-    private LocalDateTime updated_at;
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
 
     @Column(nullable = false)
     private Boolean isDeleted;
@@ -59,14 +59,14 @@ public class Review {
     private Boolean isVerified;
 
     @Builder
-    public Review(Place place, Member reviewer, Short rating, String content, LocalDateTime created_at, LocalDateTime updated_at, Boolean isDeleted, Boolean isVerified) {
+    public Review(Place place, Member reviewer, Short rating, String content, LocalDateTime createdAt, LocalDateTime updatedAt, Boolean isDeleted, Boolean isVerified) {
         this.place = place;
         this.reviewer = reviewer;
         this.rating = rating;
         this.content = content;
         this.likeCount = 0;
-        this.created_at = LocalDateTime.now();
-        this.updated_at = this.created_at;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = this.createdAt;
         this.isDeleted = false;
         this.isVerified = false;
 
