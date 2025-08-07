@@ -8,10 +8,11 @@ import com.codemon.sulrail.place.application.result.PlaceDetailResult;
 import com.codemon.sulrail.place.application.result.PlaceSearchResult;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.domain.PlaceFirstCategory;
-import com.codemon.sulrail.place.domain.PlaceSecondCategory;
+import com.codemon.sulrail.place.domain.Review;
 import com.codemon.sulrail.place.persistence.PlaceFirstCategoryRepository;
 import com.codemon.sulrail.place.persistence.PlaceQueryRepository;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
+import com.codemon.sulrail.place.persistence.ReviewRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,15 +31,15 @@ public class PlaceService {
     private final PlaceRepository placeRepository;
     private final PlaceQueryRepository placeQueryRepository;
     private final PlaceFirstCategoryRepository placeFirstCategoryRepository;
+    private final ReviewRepository reviewRepository;
 
     public PlaceDetailResult getPlaceDetail(Long placeId) {
         Place place = placeRepository.findById(placeId)
                 .orElseThrow(() -> new SulrailException(PlaceErrorCode.NOT_FOUND_PLACE_ID, placeId.toString()));
-        PlaceSecondCategory second = place.getPlaceSecondCategory();
-        PlaceFirstCategory first = second.getPlaceFirstCategory();
-        PlaceDetailResult result = PlaceDetailResult.of(place.getRegion(), place,first,second);
 
-        return result;
+        List<Review> reviews = reviewRepository.findAllByPlaceAndIsDeletedFalse(place);
+
+        return PlaceDetailResult.of(place, reviews);
     }
 
     public PlaceSearchResult searchPlaces(PlaceSearchCommand command, Pageable pageable) {
