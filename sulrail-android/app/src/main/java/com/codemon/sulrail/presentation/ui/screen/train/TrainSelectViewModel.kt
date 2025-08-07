@@ -26,6 +26,7 @@ class TrainSelectViewModel @Inject constructor(
     val uiState: StateFlow<TrainChangeUiState> = _uiState.asStateFlow()
 
     init {
+        Log.d("TrainSelectViewModel", "scheduleId: ${uiState.value.scheduleId}")
         loadTrainStations()
     }
 

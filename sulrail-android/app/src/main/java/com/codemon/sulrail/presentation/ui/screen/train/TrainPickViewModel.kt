@@ -4,7 +4,10 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
+import com.codemon.sulrail.domain.entity.train.TrainSchedule
 import com.codemon.sulrail.domain.entity.train.TrainScheduleGet
+import com.codemon.sulrail.domain.usecase.schedule.CreateTrainPlanUseCase
 import com.codemon.sulrail.domain.usecase.train.GetTrainSchedulesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +19,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TrainPickViewModel @Inject constructor(
+    private val createTrainPlanUseCase: CreateTrainPlanUseCase,
     private val getTrainSchedulesUseCase: GetTrainSchedulesUseCase,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -37,7 +41,7 @@ class TrainPickViewModel @Inject constructor(
     val uiState: StateFlow<TrainPickUiState> = _uiState.asStateFlow()
 
     init {
-        Log.d("TrainPickScreen", "startStationId: ${uiState.value.startStationId}, endStationId: ${uiState.value.endStationId}")
+        Log.d("TrainPickViewModel", "scheduleId: ${uiState.value.scheduleId}")
         loadTrainSchedules()
     }
 
@@ -75,7 +79,74 @@ class TrainPickViewModel @Inject constructor(
         }
     }
 
+    fun showTrainConfirmModal(trainSchedule: TrainSchedule) {
+        _uiState.value = _uiState.value.copy(
+            showConfirmModal = true,
+            selectedTrain = trainSchedule
+        )
+    }
+    
+    fun hideConfirmModal() {
+        _uiState.value = _uiState.value.copy(
+            showConfirmModal = false,
+            selectedTrain = null
+        )
+    }
+    
+    fun confirmTrainSelection() {
+        val selectedTrain = _uiState.value.selectedTrain ?: return
+        
+        hideConfirmModal()
+        
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isCreatingPlan = true,
+                planCreationError = null,
+                planCreationSuccess = false
+            )
+            
+            val trainType = if (selectedTrain.trainGradeName.contains("KTX", ignoreCase = true)) {
+                "KTX"
+            } else {
+                "GENERAL"
+            }
+            
+            val trainPlanCreate = TrainPlanCreate(
+                scheduleId = _uiState.value.scheduleId,
+                trainType = trainType,
+                startStationId = _uiState.value.startStationId,
+                endStationId = _uiState.value.endStationId,
+                departTime = selectedTrain.depPlanTime,
+                arriveTime = selectedTrain.arrPlanTime
+            )
+            
+            createTrainPlanUseCase(trainPlanCreate).fold(
+                onSuccess = { planId ->
+                    Log.d("TrainPick", "기차 계획 생성 성공: planId=$planId")
+                    _uiState.value = _uiState.value.copy(
+                        isCreatingPlan = false,
+                        planCreationSuccess = true
+                    )
+                },
+                onFailure = { throwable ->
+                    Log.e("TrainPick", "기차 계획 생성 실패", throwable)
+                    _uiState.value = _uiState.value.copy(
+                        isCreatingPlan = false,
+                        planCreationError = throwable.message ?: "기차 계획 생성에 실패했습니다."
+                    )
+                }
+            )
+        }
+    }
+
     fun refreshTrainList() {
         loadTrainSchedules()
+    }
+    
+    fun clearPlanCreationState() {
+        _uiState.value = _uiState.value.copy(
+            planCreationSuccess = false,
+            planCreationError = null
+        )
     }
 }

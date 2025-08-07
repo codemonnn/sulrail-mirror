@@ -7,29 +7,44 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.train.TrainSchedule
 import com.codemon.sulrail.presentation.theme.secondaryLight
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
+import com.codemon.sulrail.presentation.ui.component.NormalModal
+import com.codemon.sulrail.presentation.util.DateTimeUtils
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrainPickScreen(
     onNavigateBack: () -> Unit = {},
+    onNavigateToScheduleDetail: () -> Unit = {},
     viewModel: TrainPickViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.planCreationSuccess) {
+        if (uiState.planCreationSuccess) {
+            viewModel.clearPlanCreationState()
+            onNavigateToScheduleDetail()
+        }
+    }
+
+    LaunchedEffect(uiState.planCreationError) {
+        uiState.planCreationError?.let { error ->
+            snackbarHostState.showSnackbar(error)
+            viewModel.clearPlanCreationState()
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             CenterAlignedAppBar(
                 title = "기차 시간표 조회",
@@ -137,7 +152,9 @@ fun TrainPickScreen(
                         ) {
                             items(uiState.trainSchedules) { trainSchedule ->
                                 TrainScheduleItem(
-                                    trainSchedule = trainSchedule
+                                    trainSchedule = trainSchedule,
+                                    onSelectTrain = { viewModel.showTrainConfirmModal(trainSchedule) },
+                                    isLoading = uiState.isCreatingPlan
                                 )
                                 
                                 // 마지막 아이템이 아닌 경우 구분선 추가
@@ -154,42 +171,29 @@ fun TrainPickScreen(
             }
         }
     }
-}
-
-
-fun formatTrainTime(time: String): String {
-    return try {
-        // LocalDateTime 형식인 경우 (ex: "2024-01-25T14:30:00")
-        if (time.contains("T")) {
-            val dateTime = java.time.LocalDateTime.parse(time)
-            String.format("%02d-%02d %02d:%02d", 
-                dateTime.monthValue, 
-                dateTime.dayOfMonth,
-                dateTime.hour, 
-                dateTime.minute)
-        }
-        // "HHmm" 형식인 경우
-        else if (time.length == 4 && time.all { it.isDigit() }) {
-            val hour = time.substring(0, 2).toInt()
-            val minute = time.substring(2, 4).toInt()
-            String.format("%02d:%02d", hour, minute)
-        }
-        // "HH:mm" 형식인 경우
-        else if (time.contains(":") && time.length <= 5) {
-            time
-        }
-        else {
-            // 다른 형식인 경우 그대로 반환
-            time
-        }
-    } catch (e: Exception) {
-        time // 파싱 실패 시 원본 반환
+    
+    if (uiState.showConfirmModal && uiState.selectedTrain != null) {
+        NormalModal(
+            title = "기차 계획 추가",
+            message = "${uiState.selectedTrain!!.trainGradeName}을(를) 일정에 추가하시겠습니까?",
+            confirmText = "추가",
+            cancelText = "취소",
+            onConfirm = {
+                viewModel.confirmTrainSelection()
+            },
+            onDismiss = {
+                viewModel.hideConfirmModal()
+            }
+        )
     }
 }
 
+
 @Composable
 fun TrainScheduleItem(
-    trainSchedule: TrainSchedule
+    trainSchedule: TrainSchedule,
+    onSelectTrain: () -> Unit,
+    isLoading: Boolean = false
 ) {
     Row(
         modifier = Modifier
@@ -224,7 +228,7 @@ fun TrainScheduleItem(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = formatTrainTime(trainSchedule.depPlanTime),
+                        text = DateTimeUtils.formatTrainTime(trainSchedule.depPlanTime),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.secondary
                     )
@@ -248,7 +252,7 @@ fun TrainScheduleItem(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = formatTrainTime(trainSchedule.arrPlanTime),
+                        text = DateTimeUtils.formatTrainTime(trainSchedule.arrPlanTime),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.secondary
                     )
@@ -259,14 +263,22 @@ fun TrainScheduleItem(
         Spacer(modifier = Modifier.width(50.dp))
 
         TextButton(
-            onClick = { /* 선택 처리 */ },
+            onClick = onSelectTrain,
+            enabled = !isLoading,
             modifier = Modifier.padding(top = 4.dp)
         ) {
-            Text(
-                text = "선택",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text(
+                    text = "선택",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
         }
     }
 }

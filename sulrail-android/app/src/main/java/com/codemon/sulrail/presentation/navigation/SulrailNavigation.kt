@@ -219,11 +219,10 @@ fun SulrailNavigation() {
                         navController.navigate("place_search")
                     },
                     onNavigateToTrainPick = { scheduleId ->
-//                        navController.navigate("train_pick")
                         navController.navigate("train_select/${scheduleId}")
                     },
                     onNavigateToTrainChange = {
-                        navController.navigate("train_select")
+
                     }
                 )
             }
@@ -275,6 +274,9 @@ fun SulrailNavigation() {
                 TrainPickScreen(
                     onNavigateBack = {
                         navController.popBackStack()
+                    },
+                    onNavigateToScheduleDetail = {
+                        navController.popBackStack("schedule_detail/{scheduleId}", inclusive = false)
                     }
                 )
             }
