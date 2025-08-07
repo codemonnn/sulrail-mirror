@@ -47,6 +47,9 @@ public class Review {
     private LocalDateTime created_at;
 
     @Column(nullable = false)
+    private Integer likeCount;
+
+    @Column(nullable = false)
     private LocalDateTime updated_at;
 
     @Column(nullable = false)
@@ -61,6 +64,7 @@ public class Review {
         this.reviewer = reviewer;
         this.rating = rating;
         this.content = content;
+        this.likeCount = 0;
         this.created_at = LocalDateTime.now();
         this.updated_at = this.created_at;
         this.isDeleted = false;
