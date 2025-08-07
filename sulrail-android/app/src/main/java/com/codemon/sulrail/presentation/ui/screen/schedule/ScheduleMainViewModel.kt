@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.data.local.TokenManager
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private const val TAG = "ScheduleMainViewModel"
 @HiltViewModel
 class ScheduleMainViewModel @Inject constructor(
     private val getCurrentSchedulesUseCase: GetCurrentSchedulesUseCase,
@@ -50,10 +52,10 @@ class ScheduleMainViewModel @Inject constructor(
                 
                 schedulesResult.fold(
                     onSuccess = { schedules ->
-                        println("DEBUG: Successfully loaded ${schedules.size} schedules")
+                        Log.d(TAG, "loadScheduleData: Successfully loaded ${schedules.size} schedules")
                     },
                     onFailure = { error ->
-                        println("DEBUG: Failed to load schedules: ${error.message}")
+                        Log.d(TAG, "Failed to load schedules: ${error.message}")
                     }
                 )
                 
@@ -84,7 +86,7 @@ class ScheduleMainViewModel @Inject constructor(
                     )
                 } ?: emptyList()
 
-                println("DEBUG: Converted ${currentSchedules.size} schedules for UI")
+                Log.d(TAG, "loadScheduleData: Converted ${currentSchedules.size} schedules for UI")
 
                 val aiCourses = getAiRecommendedCoursesUseCase()
 
@@ -150,14 +152,14 @@ class ScheduleMainViewModel @Inject constructor(
                         loadScheduleData()
                     },
                     onFailure = { error ->
-                        println("DEBUG: Failed to delete schedule: ${error.message}")
+                        Log.d(TAG, "deleteSchedule: Failed to delete schedule: ${error.message}")
                         _uiState.update { it.copy(
                             toastMessage = "일정 삭제에 실패했습니다."
                         ) }
                     }
                 )
             } catch (e: Exception) {
-                println("DEBUG: Exception while deleting schedule: ${e.message}")
+                Log.d(TAG, "deleteSchedule: Exception while deleting schedule: ${e.message}")
                 _uiState.update { it.copy(
                     toastMessage = "일정 삭제 중 오류가 발생했습니다."
                 ) }
