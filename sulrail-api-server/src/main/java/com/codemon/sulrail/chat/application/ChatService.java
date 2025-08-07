@@ -111,7 +111,7 @@ public class ChatService {
 
         ChatRoom chatRoom = chatRoomRepository.findRoomByIdWithScheduleOwner(chatRoomId)
                 .orElseThrow(() -> new SulrailException(ChatErrorCode.NOT_FOUND_ROOM_ID, chatRoomId.toString()));
-        List<Participant> participants = participantRepository.findAllByChatRoomWithMember(chatRoom);
+        List<Participant> participants = participantRepository.findAllByChatRoomAndIsLeftFalseWithMember(chatRoom);
 
         boolean isParticipant = participants.stream().anyMatch(p -> p.getMember().equals(requester));
         if (!isParticipant) {
