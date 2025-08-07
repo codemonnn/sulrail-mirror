@@ -29,6 +29,7 @@ message:
 
 file:
   path:
+    image: ${IMAGE_DIR}
     profile: ${PROFILE_DIR}
     default-profile:  ${file.path.profile}/default.jpg
     review: ${REVIEW_DIR}
