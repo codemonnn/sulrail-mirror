@@ -6,6 +6,9 @@ data class ChatRoomResponse(
     @SerializedName("success")
     val success: Boolean,
 
-    @SerializedName("chatRooms")
-    val chatRooms: List<ChatRoomDto>
+    @SerializedName("messages")
+    val messages: List<ChatMessageDto>,
+
+    @SerializedName("participants")
+    val participants: List<ChatParticipantDto>
 )

@@ -110,4 +110,15 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
+
+    // STOMP
+    implementation(libs.stompprotocolandroid)
+
+    // RxJava2
+    implementation(libs.rxjava)
+    implementation(libs.rxandroid)
+
+    // Gson
+    implementation(libs.gson)
+
 }

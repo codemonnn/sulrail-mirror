@@ -4,6 +4,7 @@ import com.codemon.sulrail.data.remote.api.AuthApi
 import com.codemon.sulrail.data.remote.api.MateApi
 import com.codemon.sulrail.data.remote.api.UserApi
 import com.codemon.sulrail.data.remote.api.ScheduleApi
+import com.codemon.sulrail.data.remote.api.ChatApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -66,4 +67,9 @@ object NetworkModule {
         return retrofit.create(ScheduleApi::class.java)
     }
 
+    @Provides
+    @Singleton
+    fun provideChatApi(retrofit: Retrofit): ChatApi {
+        return retrofit.create(ChatApi::class.java)
+    }
 }
