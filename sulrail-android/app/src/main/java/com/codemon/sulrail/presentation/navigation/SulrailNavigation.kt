@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -23,6 +24,8 @@ import com.codemon.sulrail.data.auth.AuthEvent
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
+import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyScreen
+import com.codemon.sulrail.presentation.ui.screen.chat.ChatRoomScreen
 import com.codemon.sulrail.presentation.ui.screen.auth.LogoutScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateManagementScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
@@ -139,7 +142,16 @@ fun SulrailNavigation() {
             composable(Screen.Home.route) { HomeScreen() }
             composable(Screen.Schedule.route) { ScheduleScreen() }
             composable(Screen.Mate.route) { MateScreen(navController) }
-            composable(Screen.Chat.route) { ChatScreen() }
+
+            // 전체 채팅방 화면
+            composable(Screen.Chat.route) {
+                ChatLobbyScreen(
+                    onNavigateToChatRoom = { chatRoomId ->
+                        navController.navigate("chat_room/$chatRoomId")
+                    }
+                )
+            }
+
             composable(Screen.Profile.route) {
 //                ProfileScreen()
                 // 마이페이지 구현 전까지 임시 로그아웃 페이지
@@ -332,6 +344,18 @@ fun SulrailNavigation() {
             ) {
                 MateRecruitmentCreateScreen(navController)
             }
+
+            // 상세 채팅방 화면
+            composable("chat_room/{chatRoomId}",
+                arguments = listOf(navArgument("chatRoomId") { type = NavType.LongType })
+            ) { backStackEntry ->
+                val chatRoomId = backStackEntry.arguments?.getLong("chatRoomId") ?: return@composable
+                ChatRoomScreen(
+                    navController = navController,
+                    viewModel = hiltViewModel(backStackEntry)
+                )
+            }
+
         }
     }
 }

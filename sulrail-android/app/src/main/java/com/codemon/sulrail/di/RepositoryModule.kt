@@ -8,6 +8,8 @@ import com.codemon.sulrail.data.repository.ScheduleRepositoryImpl
 import com.codemon.sulrail.data.repository.TrainRepositoryImpl
 import com.codemon.sulrail.domain.repository.AuthRepository
 import com.codemon.sulrail.data.repository.UserRepositoryImpl
+import com.codemon.sulrail.domain.repository.ChatRepository
+import com.codemon.sulrail.domain.repository.ChatRepositoryImpl
 import com.codemon.sulrail.domain.repository.ChecklistRepository
 import com.codemon.sulrail.domain.repository.MateRepository
 import com.codemon.sulrail.domain.repository.PlaceRepository
@@ -53,6 +55,12 @@ abstract class RepositoryModule {
     abstract fun bindMateRepository(
         mateRepositoryImpl: MateRepositoryImpl
     ): MateRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindChatRepository(
+        chatRepositoryImpl: ChatRepositoryImpl
+    ): ChatRepository
 
     @Binds
     @Singleton

@@ -3,7 +3,7 @@ package com.codemon.sulrail.data.repository
 import android.util.Log
 import com.codemon.sulrail.data.local.UserDataManager
 import com.codemon.sulrail.data.remote.api.AuthApi
-import com.codemon.sulrail.data.remote.dto.member.BasicLoginRequestDTO
+import com.codemon.sulrail.data.local.TokenManager
 import com.codemon.sulrail.domain.repository.AuthRepository
 import javax.inject.Inject
 
@@ -11,19 +11,13 @@ class AuthRepositoryImpl @Inject constructor(
     private val authApi: AuthApi,
     private val userDataManager: UserDataManager,
 ) : AuthRepository {
-    
-    companion object {
-        private const val TAG = "AuthRepositoryImpl"
-    }
 
-    override suspend fun basicLogin(username: String, password: String): Result<Unit> {
+    override suspend fun basicLogin(username: String, password: String): Result<Long> {
         return try {
-            val request = BasicLoginRequestDTO(username, password)
-//            val response = authApi.basicLogin(request)
             val response = authApi.basicLogin(username, password)
 
-            if (response.isSuccessful && response.body()?.success == true) {
-                val loginResponse = response.body()!!
+            val userId = response.body()?.userId
+            val setCookieHeaders = response.headers().values("Set-Cookie")
 
                 // 사용자 ID만 별도 저장
                 userDataManager.saveMemberId(loginResponse.userId)
@@ -33,12 +27,41 @@ class AuthRepositoryImpl @Inject constructor(
                 
                 Result.success(Unit)
             } else {
-                val errorMsg = "로그인 실패 - success: ${response.body()?.success}, code: ${response.code()}"
-                Result.failure(Exception(errorMsg))
+                Log.w(TAG, "basicLogin - 토큰 저장 실패. accessToken: $accessToken, refreshToken: $refreshToken")
             }
+
+            if (response.isSuccessful && userId != null) {
+                Log.d(TAG, "basicLogin - 로그인 성공, userId: $userId")
+                Result.success(userId)
+            } else {
+                Log.e(TAG, "basicLogin - 로그인 실패")
+                Result.failure(Exception("로그인 실패"))
+            }
+
         } catch (e: Exception) {
+            Log.e(TAG, "basicLogin - 예외 발생: ${e.message}")
             Result.failure(e)
         }
+    }
+
+    // access_token 추출
+    private fun extractAccessToken(setCookieHeaders: List<String>): String? {
+        return setCookieHeaders
+            .firstOrNull { it.startsWith("access_token=") }
+            ?.substringAfter("access_token=")
+            ?.substringBefore(";")
+    }
+
+    // refresh_token 추출
+    private fun extractRefreshToken(setCookieHeaders: List<String>): String? {
+        return setCookieHeaders
+            .firstOrNull { it.startsWith("refresh_token=") }
+            ?.substringAfter("refresh_token=")
+            ?.substringBefore(";")
+    }
+
+    companion object {
+        private const val TAG = "AuthRepositoryImpl"
     }
 
     override suspend fun reissueToken(): Result<Unit> {

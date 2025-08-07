@@ -8,6 +8,7 @@ import com.codemon.sulrail.data.remote.api.MateApi
 import com.codemon.sulrail.data.remote.api.PlaceApi
 import com.codemon.sulrail.data.remote.api.UserApi
 import com.codemon.sulrail.data.remote.api.ScheduleApi
+import com.codemon.sulrail.data.remote.api.ChatApi
 import com.codemon.sulrail.data.remote.api.TrainApi
 import dagger.Module
 import dagger.Provides
@@ -120,6 +121,12 @@ object NetworkModule {
     @Singleton
     fun provideScheduleApi(retrofit: Retrofit): ScheduleApi {
         return retrofit.create(ScheduleApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideChatApi(retrofit: Retrofit): ChatApi {
+        return retrofit.create(ChatApi::class.java)
     }
 
     @Provides
