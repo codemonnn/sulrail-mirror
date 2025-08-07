@@ -61,7 +61,7 @@ public class FileManager implements FileStore {
 
                 String dir = switch (file.type()) {
                     case PROFILE -> remoteProfileDir;
-                    case REVIEW -> remoteReviewDir;
+                    case REVIEW -> remoteReviewDir + file.path();
                 };
 
                 savedFileNames.add(dir + fileName);
