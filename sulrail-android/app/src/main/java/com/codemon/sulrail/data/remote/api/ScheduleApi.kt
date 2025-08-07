@@ -72,7 +72,7 @@ interface ScheduleApi {
     ): CustomPlanCreateResponseDTO
 
     // 플랜 시퀀스 수정
-    @PATCH("/schedule/plan/sequance")
+    @PATCH("/schedule/plan/sequence")
     suspend fun updatePlanSequence(
         @Body request: PlanSequenceUpdateRequestDTO
     ): CommonResponse

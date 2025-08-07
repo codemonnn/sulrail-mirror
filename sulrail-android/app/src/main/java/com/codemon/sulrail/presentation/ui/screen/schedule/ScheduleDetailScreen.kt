@@ -372,7 +372,7 @@ fun ScheduleDetailScreen(
             onEditClick = { viewModel.toggleEditMode() },
             onSelectClick = { viewModel.onAiSelectionConfirmed() },
             onDeleteClick = { viewModel.deleteSelectedItems() },
-            onEditCompleteClick = { viewModel.toggleEditMode() },
+            onEditCompleteClick = { viewModel.completeEditMode(scheduleId) },
             onToggleItemSelection = { itemId -> viewModel.toggleItemSelection(itemId) },
             onAddScheduleClick = { viewModel.toggleAddScheduleMenu() },
             onScheduleAdjustClick = { viewModel.toggleScheduleAdjustMode() },
