@@ -17,8 +17,9 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
         JOIN FETCH p.schedule s
         JOIN FETCH s.owner o
         WHERE p.id = :planId
+        AND p.isDeleted = false
         """)
-    Optional<Plan> findByIdWithScheduleAndMember(Long planId);
+    Optional<Plan> findByIdAndIsDeletedFalseWithScheduleAndMember(Long planId);
 
     @Query("""
         SELECT  MAX(p.sequence)

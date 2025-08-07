@@ -25,6 +25,13 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
         AND mr = :mateRecruitment""")
     Optional<Participant> findMateByMemberAndMateRecruitment(Member member, MateRecruitment mateRecruitment);
 
-    @Query("SELECT p FROM Participant p JOIN FETCH p.chatRoom JOIN FETCH p.member WHERE p.chatRoom = :chatRoom AND p.isLeft = false")
-    List<Participant> findAllByChatRoomWithMember(ChatRoom chatRoom);
+    @Query("""
+        SELECT p
+        FROM Participant p
+        JOIN FETCH p.chatRoom
+        JOIN FETCH p.member
+        WHERE p.chatRoom = :chatRoom
+        AND p.isLeft = false
+    """)
+    List<Participant> findAllByChatRoomAndIsLeftFalseWithMember(ChatRoom chatRoom);
 }

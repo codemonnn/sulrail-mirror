@@ -16,6 +16,7 @@ public interface MateRecruitmentRepository extends JpaRepository<MateRecruitment
         JOIN FETCH mr.endPlan ep
         JOIN FETCH p.schedule sc
         JOIN FETCH sc.owner o
-        WHERE mr.id = :id""")
-    Optional<MateRecruitment> findByIdWithHost(Long id);
+        WHERE mr.id = :id
+        AND mr.isDeleted = false""")
+    Optional<MateRecruitment> findByIdAndIsDeletedFalseWithHost(Long id);
 }

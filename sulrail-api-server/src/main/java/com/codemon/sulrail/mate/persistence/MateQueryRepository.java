@@ -59,6 +59,7 @@ public class MateQueryRepository {
                 .join(region).on(region.eq(place.region))
                 .where(
                         offset(command.lastCreatedAt(), command.lastDeadline(), command.lastLeftSeat(), command.sortKey()),
+                        filterDeleted(),
                         filterGender(requester.getGender()),
                         filterAge(Period.between(requester.getBirthDate(), LocalDate.now()).getYears()),
                         startAfterOrEqualThan(command.start()),
@@ -130,6 +131,10 @@ public class MateQueryRepository {
         return null;
     }
 
+    private BooleanExpression filterDeleted() {
+        return QMateRecruitment.mateRecruitment.isDeleted.isFalse();
+    }
+
     private BooleanExpression filterAge(Integer requesterAge) {
         return QMateRecruitment.mateRecruitment.minimumAgeFilter.loe(requesterAge)
                 .and(QMateRecruitment.mateRecruitment.maximumAgeFilter.goe(requesterAge));
@@ -162,6 +167,8 @@ public class MateQueryRepository {
     }
 
     private BooleanExpression targetPlanBetween(QPlan start, QPlan end, QPlan target) {
+        BooleanExpression isNotDeleted = target.isDeleted.isFalse();
+
         // start와 end가 같은 날인 경우
         BooleanExpression sameDateCheck = target.date.eq(start.date).and(target.sequence.between(start.sequence, end.sequence));
         BooleanExpression sameDate = start.date.eq(end.date).and(sameDateCheck);
@@ -172,7 +179,7 @@ public class MateQueryRepository {
                 .or(target.date.eq(end.date).and(target.sequence.loe(end.sequence)));
         BooleanExpression differentDate = start.date.lt(end.date).and(differentDateCheck);
 
-        return sameDate.or(differentDate);
+        return isNotDeleted.and(sameDate.or(differentDate));
     }
 
     private BooleanExpression regionStartWith(QRegion region, List<String> codes) {
