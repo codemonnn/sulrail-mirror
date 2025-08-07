@@ -44,11 +44,11 @@ public class ReviewImage {
     private Boolean isDeleted;
 
     @Builder
-    public ReviewImage(Review review, String url, Short sequence, LocalDateTime createdAt, LocalDateTime updatedAt, Boolean isDeleted) {
+    public ReviewImage(Review review, String url, Short sequence) {
         this.review = review;
         this.url = url;
         this.sequence = sequence;
-        this.createdAt = createdAt;
+        this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
 
