@@ -90,7 +90,7 @@ public record PlaceDetailResult(
         public static ReviewResult of(List<Review> reviews) {
             Double positiveRatio = reviews.isEmpty()
                     ? null
-                    : reviews.stream().filter(r -> r.getRating() > 3).count() / (double) reviews.size();
+                    : reviews.stream().filter(r -> r.getRating() > 3).count() / (double) reviews.size() * 100;
 
             return new ReviewResult(reviews.size(), positiveRatio);
         }
