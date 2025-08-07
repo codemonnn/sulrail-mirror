@@ -51,9 +51,9 @@ public class MateService {
         Long userId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
-        Plan start = planRepository.findByIdWithScheduleAndMember(command.startPlanId())
+        Plan start = planRepository.findByIdAndIsDeletedFalseWithScheduleAndMember(command.startPlanId())
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.startPlanId().toString()));
-        Plan end = planRepository.findByIdWithScheduleAndMember(command.endPlanId())
+        Plan end = planRepository.findByIdAndIsDeletedFalseWithScheduleAndMember(command.endPlanId())
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.endPlanId().toString()));
 
         if (!start.getSchedule().getId().equals(end.getSchedule().getId())) {
