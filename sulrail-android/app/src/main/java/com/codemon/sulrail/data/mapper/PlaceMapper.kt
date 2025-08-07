@@ -1,8 +1,10 @@
 package com.codemon.sulrail.data.mapper
 
 import com.codemon.sulrail.data.remote.dto.place.request.PlaceSearchRequestDTO
+import com.codemon.sulrail.data.remote.dto.place.response.PlaceCategoryGetResponseDTO
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceDetailGetResponseDTO
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceGetResponseDTO
+import com.codemon.sulrail.domain.entity.place.PlaceCategory
 import com.codemon.sulrail.domain.entity.place.PlaceDetail
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
 
@@ -60,5 +62,14 @@ object PlaceMapper {
         lastPlaceId?.let { map["lastPlaceId"] = it }
 
         return map
+    }
+
+    fun PlaceCategoryGetResponseDTO.toEntity(): List<PlaceCategory> {
+        return categories.map { category ->
+            PlaceCategory(
+                placeCategoryId = category.placeCategoryId,
+                name = category.name
+            )
+        }
     }
 }
