@@ -1,6 +1,5 @@
 package com.codemon.sulrail.place.domain;
 
-import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.schedule.domain.Schedule;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -31,10 +30,6 @@ public class Review {
     private Place place;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reviewer_id", nullable = false)
-    private Member reviewer;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "schedule_id", nullable = false)
     private Schedule schedule;
 
@@ -59,18 +54,15 @@ public class Review {
     private Boolean isVerified;
 
     @Builder
-    public Review(Place place, Member reviewer, Short rating, String content, LocalDateTime createdAt, LocalDateTime updatedAt, Boolean isDeleted, Boolean isVerified) {
+    public Review(Place place, Schedule schedule, Short rating, String content, Boolean isVerified) {
         this.place = place;
-        this.reviewer = reviewer;
+        this.schedule = schedule;
         this.rating = rating;
         this.content = content;
         this.likeCount = 0;
+        this.isVerified = isVerified;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
-        this.isVerified = false;
-
     }
-
-
 }
