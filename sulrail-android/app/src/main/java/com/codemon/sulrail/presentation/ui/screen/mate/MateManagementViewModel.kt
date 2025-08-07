@@ -33,7 +33,7 @@ class MateManagementViewModel @Inject constructor(
                 title = "서울 - 부산 KTX 당일치기",
                 startDate = LocalDateTime.of(2025, 8, 15, 0, 0, 0),
                 endDate = LocalDateTime.of(2025, 8, 15, 23, 59, 59),
-                genderFilter = GenderFilter.ALL,
+                genderFilter = GenderFilter.ANY,
                 isClosed = false,
                 bookmark = false,
                 sdNames = listOf("서울", "대전", "부산")

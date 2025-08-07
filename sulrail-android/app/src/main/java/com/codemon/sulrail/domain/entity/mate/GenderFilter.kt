@@ -1,5 +1,5 @@
 package com.codemon.sulrail.domain.entity.mate
 
 enum class GenderFilter {
-    MALE, FEMALE, ALL
+    MALE, FEMALE, ANY
 }
