@@ -2,7 +2,7 @@ package com.codemon.sulrail.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.codemon.sulrail.data.local.TokenManager
+import com.codemon.sulrail.data.local.UserDataManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,7 +12,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TokenManagerViewModel @Inject constructor(
-    private val tokenManager: TokenManager
+    private val userDataManager: UserDataManager
 ) : ViewModel() {
 
     private val _key = MutableStateFlow<String?>(null)
@@ -20,20 +20,20 @@ class TokenManagerViewModel @Inject constructor(
 
     fun saveKey(value: String) {
         viewModelScope.launch {
-            tokenManager.saveKey(value)
+            userDataManager.saveKey(value)
             _key.value = value
         }
     }
 
     fun loadKey() {
         viewModelScope.launch {
-            _key.value = tokenManager.getKey().firstOrNull()
+            _key.value = userDataManager.getKey().firstOrNull()
         }
     }
 
     fun clearKey() {
         viewModelScope.launch {
-            tokenManager.clearKey()
+            userDataManager.clearKey()
             _key.value = null
         }
     }
