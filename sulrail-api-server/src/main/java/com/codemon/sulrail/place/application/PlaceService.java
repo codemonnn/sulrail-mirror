@@ -7,6 +7,7 @@ import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.place.application.command.CreatePlaceReviewCommand;
 import com.codemon.sulrail.place.application.command.PlaceSearchCommand;
+import com.codemon.sulrail.place.application.result.AllFirstCategoryResult;
 import com.codemon.sulrail.place.application.result.CreatePlaceReviewResult;
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
 import com.codemon.sulrail.place.application.result.PlaceSearchResult;
@@ -14,10 +15,10 @@ import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.domain.PlaceFirstCategory;
 import com.codemon.sulrail.place.domain.PlaceSecondCategory;
 import com.codemon.sulrail.place.domain.Review;
+import com.codemon.sulrail.place.persistence.PlaceFirstCategoryRepository;
 import com.codemon.sulrail.place.persistence.PlaceQueryRepository;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.place.persistence.ReviewRepository;
-import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -36,6 +39,7 @@ public class PlaceService {
     private final PlaceQueryRepository placeQueryRepository;
     private final MemberRepository memberRepository;
     private final ReviewRepository reviewRepository;
+    private final PlaceFirstCategoryRepository placeFirstCategoryRepository;
 
     public PlaceDetailResult getPlaceDetail(Long placeId) {
         Place place = placeRepository.findById(placeId)
@@ -71,5 +75,10 @@ public class PlaceService {
         reviewRepository.save(review);
         return new CreatePlaceReviewResult(true);
 
+    }
+
+    public AllFirstCategoryResult getAllFirstCategories() {
+        List<PlaceFirstCategory> categoryList = placeFirstCategoryRepository.findAll();
+        return AllFirstCategoryResult.from(categoryList);
     }
 }
