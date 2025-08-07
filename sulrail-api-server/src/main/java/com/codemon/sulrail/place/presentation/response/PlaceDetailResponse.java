@@ -21,13 +21,13 @@ public record PlaceDetailResponse(
         );
     }
 
-    public record Region(
+    record Region(
             String sdName,
             String sggName,
             String umdName,
             String umdCode
     ) {
-        public static Region from(PlaceDetailResult.RegionResult region) {
+        static Region from(PlaceDetailResult.RegionResult region) {
             return new Region(
                     region.sdName(),
                     region.sggName(),
@@ -37,13 +37,13 @@ public record PlaceDetailResponse(
         }
     }
 
-    public record PlaceCategory(
+    record PlaceCategory(
             Long placeFirstCategoryId,
             String placeFirstCategoryName,
             Long placeSecondCategoryId,
             String placeSecondCategoryName
     ) {
-        public static PlaceCategory from(PlaceDetailResult.PlaceCategoryResult placeCategory) {
+        static PlaceCategory from(PlaceDetailResult.PlaceCategoryResult placeCategory) {
             return new PlaceCategory(
                     placeCategory.firstCategoryid(),
                     placeCategory.firstCategoryName(),
@@ -53,7 +53,7 @@ public record PlaceDetailResponse(
         }
     }
 
-    public record Place(
+    record Place(
             Long id,
             String name,
             String image,
@@ -64,7 +64,7 @@ public record PlaceDetailResponse(
             Double latitude,
             Double longitude
     ) {
-        public static Place from(PlaceDetailResult.PlaceResult place) {
+        static Place from(PlaceDetailResult.PlaceResult place) {
             return new Place(
                     place.id(),
                     place.name(),
