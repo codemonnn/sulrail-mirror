@@ -33,12 +33,6 @@ class ScheduleDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ScheduleDetailUiState())
     val uiState: StateFlow<ScheduleDetailUiState> = _uiState.asStateFlow()
 
-    init {
-        // 임시 데이터로 초기화 (데이터가 없을 때만)
-        if (_uiState.value.allScheduleItems.isEmpty()) {
-            loadSampleData()
-        }
-    }
 
     fun loadScheduleDetail(scheduleId: String) {
         viewModelScope.launch {
@@ -64,8 +58,6 @@ class ScheduleDetailViewModel @Inject constructor(
                     },
                     onFailure = { error ->
                         Log.d(TAG, "loadScheduleDetail: Failed to load schedule: ${error.message}")
-                        // API 실패 시 샘플 데이터로 폴백
-                        loadSampleData()
                         _uiState.update { it.copy(
                             isLoading = false,
                             errorMessage = "일정을 불러오는 데 실패했습니다: ${error.message}"
@@ -75,8 +67,6 @@ class ScheduleDetailViewModel @Inject constructor(
 
             } catch (e: Exception) {
                 Log.d(TAG, "loadScheduleDetail: Exception loading schedule: ${e.message}")
-                // 예외 발생 시 샘플 데이터로 폴백
-                loadSampleData()
                 _uiState.update { it.copy(
                     isLoading = false,
                     errorMessage = e.message
@@ -186,13 +176,30 @@ class ScheduleDetailViewModel @Inject constructor(
         val markers = createMarkersFromScheduleItems(currentDayItems)
         val routes = createRoutesFromMarkers(markers)
         
+        // 빈 상태일 때 남한 전체를 보여주는 지도 상태 설정
+        val defaultMapState = if (markers.isEmpty()) {
+            MapState(
+                showMarkers = true,
+                showRoutes = true,
+                selectedMarkerId = null,
+                markerTypeFilter = null,
+                cameraPosition = CameraPosition.fromLatLngZoom(
+                    LatLng(36.5, 127.5), // 남한 전체 보기
+                    7f
+                )
+            )
+        } else {
+            _uiState.value.mapState
+        }
+        
         _uiState.update { it.copy(
             allScheduleItems = scheduleItems,
             scheduleItems = currentDayItems,
             scheduleItemsByDay = scheduleItemsByDay,
             markers = markers,
             routes = routes,
-            currentDayIndex = 0
+            currentDayIndex = 0,
+            mapState = defaultMapState
         ) }
     }
 
@@ -210,147 +217,7 @@ class ScheduleDetailViewModel @Inject constructor(
         return (ChronoUnit.DAYS.between(startDate, endDate) + 1).toInt()
     }
 
-    private fun loadSampleData() {
-        val allScheduleItems = createSampleScheduleItems()
-        val scheduleItemsByDay = allScheduleItems.groupBy { it.dayIndex }
-        val currentDayItems = scheduleItemsByDay[0] ?: emptyList()
-        val markers = createMarkersFromScheduleItems(currentDayItems)
-        val routes = createRoutesFromMarkers(markers)
 
-        _uiState.update { it.copy(
-            isLoading = false,
-            scheduleTitle = "부산여행",
-            startDate = "2025.08.11",
-            endDate = "2025.08.13",
-            currentDayIndex = 0,
-            totalDays = 3,
-            allScheduleItems = allScheduleItems, // 전체 아이템 저장
-            scheduleItems = currentDayItems,
-            scheduleItemsByDay = scheduleItemsByDay,
-            markers = markers,
-            routes = routes
-        ) }
-    }
-
-    private fun createSampleScheduleItems(): List<ScheduleDetailItem> {
-        return listOf(
-            // Day 1 (dayIndex = 0)
-            ScheduleDetailItem(
-                id = "1",
-                title = "김해 국제공항",
-                subtitle = "관광명소 · 공항",
-                type = ScheduleItemType.ATTRACTION,
-                time = "09:00",
-                distance = "16.3km",
-                address = "부산광역시 강서구 공항진입로 108",
-                latitude = 35.2281,
-                longitude = 128.6811,
-                sequence = 1,
-                dayIndex = 0
-            ),
-            ScheduleDetailItem(
-                id = "2",
-                title = "돈조구 광안점",
-                subtitle = "음식점 · 한식",
-                type = ScheduleItemType.RESTAURANT,
-                time = "12:30",
-                distance = "3.3km",
-                address = "부산광역시 수영구 광안로 219",
-                latitude = 35.1515,
-                longitude = 129.1310,
-                sequence = 2,
-                dayIndex = 0
-            ),
-            ScheduleDetailItem(
-                id = "3",
-                title = "해운대 해수욕장",
-                subtitle = "관광명소 · 해수욕장",
-                type = ScheduleItemType.ATTRACTION,
-                time = "15:00",
-                distance = "726m",
-                address = "부산광역시 해운대구 해운대해변로 264",
-                latitude = 35.1584,
-                longitude = 129.1604,
-                sequence = 3,
-                dayIndex = 0
-            ),
-            
-            // Day 2 (dayIndex = 1)
-            ScheduleDetailItem(
-                id = "4",
-                title = "감천문화마을",
-                subtitle = "관광명소 · 문화마을",
-                type = ScheduleItemType.ATTRACTION,
-                time = "10:00",
-                distance = "2.1km",
-                address = "부산광역시 사하구 감내2로 203",
-                latitude = 35.0976,
-                longitude = 129.0109,
-                sequence = 1,
-                dayIndex = 1
-            ),
-            ScheduleDetailItem(
-                id = "5",
-                title = "자갈치시장",
-                subtitle = "시장 · 수산시장",
-                type = ScheduleItemType.MARKET,
-                time = "14:00",
-                distance = "1.5km",
-                address = "부산광역시 중구 자갈치해안로 52",
-                latitude = 35.0966,
-                longitude = 129.0305,
-                sequence = 2,
-                dayIndex = 1
-            ),
-            ScheduleDetailItem(
-                id = "6",
-                title = "부산타워",
-                subtitle = "관광명소 · 전망대",
-                type = ScheduleItemType.ATTRACTION,
-                time = "17:00",
-                distance = "800m",
-                address = "부산광역시 중구 용두산길 37-55",
-                latitude = 35.1013,
-                longitude = 129.0322,
-                sequence = 3,
-                dayIndex = 1
-            ),
-            
-            // Day 3 (dayIndex = 2)
-            ScheduleDetailItem(
-                id = "7",
-                title = "서울-부산",
-                subtitle = "KTX",
-                type = ScheduleItemType.TRAIN,
-                time = "19:54",
-                distance = "83m",
-                trainInfo = TrainInfo(
-                    trainType = "KTX",
-                    departureTime = "19:54",
-                    arrivalTime = "21:40",
-                    duration = "1시간46분",
-                    trainNumber = "KTX 246호",
-                    seatType = "직통"
-                ),
-                latitude = 35.1796,
-                longitude = 129.0756,
-                sequence = 1,
-                dayIndex = 2
-            ),
-            ScheduleDetailItem(
-                id = "8",
-                title = "금송떡미",
-                subtitle = "카페/디저트 · 떡미",
-                type = ScheduleItemType.RESTAURANT,
-                time = "21:30",
-                address = "부산광역시 해운대구 구남로 21",
-                latitude = 35.1598,
-                longitude = 129.1635,
-                sequence = 2,
-                dayIndex = 2
-            )
-        )
-    }
 
     private fun createMarkersFromScheduleItems(items: List<ScheduleDetailItem>): List<TravelMarker> {
         return items.mapIndexedNotNull { index, item ->
@@ -492,6 +359,24 @@ class ScheduleDetailViewModel @Inject constructor(
             // scheduleItemsByDay도 최신 상태로 업데이트
             val updatedItemsByDay = currentState.allScheduleItems.groupBy { it.dayIndex }
             
+            // 빈 페이지일 때 남한 전체 보기로 지도 상태 설정
+            val mapState = if (markers.isEmpty()) {
+                MapState(
+                    showMarkers = true,
+                    showRoutes = true,
+                    selectedMarkerId = null,
+                    markerTypeFilter = null,
+                    cameraPosition = CameraPosition.fromLatLngZoom(
+                        LatLng(36.5, 127.5), // 남한 전체 보기
+                        7f
+                    )
+                )
+            } else {
+                currentState.mapState.copy(
+                    selectedMarkerId = null
+                )
+            }
+            
             _uiState.update { it.copy(
                 currentDayIndex = dayIndex,
                 scheduleItems = dayItems,
@@ -499,7 +384,8 @@ class ScheduleDetailViewModel @Inject constructor(
                 markers = markers,
                 routes = routes,
                 selectedMarker = null, // 선택된 마커 초기화
-                shouldMaintainZoom = false // zoom 유지 플래그 해제
+                shouldMaintainZoom = false, // zoom 유지 플래그 해제
+                mapState = mapState
             ) }
         }
     }

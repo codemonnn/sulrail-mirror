@@ -69,8 +69,8 @@ fun TravelMapComponent(
     markers: List<TravelMarker> = emptyList(),
     routes: List<TravelRoute> = emptyList(),
     initialCameraPosition: CameraPosition = CameraPosition.fromLatLngZoom(
-        LatLng(35.1796, 129.0756), // 기본 좌표
-        10f
+        LatLng(36.5, 127.5), // 남한 전체 보기 좌표
+        7f
     ),
     mapState: MapState = MapState(cameraPosition = initialCameraPosition),
     cameraPositionState: CameraPositionState = rememberCameraPositionState(),
