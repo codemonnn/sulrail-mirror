@@ -1,5 +1,7 @@
 package com.codemon.sulrail.presentation.ui.screen.train
 
+import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.domain.entity.train.TrainStation
@@ -14,10 +16,13 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TrainSelectViewModel @Inject constructor(
-    private val getTrainStationsUseCase: GetTrainStationsUseCase
+    private val getTrainStationsUseCase: GetTrainStationsUseCase,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(TrainChangeUiState())
+    private val _uiState = MutableStateFlow(TrainChangeUiState(
+        scheduleId = savedStateHandle.get<Long>("scheduleId") ?: 0L
+    ))
     val uiState: StateFlow<TrainChangeUiState> = _uiState.asStateFlow()
 
     init {
@@ -65,9 +70,12 @@ class TrainSelectViewModel @Inject constructor(
         )
     }
 
-    fun getNavigationParameters(): Map<String, String?> {
+    fun getNavigationParameters(): Map<String, Any?> {
         val state = _uiState.value
         return mapOf(
+            "scheduleId" to state.scheduleId,
+            "startStationId" to state.departure?.stationId,
+            "endStationId" to state.arrival?.stationId,
             "depPlaceCode" to state.departure?.stationCode,
             "arrPlaceCode" to state.arrival?.stationCode,
             "depPlaceName" to state.departure?.stationName,

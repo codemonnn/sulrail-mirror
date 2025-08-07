@@ -29,7 +29,7 @@ import com.codemon.sulrail.presentation.ui.component.DatePickerModal
 @Composable
 fun TrainSelectScreen(
     onNavigateBack: () -> Unit = {},
-    onNavigateToTrainPick: (Map<String, String?>) -> Unit = {},
+    onNavigateToTrainPick: (Map<String, Any?>) -> Unit = {},
     viewModel: TrainSelectViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()

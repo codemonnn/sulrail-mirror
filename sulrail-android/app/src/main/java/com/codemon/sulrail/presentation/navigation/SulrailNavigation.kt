@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.navigation
 
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -217,9 +218,9 @@ fun SulrailNavigation() {
                         returnToDayIndex = currentDay
                         navController.navigate("place_search")
                     },
-                    onNavigateToTrainPick = {
+                    onNavigateToTrainPick = { scheduleId ->
 //                        navController.navigate("train_pick")
-                        navController.navigate("train_select")
+                        navController.navigate("train_select/${scheduleId}")
                     },
                     onNavigateToTrainChange = {
                         navController.navigate("train_select")
@@ -257,8 +258,11 @@ fun SulrailNavigation() {
 
             // 기차 선택
             composable(
-                "train_pick?depPlaceCode={depPlaceCode}&arrPlaceCode={arrPlaceCode}&depPlaceName={depPlaceName}&arrPlaceName={arrPlaceName}&depDate={depDate}&selectedAmPm={selectedAmPm}&selectedHour={selectedHour}",
+                "train_pick?scheduleId={scheduleId}&startStationId={startStationId}&endStationId={endStationId}&depPlaceCode={depPlaceCode}&arrPlaceCode={arrPlaceCode}&depPlaceName={depPlaceName}&arrPlaceName={arrPlaceName}&depDate={depDate}&selectedAmPm={selectedAmPm}&selectedHour={selectedHour}",
                 arguments = listOf(
+                    navArgument("scheduleId") { type = NavType.LongType },
+                    navArgument("startStationId") { type = NavType.LongType },
+                    navArgument("endStationId") { type = NavType.LongType },
                     navArgument("depPlaceCode") { type = NavType.StringType; nullable = true },
                     navArgument("arrPlaceCode") { type = NavType.StringType; nullable = true },
                     navArgument("depPlaceName") { type = NavType.StringType; nullable = true },
@@ -276,12 +280,16 @@ fun SulrailNavigation() {
             }
 
             // 기차 변경
-            composable("train_select") {
+            composable("train_select/{scheduleId}",
+                arguments = listOf(navArgument("scheduleId") { type = NavType.LongType})) {
                 TrainSelectScreen(
                     onNavigateBack = {
                         navController.popBackStack()
                     },
                     onNavigateToTrainPick = { params ->
+                        val scheduleId = params["scheduleId"] ?: 0L
+                        val startStationId = params["startStationId"] ?: 0L
+                        val endStationId = params["endStationId"] ?: 0L
                         val depPlaceCode = params["depPlaceCode"] ?: ""
                         val arrPlaceCode = params["arrPlaceCode"] ?: ""
                         val depPlaceName = params["depPlaceName"] ?: ""
@@ -291,7 +299,7 @@ fun SulrailNavigation() {
                         val selectedHour = params["selectedHour"] ?: ""
 
                         navController.navigate(
-                            "train_pick?depPlaceCode=$depPlaceCode&arrPlaceCode=$arrPlaceCode&depPlaceName=$depPlaceName&arrPlaceName=$arrPlaceName&depDate=$depDate&selectedAmPm=$selectedAmPm&selectedHour=$selectedHour"
+                            "train_pick?scheduleId=$scheduleId&startStationId=$startStationId&endStationId=$endStationId&depPlaceCode=$depPlaceCode&arrPlaceCode=$arrPlaceCode&depPlaceName=$depPlaceName&arrPlaceName=$arrPlaceName&depDate=$depDate&selectedAmPm=$selectedAmPm&selectedHour=$selectedHour"
                         )
                     }
                 )

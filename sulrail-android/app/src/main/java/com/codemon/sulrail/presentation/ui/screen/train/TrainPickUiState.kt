@@ -4,6 +4,9 @@ import com.codemon.sulrail.domain.entity.train.TrainSchedule
 import java.time.LocalDate
 
 data class TrainPickUiState(
+    val scheduleId: Long,
+    val startStationId: Long,
+    val endStationId: Long,
     val depPlaceCode: String = "",
     val arrPlaceCode: String = "",
     val depPlaceName: String = "",

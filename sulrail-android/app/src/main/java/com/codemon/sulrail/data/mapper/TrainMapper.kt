@@ -33,6 +33,7 @@ object TrainMapper {
     fun TrainGetResponseDTO.toEntity(): List<TrainStation> {
         return stations.map {
             TrainStation(
+                stationId = it.stationId,
                 stationCode = it.stationCode,
                 stationName = it.stationName
             )
