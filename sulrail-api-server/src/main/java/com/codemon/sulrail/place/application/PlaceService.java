@@ -6,6 +6,7 @@ import com.codemon.sulrail.place.application.command.PlaceSearchCommand;
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
 import com.codemon.sulrail.place.application.result.PlaceSearchResult;
 import com.codemon.sulrail.place.domain.Place;
+import com.codemon.sulrail.place.domain.PlaceFirstCategory;
 import com.codemon.sulrail.place.domain.PlaceSecondCategory;
 import com.codemon.sulrail.place.persistence.PlaceQueryRepository;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
@@ -29,8 +30,9 @@ public class PlaceService {
     public PlaceDetailResult getPlaceDetail(Long placeId) {
         Place place = placeRepository.findById(placeId)
                 .orElseThrow(() -> new SulrailException(PlaceErrorCode.NOT_FOUND_PLACE_ID, placeId.toString()));
-
-        PlaceDetailResult result = PlaceDetailResult.of(place.getRegion(), place, place.getPlaceSecondCategory());
+        PlaceSecondCategory second = place.getPlaceSecondCategory();
+        PlaceFirstCategory first = second.getPlaceFirstCategory();
+        PlaceDetailResult result = PlaceDetailResult.of(place.getRegion(), place,first,second);
 
         return result;
     }
