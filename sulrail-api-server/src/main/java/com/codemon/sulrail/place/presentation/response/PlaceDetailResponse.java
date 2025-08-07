@@ -36,13 +36,17 @@ public record PlaceDetailResponse(
     }
 
     public record PlaceCategory(
-            Long id,
-            String name
+            Long placeFirstCategoryId,
+            String placeFirstCategoryName,
+            Long placeSecondCategoryId,
+            String placeSecondCategoryName
     ) {
         public static PlaceCategory from(PlaceDetailResult.PlaceCategoryResult placeCategory) {
             return new PlaceCategory(
-                    placeCategory.id(),
-                    placeCategory.name()
+                    placeCategory.firstCategoryid(),
+                    placeCategory.firstCategoryName(),
+                    placeCategory.secondCategoryId(),
+                    placeCategory.secondCategoryName()
             );
         }
     }

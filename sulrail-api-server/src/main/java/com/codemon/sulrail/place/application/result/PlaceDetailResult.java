@@ -1,6 +1,7 @@
 package com.codemon.sulrail.place.application.result;
 
 import com.codemon.sulrail.place.domain.Place;
+import com.codemon.sulrail.place.domain.PlaceFirstCategory;
 import com.codemon.sulrail.place.domain.PlaceSecondCategory;
 import com.codemon.sulrail.region.domain.Region;
 
@@ -11,10 +12,10 @@ public record PlaceDetailResult(
         PlaceCategoryResult placeCategory,
         PlaceResult place
 ) {
-    public static PlaceDetailResult of(Region region, Place place, PlaceSecondCategory placeSecondCategory) {
+    public static PlaceDetailResult of(Region region, Place place,PlaceFirstCategory placeFirstCategory,  PlaceSecondCategory placeSecondCategory) {
         return new PlaceDetailResult(
                 RegionResult.from(region),
-                PlaceCategoryResult.from(placeSecondCategory),
+                PlaceCategoryResult.of(placeFirstCategory, placeSecondCategory),
                 PlaceResult.from(place)
         );
     }
@@ -36,13 +37,17 @@ public record PlaceDetailResult(
     }
 
     public record PlaceCategoryResult(
-            Long id,
-            String name
+            Long firstCategoryid,
+            String firstCategoryName,
+            Long secondCategoryId,
+            String secondCategoryName
     ) {
-        public static PlaceCategoryResult from(PlaceSecondCategory placeCategory) {
+        public static PlaceCategoryResult of(PlaceFirstCategory placeFirstCategory, PlaceSecondCategory placeSecondCategory) {
             return new PlaceCategoryResult(
-                    placeCategory.getId(),
-                    placeCategory.getName()
+                    placeFirstCategory.getId(),
+                    placeFirstCategory.getName(),
+                    placeSecondCategory.getId(),
+                    placeSecondCategory.getName()
             );
 
         }

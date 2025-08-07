@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -17,9 +18,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.codemon.sulrail.data.auth.AuthEvent
+import com.codemon.sulrail.data.auth.AuthEventManager
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
+import com.codemon.sulrail.presentation.ui.screen.auth.LogoutScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateManagementScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateReviewScreen
@@ -34,10 +38,27 @@ import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScre
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
 import kotlinx.coroutines.delay
 
-@Composable
+@Composable  
 fun SulrailNavigation() {
     
     val navController = rememberNavController()
+    val navigationViewModel = hiltViewModel<NavigationViewModel>()
+    
+    // AuthEvent 구독 및 로그인 화면으로 네비게이션 처리
+    LaunchedEffect(Unit) {
+        navigationViewModel.authEventManager.authEvents.collect { event ->
+            when (event) {
+                is AuthEvent.TokenExpired,
+                is AuthEvent.UnauthorizedAccess -> {
+                    // 로그인 화면으로 이동
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            }
+        }
+    }
 
     // PlaceSearchScreen으로 전달할 지도 데이터를 저장하는 상태
     var placeSearchMapState by remember { mutableStateOf<com.codemon.sulrail.presentation.ui.component.map.MapState?>(null) }
@@ -75,7 +96,6 @@ fun SulrailNavigation() {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-//            startDestination = Screen.Home.route,
             startDestination = Screen.Login.route,
             modifier = Modifier.padding(innerPadding)
         ) {
@@ -100,7 +120,17 @@ fun SulrailNavigation() {
             composable(Screen.Schedule.route) { ScheduleScreen() }
             composable(Screen.Mate.route) { MateScreen(navController) }
             composable(Screen.Chat.route) { ChatScreen() }
-            composable(Screen.Profile.route) { ProfileScreen() }
+            composable(Screen.Profile.route) {
+//                ProfileScreen()
+                // 마이페이지 구현 전까지 임시 로그아웃 페이지
+                LogoutScreen(
+                    onNavigateToLogin = {
+                        navController.navigate(Screen.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                )
+            }
 
             composable("schedule") {
 //                ScheduleScreen()
@@ -268,6 +298,7 @@ fun SulrailNavigation() {
 sealed class Screen(val route: String) {
     data object Login : Screen("login")
     data object Signup : Screen("signup")
+    data object Logout : Screen("logout")
     data object Home : Screen("home")
     data object Schedule : Screen("schedule")
     data object Mate : Screen("mate")
