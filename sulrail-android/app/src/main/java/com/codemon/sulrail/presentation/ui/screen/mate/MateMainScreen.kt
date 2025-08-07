@@ -373,7 +373,7 @@ fun MateCard(
                         brush = androidx.compose.ui.graphics.Brush.verticalGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                Color.Black.copy(alpha = 0.7f)
+                                Color.Black.copy(alpha = 0.5f)
                             )
                         )
                     )
@@ -394,7 +394,7 @@ fun MateCard(
                     text = when(recruitment.genderFilter){
                         GenderFilter.MALE -> "♂"
                         GenderFilter.FEMALE -> "♀"
-                        GenderFilter.ALL -> "성별무관"
+                        GenderFilter.ANY -> "성별무관"
                     },
                     color = Color.White,
                     style = MaterialTheme.typography.bodyMedium
