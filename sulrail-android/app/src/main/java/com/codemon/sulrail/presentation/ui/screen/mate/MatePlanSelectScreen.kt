@@ -162,7 +162,7 @@ fun SchedulePlanCard(
             
             Spacer(modifier = Modifier.height(16.dp))
 
-            TrainRouteDisplay(destinations = schedule.sdNames)
+            TrainRouteDisplay(destinations = schedule.regionNames)
         }
     }
 }
