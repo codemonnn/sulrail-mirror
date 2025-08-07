@@ -78,7 +78,7 @@ public class PlaceService {
     }
 
     public AllFirstCategoryResult getAllFirstCategories() {
-        List<PlaceFirstCategory> categoryList = placeFirstCategoryRepository.findAll();
+        List<PlaceFirstCategory> categoryList = placeFirstCategoryRepository.findAllByOrderByIdAsc();
         return AllFirstCategoryResult.from(categoryList);
     }
 }
