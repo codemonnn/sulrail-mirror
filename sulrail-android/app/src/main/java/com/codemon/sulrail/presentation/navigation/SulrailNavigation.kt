@@ -1,6 +1,5 @@
 package com.codemon.sulrail.presentation.navigation
 
-import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -174,11 +173,33 @@ fun SulrailNavigation() {
                         navController.popBackStack()
                     },
                     onNavigateToScheduleDetail = { scheduleId, title ->
-                        val isFromAi = if (isAiMode) "true" else "false"
-                        navController.navigate("schedule_detail/$scheduleId?title=${title}&isFromAi=${isFromAi}&isFromScheduleMain=false")
+                        if (isAiMode) {
+                            // AI 모드일 때는 Loading 화면을 먼저 표시
+                            navController.navigate("ai_loading/$scheduleId?title=${title}")
+                        } else {
+                            // 일반 모드일 때는 바로 ScheduleDetail로 이동
+                            navController.navigate("schedule_detail/$scheduleId?title=${title}&isFromAi=false&isFromScheduleMain=false")
+                        }
                     },
                     isAiRecommendationMode = isAiMode
                 )
+            }
+
+            // AI 일정 생성 Loading 화면
+            composable("ai_loading/{scheduleId}?title={title}") { backStackEntry ->
+                val scheduleId = backStackEntry.arguments?.getString("scheduleId") ?: ""
+                val title = backStackEntry.arguments?.getString("title") ?: ""
+                
+                // Loading 화면 표시
+                TravelInfoPage()
+                
+                // 2초 후 ScheduleDetailScreen으로 이동
+                LaunchedEffect(Unit) {
+                    delay(2000)
+                    navController.navigate("schedule_detail/$scheduleId?title=${title}&isFromAi=true&isFromScheduleMain=false") {
+                        popUpTo("ai_loading/{scheduleId}") { inclusive = true }
+                    }
+                }
             }
 
             composable("schedule_detail/{scheduleId}?title={title}&isFromAi={isFromAi}&isFromScheduleMain={isFromScheduleMain}") { backStackEntry ->
@@ -208,7 +229,10 @@ fun SulrailNavigation() {
                         selectedPlaceForSchedule = null // 뒤로가기 시에만 상태 초기화
                         preservedScheduleData = null // 데이터도 초기화
                         returnToDayIndex = 0
-                        navController.popBackStack()
+                        // ScheduleMain으로 이동
+                        navController.navigate("schedule") {
+                            popUpTo("schedule_detail/{scheduleId}") { inclusive = true }
+                        }
                     },
                     onNavigateToPlaceSearch = { mapState, markers, routes, currentDay ->
                         // 지도 데이터와 현재 day 정보 저장
