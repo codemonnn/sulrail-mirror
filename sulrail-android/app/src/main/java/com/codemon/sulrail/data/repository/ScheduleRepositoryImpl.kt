@@ -145,11 +145,7 @@ class ScheduleRepositoryImpl @Inject constructor(
     override suspend fun getScheduleDetail(scheduleId: Long): Result<Schedule> {
         return try {
             val response = scheduleApi.getScheduleDetail(scheduleId)
-            if (response.success) {
-                Result.success(response.schedule.toEntity())
-            } else {
-                Result.failure(Exception("Failed to fetch schedule detail"))
-            }
+            Result.success(response.toEntity())
         } catch (e: Exception) {
             Result.failure(e)
         }

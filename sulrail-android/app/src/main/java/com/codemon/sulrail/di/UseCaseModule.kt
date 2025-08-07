@@ -10,6 +10,7 @@ import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeleteScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetAiRecommendedCoursesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetCurrentSchedulesUseCase
+import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetSchedulesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetTravelChecklistUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdateChecklistItemUseCase
@@ -82,4 +83,10 @@ object UseCaseModule {
     fun provideDeleteScheduleUseCase(
         scheduleRepository: ScheduleRepository
     ): DeleteScheduleUseCase = DeleteScheduleUseCase(scheduleRepository)
+
+    @Provides
+    @Singleton
+    fun provideGetScheduleDetailUseCase(
+        scheduleRepository: ScheduleRepository
+    ): GetScheduleDetailUseCase = GetScheduleDetailUseCase(scheduleRepository)
 }
