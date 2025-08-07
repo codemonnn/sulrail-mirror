@@ -1,6 +1,7 @@
 package com.codemon.sulrail.chat.application;
 
 import com.codemon.sulrail.chat.application.command.CreateApplyChatRoomCommand;
+import com.codemon.sulrail.chat.application.command.CreateChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatRoomCommand;
@@ -119,6 +120,21 @@ public class ChatService {
         }
 
         return SearchChatDetailResult.of(chatRoom, participants, requester);
+    }
+
+    public void saveChatMessage(CreateChatMessageCommand command) {
+        Member member = memberRepository.getReferenceById(command.senderId());
+        ChatRoom chatRoom = chatRoomRepository.getReferenceById(command.ChatRoomId());
+
+        ChatMessage chatMessage = new ChatMessage(
+                member,
+                chatRoom,
+                command.content(),
+                command.type(),
+                command.sentAt()
+        );
+
+        chatMessageRepository.save(chatMessage);
     }
 
     @Transactional(readOnly = true)
