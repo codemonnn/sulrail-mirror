@@ -31,8 +31,11 @@ file:
   path:
     image: ${IMAGE_DIR}
     profile: ${PROFILE_DIR}
-    default-profile: ${PROFILE_DEFAULT}
+    default-profile: ${FULL_PROFILE_DIR}default.jpg
     review: ${REVIEW_DIR}
+  full_path:
+      profile: ${FULL_PROFILE_DIR}
+      review: ${FULL_REVIEW_DIR}
 
 jwt:
   access:

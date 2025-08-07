@@ -21,11 +21,18 @@ import java.util.UUID;
 public class FileManager implements FileStore {
     private final Path profileDirectory;
     private final Path reviewDirectory;
+    private final String remoteProfileDir;
+    private final String remoteReviewDir;
 
     public FileManager(@Value("${file.path.profile}") String profileImagePath,
-                       @Value("${file.path.review}") String reviewImagePath) {
+                       @Value("${file.path.review}") String reviewImagePath,
+                       @Value("${file.full_path.profile}") String remoteProfileDir,
+                       @Value("${file.full_path.review}") String remoteReviewDir
+                       ) {
         this.profileDirectory = Paths.get(profileImagePath);
         this.reviewDirectory = Paths.get(reviewImagePath);
+        this.remoteProfileDir = remoteProfileDir;
+        this.remoteReviewDir = remoteReviewDir;
     }
 
     public List<String> store(UploadFileCommand command) {
@@ -51,7 +58,13 @@ public class FileManager implements FileStore {
                 log.info("파일 저장: {}", filePath);
 
                 file.file().transferTo(filePath.toFile());
-                savedFileNames.add(fileName);
+
+                String dir = switch (file.type()) {
+                    case PROFILE -> remoteProfileDir;
+                    case REVIEW -> remoteReviewDir;
+                };
+
+                savedFileNames.add(dir + fileName);
             } catch (IOException e) {
                 throw new SulrailException(FileErrorCode.STORE_FAILURE);
             }
