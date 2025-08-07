@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.ui.screen.chat
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -57,6 +58,7 @@ fun ChatLobbyScreen(
 
         Column(
             modifier = Modifier
+                .background(Color.White)
                 .padding(innerPadding)
                 .fillMaxSize()
                 .padding(horizontal = 16.dp)

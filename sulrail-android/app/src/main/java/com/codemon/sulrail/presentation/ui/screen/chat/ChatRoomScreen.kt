@@ -173,19 +173,22 @@ fun ChatRoomScreen(
                 }) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_send_unfill),
-                        contentDescription = "전송") // 임시 아이콘
+                        contentDescription = "전송")
                 }
             }
         }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
+                .background(Color.White)
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .fillMaxSize(),
             reverseLayout = false
         ) {
             uiState.messages.groupBy { it.sentAt.toLocalDate() }.forEach { (date, messagesOnDate) ->
+
+                item { DateSeparator((date.toString())) }
 
                 items(messagesOnDate) { message ->
                     val isMe = message.senderId == currentUserId
@@ -196,8 +199,6 @@ fun ChatRoomScreen(
                         "LEAVE" -> SystemMessage("${message.senderId}님이 퇴장하셨습니다")
                     }
                 }
-
-                item { DateSeparator((date.toString())) }
             }
         }
     }
