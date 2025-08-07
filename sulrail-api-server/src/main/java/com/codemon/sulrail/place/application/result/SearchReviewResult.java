@@ -40,7 +40,7 @@ public record SearchReviewResult(
                     review.getCreatedAt(),
                     review.getLikeCount(),
                     false,
-                    MemberResult.from(review.getReviewer())
+                    MemberResult.from(review.getSchedule().getOwner())
             );
         }
     }
