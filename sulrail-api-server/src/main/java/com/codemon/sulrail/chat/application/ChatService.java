@@ -131,7 +131,7 @@ public class ChatService {
 
         Member requester = memberRepository.getReferenceById(requesterId);
         Optional<Participant> participant = participantRepository.findByMemberAndChatRoom(requester, chatRoom);
-        if (participant.isEmpty()) {
+        if (participant.isEmpty() || participant.get().getIsLeft()) {
             throw new SulrailException(ChatErrorCode.FORBIDDEN_NOT_PARTICIPANT);
         }
 
