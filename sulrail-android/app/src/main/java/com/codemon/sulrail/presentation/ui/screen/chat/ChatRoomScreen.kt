@@ -33,7 +33,8 @@ import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.chat.ChatMessage
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarWithTwoActions
 import com.codemon.sulrail.presentation.ui.component.NormalModal
-import com.codemon.sulrail.presentation.viewmodel.TokenViewModel
+import com.codemon.sulrail.presentation.viewmodel.UserDataViewModel
+import kotlinx.coroutines.flow.first
 import java.time.LocalDateTime
 
 
@@ -57,13 +58,13 @@ fun ChatRoomScreen(
     var message by remember { mutableStateOf("") }
 
     var currentUserId by remember { mutableStateOf<Long?>(null) }
-    val tokenViewModel: TokenViewModel = hiltViewModel()
+    val userDataViewModel: UserDataViewModel = hiltViewModel()
 
     LaunchedEffect(Unit) {
-        currentUserId = tokenViewModel.tokenManager.getMemberId()
+        currentUserId = userDataViewModel.userDataManager.getMemberId()
         Log.d("STOMP", "LaunchedEffect 진입")
 
-        val token = tokenViewModel.tokenManager.getAccessTokenValue()
+        val token = userDataViewModel.userDataManager.getKey().first()
         Log.d("STOMP", "받은 토큰: $token")
         Log.d("STOMP", "chatRoomId: ${viewModel.chatRoomId}")
 
