@@ -1,5 +1,7 @@
 package com.codemon.sulrail.chat.presentation;
 
+import com.codemon.sulrail.chat.application.ChatService;
+import com.codemon.sulrail.chat.application.command.CreateChatMessageCommand;
 import com.codemon.sulrail.chat.domain.MessageType;
 import com.codemon.sulrail.chat.presentation.dto.PublishedMessage;
 import com.codemon.sulrail.chat.presentation.dto.SubscribedMessage;
@@ -22,6 +24,7 @@ import java.time.LocalDateTime;
 @Slf4j
 public class ChatHandler {
     private final SimpMessagingTemplate messagingTemplate;
+    private final ChatService chatService;
 
     @MessageMapping("/chat.{room-id}")
     public void handleChat(@DestinationVariable("room-id") Long roomId, PublishedMessage message, Principal principal) throws Exception {
@@ -35,6 +38,8 @@ public class ChatHandler {
                 .build();
 
         messagingTemplate.convertAndSend(String.format("/subscriber/chat.%d", roomId), subscribedMessage);
+
+        chatService.saveChatMessage(new CreateChatMessageCommand(roomId, subscribedMessage.type(), subscribedMessage.senderId(), subscribedMessage.content(), subscribedMessage.sentAt()));
     }
 
     private CustomUserDetails getUserDetails(Principal principal) {

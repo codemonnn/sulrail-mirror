@@ -8,14 +8,15 @@ public record AllStationResult(
         List<AllStationResult.StationResult> stations
 ) {
     public record StationResult(
+            Long id,
             String stationCode,
-            String stationName,
-            String regionCode) {
+            String stationName
+           ) {
         public static StationResult from(Station station) {
             return new StationResult(
+                    station.getId(),
                     station.getCode(),
-                    station.getName(),
-                    station.getRegion() != null ?  station.getRegion().getCode() : null
+                    station.getName()
             );
         }
     }

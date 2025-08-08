@@ -3,6 +3,7 @@ package com.codemon.sulrail.presentation.ui.screen.schedule
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.domain.entity.Region
+import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ScheduleCreateViewModel @Inject constructor(
-    // 향후 ScheduleRepository, RegionRepository 등 추가 예정
+    private val createScheduleUseCase: CreateScheduleUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleCreateUiState())
@@ -40,7 +41,9 @@ class ScheduleCreateViewModel @Inject constructor(
         _uiState.update { currentState ->
             val newState = currentState.copy(
                 startDate = date,
-                endDate = if (currentState.endDate != null && date > currentState.endDate) null else currentState.endDate,
+                endDate = if (currentState.endDate != null && date > currentState.endDate) {
+                    null // 도착일이 출발일보다 빠를 경우 초기화
+                } else currentState.endDate,
                 isStartDatePickerVisible = false
             )
             newState.copy(isCreateButtonEnabled = validateForm(newState))
@@ -49,8 +52,15 @@ class ScheduleCreateViewModel @Inject constructor(
 
     fun updateEndDate(date: LocalDate) {
         _uiState.update { currentState ->
+            // 도착일이 출발일보다 빠른지 검증
+            val validEndDate = if (currentState.startDate != null && date < currentState.startDate) {
+                null // 날짜가 잘못된 경우 설정하지 않음
+            } else {
+                date
+            }
+            
             val newState = currentState.copy(
-                endDate = date,
+                endDate = validEndDate,
                 isEndDatePickerVisible = false
             )
             newState.copy(isCreateButtonEnabled = validateForm(newState))
@@ -129,18 +139,37 @@ class ScheduleCreateViewModel @Inject constructor(
             return
         }
 
+        // 추가 안전성 검사
+        if (currentState.startDate == null || currentState.endDate == null) {
+            _uiState.update { it.copy(errorMessage = "여행 날짜를 선택해주세요.") }
+            return
+        }
+
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             try {
-                // TODO: API 구현 후 실제 일정 생성 로직 추가
-                // scheduleRepository.createSchedule(...)
+                val result = createScheduleUseCase(
+                    title = currentState.title,
+                    startDate = currentState.startDate.toString(),
+                    endDate = currentState.endDate.toString()
+                )
 
-                // 임시로 성공 처리
-                kotlinx.coroutines.delay(1000) // API 호출 시뮬레이션
-
-                _uiState.update { it.copy(isLoading = false, isScheduleCreated = true) }
-                // 성공 시 화면 전환 등 처리
+                result.fold(
+                    onSuccess = { scheduleId ->
+                        _uiState.update { it.copy(
+                            isLoading = false, 
+                            isScheduleCreated = true,
+                            createdScheduleId = scheduleId
+                        ) }
+                    },
+                    onFailure = { error ->
+                        _uiState.update { it.copy(
+                            isLoading = false,
+                            errorMessage = "일정 생성에 실패했습니다: ${error.message}"
+                        ) }
+                    }
+                )
 
             } catch (e: Exception) {
                 _uiState.update {
@@ -165,17 +194,17 @@ class ScheduleCreateViewModel @Inject constructor(
         val basicValidation = state.title.isNotBlank() &&
                 state.startDate != null &&
                 state.endDate != null &&
-                state.departureRegion != null &&
-                state.arrivalRegion != null &&
                 state.isValidPeriod
 
-        // AI 추천 모드일 때는 여행 지역, 테마, 동반자, 여행 스타일 필수
+        // AI 추천 모드일 때는 여행 지역, 테마, 출발지/도착지 필수
         return if (state.isAiRecommendationMode) {
             basicValidation &&
+                    state.departureRegion != null &&
+                    state.arrivalRegion != null &&
                     state.selectedRegions.isNotEmpty() &&
                     state.selectedThemes.isNotEmpty()
         } else {
-            // 직접 일정 생성 모드일 때는 기본 정보만 필수
+            // 직접 일정 생성 모드일 때는 기본 정보만 필수 (출발지/도착지 제외)
             basicValidation
         }
     }

@@ -6,10 +6,13 @@ data class ChatItem(
     val id: Long,
     val title: String,
     val unreadCount: Int,
-    val lastMessage: String,
-    val sentAt: LocalDateTime,
-    val isHost: Boolean,
     val type: String,
+    val isHost: Boolean,
+    val isMuted: Boolean,
+    val lastMessageContent: String,
+    val lastMessageTime: LocalDateTime,
+    val participantSize: Int,
+    val images: List<String>
 )
 
 data class ChatLobbyUiState(

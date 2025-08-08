@@ -1,22 +1,18 @@
 package com.codemon.sulrail.presentation.ui.screen.train
 
+import com.codemon.sulrail.domain.entity.train.TrainStation
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-data class Station(
-    val nameKo: String,
-    val nameEn: String
-)
-
 data class TrainChangeUiState(
-    val departure: Station? = null,
-    val arrival: Station? = null,
+    val scheduleId: Long,
+    val departure: TrainStation? = null,
+    val arrival: TrainStation? = null,
     val selectedDate: LocalDate? = null,
     val selectedAmPm: String = "오전",
     val selectedHour: Int = 0,
-    val adultCount: Int = 1,
-    val childCount: Int = 0,
-    val seniorCount: Int = 0
+    val isLoadingStations: Boolean = false,
+    val stations: List<TrainStation> = emptyList()
 ) {
     val formattedDateTime: String
         get() {

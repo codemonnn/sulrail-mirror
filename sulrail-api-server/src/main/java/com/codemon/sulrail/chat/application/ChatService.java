@@ -1,6 +1,7 @@
 package com.codemon.sulrail.chat.application;
 
 import com.codemon.sulrail.chat.application.command.CreateApplyChatRoomCommand;
+import com.codemon.sulrail.chat.application.command.CreateChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatRoomCommand;
@@ -51,7 +52,7 @@ public class ChatService {
     private final ChatMessageRepository chatMessageRepository;
 
     public void createApplyChatRoom(CreateApplyChatRoomCommand command) {
-        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(command.mateRecruitmentId())
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
         Member applier = memberRepository.findById(command.applierId())
@@ -68,7 +69,7 @@ public class ChatService {
     }
 
     public void inviteToMateRoom(InviteMateRoomCommand command) {
-        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdWithHost(command.mateRecruitmentId())
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
         Member guest = memberRepository.getReferenceById(command.guestId());
 
@@ -97,7 +98,7 @@ public class ChatService {
 
         Member member = memberRepository.getReferenceById(userId);
 
-        List<ChatRoom> chatRooms = chatRoomRepository.findAllByMember(member);
+        List<ChatRoom> chatRooms = chatRoomRepository.findAllByMemberAndIsLeftFalse(member);
 
         return SearchChatRoomIdsResult.of(chatRooms);
     }
@@ -111,7 +112,7 @@ public class ChatService {
 
         ChatRoom chatRoom = chatRoomRepository.findRoomByIdWithScheduleOwner(chatRoomId)
                 .orElseThrow(() -> new SulrailException(ChatErrorCode.NOT_FOUND_ROOM_ID, chatRoomId.toString()));
-        List<Participant> participants = participantRepository.findAllByChatRoomWithMember(chatRoom);
+        List<Participant> participants = participantRepository.findAllByChatRoomAndIsLeftFalseWithMember(chatRoom);
 
         boolean isParticipant = participants.stream().anyMatch(p -> p.getMember().equals(requester));
         if (!isParticipant) {
@@ -119,6 +120,21 @@ public class ChatService {
         }
 
         return SearchChatDetailResult.of(chatRoom, participants, requester);
+    }
+
+    public void saveChatMessage(CreateChatMessageCommand command) {
+        Member member = memberRepository.getReferenceById(command.senderId());
+        ChatRoom chatRoom = chatRoomRepository.getReferenceById(command.ChatRoomId());
+
+        ChatMessage chatMessage = new ChatMessage(
+                member,
+                chatRoom,
+                command.content(),
+                command.type(),
+                command.sentAt()
+        );
+
+        chatMessageRepository.save(chatMessage);
     }
 
     @Transactional(readOnly = true)
@@ -131,13 +147,14 @@ public class ChatService {
 
         Member requester = memberRepository.getReferenceById(requesterId);
         Optional<Participant> participant = participantRepository.findByMemberAndChatRoom(requester, chatRoom);
-        if (participant.isEmpty()) {
+        if (participant.isEmpty() || participant.get().getIsLeft()) {
             throw new SulrailException(ChatErrorCode.FORBIDDEN_NOT_PARTICIPANT);
         }
 
         Pageable pageable = PageRequest.of(0, command.size());
 
-        Slice<ChatMessage> messages = chatMessageRepository.findAllBySentAtBeforeOrderBySentAtDesc(chatRoom, command.lastSentAt(), pageable);
+        Slice<ChatMessage> messages = chatMessageRepository.findAllBySentAtBeforeOrderBySentAtDesc(
+                chatRoom, command.lastSentAt(), participant.get().getJoinedAt(), pageable);
 
         return SearchChatMessageResult.from(messages);
     }
@@ -153,11 +170,13 @@ public class ChatService {
     private Boolean inviteToChatRoom(ChatRoom chatRoom, Member member) {
         Optional<Participant> existingParticipant = participantRepository.findByMemberAndChatRoom(member, chatRoom);
         if (existingParticipant.isPresent()) {
-            return false;
+            existingParticipant.get().joinToChatRoomAgain();
+            return true;
         }
-
-        Participant participant = new Participant(chatRoom, member);
-        participantRepository.save(participant);
+        else {
+            Participant participant = new Participant(chatRoom, member);
+            participantRepository.save(participant);
+        }
 
         ChatMessage joinMessage = ChatMessage.builder()
                 .chatRoom(chatRoom)

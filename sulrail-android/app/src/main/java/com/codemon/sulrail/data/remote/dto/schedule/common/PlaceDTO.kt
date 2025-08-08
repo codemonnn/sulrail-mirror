@@ -4,26 +4,26 @@ import com.google.gson.annotations.SerializedName
 
 data class PlaceDTO(
     @SerializedName("id")
-    val id: Long,
+    val id: Long?,
 
     @SerializedName("name")
-    val name: String,
+    val name: String?,
 
-    @SerializedName("firstCategory")
-    val firstCategory: String,
+    @SerializedName("firstCategoryName")
+    val firstCategory: String?,
 
-    @SerializedName("secondCategory")
-    val secondCategory: String,
+    @SerializedName("secondCategoryName")
+    val secondCategory: String?,
 
     @SerializedName("streetAddress")
-    val streetAddress: String,
+    val streetAddress: String? = null,
 
     @SerializedName("lotAddress")
-    val lotAddress: String,
+    val lotAddress: String? = null,
 
     @SerializedName("latitude")
-    val latitude: Double,
+    val latitude: Double?,
 
     @SerializedName("longitude")
-    val longitude: Double
+    val longitude: Double?
 )

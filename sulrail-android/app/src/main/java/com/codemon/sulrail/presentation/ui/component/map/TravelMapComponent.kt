@@ -69,8 +69,8 @@ fun TravelMapComponent(
     markers: List<TravelMarker> = emptyList(),
     routes: List<TravelRoute> = emptyList(),
     initialCameraPosition: CameraPosition = CameraPosition.fromLatLngZoom(
-        LatLng(35.1796, 129.0756), // 기본 좌표
-        10f
+        LatLng(36.5, 127.5), // 남한 전체 보기 좌표
+        7f
     ),
     mapState: MapState = MapState(cameraPosition = initialCameraPosition),
     cameraPositionState: CameraPositionState = rememberCameraPositionState(),
@@ -206,40 +206,6 @@ fun TravelMapComponent(
             }
         )
 
-        // 필터 컨트롤 UI
-//        ListFilter(
-//            items = listOf(MarkerType.ATTRACTION, MarkerType.RESTAURANT),
-//            selectedItem = mapState.markerTypeFilter,
-//            onItemSelected = { filter ->
-//                onMapStateChange(mapState.copy(markerTypeFilter = filter))
-//                coroutineScope.launch {
-//                    val filteredMarkers = if (filter != null) {
-//                        markers.filter { it.type == filter }
-//                    } else {
-//                        markers
-//                    }
-//                    if (filteredMarkers.isNotEmpty()) {
-//                        MapUtils.fitBounds(cameraPositionState, filteredMarkers, padding = 150)
-//                    }
-//                }
-//            },
-//            itemToString = { markerType ->
-//                when (markerType) {
-//                    MarkerType.ATTRACTION -> stringResource(R.string.sights)
-//                    MarkerType.RESTAURANT -> stringResource(R.string.restaurant)
-//                    MarkerType.TRAIN -> "기차"
-//                    MarkerType.HOTEL -> "호텔"
-//                    MarkerType.CUSTOM -> "기타"
-//                }
-//            },
-//            modifier = Modifier
-//                .align(Alignment.TopStart)
-//                .padding(16.dp),
-//            allItemLabel = stringResource(R.string.all),
-//            selectedContainerColor = MaterialTheme.colorScheme.primary,
-//            selectedLabelColor = Color.White,
-//            containerColor = Color.White
-//        )
     }
 }
 

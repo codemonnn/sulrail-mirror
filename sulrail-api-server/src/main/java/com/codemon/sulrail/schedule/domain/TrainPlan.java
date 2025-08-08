@@ -6,6 +6,8 @@ import com.codemon.sulrail.train.domain.Station;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -22,6 +24,7 @@ import java.time.LocalTime;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 public class TrainPlan extends Plan {
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TrainType trainType;
 

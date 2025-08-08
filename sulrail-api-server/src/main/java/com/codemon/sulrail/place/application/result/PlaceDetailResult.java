@@ -1,21 +1,26 @@
 package com.codemon.sulrail.place.application.result;
 
 import com.codemon.sulrail.place.domain.Place;
+import com.codemon.sulrail.place.domain.PlaceFirstCategory;
 import com.codemon.sulrail.place.domain.PlaceSecondCategory;
+import com.codemon.sulrail.place.domain.Review;
 import com.codemon.sulrail.region.domain.Region;
 
 import java.time.LocalTime;
+import java.util.List;
 
 public record PlaceDetailResult(
         RegionResult region,
         PlaceCategoryResult placeCategory,
-        PlaceResult place
+        PlaceResult place,
+        ReviewResult review
 ) {
-    public static PlaceDetailResult of(Region region, Place place, PlaceSecondCategory placeSecondCategory) {
+    public static PlaceDetailResult of(Place place, List<Review> reviews) {
         return new PlaceDetailResult(
-                RegionResult.from(region),
-                PlaceCategoryResult.from(placeSecondCategory),
-                PlaceResult.from(place)
+                RegionResult.from(place.getRegion()),
+                PlaceCategoryResult.of(place.getPlaceSecondCategory().getPlaceFirstCategory(), place.getPlaceSecondCategory()),
+                PlaceResult.from(place),
+                ReviewResult.of(reviews)
         );
     }
 
@@ -36,13 +41,17 @@ public record PlaceDetailResult(
     }
 
     public record PlaceCategoryResult(
-            Long id,
-            String name
+            Long firstCategoryid,
+            String firstCategoryName,
+            Long secondCategoryId,
+            String secondCategoryName
     ) {
-        public static PlaceCategoryResult from(PlaceSecondCategory placeCategory) {
+        public static PlaceCategoryResult of(PlaceFirstCategory placeFirstCategory, PlaceSecondCategory placeSecondCategory) {
             return new PlaceCategoryResult(
-                    placeCategory.getId(),
-                    placeCategory.getName()
+                    placeFirstCategory.getId(),
+                    placeFirstCategory.getName(),
+                    placeSecondCategory.getId(),
+                    placeSecondCategory.getName()
             );
 
         }
@@ -71,6 +80,19 @@ public record PlaceDetailResult(
                     place.getLatitude(),
                     place.getLongitude()
             );
+        }
+    }
+
+    public record ReviewResult(
+            Integer reviewCount,
+            Double positiveRatio
+    ) {
+        public static ReviewResult of(List<Review> reviews) {
+            Double positiveRatio = reviews.isEmpty()
+                    ? null
+                    : reviews.stream().filter(r -> r.getRating() > 3).count() / (double) reviews.size() * 100;
+
+            return new ReviewResult(reviews.size(), positiveRatio);
         }
     }
 }

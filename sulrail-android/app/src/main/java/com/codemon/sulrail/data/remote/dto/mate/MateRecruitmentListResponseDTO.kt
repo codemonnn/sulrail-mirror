@@ -6,6 +6,9 @@ data class MateRecruitmentListResponseDTO(
     @SerializedName("success")
     val success: Boolean, // API 성공 여부
 
-    @SerializedName("recruitments")
+    @SerializedName("hasNext")
+    val hasNext: Boolean,
+
+    @SerializedName("mateRecruitments")
     val recruitments: List<MateRecruitmentDTO> // 동행 구인 글 목록
 )

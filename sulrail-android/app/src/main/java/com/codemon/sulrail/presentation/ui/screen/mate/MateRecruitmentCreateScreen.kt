@@ -327,8 +327,8 @@ fun GenderFilterSection(
                 )
                 FilterButton(
                     text = "성별 무관",
-                    isSelected = selectedGender == GenderFilter.ALL,
-                    onClick = { onGenderSelected(GenderFilter.ALL) },
+                    isSelected = selectedGender == GenderFilter.ANY,
+                    onClick = { onGenderSelected(GenderFilter.ANY) },
                     modifier = Modifier.weight(1f)
                 )
             }

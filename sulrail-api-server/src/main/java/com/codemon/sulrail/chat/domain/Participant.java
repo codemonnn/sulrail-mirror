@@ -1,5 +1,7 @@
 package com.codemon.sulrail.chat.domain;
 
+import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.ChatErrorCode;
 import com.codemon.sulrail.member.domain.Member;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -49,6 +51,16 @@ public class Participant {
         this.member = member;
         this.isMuted = false;
         this.isLeft = false;
+        this.joinedAt = LocalDateTime.now();
+        this.lastVisitedAt = this.joinedAt;
+    }
+
+    public void joinToChatRoomAgain() {
+        if (!this.isLeft) {
+            throw new SulrailException(ChatErrorCode.CONFLICT_ALREADY_JOIN);
+        }
+        this.isLeft = false;
+        this.isMuted = false;
         this.joinedAt = LocalDateTime.now();
         this.lastVisitedAt = this.joinedAt;
     }

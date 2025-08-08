@@ -6,8 +6,12 @@ import com.codemon.sulrail.domain.repository.ScheduleRepository
 import com.codemon.sulrail.domain.usecase.auth.LoginUseCase
 import com.codemon.sulrail.domain.usecase.auth.ReissueTokenUseCase
 import com.codemon.sulrail.domain.usecase.auth.SignOutUseCase
+import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
+import com.codemon.sulrail.domain.usecase.schedule.DeleteScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetAiRecommendedCoursesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetCurrentSchedulesUseCase
+import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
+import com.codemon.sulrail.domain.usecase.schedule.GetSchedulesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetTravelChecklistUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdateChecklistItemUseCase
 import dagger.Module
@@ -61,4 +65,28 @@ object UseCaseModule {
     fun provideUpdateChecklistItemUseCase(
         checklistRepository: ChecklistRepository
     ): UpdateChecklistItemUseCase = UpdateChecklistItemUseCase(checklistRepository)
+
+    @Provides
+    @Singleton
+    fun provideCreateScheduleUseCase(
+        scheduleRepository: ScheduleRepository
+    ): CreateScheduleUseCase = CreateScheduleUseCase(scheduleRepository)
+
+    @Provides
+    @Singleton
+    fun provideGetSchedulesUseCase(
+        scheduleRepository: ScheduleRepository
+    ): GetSchedulesUseCase = GetSchedulesUseCase(scheduleRepository)
+
+    @Provides
+    @Singleton
+    fun provideDeleteScheduleUseCase(
+        scheduleRepository: ScheduleRepository
+    ): DeleteScheduleUseCase = DeleteScheduleUseCase(scheduleRepository)
+
+    @Provides
+    @Singleton
+    fun provideGetScheduleDetailUseCase(
+        scheduleRepository: ScheduleRepository
+    ): GetScheduleDetailUseCase = GetScheduleDetailUseCase(scheduleRepository)
 }

@@ -30,8 +30,10 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
 
     @Override
     public Message<?> preSend(Message<?> message, MessageChannel channel) {
+        log.info("STOMP Message: {}", message);
+
         StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
-        if (!accessor.getCommand().equals(StompCommand.CONNECT)) {
+        if (accessor.getCommand() == null || !accessor.getCommand().equals(StompCommand.CONNECT)) {
             return message;
         }
 

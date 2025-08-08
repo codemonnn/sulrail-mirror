@@ -2,6 +2,7 @@ package com.codemon.sulrail.place.application.result;
 
 import com.codemon.sulrail.place.domain.Place;
 import org.springframework.data.domain.Slice;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -25,7 +26,8 @@ public record PlaceSearchResult(
             Double latitude,
             Double longitude,
             String firstCategoryName,
-            String secondCategoryName
+            String secondCategoryName,
+            String image
     ) {
 
         public static PlaceResult from(Place place) {
@@ -37,7 +39,8 @@ public record PlaceSearchResult(
                     place.getLatitude(),
                     place.getLongitude(),
                     place.getPlaceSecondCategory().getPlaceFirstCategory().getName(),
-                    place.getPlaceSecondCategory().getName()
+                    place.getPlaceSecondCategory().getName(),
+                    null    // 추후에 리뷰 이미지 추가되면 다시 구현
             );
         }
     }
