@@ -19,6 +19,7 @@ import lombok.ToString;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -96,5 +97,9 @@ public class Member {
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
         this.receivedReviews = new ArrayList<>();
+    }
+
+    public Integer getAge() {
+        return Period.between(this.birthDate, LocalDate.now()).getYears();
     }
 }
