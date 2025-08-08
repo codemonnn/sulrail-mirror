@@ -65,28 +65,6 @@ fun LoginScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // 상단 바
-        TopAppBar(
-            title = {
-                Text(
-                    text = "로그인",
-                    style = MaterialTheme.typography.titleLarge
-                )
-            },
-            navigationIcon = {
-                IconButton(onClick = onNavigateBack) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "뒤로가기"
-                    )
-                }
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                titleContentColor = MaterialTheme.colorScheme.onSurface,
-                navigationIconContentColor = MaterialTheme.colorScheme.onSurface
-            )
-        )
 
         // 로그인 폼
         Column(
@@ -101,8 +79,7 @@ fun LoginScreen(
             // 로고
             Box(
                 modifier = Modifier
-                    .size(160.dp)
-                    .background(color = MaterialTheme.colorScheme.surface),
+                    .size(160.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
