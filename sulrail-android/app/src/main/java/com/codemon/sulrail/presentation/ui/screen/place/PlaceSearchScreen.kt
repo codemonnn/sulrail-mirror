@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -79,6 +80,7 @@ fun PlaceSearchScreen(
         onNavigateToPersonalPlace = onNavigateToPersonalPlace,
         onMapStateChange = viewModel::updateMapState,
         onFocusedPlaceChange = viewModel::setFocusedPlace,
+        onLoadMore = viewModel::loadMorePlaces,
         cameraPositionState = cameraPositionState,
         modifier = modifier
     )
@@ -189,6 +191,7 @@ internal fun PlaceSearchContent(
     onNavigateToPersonalPlace: () -> Unit,
     onMapStateChange: (MapState) -> Unit,
     onFocusedPlaceChange: (Int) -> Unit,
+    onLoadMore: () -> Unit,
     cameraPositionState: com.google.maps.android.compose.CameraPositionState,
     modifier: Modifier = Modifier
 ) {
@@ -419,8 +422,8 @@ internal fun PlaceSearchContent(
             ) {
                 items(filteredPlaces.size) { index ->
                     val place = filteredPlaces[index]
-                    // 원본 리스트에서의 실제 인덱스 찾기
                     val originalIndex = uiState.places.indexOf(place)
+                    
                     PlaceCard(
                         imageUrl = place.imageUrl,
                         name = place.name,
@@ -440,6 +443,27 @@ internal fun PlaceSearchContent(
                             onPlaceSelected(place)
                         }
                     )
+                    
+                    if (index == filteredPlaces.size - 1 && uiState.hasMore && !uiState.isLoadingMore) {
+                        LaunchedEffect(index) {
+                            onLoadMore()
+                        }
+                    }
+                }
+                
+                if (uiState.isLoadingMore) {
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
                 }
             }
         } else {
@@ -555,6 +579,7 @@ fun PlaceSearchContentPreview() {
             onNavigateToPersonalPlace = {},
             onMapStateChange = {},
             onFocusedPlaceChange = {},
+            onLoadMore = {},
             cameraPositionState = cameraPositionState
         )
     }

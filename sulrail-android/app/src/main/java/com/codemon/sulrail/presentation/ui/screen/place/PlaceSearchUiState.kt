@@ -17,7 +17,9 @@ data class PlaceSearchUiState(
     val markers: List<TravelMarker> = emptyList(),
     val routes: List<TravelRoute> = emptyList(),
     val focusedPlaceIndex: Int = 0,
-    val hasSearched: Boolean = false
+    val hasSearched: Boolean = false,
+    val isLoadingMore: Boolean = false,
+    val hasMore: Boolean = true
 )
 
 enum class PlaceCategory {

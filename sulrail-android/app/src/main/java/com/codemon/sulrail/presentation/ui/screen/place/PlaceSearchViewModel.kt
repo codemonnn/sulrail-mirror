@@ -38,13 +38,16 @@ class PlaceSearchViewModel @Inject constructor(
                 isLoading = true,
                 isSearching = true,
                 errorMessage = null,
-                hasSearched = true
+                hasSearched = true,
+                places = emptyList(),
+                hasMore = true
             )
             
             try {
                 val filter = PlaceSearchFilter(
                     keyword = query,
-                    size = 20
+                    size = 20,
+                    firstCategoryId = getCategoryId(_uiState.value.selectedCategory)
                 )
                 
                 android.util.Log.d("PlaceSearchViewModel", "Calling getPlaceListUseCase with filter: $filter")
@@ -56,7 +59,8 @@ class PlaceSearchViewModel @Inject constructor(
                         _uiState.value = _uiState.value.copy(
                             places = places,
                             isLoading = false,
-                            isSearching = false
+                            isSearching = false,
+                            hasMore = placeDetails.size == 20
                         )
                     }
                     .onFailure { exception ->
@@ -143,5 +147,55 @@ class PlaceSearchViewModel @Inject constructor(
             currentState.focusedPlaceIndex - 1
         }
         setFocusedPlace(prevIndex)
+    }
+    
+    fun loadMorePlaces() {
+        val currentState = _uiState.value
+        if (currentState.isLoadingMore || !currentState.hasMore || currentState.searchText.isBlank()) {
+            return
+        }
+        
+        android.util.Log.d("PlaceSearchViewModel", "loadMorePlaces called")
+        
+        viewModelScope.launch {
+            _uiState.value = currentState.copy(isLoadingMore = true)
+            
+            try {
+                val lastPlaceId = currentState.places.lastOrNull()?.id?.toLongOrNull()
+                
+                val filter = PlaceSearchFilter(
+                    keyword = currentState.searchText,
+                    size = 20,
+                    firstCategoryId = getCategoryId(currentState.selectedCategory),
+                    lastPlaceId = lastPlaceId
+                )
+                
+                android.util.Log.d("PlaceSearchViewModel", "Loading more with filter: $filter")
+                
+                getPlaceListUseCase(filter)
+                    .onSuccess { placeDetails ->
+                        android.util.Log.d("PlaceSearchViewModel", "LoadMore success: received ${placeDetails.size} places")
+                        val newPlaces = placeDetails.map { it.toPlace() }
+                        _uiState.value = _uiState.value.copy(
+                            places = currentState.places + newPlaces,
+                            isLoadingMore = false,
+                            hasMore = placeDetails.size == 20
+                        )
+                    }
+                    .onFailure { exception ->
+                        android.util.Log.e("PlaceSearchViewModel", "LoadMore failure: ${exception.message}", exception)
+                        _uiState.value = _uiState.value.copy(
+                            isLoadingMore = false,
+                            errorMessage = exception.message ?: "더 불러오기 중 오류가 발생했습니다."
+                        )
+                    }
+            } catch (e: Exception) {
+                android.util.Log.e("PlaceSearchViewModel", "LoadMore exception: ${e.message}", e)
+                _uiState.value = _uiState.value.copy(
+                    isLoadingMore = false,
+                    errorMessage = e.message ?: "더 불러오기 중 오류가 발생했습니다."
+                )
+            }
+        }
     }
 }
