@@ -20,6 +20,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.codemon.sulrail.data.auth.AuthEvent
+import com.codemon.sulrail.presentation.ui.component.LoadingAi
+import com.codemon.sulrail.presentation.ui.component.LoadingAi2
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
@@ -203,11 +205,12 @@ fun SulrailNavigation() {
                 val title = backStackEntry.arguments?.getString("title") ?: ""
                 
                 // Loading 화면 표시
-                TravelInfoPage()
+                LoadingAi()
+//                LoadingAi2()
                 
-                // 2초 후 ScheduleDetailScreen으로 이동
+                // 10초 후 ScheduleDetailScreen으로 이동
                 LaunchedEffect(Unit) {
-                    delay(2000)
+                    delay(10000)
                     navController.navigate("schedule_detail/$scheduleId?title=${title}&isFromAi=true&isFromScheduleMain=false") {
                         popUpTo("ai_loading/{scheduleId}") { inclusive = true }
                     }

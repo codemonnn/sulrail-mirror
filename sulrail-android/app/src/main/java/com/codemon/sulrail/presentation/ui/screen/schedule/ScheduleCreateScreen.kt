@@ -34,6 +34,8 @@ import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 import com.codemon.sulrail.presentation.ui.component.CustomDatePickerModal
 import com.codemon.sulrail.presentation.ui.component.DateRange
 import com.codemon.sulrail.presentation.ui.component.Loading
+import com.codemon.sulrail.presentation.ui.component.LoadingAi
+import com.codemon.sulrail.presentation.ui.component.LoadingAi2
 import com.codemon.sulrail.presentation.ui.component.RegionSelectionModal
 import java.time.LocalDate
 import kotlinx.coroutines.delay
@@ -95,7 +97,8 @@ fun ScheduleCreateScreen(
     }
 
     if (uiState.isLoading) {
-        Loading()
+        LoadingAi()
+//        LoadingAi2()
         return
     }
 
