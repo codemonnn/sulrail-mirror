@@ -41,7 +41,9 @@ class ScheduleCreateViewModel @Inject constructor(
         _uiState.update { currentState ->
             val newState = currentState.copy(
                 startDate = date,
-                endDate = if (currentState.endDate != null && date > currentState.endDate) null else currentState.endDate,
+                endDate = if (currentState.endDate != null && date > currentState.endDate) {
+                    null // 도착일이 출발일보다 빠를 경우 초기화
+                } else currentState.endDate,
                 isStartDatePickerVisible = false
             )
             newState.copy(isCreateButtonEnabled = validateForm(newState))
@@ -50,8 +52,15 @@ class ScheduleCreateViewModel @Inject constructor(
 
     fun updateEndDate(date: LocalDate) {
         _uiState.update { currentState ->
+            // 도착일이 출발일보다 빠른지 검증
+            val validEndDate = if (currentState.startDate != null && date < currentState.startDate) {
+                null // 날짜가 잘못된 경우 설정하지 않음
+            } else {
+                date
+            }
+            
             val newState = currentState.copy(
-                endDate = date,
+                endDate = validEndDate,
                 isEndDatePickerVisible = false
             )
             newState.copy(isCreateButtonEnabled = validateForm(newState))
@@ -130,6 +139,12 @@ class ScheduleCreateViewModel @Inject constructor(
             return
         }
 
+        // 추가 안전성 검사
+        if (currentState.startDate == null || currentState.endDate == null) {
+            _uiState.update { it.copy(errorMessage = "여행 날짜를 선택해주세요.") }
+            return
+        }
+
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
@@ -179,17 +194,17 @@ class ScheduleCreateViewModel @Inject constructor(
         val basicValidation = state.title.isNotBlank() &&
                 state.startDate != null &&
                 state.endDate != null &&
-                state.departureRegion != null &&
-                state.arrivalRegion != null &&
                 state.isValidPeriod
 
-        // AI 추천 모드일 때는 여행 지역, 테마, 동반자, 여행 스타일 필수
+        // AI 추천 모드일 때는 여행 지역, 테마, 출발지/도착지 필수
         return if (state.isAiRecommendationMode) {
             basicValidation &&
+                    state.departureRegion != null &&
+                    state.arrivalRegion != null &&
                     state.selectedRegions.isNotEmpty() &&
                     state.selectedThemes.isNotEmpty()
         } else {
-            // 직접 일정 생성 모드일 때는 기본 정보만 필수
+            // 직접 일정 생성 모드일 때는 기본 정보만 필수 (출발지/도착지 제외)
             basicValidation
         }
     }
