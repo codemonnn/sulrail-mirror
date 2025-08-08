@@ -21,6 +21,14 @@ class AuthRepositoryImpl @Inject constructor(
             if (response.isSuccessful && loginResponse?.userId != null) {
                 userDataManager.saveMemberId(loginResponse.userId)
 
+                val accessToken = extractAccessToken(setCookieHeaders)
+                if (accessToken != null) {
+                    userDataManager.saveKey(accessToken)
+                    Log.d(TAG, "AccessToken 저장됨: $accessToken")
+                } else {
+                    Log.w(TAG, "AccessToken 추출 실패")
+                }
+
                 Log.d(TAG, "basicLogin - 로그인 성공, UserId: ${loginResponse.userId}")
                 Log.d(TAG, "basicLogin - 토큰은 Cookie에 자동 저장됨")
 
