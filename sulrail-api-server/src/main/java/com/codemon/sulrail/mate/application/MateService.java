@@ -154,7 +154,7 @@ public class MateService {
                 throw new SulrailException(MateErrorCode.CONFLICT_GENDER_FILTER);
             }
 
-            if (participant.getMember().getAge() < command.maximumAgeFilter() || participant.getMember().getAge() > command.minimumAgeFilter()) {
+            if (participant.getMember().getAge() < command.minimumAgeFilter() || participant.getMember().getAge() > command.maximumAgeFilter()) {
                 throw new SulrailException(MateErrorCode.CONFLICT_AGE_FILTER);
             }
         }
