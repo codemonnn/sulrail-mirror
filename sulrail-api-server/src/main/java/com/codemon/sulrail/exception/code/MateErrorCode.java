@@ -22,6 +22,7 @@ public enum MateErrorCode implements ErrorCode {
     FORBIDDEN_ALREADY_APPLY(HttpStatus.FORBIDDEN, "MT40304", "이미 신청한 동행 구인입니다"),
     FORBIDDEN_RECRUITMENT_NOT_MINE(HttpStatus.FORBIDDEN, "MT40305", "본인의 동행이 아닙니다"),
     FORBIDDEN_ALREADY_ACCEPT(HttpStatus.FORBIDDEN, "MT40306", "이미 수락한 신청입니다"),
+    FORBIDDEN_MATE_RECRUITMENT(HttpStatus.FORBIDDEN, "MT40307", "신청할 수 없는 동행입니다"),
 
     NOT_FOUND_RECRUITMENT_ID(HttpStatus.NOT_FOUND, "MT40402", "ID가 %s인 동행 구인을 찾을 수 없습니다"),
     NOT_FOUND_APPLICATION(HttpStatus.NOT_FOUND, "MT40403", "신청 내역이 없습니다"),

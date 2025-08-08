@@ -178,6 +178,13 @@ public class MateService {
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
         Member requester = memberRepository.getReferenceById(requesterId);
 
+        if (requester.getAge() < mateRecruitment.getMinimumAgeFilter()
+                || requester.getAge() > mateRecruitment.getMaximumAgeFilter()
+                || requester.getGender() == Gender.MALE && mateRecruitment.getGenderFilter() == GenderFilter.FEMALE
+                || requester.getGender() == Gender.FEMALE && mateRecruitment.getGenderFilter() == GenderFilter.MALE) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_MATE_RECRUITMENT);
+        }
+
         if (host.getId().equals(requester.getId())) {
             throw new SulrailException(MateErrorCode.FORBIDDEN_APPLY_TO_MINE);
         }
