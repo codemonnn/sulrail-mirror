@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -27,6 +28,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.codemon.sulrail.R
@@ -59,6 +63,21 @@ fun ChatRoomScreen(
 
     var currentUserId by remember { mutableStateOf<Long?>(null) }
     val userDataViewModel: UserDataViewModel = hiltViewModel()
+
+    val listState = rememberLazyListState()
+    val allItems = remember(uiState.messages) {
+        uiState.messages
+            .groupBy { it.sentAt.toLocalDate() }
+            .flatMap { (date, messages) ->
+                listOf("DATE:$date") + messages
+            }
+    }
+
+    LaunchedEffect(allItems.size) {
+        if (allItems.isNotEmpty()) {
+            listState.animateScrollToItem(index = allItems.lastIndex)
+        }
+    }
 
     LaunchedEffect(Unit) {
         currentUserId = userDataViewModel.userDataManager.getMemberId()
@@ -180,30 +199,30 @@ fun ChatRoomScreen(
         }
     ) { innerPadding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .background(Color.White)
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .fillMaxSize(),
-            reverseLayout = false
         ) {
-            uiState.messages.groupBy { it.sentAt.toLocalDate() }.forEach { (date, messagesOnDate) ->
-
-                item { DateSeparator((date.toString())) }
-
-                items(messagesOnDate) { message ->
-                    val isMe = message.senderId == currentUserId
-
-                    when (message.messageType) {
-                        "CHAT" -> ChatBubble(message.content.orEmpty(), isMe = isMe)
-                        "JOIN" -> SystemMessage("${message.senderId}님이 입장하셨습니다")
-                        "LEAVE" -> SystemMessage("${message.senderId}님이 퇴장하셨습니다")
+            items(allItems) { item ->
+                when (item) {
+                    is String -> DateSeparator(item.removePrefix("DATE:"))
+                    is ChatMessage -> {
+                        val isMe = item.senderId == currentUserId
+                        when (item.messageType) {
+                            "CHAT" -> ChatBubble(item.content.orEmpty(), isMe = isMe)
+                            "JOIN" -> SystemMessage("${item.senderId}님이 입장하셨습니다")
+                            "LEAVE" -> SystemMessage("${item.senderId}님이 퇴장하셨습니다")
+                        }
                     }
                 }
             }
         }
     }
 }
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -302,6 +321,8 @@ fun SheetItem(
 
 @Composable
 fun ChatBubble(text: String, isMe: Boolean) {
+    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isMe) Arrangement.End else Arrangement.Start,
@@ -319,6 +340,7 @@ fun ChatBubble(text: String, isMe: Boolean) {
         }
 
         Surface(
+            modifier = Modifier.widthIn(max = screenWidth * 0.7f),
             color = if (isMe) Color(0xFF4DA6B3) else Color(0xFFF1F1F1),
             shape = MaterialTheme.shapes.medium
         ) {
@@ -355,13 +377,20 @@ fun CustomTextField(
     onValueChange: (String) -> Unit,
     placeholder: String = "메시지 보내기"
 ) {
+    val scrollState = rememberScrollState()
+
+    LaunchedEffect(value) {
+        scrollState.scrollTo(scrollState.maxValue)
+    }
+
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
-        singleLine = true,
+        singleLine = false,
         textStyle = TextStyle(fontSize = 14.sp, color = Color.Black),
         modifier = modifier
-            .height(40.dp)
+            .heightIn(min = 40.dp, max = 60.dp)
+            .verticalScroll(scrollState)
             .background(
                 color = Color(0xFFF5F5F5),
                 shape = RoundedCornerShape(12.dp)
