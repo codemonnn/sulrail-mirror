@@ -111,14 +111,17 @@ public class MateRecruitment {
 
         this.startPlan = start;
         this.endPlan = end;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void editTitle(String title) {
         this.title = title;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void editContent(String content) {
         this.title = content;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void editMaximumPeople(Short maximumPeople) {
@@ -128,18 +131,22 @@ public class MateRecruitment {
 
         this.leftSeat = (short) (this.leftSeat - this.maximumPeople + maximumPeople);
         this.maximumPeople = maximumPeople;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void editBudget(Integer budget) {
         this.budget = budget;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void editGenderFilter(GenderFilter genderFilter) {
         this.genderFilter = genderFilter;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void editAgeFilter(Short minAge, Short maxAge) {
         this.minimumAgeFilter = minAge;
         this.maximumAgeFilter = maxAge;
+        this.updatedAt = LocalDateTime.now();
     }
 }
