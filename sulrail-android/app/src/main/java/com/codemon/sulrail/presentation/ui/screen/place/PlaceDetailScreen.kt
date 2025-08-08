@@ -113,7 +113,7 @@ fun PlaceDetailScreen(
                         image = placeDetail.image ?: "",
                         placeName = placeDetail.name,
                         category = placeDetail.category,
-                        address = placeDetail.streetAddress,
+                        address = placeDetail.streetAddress ?: "주소 정보 없음",
                         isLiked = uiState.isLiked,
                         likeCount = uiState.likeCount,
                         onLikeClick = viewModel::toggleLike
@@ -308,7 +308,7 @@ fun placeDetailScreenTest() {
                         image = placeDetail.image ?: "",
                         placeName = placeDetail.name,
                         category = placeDetail.category,
-                        address = placeDetail.streetAddress,
+                        address = placeDetail.streetAddress ?: "주소 정보 없음",
                         isLiked = uiState.isLiked,
                         likeCount = uiState.likeCount,
                         onLikeClick = { 

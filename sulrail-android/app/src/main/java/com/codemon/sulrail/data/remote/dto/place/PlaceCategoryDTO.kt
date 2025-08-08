@@ -3,9 +3,10 @@ package com.codemon.sulrail.data.remote.dto.place
 import com.google.gson.annotations.SerializedName
 
 data class PlaceCategoryDTO(
-    @SerializedName("id")
+
+    @SerializedName("placeFirstCategoryId")
     val placeCategoryId: Long,
 
-    @SerializedName("name")
+    @SerializedName("placeFirstCategoryName")
     val name: String
 )

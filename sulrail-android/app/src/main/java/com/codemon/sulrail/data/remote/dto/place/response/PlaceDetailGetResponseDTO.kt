@@ -5,7 +5,8 @@ import com.codemon.sulrail.data.remote.dto.place.PlaceDetailDTO
 import com.codemon.sulrail.data.remote.dto.place.RegionDTO
 import com.google.gson.annotations.SerializedName
 
-data class PlaceDetailResponseDTO(
+data class PlaceDetailGetResponseDTO(
+
     @SerializedName("success")
     val success: Boolean,
 

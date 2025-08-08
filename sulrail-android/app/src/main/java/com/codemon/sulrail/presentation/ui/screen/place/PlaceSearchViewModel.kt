@@ -11,12 +11,14 @@ import kotlinx.coroutines.launch
 import com.codemon.sulrail.presentation.ui.component.map.MapState
 import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
 import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
+import com.codemon.sulrail.domain.usecase.place.GetPlaceListUseCase
+import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
 import javax.inject.Inject
 
 @HiltViewModel
 class PlaceSearchViewModel @Inject constructor(
-    private val savedStateHandle: SavedStateHandle
-    // TODO-jh: Repository 의존성 추가 예정
+    private val savedStateHandle: SavedStateHandle,
+    private val getPlaceListUseCase: GetPlaceListUseCase
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow(PlaceSearchUiState())
@@ -29,21 +31,48 @@ class PlaceSearchViewModel @Inject constructor(
     fun searchPlaces(query: String) {
         if (query.isBlank()) return
         
+        android.util.Log.d("PlaceSearchViewModel", "searchPlaces called with query: $query")
+        
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isLoading = true,
                 isSearching = true,
-                errorMessage = null
+                errorMessage = null,
+                hasSearched = true,
+                places = emptyList(),
+                hasMore = true
             )
             
             try {
-                // TODO-jh: 실제 검색 로직 구현 예정
-                
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    isSearching = false
+                val filter = PlaceSearchFilter(
+                    keyword = query,
+                    size = 20,
+                    firstCategoryId = getCategoryId(_uiState.value.selectedCategory)
                 )
+                
+                android.util.Log.d("PlaceSearchViewModel", "Calling getPlaceListUseCase with filter: $filter")
+                
+                getPlaceListUseCase(filter)
+                    .onSuccess { placeDetails ->
+                        android.util.Log.d("PlaceSearchViewModel", "Success: received ${placeDetails.size} places")
+                        val places = placeDetails.map { it.toPlace() }
+                        _uiState.value = _uiState.value.copy(
+                            places = places,
+                            isLoading = false,
+                            isSearching = false,
+                            hasMore = placeDetails.size == 20
+                        )
+                    }
+                    .onFailure { exception ->
+                        android.util.Log.e("PlaceSearchViewModel", "Failure: ${exception.message}", exception)
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            isSearching = false,
+                            errorMessage = exception.message ?: "검색 중 오류가 발생했습니다."
+                        )
+                    }
             } catch (e: Exception) {
+                android.util.Log.e("PlaceSearchViewModel", "Exception: ${e.message}", e)
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     isSearching = false,
@@ -57,7 +86,9 @@ class PlaceSearchViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(
             searchText = "",
             errorMessage = null,
-            isSearching = false
+            isSearching = false,
+            hasSearched = false,
+            places = emptyList()
         )
     }
     
@@ -75,6 +106,20 @@ class PlaceSearchViewModel @Inject constructor(
     
     fun selectCategory(category: PlaceCategory) {
         _uiState.value = _uiState.value.copy(selectedCategory = category)
+        
+        // 카테고리 변경 시 재검색
+        if (_uiState.value.searchText.isNotBlank()) {
+            searchPlaces(_uiState.value.searchText)
+        }
+    }
+    
+    private fun getCategoryId(category: PlaceCategory): Long? {
+        return when (category) {
+            PlaceCategory.RESTAURANT -> 1L
+            PlaceCategory.ATTRACTION -> 2L 
+            PlaceCategory.ACCOMMODATION -> 3L
+            PlaceCategory.ALL -> null
+        }
     }
     
     fun updateMapState(newMapState: MapState) {
@@ -102,5 +147,55 @@ class PlaceSearchViewModel @Inject constructor(
             currentState.focusedPlaceIndex - 1
         }
         setFocusedPlace(prevIndex)
+    }
+    
+    fun loadMorePlaces() {
+        val currentState = _uiState.value
+        if (currentState.isLoadingMore || !currentState.hasMore || currentState.searchText.isBlank()) {
+            return
+        }
+        
+        android.util.Log.d("PlaceSearchViewModel", "loadMorePlaces called")
+        
+        viewModelScope.launch {
+            _uiState.value = currentState.copy(isLoadingMore = true)
+            
+            try {
+                val lastPlaceId = currentState.places.lastOrNull()?.id?.toLongOrNull()
+                
+                val filter = PlaceSearchFilter(
+                    keyword = currentState.searchText,
+                    size = 20,
+                    firstCategoryId = getCategoryId(currentState.selectedCategory),
+                    lastPlaceId = lastPlaceId
+                )
+                
+                android.util.Log.d("PlaceSearchViewModel", "Loading more with filter: $filter")
+                
+                getPlaceListUseCase(filter)
+                    .onSuccess { placeDetails ->
+                        android.util.Log.d("PlaceSearchViewModel", "LoadMore success: received ${placeDetails.size} places")
+                        val newPlaces = placeDetails.map { it.toPlace() }
+                        _uiState.value = _uiState.value.copy(
+                            places = currentState.places + newPlaces,
+                            isLoadingMore = false,
+                            hasMore = placeDetails.size == 20
+                        )
+                    }
+                    .onFailure { exception ->
+                        android.util.Log.e("PlaceSearchViewModel", "LoadMore failure: ${exception.message}", exception)
+                        _uiState.value = _uiState.value.copy(
+                            isLoadingMore = false,
+                            errorMessage = exception.message ?: "더 불러오기 중 오류가 발생했습니다."
+                        )
+                    }
+            } catch (e: Exception) {
+                android.util.Log.e("PlaceSearchViewModel", "LoadMore exception: ${e.message}", e)
+                _uiState.value = _uiState.value.copy(
+                    isLoadingMore = false,
+                    errorMessage = e.message ?: "더 불러오기 중 오류가 발생했습니다."
+                )
+            }
+        }
     }
 }
