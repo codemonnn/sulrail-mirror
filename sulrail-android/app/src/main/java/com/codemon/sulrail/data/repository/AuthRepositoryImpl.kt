@@ -3,7 +3,6 @@ package com.codemon.sulrail.data.repository
 import android.util.Log
 import com.codemon.sulrail.data.local.UserDataManager
 import com.codemon.sulrail.data.remote.api.AuthApi
-import com.codemon.sulrail.data.local.TokenManager
 import com.codemon.sulrail.domain.repository.AuthRepository
 import javax.inject.Inject
 
@@ -16,25 +15,18 @@ class AuthRepositoryImpl @Inject constructor(
         return try {
             val response = authApi.basicLogin(username, password)
 
-            val userId = response.body()?.userId
+            val loginResponse = response.body()
             val setCookieHeaders = response.headers().values("Set-Cookie")
 
-                // 사용자 ID만 별도 저장
+            if (response.isSuccessful && loginResponse?.userId != null) {
                 userDataManager.saveMemberId(loginResponse.userId)
-                
+
                 Log.d(TAG, "basicLogin - 로그인 성공, UserId: ${loginResponse.userId}")
                 Log.d(TAG, "basicLogin - 토큰은 Cookie에 자동 저장됨")
-                
-                Result.success(Unit)
-            } else {
-                Log.w(TAG, "basicLogin - 토큰 저장 실패. accessToken: $accessToken, refreshToken: $refreshToken")
-            }
 
-            if (response.isSuccessful && userId != null) {
-                Log.d(TAG, "basicLogin - 로그인 성공, userId: $userId")
-                Result.success(userId)
+                Result.success(loginResponse.userId)
             } else {
-                Log.e(TAG, "basicLogin - 로그인 실패")
+                Log.w(TAG, "basicLogin - 토큰 저장 실패")
                 Result.failure(Exception("로그인 실패"))
             }
 
@@ -92,21 +84,6 @@ class AuthRepositoryImpl @Inject constructor(
             Log.d(TAG, "signOut - Cookie는 서버에서 만료, 로컬 정보 삭제 완료")
 
             Result.success(Unit)
-
-//            val response = authApi.signOut()
-//
-//            if (response.isSuccessful && response.body()?.success == true) {
-//                // 로컬 데이터 삭제
-//                userDataManager.clearKey()
-//                userDataManager.clearMemberId()
-//
-//                Log.d(TAG, "signOut - 로그아웃 성공")
-//                Log.d(TAG, "signOut - Cookie는 서버에서 만료, 로컬 정보 삭제 완료")
-//
-//                Result.success(Unit)
-//            } else {
-//                Result.failure(Exception("로그아웃 실패 - success: ${response.body()?.success}, code: ${response.code()}"))
-//            }
         } catch (e: Exception) {
             Result.failure(e)
         }
