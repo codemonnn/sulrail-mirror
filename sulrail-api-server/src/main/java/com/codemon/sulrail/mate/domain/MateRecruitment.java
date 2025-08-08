@@ -120,7 +120,7 @@ public class MateRecruitment {
     }
 
     public void editContent(String content) {
-        this.title = content;
+        this.content = content;
         this.updatedAt = LocalDateTime.now();
     }
 
