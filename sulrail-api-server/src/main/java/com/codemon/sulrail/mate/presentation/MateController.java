@@ -69,7 +69,7 @@ public class MateController {
 
     @PatchMapping("/{mate-recruitment-id}")
     public ResponseEntity<EditMateRecruitmentResponse> EditMateRecruitment(
-            @PathVariable("recruitment-id") Long recruitmentId,
+            @PathVariable("mate-recruitment-id") Long recruitmentId,
             @RequestBody @Valid EditMateRecruitmentRequest request) {
         EditMateRecruitmentCommand command = request.toCommand(recruitmentId);
 
