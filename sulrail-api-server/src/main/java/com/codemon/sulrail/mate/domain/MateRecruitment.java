@@ -101,6 +101,9 @@ public class MateRecruitment {
         }
 
         this.leftSeat--;
+        if (this.leftSeat == 0) {
+            isClosed = true;
+        }
     }
 
     public void editPlan(Plan start, Plan end) {
