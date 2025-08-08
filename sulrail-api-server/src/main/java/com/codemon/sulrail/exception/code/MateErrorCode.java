@@ -30,7 +30,7 @@ public enum MateErrorCode implements ErrorCode {
     CONFLICT_SEAT_FULL(HttpStatus.CONFLICT, "MT40901", "동행에 최대 인원을 모두 모집했습니다"),
     CONFLICT_GENDER_FILTER(HttpStatus.CONFLICT, "MT40902", "이미 성별 필터에 적합하지 않은 참가자가 있습니다"),
     CONFLICT_AGE_FILTER(HttpStatus.CONFLICT, "MT40903", "이미 나이 필터에 적합하지 않은 참가자가 있습니다"),
-    CONFLICT_LACK_SEAT(HttpStatus.CONFLICT, "MT40094", "이미 참여자가 최대 인원을 초과합니다");
+    CONFLICT_LACK_SEAT(HttpStatus.CONFLICT, "MT40904", "이미 참여자가 최대 인원을 초과합니다");
 
     private final HttpStatus httpStatus;
     private final String code;
