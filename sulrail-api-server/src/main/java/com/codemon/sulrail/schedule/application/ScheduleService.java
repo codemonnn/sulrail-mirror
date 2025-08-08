@@ -139,6 +139,7 @@ public class ScheduleService {
         PlacePlan plan = PlacePlan.builder()
                 .schedule(schedule)
                 .date(command.date())
+                .startTime(command.startTime())
                 .sequence(lastSequence + 10000d)
                 .place(place)
                 .build();
