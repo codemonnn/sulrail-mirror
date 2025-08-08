@@ -22,6 +22,7 @@ import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.plan.Plan
 import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdatePlanSequenceUseCase
+import com.codemon.sulrail.domain.usecase.schedule.DeletePlanUseCase
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -30,7 +31,8 @@ private const val TAG = "ScheduleDetailViewModel"
 @HiltViewModel
 class ScheduleDetailViewModel @Inject constructor(
     private val getScheduleDetailUseCase: GetScheduleDetailUseCase,
-    private val updatePlanSequenceUseCase: UpdatePlanSequenceUseCase
+    private val updatePlanSequenceUseCase: UpdatePlanSequenceUseCase,
+    private val deletePlanUseCase: DeletePlanUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleDetailUiState())
@@ -801,39 +803,71 @@ class ScheduleDetailViewModel @Inject constructor(
         ) }
     }
 
-    // 개별 아이템 삭제 함수 추가
+    /**
+     * 플랜 카드 삭제
+      */
     fun deleteSingleItem(itemId: String) {
-        val currentState = _uiState.value
+        viewModelScope.launch {
+            val currentState = _uiState.value
 
-        Log.d(TAG, "deleteSingleItem: deleteSingleItem - itemId: $itemId")
-        
-        // allScheduleItems에서 해당 아이템 제거 (단일 소스 업데이트)
-        val updatedAllItems = currentState.allScheduleItems.filterNot { it.id == itemId }
-        
-        // 각 day별로 sequence 재정렬
-        val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
-            items.mapIndexed { index, item ->
-                item.copy(sequence = index + 1)
+            Log.d(TAG, "deleteSingleItem: === 플랜 삭제 시작 ===")
+            Log.d(TAG, "deleteSingleItem: 삭제할 플랜 ID: $itemId")
+            
+            try {
+                // 서버에서 플랜 삭제 API 호출
+                val planId = itemId.toLongOrNull()
+                if (planId != null) {
+                    Log.d(TAG, "deleteSingleItem: 서버 API 호출 - planId: $planId")
+                    val result = deletePlanUseCase(planId)
+                    
+                    result.fold(
+                        onSuccess = {
+                            Log.d(TAG, "deleteSingleItem: 서버에서 플랜 삭제 성공")
+                            
+                            // UI에서 아이템 제거
+                            val updatedAllItems = currentState.allScheduleItems.filterNot { it.id == itemId }
+                            
+                            // 각 day별로 sequence 재정렬
+                            val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
+                                items.mapIndexed { index, item ->
+                                    item.copy(sequence = index + 1)
+                                }
+                            }
+                            
+                            // 파생 데이터 생성
+                            val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
+                            val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
+
+                            // 마커와 경로도 업데이트
+                            val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
+                            val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
+
+                            _uiState.update { it.copy(
+                                allScheduleItems = resequencedAllItems, // 단일 소스 업데이트
+                                scheduleItems = updatedCurrentDayItems, // 파생 데이터
+                                scheduleItemsByDay = updatedScheduleItemsByDay, // 파생 데이터
+                                markers = updatedMarkers,
+                                routes = updatedRoutes,
+                                selectedMarker = null, // 선택된 마커도 초기화
+                                shouldMaintainZoom = false
+                            ) }
+                        },
+                        onFailure = { error ->
+                            Log.e(TAG, "deleteSingleItem: 서버에서 플랜 삭제 실패: ${error.message}")
+                            _uiState.update { it.copy(errorMessage = "플랜 삭제에 실패했습니다: ${error.message}") }
+                        }
+                    )
+                } else {
+                    Log.e(TAG, "deleteSingleItem: 잘못된 플랜 ID: $itemId")
+                    _uiState.update { it.copy(errorMessage = "잘못된 플랜 ID입니다") }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "deleteSingleItem: 플랜 삭제 중 예외 발생: ${e.message}")
+                _uiState.update { it.copy(errorMessage = "플랜 삭제 중 오류가 발생했습니다: ${e.message}") }
             }
+            
+            Log.d(TAG, "deleteSingleItem: === 플랜 삭제 완료 ===")
         }
-        
-        // 파생 데이터 생성
-        val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
-        val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
-
-        // 마커와 경로도 업데이트
-        val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
-        val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
-
-        _uiState.update { it.copy(
-            allScheduleItems = resequencedAllItems, // 단일 소스 업데이트
-            scheduleItems = updatedCurrentDayItems, // 파생 데이터
-            scheduleItemsByDay = updatedScheduleItemsByDay, // 파생 데이터
-            markers = updatedMarkers,
-            routes = updatedRoutes,
-            selectedMarker = null, // 선택된 마커도 초기화
-            shouldMaintainZoom = false
-        ) }
     }
 
     fun moveItem(fromIndex: Int, toIndex: Int) {
