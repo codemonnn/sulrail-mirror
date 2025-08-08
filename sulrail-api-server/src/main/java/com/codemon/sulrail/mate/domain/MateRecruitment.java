@@ -126,7 +126,7 @@ public class MateRecruitment {
 
     public void editMaximumPeople(Short maximumPeople) {
         if (this.leftSeat < this.maximumPeople - maximumPeople) {
-            throw new SulrailException(MateErrorCode.BAD_REQUEST);
+            throw new SulrailException(MateErrorCode.CONFLICT_LACK_SEAT);
         }
 
         this.leftSeat = (short) (this.leftSeat - this.maximumPeople + maximumPeople);
