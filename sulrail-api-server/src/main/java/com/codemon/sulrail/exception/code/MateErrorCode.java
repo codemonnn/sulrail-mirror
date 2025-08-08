@@ -20,13 +20,17 @@ public enum MateErrorCode implements ErrorCode {
     FORBIDDEN_APPLY_TO_MINE(HttpStatus.FORBIDDEN, "MT40302", "본인의 동행에는 신청할 수 없습니다"),
     FORBIDDEN_RECRUITMENT_CLOSE(HttpStatus.FORBIDDEN, "MT40303", "구인이 완료된 동행입니다"),
     FORBIDDEN_ALREADY_APPLY(HttpStatus.FORBIDDEN, "MT40304", "이미 신청한 동행 구인입니다"),
-    FORBIDDEN_RECRUITMENT_NOT_MINE(HttpStatus.FORBIDDEN, "MT40305", "본인의 동행의 신청만 승인할 수 있습니다"),
+    FORBIDDEN_RECRUITMENT_NOT_MINE(HttpStatus.FORBIDDEN, "MT40305", "본인의 동행이 아닙니다"),
     FORBIDDEN_ALREADY_ACCEPT(HttpStatus.FORBIDDEN, "MT40306", "이미 수락한 신청입니다"),
+    FORBIDDEN_MATE_RECRUITMENT(HttpStatus.FORBIDDEN, "MT40307", "신청할 수 없는 동행입니다"),
 
     NOT_FOUND_RECRUITMENT_ID(HttpStatus.NOT_FOUND, "MT40402", "ID가 %s인 동행 구인을 찾을 수 없습니다"),
     NOT_FOUND_APPLICATION(HttpStatus.NOT_FOUND, "MT40403", "신청 내역이 없습니다"),
 
-    CONFLICT_SEAT_FULL(HttpStatus.CONFLICT, "MT40901", "동행에 최대 인원을 모두 모집했습니다");
+    CONFLICT_SEAT_FULL(HttpStatus.CONFLICT, "MT40901", "동행에 최대 인원을 모두 모집했습니다"),
+    CONFLICT_GENDER_FILTER(HttpStatus.CONFLICT, "MT40902", "이미 성별 필터에 적합하지 않은 참가자가 있습니다"),
+    CONFLICT_AGE_FILTER(HttpStatus.CONFLICT, "MT40903", "이미 나이 필터에 적합하지 않은 참가자가 있습니다"),
+    CONFLICT_LACK_SEAT(HttpStatus.CONFLICT, "MT40904", "이미 참여자가 최대 인원을 초과합니다");
 
     private final HttpStatus httpStatus;
     private final String code;
