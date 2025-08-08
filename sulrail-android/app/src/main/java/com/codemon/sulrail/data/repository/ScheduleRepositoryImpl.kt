@@ -8,6 +8,7 @@ import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateReques
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.composite.AiRecommendedCourse
 import com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails
@@ -98,12 +99,15 @@ class ScheduleRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun updatePlanSequence(planSequences: List<Pair<Long, Int>>): Result<Unit> {
+    override suspend fun updatePlanSequence(planSequenceUpdate: PlanSequenceUpdate): Result<Unit> {
         return try {
-            // PlanSequenceUpdateRequestDTO의 실제 구조에 맞게 수정 필요
-            // 현재 구조로는 단일 플랜의 위치 변경만 가능해 보임
-            // 실제 API 스펙에 맞게 구현해야 함
-            Result.failure(Exception("updatePlanSequence needs proper implementation based on actual API spec"))
+            val request = planSequenceUpdate.toDTO()
+            val response = scheduleApi.updatePlanSequence(request)
+            if (response.success) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("플랜 순서 변경 실패"))
+            }
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -115,7 +119,7 @@ class ScheduleRepositoryImpl @Inject constructor(
             if (response.success) {
                 Result.success(Unit)
             } else {
-                Result.failure(Exception("Failed to delete plan"))
+                Result.failure(Exception("플랜 삭제 실패"))
             }
         } catch (e: Exception) {
             Result.failure(e)

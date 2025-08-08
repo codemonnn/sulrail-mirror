@@ -11,6 +11,7 @@ import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleDetailRespo
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.TrainPlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.CustomPlanCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.PlanSequenceUpdateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.StationDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.TrainDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.TrainPlanDTO
@@ -22,6 +23,7 @@ import com.codemon.sulrail.domain.entity.schedule.plan.Plan
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.train.Station
 import com.codemon.sulrail.domain.entity.schedule.train.Train
 
@@ -295,5 +297,12 @@ object ScheduleMapper {
             title = title,
             content = content,
             address = address
+        )
+
+    fun PlanSequenceUpdate.toDTO(): PlanSequenceUpdateRequestDTO =
+        PlanSequenceUpdateRequestDTO(
+            planId = planId,
+            anchorPlanId = anchorPlanId,
+            direction = direction
         )
 }
