@@ -26,6 +26,7 @@ public record EditMateRecruitmentRequest(
 ) {
         public EditMateRecruitmentCommand toCommand(Long id) {
                 return EditMateRecruitmentCommand.builder()
+                        .id(id)
                         .title(title)
                         .content(content)
                         .startPlanId(startPlanId)
