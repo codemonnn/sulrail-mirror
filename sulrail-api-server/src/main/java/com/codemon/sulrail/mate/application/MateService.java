@@ -3,6 +3,7 @@ package com.codemon.sulrail.mate.application;
 import com.codemon.sulrail.chat.application.ChatService;
 import com.codemon.sulrail.chat.application.command.CreateApplyChatRoomCommand;
 import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
+import com.codemon.sulrail.chat.domain.Participant;
 import com.codemon.sulrail.chat.persistencce.ChatRoomRepository;
 import com.codemon.sulrail.chat.persistencce.ParticipantRepository;
 import com.codemon.sulrail.exception.SulrailException;
@@ -11,13 +12,16 @@ import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.mate.application.command.AcceptApplicationCommand;
+import com.codemon.sulrail.mate.application.command.EditMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
+import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.mate.persistence.MateQueryRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
+import com.codemon.sulrail.member.domain.Gender;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentPlanResult;
@@ -125,6 +129,43 @@ public class MateService {
                 mateRecruitment.getEndPlan().getSequence());
 
         return SearchMateRecruitmentPlanResult.from(plans);
+    }
+
+    public void editMateRecruitment(EditMateRecruitmentCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.id())
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.id().toString()));
+
+        if (mateRecruitment.getStartPlan().getSchedule().getOwner().getId().equals(requesterId)) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_RECRUITMENT_NOT_MINE);
+        }
+
+        Plan start = planRepository.findByIdAndIsDeletedFalseWithScheduleAndMember(command.startPlanId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.startPlanId().toString()));
+        Plan end = planRepository.findByIdAndIsDeletedFalseWithScheduleAndMember(command.endPlanId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.endPlanId().toString()));
+
+        List<Participant> existingParticipants = participantRepository.findAllByMateRecruitment(mateRecruitment);
+        for (Participant participant : existingParticipants) {
+            if (participant.getMember().getGender().equals(Gender.MALE) && command.genderFilter() == GenderFilter.FEMALE
+                    || participant.getMember().getGender().equals(Gender.FEMALE) && command.genderFilter() == GenderFilter.MALE) {
+                throw new SulrailException(MateErrorCode.CONFLICT_GENDER_FILTER);
+            }
+
+            if (participant.getMember().getAge() < command.maximumAgeFilter() || participant.getMember().getAge() > command.minimumAgeFilter()) {
+                throw new SulrailException(MateErrorCode.CONFLICT_AGE_FILTER);
+            }
+        }
+
+        mateRecruitment.editPlan(start, end);
+        mateRecruitment.editGenderFilter(command.genderFilter());
+        mateRecruitment.editAgeFilter(command.minimumAgeFilter(), command.maximumAgeFilter());
+        mateRecruitment.editTitle(command.title());
+        mateRecruitment.editContent(command.content());
+        mateRecruitment.editBudget(command.budget());
+        mateRecruitment.editMaximumPeople(command.maximumPeople());
     }
 
     public void apply(Long mateRecruitmentId) {
