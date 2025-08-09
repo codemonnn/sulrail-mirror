@@ -66,6 +66,9 @@ public class MateRecruitment {
     @Column(nullable = false)
     private Short leftSeat;
 
+    @Column(nullable = false)
+    private String image;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -77,7 +80,7 @@ public class MateRecruitment {
 
     @Builder
     public MateRecruitment(Plan startPlan, Plan endPlan, String title, String content, Integer budget,
-                           Short maximumPeople, GenderFilter genderFilter, Short minimumAgeFilter, Short maximumAgeFilter, MateStyle style, Short leftSeat) {
+                           Short maximumPeople, GenderFilter genderFilter, Short minimumAgeFilter, Short maximumAgeFilter, MateStyle style, String image) {
         this.startPlan = startPlan;
         this.endPlan = endPlan;
         this.title = title;
@@ -88,8 +91,9 @@ public class MateRecruitment {
         this.minimumAgeFilter = minimumAgeFilter;
         this.maximumAgeFilter = maximumAgeFilter;
         this.style = style;
+        this.image = image;
         this.isClosed = false;
-        this.leftSeat = leftSeat;
+        this.leftSeat = (short) (maximumPeople - 1);
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
