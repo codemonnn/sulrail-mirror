@@ -162,6 +162,16 @@ public class ChatService {
         return SearchChatMessageResult.from(messages);
     }
 
+    public void exitFrom(Long charRoomId) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Participant participant = participantRepository.findByMemberIdAndChatRoomId(requesterId, charRoomId)
+                .orElseThrow(() -> new SulrailException(ChatErrorCode.NOT_FOUND_PARTICIPANT, charRoomId.toString()));
+
+        participant.exit();
+    }
+
     private ChatRoom createChatRoom(MateRecruitment mateRecruitment, ChatRoomType chatRoomType) {
         ChatRoom chatRoom = new ChatRoom(mateRecruitment, chatRoomType, mateRecruitment.getTitle());
 
