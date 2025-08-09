@@ -1,24 +1,30 @@
 package com.codemon.sulrail.chat.presentation;
 
 import com.codemon.sulrail.chat.application.ChatService;
+import com.codemon.sulrail.chat.application.command.EditChatRoomCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatRoomCommand;
 import com.codemon.sulrail.chat.application.result.SearchChatDetailResult;
 import com.codemon.sulrail.chat.application.result.SearchChatMessageResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomResult;
+import com.codemon.sulrail.chat.presentation.request.EditChatRoomRequest;
 import com.codemon.sulrail.chat.presentation.response.ExitChatRoomResponse;
+import com.codemon.sulrail.chat.presentation.response.EditChatRoomResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatMessageResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatDetailResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatRoomIdsResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatRoomResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -65,6 +71,17 @@ public class ChatController {
         SearchChatMessageResult result = chatService.searchChatMessage(command);
 
         return ResponseEntity.ok(SearchChatMessageResponse.from(result));
+    }
+
+    @PatchMapping("/{chat-room-id}")
+    public ResponseEntity<EditChatRoomResponse> updateChatRoom(
+            @PathVariable("chat-room-id") Long chatRoomId,
+            @RequestBody @Valid EditChatRoomRequest request) {
+        EditChatRoomCommand command = request.toCommand(chatRoomId);
+
+        chatService.editChatRoom(command);
+
+        return ResponseEntity.ok(new EditChatRoomResponse(true));
     }
 
     @DeleteMapping("/{chat-room-id}")
