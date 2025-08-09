@@ -4,10 +4,13 @@ import com.codemon.sulrail.train.application.TrainService;
 import com.codemon.sulrail.train.application.TrainApiClient;
 import com.codemon.sulrail.train.application.TrainApiService;
 import com.codemon.sulrail.train.application.command.GetTrainRoutesCommand;
+import com.codemon.sulrail.train.application.command.RecommendTrainCommand;
 import com.codemon.sulrail.train.application.result.AllStationResult;
+import com.codemon.sulrail.train.application.result.RecommendTrainResult;
 import com.codemon.sulrail.train.application.result.TrainRouteResult;
 import com.codemon.sulrail.train.presentation.request.GetTrainRouteRequest;
 import com.codemon.sulrail.train.presentation.response.AllStationResponse;
+import com.codemon.sulrail.train.presentation.response.RecommendTrainResponse;
 import com.codemon.sulrail.train.presentation.response.TrainRouteResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -27,7 +30,7 @@ import java.util.List;
 @RequestMapping("/train")
 public class TrainController {
     private final TrainService stationService;
-    private final TrainApiClient trainApiClient;
+    private final TrainService  trainService;
     private final TrainApiService trainApiService;
 
     @GetMapping("/station")
@@ -53,5 +56,10 @@ public class TrainController {
         return ResponseEntity.ok(TrainRouteResponse.from(result));
     }
 
+    @GetMapping("/recommend")
+    public RecommendTrainResponse recommend(RecommendTrainCommand command) {
+        RecommendTrainResult result = trainService.recommendTrain(command);
+        return RecommendTrainResponse.from(result);
+    }
 
 }
