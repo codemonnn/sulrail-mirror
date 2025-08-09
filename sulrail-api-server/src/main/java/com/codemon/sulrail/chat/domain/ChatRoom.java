@@ -50,4 +50,9 @@ public class ChatRoom {
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
     }
+
+    public void editTitle(String title) {
+        this.title = title;
+        this.updatedAt = LocalDateTime.now();
+    }
 }
