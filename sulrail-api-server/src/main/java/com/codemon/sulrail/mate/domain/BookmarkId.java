@@ -10,7 +10,7 @@ import java.util.Objects;
 
 @Embeddable
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@AllArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PUBLIC)
 public class BookmarkId implements Serializable {
     private Long memberId;
     private Long mateRecruitmentId;
