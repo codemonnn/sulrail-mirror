@@ -37,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 @Service
 @Transactional
@@ -50,6 +51,8 @@ public class MateService {
     private final MemberRepository memberRepository;
     private final ChatRoomRepository chatRoomRepository;
     private final ParticipantRepository participantRepository;
+
+    private String mateImagePath = "https://i13d105.p.ssafy.io/images/mate/";
 
     public void recruitMate(RecruitMateCommand command) {
         Long userId = UserPrincipalUtil.getId()
@@ -81,6 +84,7 @@ public class MateService {
                 .maximumAgeFilter(command.maximumAgeFilter())
                 .budget(command.budget())
                 .style(command.mateStyle())
+                .image(mateImagePath + "1.jpg")   // TODO: 이미지 랜덤 생성
                 .build();
 
         mateRecruitmentRepository.save(mateRecruitment);
