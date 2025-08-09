@@ -41,7 +41,7 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
     List<ChatRoom> findAllByMemberAndIsLeftFalse(Member member);
 
     @Query("""
-        select coutn(cm)
+        select count(cm)
         from ChatRoom cr
         join Participant p
         join ChatMessage cm
