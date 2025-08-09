@@ -73,4 +73,9 @@ public class Participant {
         this.lastVisitedAt = this.joinedAt;
         this.lastUpdatedAt = this.joinedAt;
     }
+
+    public void exit() {
+        this.isLeft = true;
+        this.lastUpdatedAt = LocalDateTime.now();
+    }
 }
