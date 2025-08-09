@@ -13,6 +13,8 @@ import java.util.Optional;
 
 @Repository
 public interface ParticipantRepository extends JpaRepository<Participant, Long> {
+    Optional<Participant> findByMemberIdAndChatRoomId(Long memberId, Long chatRoomId);
+
     Optional<Participant> findByMemberAndChatRoom(Member member, ChatRoom chatRoom);
 
     @Query("""
