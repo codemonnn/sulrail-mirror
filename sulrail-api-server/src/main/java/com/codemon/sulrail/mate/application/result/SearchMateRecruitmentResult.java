@@ -2,6 +2,7 @@ package com.codemon.sulrail.mate.application.result;
 
 import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
+import com.codemon.sulrail.mate.persistence.po.MateRecruitmentPo;
 import com.codemon.sulrail.schedule.domain.Plan;
 
 import java.time.LocalDateTime;
@@ -14,11 +15,11 @@ public record SearchMateRecruitmentResult(
         Boolean hasNext
 ) {
     public static SearchMateRecruitmentResult of(
-            List<MateRecruitment> mateRecruitments,
+            List<MateRecruitmentPo> pos,
             Map<Long, List<String>> scheduleToRegions,
             Boolean hasNext) {
-        List<MateRecruitmentResult> mateRecruitmentResults = mateRecruitments.stream()
-                .map(mr -> MateRecruitmentResult.of(mr, scheduleToRegions.get(mr.getStartPlan().getSchedule().getId())))
+        List<MateRecruitmentResult> mateRecruitmentResults = pos.stream()
+                .map(po -> MateRecruitmentResult.of(po, scheduleToRegions.get(po.mateRecruitment().getStartPlan().getSchedule().getId())))
                 .toList();
 
         return new SearchMateRecruitmentResult(mateRecruitmentResults, hasNext);
@@ -34,15 +35,15 @@ public record SearchMateRecruitmentResult(
             Boolean isClosed,
             List<String> regionNames
     ) {
-        public static MateRecruitmentResult of(MateRecruitment mateRecruitment, List<String> regionNames) {
+        public static MateRecruitmentResult of(MateRecruitmentPo po, List<String> regionNames) {
             return new MateRecruitmentResult(
-                    mateRecruitment.getId(),
-                    mateRecruitment.getTitle(),
-                    LocalDateTime.of(mateRecruitment.getStartPlan().getDate(), getDate(mateRecruitment.getStartPlan())),
-                    LocalDateTime.of(mateRecruitment.getEndPlan().getDate(), getDate(mateRecruitment.getEndPlan())),
-                    mateRecruitment.getGenderFilter(),
-                    false,
-                    mateRecruitment.getIsClosed(),
+                    po.mateRecruitment().getId(),
+                    po.mateRecruitment().getTitle(),
+                    LocalDateTime.of(po.mateRecruitment().getStartPlan().getDate(), getDate(po.mateRecruitment().getStartPlan())),
+                    LocalDateTime.of(po.mateRecruitment().getEndPlan().getDate(), getDate(po.mateRecruitment().getEndPlan())),
+                    po.mateRecruitment().getGenderFilter(),
+                    po.isBookmarked(),
+                    po.mateRecruitment().getIsClosed(),
                     regionNames
             );
         }

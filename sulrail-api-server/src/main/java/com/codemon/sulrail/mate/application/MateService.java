@@ -26,6 +26,7 @@ import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.mate.persistence.BookmarkRepository;
 import com.codemon.sulrail.mate.persistence.MateQueryRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
+import com.codemon.sulrail.mate.persistence.po.MateRecruitmentPo;
 import com.codemon.sulrail.member.domain.Gender;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
@@ -103,12 +104,12 @@ public class MateService {
         Member requester = memberRepository.findById(userId)
                 .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_MEMBER_ID, userId.toString()));
 
-        Slice<MateRecruitment> mateRecruitments = mateQueryRepository.searchMateRecruitment(command, requester);
+        Slice<MateRecruitmentPo> result = mateQueryRepository.searchMateRecruitment(command, requester);
         Map<Long, List<String>> scheduleToRegions = scheduleQueryRepository.findRegionNamesByScheduleIds(
-                mateRecruitments.getContent().stream().map((mr) -> mr.getStartPlan().getSchedule().getId()).toList()
+                result.getContent().stream().map((po) -> po.mateRecruitment().getStartPlan().getSchedule().getId()).toList()
         );
 
-        return SearchMateRecruitmentResult.of(mateRecruitments.getContent(), scheduleToRegions, mateRecruitments.hasNext());
+        return SearchMateRecruitmentResult.of(result.getContent(), scheduleToRegions, result.hasNext());
     }
 
     @Transactional(readOnly = true)

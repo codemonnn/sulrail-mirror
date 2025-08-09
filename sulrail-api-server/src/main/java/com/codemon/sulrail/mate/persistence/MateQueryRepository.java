@@ -3,10 +3,10 @@ package com.codemon.sulrail.mate.persistence;
 import com.codemon.sulrail.mate.application.option.MateRecruitmentSort;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.domain.GenderFilter;
-import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.mate.domain.MateStyle;
 import com.codemon.sulrail.mate.domain.QBookmark;
 import com.codemon.sulrail.mate.domain.QMateRecruitment;
+import com.codemon.sulrail.mate.persistence.po.MateRecruitmentPo;
 import com.codemon.sulrail.member.domain.Gender;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.place.domain.QPlace;
@@ -14,6 +14,7 @@ import com.codemon.sulrail.region.domain.QRegion;
 import com.codemon.sulrail.schedule.domain.QPlacePlan;
 import com.codemon.sulrail.schedule.domain.QPlan;
 import com.codemon.sulrail.schedule.domain.QSchedule;
+import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.core.types.dsl.TimeTemplate;
@@ -37,7 +38,7 @@ import java.util.List;
 public class MateQueryRepository {
     private final JPAQueryFactory jpaQueryFactory;
 
-    public Slice<MateRecruitment> searchMateRecruitment(SearchMateRecruitmentCommand command, Member requester) {
+    public Slice<MateRecruitmentPo> searchMateRecruitment(SearchMateRecruitmentCommand command, Member requester) {
         QMateRecruitment mateRecruitment = QMateRecruitment.mateRecruitment;
         QPlan startPlan = new QPlan("start");
         QPlan endPlan = new QPlan("end");
@@ -46,9 +47,15 @@ public class MateQueryRepository {
         QSchedule schedule = QSchedule.schedule;
         QPlace place = QPlace.place;
         QRegion region = QRegion.region;
+        QBookmark bookmark = QBookmark.bookmark;
 
-        List<MateRecruitment> mateRecruitments = jpaQueryFactory
-                .selectFrom(mateRecruitment)
+        List<MateRecruitmentPo> result = jpaQueryFactory
+                .select(Projections.constructor(
+                        MateRecruitmentPo.class,
+                        mateRecruitment,
+                        bookmark.id.memberId.isNotNull().as("isBookmarked"))
+                )
+                .from(mateRecruitment)
                 .distinct()
                 .join(mateRecruitment.startPlan, startPlan).fetchJoin()
                 .join(mateRecruitment.endPlan, endPlan).fetchJoin()
@@ -57,7 +64,7 @@ public class MateQueryRepository {
                 .join(placePlan).on(placePlan.id.eq(targetPlan.id))
                 .join(place).on(place.eq(placePlan.place))
                 .join(region).on(region.eq(place.region))
-                .leftJoin(QBookmark.bookmark).on(QBookmark.bookmark.id.mateRecruitmentId.eq(mateRecruitment.id))
+                .leftJoin(bookmark).on(bookmark.id.mateRecruitmentId.eq(mateRecruitment.id))
                 .where(
                         offset(command.lastCreatedAt(), command.lastDeadline(), command.lastLeftSeat(), command.sortKey()),
                         filterDeleted(),
@@ -77,7 +84,12 @@ public class MateQueryRepository {
                 .limit(command.size() + 1)
                 .fetch();
 
-        return new SliceImpl<>(mateRecruitments, Pageable.unpaged(), mateRecruitments.size() == command.size() + 1);
+        boolean hasNext = result.size() > command.size() + 1;
+        if (hasNext) {
+            result.removeLast();
+        }
+
+        return new SliceImpl<>(result, Pageable.unpaged(), hasNext);
     }
 
     // 커서 기반 페이지네이션을 위한 오프셋
