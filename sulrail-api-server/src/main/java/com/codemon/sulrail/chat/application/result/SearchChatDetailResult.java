@@ -3,7 +3,6 @@ package com.codemon.sulrail.chat.application.result;
 import com.codemon.sulrail.chat.domain.ChatRoom;
 import com.codemon.sulrail.chat.domain.ChatRoomType;
 import com.codemon.sulrail.chat.domain.Participant;
-import com.codemon.sulrail.member.domain.Member;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -19,16 +18,22 @@ public record SearchChatDetailResult(
         Boolean isReviewed,
         List<MemberResult> participants
 ) {
-    public static SearchChatDetailResult of(ChatRoom chatRoom, List<Participant> participants, Member requester) {
+    public static SearchChatDetailResult of(ChatRoom chatRoom, List<Participant> participants, Participant requester) {
+        return SearchChatDetailResult.of(chatRoom, participants, requester, false);
+    }
+
+    public static SearchChatDetailResult of(ChatRoom chatRoom, List<Participant> participants, Participant requester, Boolean isScheduled) {
+        boolean isHost = chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner().equals(requester.getMember());
+
         return new SearchChatDetailResult(
                 chatRoom.getId(),
                 chatRoom.getTitle(),
                 chatRoom.getChatRoomType(),
                 chatRoom.getMateRecruitment().getStartPlan().getDate(),
                 chatRoom.getMateRecruitment().getEndPlan().getDate(),
-                chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner().equals(requester),
-                false,
-                false,
+                isHost,
+                isHost || isScheduled,  // 동행의 주인인 경우 isScheduled가 항상 참
+                 requester.getDoneReview(),
                 participants.stream().map(MemberResult::from).toList()
         );
     }
