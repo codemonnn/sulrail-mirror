@@ -39,4 +39,15 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
 
     @Query("SELECT ch FROM Participant p JOIN  p.chatRoom ch WHERE p.member = :member AND p.isLeft = false")
     List<ChatRoom> findAllByMemberAndIsLeftFalse(Member member);
+
+    @Query("""
+        select coutn(cm)
+        from ChatRoom cr
+        join Participant p
+        join ChatMessage cm
+        where p.member.id = :memberId and p.isLeft = false
+        and cm.chatRoom = cr
+        and cm.sentAt > p.lastVisitedAt
+    """)
+    Integer countUnreadMessage(Long memberId);
 }
