@@ -263,7 +263,6 @@ public class TrainService {
 
             if (!res.hasNext()) break;
 
-            // 다음 커서 갱신(정렬: depPlanTime DESC, trainNo DESC)
             TrainRouteResult.Route tail = batch.get(batch.size() - 1);
             lastDepPlanTime = tail.depPlanTime();
             lastTrainNo     = tail.trainNo();

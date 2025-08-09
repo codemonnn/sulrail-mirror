@@ -58,7 +58,7 @@ public class TrainApiClient {
                         .toList();
             }
 
-            return TrainRouteResult.only(routes); // ← hasNext 계산은 서비스에서
+            return TrainRouteResult.only(routes);
 
         } catch (Exception e) {
             return TrainRouteResult.only(List.of());

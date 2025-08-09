@@ -4,12 +4,9 @@ import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.TrainErrorCode;
 import com.codemon.sulrail.train.application.command.GetTrainRoutesCommand;
 import com.codemon.sulrail.train.application.result.TrainRouteResult;
-import com.codemon.sulrail.train.presentation.response.TrainRouteResponse;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -31,7 +28,6 @@ public class TrainApiService {
 
         String depDateString = command.depDate().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
 
-        // 외부 API에서 최신순 정렬된 데이터 fetchSize개 받아옴
         TrainRouteResult result = Optional.ofNullable(
                 trainApiClient.getTrainSchedule(
                         command.depPlaceCode(),
@@ -41,7 +37,6 @@ public class TrainApiService {
                 )
         ).orElseThrow(() -> new SulrailException(TrainErrorCode.EXTERNAL_API_ERROR));
 
-        // 커서 필터
         List<TrainRouteResult.Route> filtered = result.routes().stream()
                 .filter(r -> {
                     if (command.lastDepPlanTime() == null || command.lastTrainNo() == null) return true;
