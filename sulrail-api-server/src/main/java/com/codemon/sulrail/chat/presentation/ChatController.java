@@ -7,6 +7,7 @@ import com.codemon.sulrail.chat.application.result.SearchChatDetailResult;
 import com.codemon.sulrail.chat.application.result.SearchChatMessageResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomResult;
+import com.codemon.sulrail.chat.presentation.response.ExitChatRoomResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatMessageResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatDetailResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatRoomIdsResponse;
@@ -15,6 +16,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -63,5 +65,12 @@ public class ChatController {
         SearchChatMessageResult result = chatService.searchChatMessage(command);
 
         return ResponseEntity.ok(SearchChatMessageResponse.from(result));
+    }
+
+    @DeleteMapping("/{chat-room-id}")
+    public ResponseEntity<ExitChatRoomResponse> exitFrom(@PathVariable("chat-room-id") Long chatRoomId) {
+        chatService.exitFrom(chatRoomId);
+
+        return ResponseEntity.ok(new ExitChatRoomResponse(true));
     }
 }
