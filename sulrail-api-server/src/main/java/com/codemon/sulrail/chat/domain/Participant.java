@@ -75,6 +75,10 @@ public class Participant {
     }
 
     public void exit() {
+        if (this.isLeft) {
+            throw new SulrailException(ChatErrorCode.CONFLICT_ALREADY_LEFT);
+        }
+
         this.isLeft = true;
         this.lastUpdatedAt = LocalDateTime.now();
     }
