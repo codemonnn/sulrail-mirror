@@ -9,6 +9,7 @@ import com.codemon.sulrail.chat.application.result.SearchChatMessageResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomIdsResult;
 import com.codemon.sulrail.chat.application.result.SearchChatRoomResult;
 import com.codemon.sulrail.chat.presentation.request.EditChatRoomRequest;
+import com.codemon.sulrail.chat.presentation.response.CountUnreadMessageResponse;
 import com.codemon.sulrail.chat.presentation.response.ExitChatRoomResponse;
 import com.codemon.sulrail.chat.presentation.response.EditChatRoomResponse;
 import com.codemon.sulrail.chat.presentation.response.SearchChatMessageResponse;
@@ -71,6 +72,13 @@ public class ChatController {
         SearchChatMessageResult result = chatService.searchChatMessage(command);
 
         return ResponseEntity.ok(SearchChatMessageResponse.from(result));
+    }
+
+    @GetMapping("/count/unread")
+    public ResponseEntity<CountUnreadMessageResponse> countUnreadMessage() {
+        Integer count = chatService.countUnreadMessage();
+
+        return ResponseEntity.ok(new CountUnreadMessageResponse(true, count));
     }
 
     @PatchMapping("/{chat-room-id}")
