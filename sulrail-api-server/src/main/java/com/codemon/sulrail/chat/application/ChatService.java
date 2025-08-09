@@ -165,6 +165,16 @@ public class ChatService {
         return SearchChatMessageResult.from(messages);
     }
 
+    @Transactional(readOnly = true)
+    public Integer countUnreadMessage() {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Integer count = chatRoomRepository.countUnreadMessage(requesterId);
+
+        return count > 999 ? 999 : count;
+    }
+
     @Transactional
     public void editChatRoom(EditChatRoomCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
