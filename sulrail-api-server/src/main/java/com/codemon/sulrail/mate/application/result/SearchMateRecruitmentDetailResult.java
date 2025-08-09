@@ -38,6 +38,7 @@ public record SearchMateRecruitmentDetailResult(
 
     public static SearchMateRecruitmentDetailResult of(
             MateRecruitment mateRecruitment,
+            Boolean isBookmarked,
             Member host,
             List<Member> guests,
             List<String> regionNames) {
@@ -60,7 +61,7 @@ public record SearchMateRecruitmentDetailResult(
                 mateRecruitment.getIsClosed(),
                 mateRecruitment.getCreatedAt(),
                 mateRecruitment.getUpdatedAt(),
-                false,
+                isBookmarked,
                 MemberResult.from(host),
                 guestResults,
                 regionNames

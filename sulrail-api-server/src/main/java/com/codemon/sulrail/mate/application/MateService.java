@@ -114,6 +114,9 @@ public class MateService {
 
     @Transactional(readOnly = true)
     public SearchMateRecruitmentDetailResult searchDetail(Long id) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
         MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(id)
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, id.toString()));
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
@@ -122,8 +125,9 @@ public class MateService {
         Map<Long, List<String>> scheduleToRegions = scheduleQueryRepository.findRegionNamesByScheduleIds(
                 List.of(mateRecruitment.getStartPlan().getSchedule().getId())
         );
+        Boolean existingBookmark = bookmarkRepository.existsById(new BookmarkId(requesterId, id));
 
-        return SearchMateRecruitmentDetailResult.of(mateRecruitment, host, guests, scheduleToRegions.get(mateRecruitment.getStartPlan().getSchedule().getId()));
+        return SearchMateRecruitmentDetailResult.of(mateRecruitment, existingBookmark, host, guests, scheduleToRegions.get(mateRecruitment.getStartPlan().getSchedule().getId()));
     }
 
     @Transactional(readOnly = true)
