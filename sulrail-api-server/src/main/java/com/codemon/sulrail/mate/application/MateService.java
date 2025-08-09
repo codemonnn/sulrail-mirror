@@ -13,12 +13,14 @@ import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.mate.application.command.AcceptApplicationCommand;
 import com.codemon.sulrail.mate.application.command.BookmarkMateCommand;
+import com.codemon.sulrail.mate.application.command.CancelBookmarkCommand;
 import com.codemon.sulrail.mate.application.command.EditMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
 import com.codemon.sulrail.mate.domain.Bookmark;
+import com.codemon.sulrail.mate.domain.BookmarkId;
 import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.mate.persistence.BookmarkRepository;
@@ -186,6 +188,14 @@ public class MateService {
         Bookmark bookmark = new Bookmark(requesterId, mateRecruitment.getId());
 
         bookmarkRepository.save(bookmark);
+    }
+
+    @Transactional
+    public void cancelBookmark(CancelBookmarkCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        bookmarkRepository.deleteById(new BookmarkId(requesterId, command.mateRecruitmentId()));
     }
 
     @Transactional
