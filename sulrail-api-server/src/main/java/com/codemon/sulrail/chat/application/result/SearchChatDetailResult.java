@@ -5,13 +5,18 @@ import com.codemon.sulrail.chat.domain.ChatRoomType;
 import com.codemon.sulrail.chat.domain.Participant;
 import com.codemon.sulrail.member.domain.Member;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public record SearchChatDetailResult(
         Long id,
         String	title,
         ChatRoomType type,
+        LocalDate startDate,
+        LocalDate endDate,
         Boolean isHost,
+        Boolean isScheduled,
+        Boolean isReviewed,
         List<MemberResult> participants
 ) {
     public static SearchChatDetailResult of(ChatRoom chatRoom, List<Participant> participants, Member requester) {
@@ -19,7 +24,11 @@ public record SearchChatDetailResult(
                 chatRoom.getId(),
                 chatRoom.getTitle(),
                 chatRoom.getChatRoomType(),
+                chatRoom.getMateRecruitment().getStartPlan().getDate(),
+                chatRoom.getMateRecruitment().getEndPlan().getDate(),
                 chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner().equals(requester),
+                false,
+                false,
                 participants.stream().map(MemberResult::from).toList()
         );
     }
