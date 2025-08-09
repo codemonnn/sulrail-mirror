@@ -5,6 +5,7 @@ import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand
 import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.mate.domain.MateStyle;
+import com.codemon.sulrail.mate.domain.QBookmark;
 import com.codemon.sulrail.mate.domain.QMateRecruitment;
 import com.codemon.sulrail.member.domain.Gender;
 import com.codemon.sulrail.member.domain.Member;
@@ -57,6 +58,7 @@ public class MateQueryRepository {
                 .join(placePlan).on(placePlan.id.eq(targetPlan.id))
                 .join(place).on(place.eq(placePlan.place))
                 .join(region).on(region.eq(place.region))
+                .leftJoin(QBookmark.bookmark).on(QBookmark.bookmark.id.mateRecruitmentId.eq(mateRecruitment.id))
                 .where(
                         offset(command.lastCreatedAt(), command.lastDeadline(), command.lastLeftSeat(), command.sortKey()),
                         filterDeleted(),
@@ -68,6 +70,7 @@ public class MateQueryRepository {
                         maximumAgeSmallerOrEqualThan(command.maximumAge()),
                         genderEqual(command.genderFilter()),
                         styleIn(command.styles()),
+                        checkBookmark(command.isBookmark(), requester),
                         targetPlanBetween(startPlan, endPlan, targetPlan),
                         regionStartWith(region, command.regionCodes())
                 )
@@ -164,6 +167,13 @@ public class MateQueryRepository {
 
     private BooleanExpression styleIn(List<MateStyle> styles) {
         return styles == null || styles.isEmpty() ? null : QMateRecruitment.mateRecruitment.style.in(styles);
+    }
+
+    private BooleanExpression checkBookmark(Boolean isBookmark, Member requester) {
+        return isBookmark == null || !isBookmark
+                ? null
+                : QBookmark.bookmark.id.memberId.eq(requester.getId())
+                        .and(QBookmark.bookmark.id.memberId.eq(QMateRecruitment.mateRecruitment.id));
     }
 
     private BooleanExpression targetPlanBetween(QPlan start, QPlan end, QPlan target) {
