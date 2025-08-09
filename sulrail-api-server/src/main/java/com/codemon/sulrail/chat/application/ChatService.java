@@ -42,7 +42,6 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-@Transactional
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class ChatService {
     private final ChatRoomRepository chatRoomRepository;
@@ -53,6 +52,7 @@ public class ChatService {
     private final ChatMessageRepository chatMessageRepository;
     private final GuestScheduleRepository guestScheduleRepository;
 
+    @Transactional
     public void createApplyChatRoom(CreateApplyChatRoomCommand command) {
         MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
@@ -70,6 +70,7 @@ public class ChatService {
         inviteToChatRoom(chatRoom, applier);
     }
 
+    @Transactional
     public void inviteToMateRoom(InviteMateRoomCommand command) {
         MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
@@ -125,6 +126,7 @@ public class ChatService {
         return SearchChatDetailResult.of(chatRoom, participants, requester);
     }
 
+    @Transactional
     public void saveChatMessage(CreateChatMessageCommand command) {
         Member member = memberRepository.getReferenceById(command.senderId());
         ChatRoom chatRoom = chatRoomRepository.getReferenceById(command.ChatRoomId());
@@ -162,6 +164,7 @@ public class ChatService {
         return SearchChatMessageResult.from(messages);
     }
 
+    @Transactional
     public void exitFrom(Long charRoomId) {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
