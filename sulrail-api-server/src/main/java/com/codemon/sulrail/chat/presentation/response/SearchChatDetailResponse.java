@@ -16,6 +16,7 @@ public record SearchChatDetailResponse(
         Boolean isHost,
         Boolean isScheduled,
         Boolean isReviewed,
+        String image,
         List<Member> participants
 ) {
     public static SearchChatDetailResponse from(SearchChatDetailResult result) {
@@ -28,6 +29,7 @@ public record SearchChatDetailResponse(
                 result.isHost(),
                 result.isScheduled(),
                 result.isReviewed(),
+                result.image(),
                 result.participants().stream().map(Member::from).toList()
         );
     }

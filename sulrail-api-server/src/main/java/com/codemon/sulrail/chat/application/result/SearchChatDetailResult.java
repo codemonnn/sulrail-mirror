@@ -16,6 +16,7 @@ public record SearchChatDetailResult(
         Boolean isHost,
         Boolean isScheduled,
         Boolean isReviewed,
+        String image,
         List<MemberResult> participants
 ) {
     public static SearchChatDetailResult of(ChatRoom chatRoom, List<Participant> participants, Participant requester) {
@@ -34,6 +35,7 @@ public record SearchChatDetailResult(
                 isHost,
                 isHost || isScheduled,  // 동행의 주인인 경우 isScheduled가 항상 참
                  requester.getDoneReview(),
+                chatRoom.getMateRecruitment().getImage(),
                 participants.stream().map(MemberResult::from).toList()
         );
     }
