@@ -43,7 +43,6 @@ import java.util.Map;
 import java.util.Random;
 
 @Service
-@Transactional
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class MateService {
     private final ChatService chatService;
@@ -58,6 +57,7 @@ public class MateService {
 
     private String mateImagePath = "https://i13d105.p.ssafy.io/images/mate/";
 
+    @Transactional
     public void recruitMate(RecruitMateCommand command) {
         Long userId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
@@ -139,6 +139,7 @@ public class MateService {
         return SearchMateRecruitmentPlanResult.from(plans);
     }
 
+    @Transactional
     public void editMateRecruitment(EditMateRecruitmentCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
@@ -188,6 +189,7 @@ public class MateService {
         bookmarkRepository.save(bookmark);
     }
 
+    @Transactional
     public void apply(Long mateRecruitmentId) {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
@@ -217,6 +219,7 @@ public class MateService {
         chatService.createApplyChatRoom(command);
     }
 
+    @Transactional
     public void acceptApplication(AcceptApplicationCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
