@@ -12,13 +12,16 @@ import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.mate.application.command.AcceptApplicationCommand;
+import com.codemon.sulrail.mate.application.command.BookmarkMateCommand;
 import com.codemon.sulrail.mate.application.command.EditMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
+import com.codemon.sulrail.mate.domain.Bookmark;
 import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
+import com.codemon.sulrail.mate.persistence.BookmarkRepository;
 import com.codemon.sulrail.mate.persistence.MateQueryRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
 import com.codemon.sulrail.member.domain.Gender;
@@ -51,6 +54,7 @@ public class MateService {
     private final MemberRepository memberRepository;
     private final ChatRoomRepository chatRoomRepository;
     private final ParticipantRepository participantRepository;
+    private final BookmarkRepository bookmarkRepository;
 
     private String mateImagePath = "https://i13d105.p.ssafy.io/images/mate/";
 
@@ -170,6 +174,18 @@ public class MateService {
         mateRecruitment.editContent(command.content());
         mateRecruitment.editBudget(command.budget());
         mateRecruitment.editMaximumPeople(command.maximumPeople());
+    }
+
+    @Transactional
+    public void bookmark(BookmarkMateCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalse(command.id())
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.id().toString()));
+
+        Bookmark bookmark = new Bookmark(requesterId, mateRecruitment.getId());
+
+        bookmarkRepository.save(bookmark);
     }
 
     public void apply(Long mateRecruitmentId) {
