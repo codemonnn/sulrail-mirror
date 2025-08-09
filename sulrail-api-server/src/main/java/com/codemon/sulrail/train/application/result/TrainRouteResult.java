@@ -8,12 +8,16 @@ import java.util.List;
 
 public record TrainRouteResult(
         List<Route> routes,
-        int totalCount,
-        int pageNo,
-        int numOfRows
+        boolean hasNext
 ) {
-    public static TrainRouteResult of(List<Route> routes, int totalCount, int pageNo, int numOfRows) {
-        return new TrainRouteResult(routes, totalCount, pageNo, numOfRows);
+    // 서비스에서 최종 페이징 결과 만들 때
+    public static TrainRouteResult of(List<Route> routes, boolean hasNext) {
+        return new TrainRouteResult(routes, hasNext);
+    }
+
+    // 클라이언트(외부 API 호출부)에서는 아직 hasNext를 모름 → 임시로 false
+    public static TrainRouteResult only(List<Route> routes) {
+        return new TrainRouteResult(routes, false);
     }
 
     public record Route(

@@ -28,15 +28,15 @@ public class TrainApiClient {
     @Value("${external.api.key}")
     private String serviceKey;
 
-    public TrainRouteResult getTrainSchedule(String depPlaceCode, String arrPlaceCode, String depDate, int pageNo) {
+    public TrainRouteResult getTrainSchedule(String depPlaceCode, String arrPlaceCode, String depDate, int numOfRows) {
         UriComponentsBuilder builder = UriComponentsBuilder.fromHttpUrl(trainApiUrl)
                 .queryParam("serviceKey", serviceKey)
                 .queryParam("depPlaceId", depPlaceCode)
                 .queryParam("arrPlaceId", arrPlaceCode)
                 .queryParam("depPlandTime", depDate)
                 .queryParam("_type", "json")
-                .queryParam("numOfRows", 20)
-                .queryParam("pageNo", pageNo);
+                .queryParam("numOfRows", numOfRows)
+                .queryParam("pageNo", 1);
 
         URI uri = builder.build(true).toUri();
 
@@ -47,8 +47,6 @@ public class TrainApiClient {
             TrainApiResponse apiResponse = objectMapper.readValue(bodyString, TrainApiResponse.class);
 
             List<TrainRouteResult.Route> routes = List.of();
-            int totalCount = 0, page = 0, rows = 0;
-
             if (apiResponse != null &&
                     apiResponse.getResponse() != null &&
                     apiResponse.getResponse().getBody() != null &&
@@ -58,17 +56,12 @@ public class TrainApiClient {
                 routes = apiResponse.getResponse().getBody().getItems().getItem().stream()
                         .map(TrainRouteResult.Route::from)
                         .toList();
-                TrainApiResponse.Body body = apiResponse.getResponse().getBody();
-                totalCount = body.getTotalCount();
-                page = body.getPageNo();
-                rows = body.getNumOfRows();
             }
 
-            return TrainRouteResult.of(routes, totalCount, page, rows);
+            return TrainRouteResult.only(routes); // ← hasNext 계산은 서비스에서
 
         } catch (Exception e) {
-
-            return TrainRouteResult.of(List.of(), 0, 0, 0);
+            return TrainRouteResult.only(List.of());
         }
     }
 }

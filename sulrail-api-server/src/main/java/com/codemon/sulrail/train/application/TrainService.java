@@ -239,28 +239,34 @@ public class TrainService {
 
     private List<TrainRouteResult.Route> fetchAllRoutes(Station depStation, Station arrStation, LocalDate depDate) {
         List<TrainRouteResult.Route> collected = new ArrayList<>();
-        int pageNo = 1;
-        int totalCount;
-        int numOfRows;
+        final int size = 100;
+
+        LocalDateTime lastDepPlanTime = null;
+        Integer lastTrainNo = null;
 
         while (true) {
-            TrainRouteResult page = trainApiService.getTrainRoutes(
+            TrainRouteResult res = trainApiService.getTrainRoutes(
                     new GetTrainRoutesCommand(
                             depStation.getCode(),
                             arrStation.getCode(),
                             depDate,
-                            pageNo
+                            size,
+                            lastDepPlanTime,
+                            lastTrainNo
                     )
             );
-            collected.addAll(page.routes());
-            totalCount = page.totalCount();
-            numOfRows = page.numOfRows();
 
-            if (collected.size() >= totalCount) break;
-            pageNo++;
-            if (numOfRows <= 0 && collected.size() < totalCount) {
-                throw new SulrailException(TrainErrorCode.EXTERNAL_API_ERROR);
-            }
+            List<TrainRouteResult.Route> batch = res.routes();
+            if (batch == null || batch.isEmpty()) break;
+
+            collected.addAll(batch);
+
+            if (!res.hasNext()) break;
+
+            // 다음 커서 갱신(정렬: depPlanTime DESC, trainNo DESC)
+            TrainRouteResult.Route tail = batch.get(batch.size() - 1);
+            lastDepPlanTime = tail.depPlanTime();
+            lastTrainNo     = tail.trainNo();
         }
         return collected;
     }

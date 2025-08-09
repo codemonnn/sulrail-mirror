@@ -48,18 +48,16 @@ public class TrainController {
 
     }
     @GetMapping("/route")
-    public ResponseEntity<TrainRouteResponse> getTrainRoute(@ModelAttribute @Valid GetTrainRouteRequest request) {
+    public ResponseEntity<TrainRouteResponse> getTrains(@Valid @ModelAttribute GetTrainRouteRequest request) {
         GetTrainRoutesCommand command = request.toCommand();
-
         TrainRouteResult result = trainApiService.getTrainRoutes(command);
-
-        return ResponseEntity.ok(TrainRouteResponse.from(result));
+        return ResponseEntity.ok(TrainRouteResponse.from(result.routes(), result.hasNext())
+        );
     }
 
     @GetMapping("/recommend")
-    public RecommendTrainResponse recommend(RecommendTrainCommand command) {
+    public ResponseEntity<RecommendTrainResponse> recommend(RecommendTrainCommand command) {
         RecommendTrainResult result = trainService.recommendTrain(command);
-        return RecommendTrainResponse.from(result);
+        return ResponseEntity.ok(RecommendTrainResponse.from(result));
     }
-
 }
