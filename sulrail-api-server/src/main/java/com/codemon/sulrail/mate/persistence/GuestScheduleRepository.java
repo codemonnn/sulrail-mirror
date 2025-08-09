@@ -8,4 +8,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface GuestScheduleRepository extends JpaRepository<GuestSchedule, Long> {
+    boolean existsByMateRecruitmentAndScheduleOwner(MateRecruitment mateRecruitment, Member member);
 }
