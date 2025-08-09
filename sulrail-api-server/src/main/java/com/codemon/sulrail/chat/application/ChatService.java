@@ -3,6 +3,7 @@ package com.codemon.sulrail.chat.application;
 import com.codemon.sulrail.chat.application.command.CreateApplyChatRoomCommand;
 import com.codemon.sulrail.chat.application.command.CreateChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
+import com.codemon.sulrail.chat.application.command.EditChatRoomCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatRoomCommand;
 import com.codemon.sulrail.chat.application.result.SearchChatDetailResult;
@@ -162,6 +163,22 @@ public class ChatService {
                 chatRoom, command.lastSentAt(), participant.get().getJoinedAt(), pageable);
 
         return SearchChatMessageResult.from(messages);
+    }
+
+    @Transactional
+    public void editChatRoom(EditChatRoomCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Optional<Participant> participant = participantRepository.findByMemberIdAndChatRoomId(requesterId, command.id());
+        if (participant.isEmpty() || participant.get().getIsLeft()) {
+            throw new SulrailException(ChatErrorCode.FORBIDDEN_NOT_PARTICIPANT);
+        }
+
+        ChatRoom chatRoom = chatRoomRepository.findById(command.id())
+                .orElseThrow(() -> new SulrailException(ChatErrorCode.NOT_FOUND_ROOM_ID, command.id().toString()));
+
+        chatRoom.editTitle(command.title());
     }
 
     @Transactional
