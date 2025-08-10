@@ -73,6 +73,9 @@ dependencies {
     // Xml
     implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml'
 
+    // OCR
+    implementation 'com.google.cloud:google-cloud-vision:3.42.0'
+
     // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
