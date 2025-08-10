@@ -2,18 +2,18 @@ package com.codemon.sulrail.place.application.result;
 
 import com.codemon.sulrail.place.domain.Place;
 import org.springframework.data.domain.Slice;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 public record PlaceSearchResult(
         List<PlaceResult> places,
         boolean hasNext
 ) {
-
-    public static PlaceSearchResult from(Slice<Place> slice) {
+    public static PlaceSearchResult from(Slice<Place> slice, Map<Long, String> imageUrlByPlaceId) {
         List<PlaceResult> resultList = slice.getContent().stream()
-                .map(PlaceResult::from)
+                .map(p -> PlaceResult.from(p,
+                        imageUrlByPlaceId != null ? imageUrlByPlaceId.get(p.getId()) : null))
                 .toList();
         return new PlaceSearchResult(resultList, slice.hasNext());
     }
@@ -29,8 +29,7 @@ public record PlaceSearchResult(
             String secondCategoryName,
             String image
     ) {
-
-        public static PlaceResult from(Place place) {
+        public static PlaceResult from(Place place, String imageUrl) {
             return new PlaceResult(
                     place.getId(),
                     place.getName(),
@@ -40,7 +39,7 @@ public record PlaceSearchResult(
                     place.getLongitude(),
                     place.getPlaceSecondCategory().getPlaceFirstCategory().getName(),
                     place.getPlaceSecondCategory().getName(),
-                    null    // 추후에 리뷰 이미지 추가되면 다시 구현
+                    imageUrl
             );
         }
     }

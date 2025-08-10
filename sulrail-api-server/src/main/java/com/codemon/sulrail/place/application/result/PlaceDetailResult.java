@@ -15,11 +15,15 @@ public record PlaceDetailResult(
         PlaceResult place,
         ReviewResult review
 ) {
-    public static PlaceDetailResult of(Place place, List<Review> reviews) {
+    // ✅ 단일 팩토리 메서드: 대표 이미지 URL이 없으면 null 전달
+    public static PlaceDetailResult of(Place place, List<Review> reviews, String imageUrl) {
         return new PlaceDetailResult(
                 RegionResult.from(place.getRegion()),
-                PlaceCategoryResult.of(place.getPlaceSecondCategory().getPlaceFirstCategory(), place.getPlaceSecondCategory()),
-                PlaceResult.from(place),
+                PlaceCategoryResult.of(
+                        place.getPlaceSecondCategory().getPlaceFirstCategory(),
+                        place.getPlaceSecondCategory()
+                ),
+                PlaceResult.from(place, imageUrl),
                 ReviewResult.of(reviews)
         );
     }
@@ -53,14 +57,13 @@ public record PlaceDetailResult(
                     placeSecondCategory.getId(),
                     placeSecondCategory.getName()
             );
-
         }
     }
 
     public record PlaceResult(
             Long id,
             String name,
-            String image,
+            String image,          // 대표 이미지 URL (없으면 null)
             String streetAddress,
             String lotAddress,
             LocalTime startTime,
@@ -68,11 +71,11 @@ public record PlaceDetailResult(
             Double latitude,
             Double longitude
     ) {
-        public static PlaceResult from(Place place) {
+        public static PlaceResult from(Place place, String imageUrl) {
             return new PlaceResult(
                     place.getId(),
                     place.getName(),
-                    null,   // 추후 리뷰기능 구현 후 리뷰에서 가져 올 예정
+                    imageUrl, // null이면 프론트에서 기본 이미지 처리
                     place.getStreetAddress(),
                     place.getLotAddress(),
                     place.getStartTime(),
