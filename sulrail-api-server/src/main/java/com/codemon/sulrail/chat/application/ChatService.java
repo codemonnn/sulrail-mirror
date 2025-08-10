@@ -3,6 +3,7 @@ package com.codemon.sulrail.chat.application;
 import com.codemon.sulrail.chat.application.command.CreateApplyChatRoomCommand;
 import com.codemon.sulrail.chat.application.command.CreateChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.InviteMateRoomCommand;
+import com.codemon.sulrail.chat.application.command.EditChatRoomCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatMessageCommand;
 import com.codemon.sulrail.chat.application.command.SearchChatRoomCommand;
 import com.codemon.sulrail.chat.application.result.SearchChatDetailResult;
@@ -42,7 +43,6 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-@Transactional
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class ChatService {
     private final ChatRoomRepository chatRoomRepository;
@@ -53,6 +53,7 @@ public class ChatService {
     private final ChatMessageRepository chatMessageRepository;
     private final GuestScheduleRepository guestScheduleRepository;
 
+    @Transactional
     public void createApplyChatRoom(CreateApplyChatRoomCommand command) {
         MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
@@ -70,6 +71,7 @@ public class ChatService {
         inviteToChatRoom(chatRoom, applier);
     }
 
+    @Transactional
     public void inviteToMateRoom(InviteMateRoomCommand command) {
         MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
@@ -125,6 +127,7 @@ public class ChatService {
         return SearchChatDetailResult.of(chatRoom, participants, requester);
     }
 
+    @Transactional
     public void saveChatMessage(CreateChatMessageCommand command) {
         Member member = memberRepository.getReferenceById(command.senderId());
         ChatRoom chatRoom = chatRoomRepository.getReferenceById(command.ChatRoomId());
@@ -160,6 +163,43 @@ public class ChatService {
                 chatRoom, command.lastSentAt(), participant.get().getJoinedAt(), pageable);
 
         return SearchChatMessageResult.from(messages);
+    }
+
+    @Transactional(readOnly = true)
+    public Integer countUnreadMessage() {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Integer count = chatRoomRepository.countUnreadMessage(requesterId);
+
+        return count > 999 ? 999 : count;
+    }
+
+    @Transactional
+    public void editChatRoom(EditChatRoomCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Optional<Participant> participant = participantRepository.findByMemberIdAndChatRoomId(requesterId, command.id());
+        if (participant.isEmpty() || participant.get().getIsLeft()) {
+            throw new SulrailException(ChatErrorCode.FORBIDDEN_NOT_PARTICIPANT);
+        }
+
+        ChatRoom chatRoom = chatRoomRepository.findById(command.id())
+                .orElseThrow(() -> new SulrailException(ChatErrorCode.NOT_FOUND_ROOM_ID, command.id().toString()));
+
+        chatRoom.editTitle(command.title());
+    }
+
+    @Transactional
+    public void exitFrom(Long charRoomId) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Participant participant = participantRepository.findByMemberIdAndChatRoomId(requesterId, charRoomId)
+                .orElseThrow(() -> new SulrailException(ChatErrorCode.NOT_FOUND_PARTICIPANT, charRoomId.toString()));
+
+        participant.exit();
     }
 
     private ChatRoom createChatRoom(MateRecruitment mateRecruitment, ChatRoomType chatRoomType) {
