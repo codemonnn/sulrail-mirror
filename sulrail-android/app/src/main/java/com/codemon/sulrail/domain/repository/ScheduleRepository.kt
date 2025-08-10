@@ -5,6 +5,7 @@ import com.codemon.sulrail.domain.entity.composite.AiRecommendedCourse
 import com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
@@ -21,6 +22,7 @@ interface ScheduleRepository {
     suspend fun createSchedule(title: String, startDate: String, endDate: String): Result<Long>
     suspend fun deleteSchedule(scheduleId: Long): Result<Unit>
     suspend fun createPlacePlan(placePlanCreate: PlacePlanCreate): Result<Long>
+    suspend fun updatePlacePlan(placePlanUpdate: PlacePlanUpdate): Result<Unit>
     suspend fun createTrainPlan(trainPlanCreate: TrainPlanCreate): Result<Long>
     suspend fun createCustomPlan(customPlanCreate: CustomPlanCreate): Result<Long>
     suspend fun updatePlanSequence(planSequenceUpdate: PlanSequenceUpdate): Result<Unit>

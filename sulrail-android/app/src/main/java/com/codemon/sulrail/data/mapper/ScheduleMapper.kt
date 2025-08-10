@@ -9,6 +9,7 @@ import com.codemon.sulrail.data.remote.dto.schedule.common.ScheduleDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleDetailResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanUpdateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.TrainPlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.CustomPlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlanSequenceUpdateRequestDTO
@@ -21,6 +22,7 @@ import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.entity.schedule.place.Place
 import com.codemon.sulrail.domain.entity.schedule.plan.Plan
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
@@ -277,6 +279,12 @@ object ScheduleMapper {
             placeId = placeId,
             date = date.toString(),
             startTime = startTime
+        )
+
+    fun PlacePlanUpdate.toDTO(): PlacePlanUpdateRequestDTO =
+        PlacePlanUpdateRequestDTO(
+            planId = planId,
+            startTime = startTime?.toString()
         )
 
     fun TrainPlanCreate.toDTO(): TrainPlanCreateRequestDTO =

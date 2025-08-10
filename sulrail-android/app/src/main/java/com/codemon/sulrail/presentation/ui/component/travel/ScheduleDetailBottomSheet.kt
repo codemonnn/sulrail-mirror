@@ -32,13 +32,19 @@ fun PlaceDetailBottomSheet(
     placeAddress: String,
     visitTime: String? = null,
     description: String? = null,
+    planId: String? = null,
     onDismiss: () -> Unit,
     onLocationClick: () -> Unit = {},
-    onDeleteClick: () -> Unit = {}
+    onDeleteClick: () -> Unit = {},
+    onTimeUpdate: ((String, String?) -> Unit)? = null
 ) {
     val bottomSheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
     )
+
+    // 편집 상태 관리
+    var isEditing by remember { mutableStateOf(false) }
+    var editingTime by remember { mutableStateOf(visitTime ?: "") }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -113,31 +119,54 @@ fun PlaceDetailBottomSheet(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 방문 시간 (있는 경우)
-            visitTime?.let { time ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AccessTime,
-                        contentDescription = "시간",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(20.dp)
-                    )
+            // 방문 시간 (편집 가능)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AccessTime,
+                    contentDescription = "시간",
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp)
+                )
 
-                    Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(12.dp))
 
+                if (isEditing) {
+                    // 편집 모드: 입력 필드
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = "시작 시간 : ",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Medium
+                        )
+                        
+                        OutlinedTextField(
+                            value = editingTime,
+                            onValueChange = { editingTime = it },
+                            placeholder = { Text("HH:MM", style = MaterialTheme.typography.bodyMedium) },
+                            modifier = Modifier.weight(1f),
+                            textStyle = MaterialTheme.typography.labelLarge,
+                            singleLine = true
+                        )
+                    }
+                } else {
+                    // 표시 모드: 텍스트
                     Text(
-                        text = "시작 시간 : $time",
+                        text = if (visitTime != null) "시작 시간 : $visitTime" else "시작 시간 : 설정되지 않음",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = if (visitTime != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Medium
                     )
                 }
-
-                Spacer(modifier = Modifier.height(20.dp))
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             // 설명 (있는 경우)
             description?.let { desc ->
@@ -158,38 +187,84 @@ fun PlaceDetailBottomSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // 삭제하기 버튼
-                OutlinedButton(
-                    onClick = onDeleteClick,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    ),
-                    border = ButtonDefaults.outlinedButtonBorder.copy(
-                        brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.error)
-                    )
-                ) {
-                    Text(
-                        text = "삭제하기",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+                if (isEditing) {
+                    // 편집 모드: 취소/확인 버튼
+                    OutlinedButton(
+                        onClick = {
+                            // 취소: 원래 값으로 되돌리기
+                            editingTime = visitTime ?: ""
+                            isEditing = false
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
+                        Text(
+                            text = "취소",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
 
-                // 수정하기 버튼
-                Button(
-                    onClick = onLocationClick,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    )
-                ) {
-                    Text(
-                        text = "수정하기",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
+                    Button(
+                        onClick = {
+                            // 확인: API 호출
+                            planId?.let { id ->
+                                val timeToUpdate = if (editingTime.isBlank()) null else editingTime
+                                onTimeUpdate?.invoke(id, timeToUpdate)
+                            }
+                            isEditing = false
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        )
+                    ) {
+                        Text(
+                            text = "확인",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                } else {
+                    // 표시 모드: 삭제하기/수정하기 버튼
+                    OutlinedButton(
+                        onClick = onDeleteClick,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
+                        border = ButtonDefaults.outlinedButtonBorder.copy(
+                            brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.error)
+                        )
+                    ) {
+                        Text(
+                            text = "삭제하기",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+
+                    Button(
+                        onClick = {
+                            // 편집 모드로 전환
+                            editingTime = visitTime ?: ""
+                            isEditing = true
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        )
+                    ) {
+                        Text(
+                            text = "수정하기",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
                 }
             }
         }

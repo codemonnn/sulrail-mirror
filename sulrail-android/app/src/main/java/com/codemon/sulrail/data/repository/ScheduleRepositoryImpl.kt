@@ -6,6 +6,7 @@ import com.codemon.sulrail.data.mapper.ScheduleMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.ScheduleApi
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
@@ -74,6 +75,16 @@ class ScheduleRepositoryImpl @Inject constructor(
             val request = placePlanCreate.toDTO()
             val response = scheduleApi.createPlacePlan(request)
             Result.success(response.planId)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun updatePlacePlan(placePlanUpdate: PlacePlanUpdate): Result<Unit> {
+        return try {
+            val request = placePlanUpdate.toDTO()
+            scheduleApi.updatePlacePlan(request)
+            Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
         }

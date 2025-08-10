@@ -24,8 +24,12 @@ import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdatePlanSequenceUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeletePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreatePlacePlanUseCase
+import com.codemon.sulrail.domain.usecase.schedule.UpdatePlacePlanUseCase
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
+import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
+import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
 private const val TAG = "ScheduleDetailViewModel"
@@ -34,7 +38,8 @@ class ScheduleDetailViewModel @Inject constructor(
     private val getScheduleDetailUseCase: GetScheduleDetailUseCase,
     private val updatePlanSequenceUseCase: UpdatePlanSequenceUseCase,
     private val deletePlanUseCase: DeletePlanUseCase,
-    private val createPlacePlanUseCase: CreatePlacePlanUseCase
+    private val createPlacePlanUseCase: CreatePlacePlanUseCase,
+    private val updatePlacePlanUseCase: UpdatePlacePlanUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleDetailUiState())
@@ -130,9 +135,10 @@ class ScheduleDetailViewModel @Inject constructor(
     /**
      * Schedule 엔티티를 ScheduleDetailItem 목록으로 변환
      */
+
     private fun convertScheduleToItems(schedule: Schedule, maintainDayIndex: Int = 0) {
         val scheduleItems = mutableListOf<ScheduleDetailItem>()
-        
+
         schedule.plans?.forEachIndexed { index, plan ->
             try {
                 val item = when (plan) {
@@ -147,7 +153,7 @@ class ScheduleDetailViewModel @Inject constructor(
                             "시장" -> ScheduleItemType.MARKET
                             else -> ScheduleItemType.ATTRACTION // 기본값
                         }
-                        
+
                         Log.d(TAG, "convertScheduleToItems: PlacePlan ID매핑 - 서버 plan.id: ${plan.id} → UI item.id: ${plan.id}")
                         ScheduleDetailItem(
                             id = "${plan.id}",
@@ -171,28 +177,28 @@ class ScheduleDetailViewModel @Inject constructor(
                             type = ScheduleItemType.TRAIN,
                             title = "${plan.departureStation.name}-${plan.arrivalStation.name}",
                             subtitle = plan.trainType,
-                            time = plan.startTime?.toString() ?: try { 
+                            time = plan.startTime?.toString() ?: try {
                                 plan.departureTime.toLocalTime().toString()
-                            } catch (e: Exception) { 
+                            } catch (e: Exception) {
                                 ""
                             },
                             sequence = index,
                             dayIndex = calculateDayIndex(schedule.startDate, plan.date),
                             trainInfo = TrainInfo(
                                 trainNumber = plan.trainType,
-                                departureTime = try { 
+                                departureTime = try {
                                     plan.departureTime.toLocalTime().toString()
-                                } catch (e: Exception) { 
+                                } catch (e: Exception) {
                                     "Unknown"
                                 },
-                                arrivalTime = try { 
+                                arrivalTime = try {
                                     plan.arrivalTime.toLocalTime().toString()
-                                } catch (e: Exception) { 
+                                } catch (e: Exception) {
                                     "Unknown"
                                 },
                                 duration = try {
                                     "${java.time.Duration.between(plan.departureTime, plan.arrivalTime).toMinutes()}분"
-                                } catch (e: Exception) { 
+                                } catch (e: Exception) {
                                     "Unknown"
                                 },
                                 trainType = plan.trainType
@@ -224,13 +230,13 @@ class ScheduleDetailViewModel @Inject constructor(
                 // 오류가 발생한 plan은 건너뛰고 계속 진행
             }
         }
-        
+
         // UI 상태 업데이트
         val scheduleItemsByDay = scheduleItems.groupBy { it.dayIndex }
         val currentDayItems = scheduleItemsByDay[maintainDayIndex] ?: emptyList()
         val markers = createMarkersFromScheduleItems(currentDayItems)
         val routes = createRoutesFromMarkers(markers)
-        
+
         // 빈 상태일 때 남한 전체를 보여주는 지도 상태 설정
         val defaultMapState = if (markers.isEmpty()) {
             MapState(
@@ -246,7 +252,7 @@ class ScheduleDetailViewModel @Inject constructor(
         } else {
             _uiState.value.mapState
         }
-        
+
         _uiState.update { it.copy(
             allScheduleItems = scheduleItems,
             scheduleItems = currentDayItems,
@@ -363,7 +369,7 @@ class ScheduleDetailViewModel @Inject constructor(
 
     fun updateMapState(newMapState: MapState) {
         val currentState = _uiState.value
-        
+
         // zoom 유지가 필요한 경우, 카메라 위치 변경을 제한
         val finalMapState = if (currentState.shouldMaintainZoom && currentState.selectedMarker != null) {
             // 선택된 마커가 있고 zoom을 유지해야 하는 경우, zoom level과 위치를 고정
@@ -373,7 +379,7 @@ class ScheduleDetailViewModel @Inject constructor(
         } else {
             newMapState
         }
-        
+
         _uiState.update { it.copy(mapState = finalMapState) }
     }
 
@@ -410,10 +416,10 @@ class ScheduleDetailViewModel @Inject constructor(
             val dayItems = currentState.allScheduleItems.filter { it.dayIndex == dayIndex }
             val markers = createMarkersFromScheduleItems(dayItems)
             val routes = createRoutesFromMarkers(markers)
-            
+
             // scheduleItemsByDay도 최신 상태로 업데이트
             val updatedItemsByDay = currentState.allScheduleItems.groupBy { it.dayIndex }
-            
+
             // 빈 페이지일 때 남한 전체 보기로 지도 상태 설정
             val mapState = if (markers.isEmpty()) {
                 MapState(
@@ -431,7 +437,7 @@ class ScheduleDetailViewModel @Inject constructor(
                     selectedMarkerId = null
                 )
             }
-            
+
             _uiState.update { it.copy(
                 currentDayIndex = dayIndex,
                 scheduleItems = dayItems,
@@ -449,14 +455,14 @@ class ScheduleDetailViewModel @Inject constructor(
         val currentState = _uiState.value
 
         Log.d(TAG, "toggleItemCompletion: toggleItemCompletion - itemId: $itemId")
-        
+
         // allScheduleItems를 단일 소스로 업데이트 (가장 중요!)
         val updatedAllItems = currentState.allScheduleItems.map { item ->
             if (item.id == itemId) {
                 item.copy(isCompleted = !item.isCompleted)
             } else item
         }
-        
+
         // allScheduleItems에서 파생 데이터 생성
         val updatedScheduleItemsByDay = updatedAllItems.groupBy { it.dayIndex }
         val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
@@ -494,7 +500,7 @@ class ScheduleDetailViewModel @Inject constructor(
     fun clearError() {
         _uiState.update { it.copy(errorMessage = null) }
     }
-    
+
     fun restoreScheduleData(preservedItems: List<ScheduleDetailItem>) {
         Log.d(TAG, "restoreScheduleData: Restoring ${preservedItems.size} preserved items")
         val scheduleItemsByDay = preservedItems.groupBy { it.dayIndex }
@@ -511,7 +517,7 @@ class ScheduleDetailViewModel @Inject constructor(
             routes = routes
         ) }
     }
-    
+
     fun addSelectedPlace(place: com.codemon.sulrail.presentation.ui.screen.place.Place, targetDayIndex: Int = -1) {
         viewModelScope.launch {
             try {
@@ -521,7 +527,7 @@ class ScheduleDetailViewModel @Inject constructor(
                 Log.d(TAG, "addSelectedPlace: ============= API 호출 시작 =============")
                 Log.d(TAG, "addSelectedPlace: 장소 추가 - ${place.name} (placeId: ${place.id})")
                 Log.d(TAG, "addSelectedPlace: 일정 ID: ${currentState.schedule?.scheduleId}, 대상 일차: $selectedDayIndex")
-                
+
                 // 스케줄 ID 체크
                 val scheduleId = currentState.schedule?.scheduleId
                 if (scheduleId == null) {
@@ -533,24 +539,27 @@ class ScheduleDetailViewModel @Inject constructor(
                 // 날짜 계산 (스케줄 시작일 + 선택된 일차)
                 val startDate = currentState.schedule.startDate
                 val targetDate = startDate.plusDays(selectedDayIndex.toLong())
-                
+
                 Log.d(TAG, "addSelectedPlace: API 파라미터 - scheduleId: $scheduleId, placeId: ${place.id}, date: $targetDate")
-                
-                // API 호출
-                val result = createPlacePlanUseCase(
+
+                // PlacePlanCreate 객체 생성
+                val placePlanCreate = PlacePlanCreate(
                     scheduleId = scheduleId,
                     placeId = place.id.toLongOrNull() ?: 0L,
-                    date = targetDate.toString(),
+                    date = targetDate,
                     startTime = null // 시간 정보 없음
                 )
-                
+
+                // API 호출
+                val result = createPlacePlanUseCase(placePlanCreate)
+
                 result.fold(
                     onSuccess = { planId ->
                         Log.d(TAG, "addSelectedPlace: API 호출 성공 - 생성된 planId: $planId")
-                        
+
                         // API 호출이 성공하면 스케줄을 새로고침하여 서버에서 올바른 데이터를 받아옴
                         reloadScheduleDetail(scheduleId.toString(), selectedDayIndex)
-                        
+
                         Log.d(TAG, "addSelectedPlace: 스케줄 새로고침 요청 완료")
                     },
                     onFailure = { error ->
@@ -558,9 +567,9 @@ class ScheduleDetailViewModel @Inject constructor(
                         _uiState.update { it.copy(errorMessage = "장소 추가에 실패했습니다: ${error.message}") }
                     }
                 )
-                
+
                 Log.d(TAG, "addSelectedPlace: ============= API 호출 완료 =============")
-                
+
             } catch (e: Exception) {
                 Log.e(TAG, "addSelectedPlace: 예외 발생: ${e.message}")
                 e.printStackTrace()
@@ -568,6 +577,104 @@ class ScheduleDetailViewModel @Inject constructor(
             }
         }
     }
+
+    /**
+     * Place Plan 시간 수정
+     */
+    fun updatePlacePlanTime(planId: String, newTimeString: String) {
+        viewModelScope.launch {
+            val currentState = _uiState.value
+
+            // 1. UI 상태 즉시 업데이트
+            val updatedAllItems = currentState.allScheduleItems.map { item ->
+                if (item.id == planId) {
+                    item.copy(time = newTimeString)
+                } else {
+                    item
+                }
+            }
+            val updatedScheduleItemsByDay = updatedAllItems.groupBy { it.dayIndex }
+            val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
+
+            _uiState.update {
+                it.copy(
+                    allScheduleItems = updatedAllItems,
+                    scheduleItemsByDay = updatedScheduleItemsByDay,
+                    scheduleItems = updatedCurrentDayItems
+                )
+            }
+
+            // 2. 서버 API 호출 (백그라운드)
+            try {
+                Log.d(TAG, "updatePlacePlanTime: ============= 시간 수정 API 호출 시작 =============")
+                Log.d(TAG, "updatePlacePlanTime: planId: $planId, 새로운 시간: '$newTimeString'")
+
+                val newDateTime = if (newTimeString.isNotBlank()) {
+                    try {
+                        val timePattern = """^(\d{1,2}):(\d{2})$""".toRegex()
+                        val matchResult = timePattern.find(newTimeString.trim())
+
+                        if (matchResult != null) {
+                            val hour = matchResult.groupValues[1].toInt()
+                            val minute = matchResult.groupValues[2].toInt()
+                            java.time.LocalDate.now().atTime(hour, minute)
+                        } else {
+                            Log.w(TAG, "updatePlacePlanTime: 잘못된 시간 형식: '$newTimeString'")
+                            null
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "updatePlacePlanTime: 시간 파싱 오류: ${e.message}")
+                        null
+                    }
+                } else {
+                    null
+                }
+
+                Log.d(TAG, "updatePlacePlanTime: 변환된 시간: $newDateTime")
+
+                val placePlanUpdate = PlacePlanUpdate(
+                    planId = planId.toLongOrNull() ?: 0L,
+                    startTime = newDateTime
+                )
+
+                val result = updatePlacePlanUseCase(placePlanUpdate)
+
+                result.fold(
+                    onSuccess = {
+                        Log.d(TAG, "updatePlacePlanTime: API 호출 성공")
+                        // 성공 시 추가 작업 불필요 (이미 UI는 업데이트됨)
+                    },
+                    onFailure = { error ->
+                        Log.e(TAG, "updatePlacePlanTime: API 호출 실패: ${error.message}")
+                        _uiState.update { it.copy(errorMessage = "시간 수정에 실패했습니다: ${error.message}") }
+                        // API 실패 시 원래 상태로 롤백 (선택적)
+                        _uiState.update {
+                            it.copy(
+                                allScheduleItems = currentState.allScheduleItems,
+                                scheduleItemsByDay = currentState.scheduleItemsByDay,
+                                scheduleItems = currentState.scheduleItems
+                            )
+                        }
+                    }
+                )
+                Log.d(TAG, "updatePlacePlanTime: ============= 시간 수정 API 호출 완료 =============")
+
+            } catch (e: Exception) {
+                Log.e(TAG, "updatePlacePlanTime: 예외 발생: ${e.message}")
+                e.printStackTrace()
+                _uiState.update { it.copy(errorMessage = "시간 수정 중 오류가 발생했습니다: ${e.message}") }
+                // 예외 발생 시 원래 상태로 롤백 (선택적)
+                _uiState.update {
+                    it.copy(
+                        allScheduleItems = currentState.allScheduleItems,
+                        scheduleItemsByDay = currentState.scheduleItemsByDay,
+                        scheduleItems = currentState.scheduleItems
+                    )
+                }
+            }
+        }
+    }
+
 
     /**
      * 모드 설정 함수들
@@ -627,7 +734,7 @@ class ScheduleDetailViewModel @Inject constructor(
     fun moveDayEarlier() {
         val currentState = _uiState.value
         val selectedItemId = currentState.selectedItemForAdjust
-        
+
         if (selectedItemId != null && currentState.currentDayIndex > 0) {
             // 선택된 아이템을 이전 날로 이동
             moveItemToDay(selectedItemId, currentState.currentDayIndex - 1)
@@ -640,7 +747,7 @@ class ScheduleDetailViewModel @Inject constructor(
     fun moveDayLater() {
         val currentState = _uiState.value
         val selectedItemId = currentState.selectedItemForAdjust
-        
+
         if (selectedItemId != null && currentState.currentDayIndex < currentState.totalDays - 1) {
             // 선택된 아이템을 다음 날로 이동
             moveItemToDay(selectedItemId, currentState.currentDayIndex + 1)
@@ -658,7 +765,7 @@ class ScheduleDetailViewModel @Inject constructor(
         val item = currentState.allScheduleItems.find { it.id == itemId } ?: return
 
         Log.d(TAG, "moveItemToDay: moveItemToDay - itemId: $itemId, from day: ${item.dayIndex}, to day: $targetDayIndex")
-        
+
         // allScheduleItems에서 해당 아이템을 대상 day로 이동하고 sequence 재정렬 (단일 소스 업데이트)
         val updatedAllItems = currentState.allScheduleItems.map { existingItem ->
             if (existingItem.id == itemId) {
@@ -668,22 +775,22 @@ class ScheduleDetailViewModel @Inject constructor(
                 existingItem
             }
         }
-        
+
         // 각 day별로 sequence 재정렬
         val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
             items.mapIndexed { index, item ->
                 item.copy(sequence = index + 1)
             }
         }
-        
+
         // 파생 데이터 생성
         val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
         val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
-        
+
         // 현재 날짜의 마커와 경로 업데이트
         val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
         val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
-        
+
         _uiState.update { it.copy(
             allScheduleItems = resequencedAllItems, // 단일 소스 업데이트
             scheduleItems = updatedCurrentDayItems, // 파생 데이터
@@ -706,7 +813,7 @@ class ScheduleDetailViewModel @Inject constructor(
     fun completeEditMode(scheduleId: String) {
         val currentState = _uiState.value
         val currentDayIndex = currentState.currentDayIndex
-        
+
         Log.d(TAG, "completeEditMode: 편집 완료 - 스케줄 다시 로드 (현재 Day: $currentDayIndex 유지)")
         _uiState.update { it.copy(
             isEditMode = false,
@@ -731,17 +838,17 @@ class ScheduleDetailViewModel @Inject constructor(
         val selectedIds = currentState.selectedItemsForEdit
 
         Log.d(TAG, "deleteSelectedItems: deleteSelectedItems - selectedIds: $selectedIds")
-        
+
         // allScheduleItems에서 선택된 아이템들 제거 (단일 소스 업데이트)
         val updatedAllItems = currentState.allScheduleItems.filterNot { selectedIds.contains(it.id) }
-        
+
         // 각 day별로 sequence 재정렬
         val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
             items.mapIndexed { index, item ->
                 item.copy(sequence = index + 1)
             }
         }
-        
+
         // 파생 데이터 생성
         val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
         val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
@@ -762,35 +869,35 @@ class ScheduleDetailViewModel @Inject constructor(
 
     /**
      * 플랜 카드 삭제
-      */
+     */
     fun deleteSingleItem(itemId: String) {
         viewModelScope.launch {
             val currentState = _uiState.value
 
             Log.d(TAG, "deleteSingleItem: === 플랜 삭제 시작 ===")
             Log.d(TAG, "deleteSingleItem: 삭제할 플랜 ID: $itemId")
-            
+
             try {
                 // 서버에서 플랜 삭제 API 호출
                 val planId = itemId.toLongOrNull()
                 if (planId != null) {
                     Log.d(TAG, "deleteSingleItem: 서버 API 호출 - planId: $planId")
                     val result = deletePlanUseCase(planId)
-                    
+
                     result.fold(
                         onSuccess = {
                             Log.d(TAG, "deleteSingleItem: 서버에서 플랜 삭제 성공")
-                            
+
                             // UI에서 아이템 제거
                             val updatedAllItems = currentState.allScheduleItems.filterNot { it.id == itemId }
-                            
+
                             // 각 day별로 sequence 재정렬
                             val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
                                 items.mapIndexed { index, item ->
                                     item.copy(sequence = index + 1)
                                 }
                             }
-                            
+
                             // 파생 데이터 생성
                             val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
                             val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
@@ -822,7 +929,7 @@ class ScheduleDetailViewModel @Inject constructor(
                 Log.e(TAG, "deleteSingleItem: 플랜 삭제 중 예외 발생: ${e.message}")
                 _uiState.update { it.copy(errorMessage = "플랜 삭제 중 오류가 발생했습니다: ${e.message}") }
             }
-            
+
             Log.d(TAG, "deleteSingleItem: === 플랜 삭제 완료 ===")
         }
     }
@@ -832,16 +939,16 @@ class ScheduleDetailViewModel @Inject constructor(
         val currentDayItems = currentState.scheduleItems.toMutableList()
 
         Log.d(TAG, "moveItem: moveItem - fromIndex: $fromIndex, toIndex: $toIndex")
-        
+
         if (fromIndex in currentDayItems.indices && toIndex in currentDayItems.indices) {
             val item = currentDayItems.removeAt(fromIndex)
             currentDayItems.add(toIndex, item)
-            
+
             // 현재 day의 순서 번호 재정렬
             val reorderedCurrentDayItems = currentDayItems.mapIndexed { index, item ->
                 item.copy(sequence = index + 1)
             }
-            
+
             // allScheduleItems에서 현재 day의 아이템들을 업데이트 (단일 소스 업데이트)
             val updatedAllItems = currentState.allScheduleItems.map { existingItem ->
                 if (existingItem.dayIndex == currentState.currentDayIndex) {
@@ -852,24 +959,24 @@ class ScheduleDetailViewModel @Inject constructor(
                     existingItem
                 }
             }
-            
+
             // 파생 데이터 생성
             val updatedScheduleItemsByDay = updatedAllItems.groupBy { it.dayIndex }
-            
+
             // 마커와 경로도 업데이트
             val updatedMarkers = createMarkersFromScheduleItems(reorderedCurrentDayItems)
             val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
-            
+
             // API 호출 - plan sequence 업데이트
             viewModelScope.launch {
                 try {
                     val movedItem = reorderedCurrentDayItems[toIndex]
                     val anchorItem: ScheduleDetailItem?
                     val direction: String
-                    
+
                     if (toIndex > fromIndex) {
                         // 뒤로 이동 - 목표 위치 뒤에 있는 아이템이 기준점
-                        anchorItem = if (toIndex < reorderedCurrentDayItems.size - 1) {
+                        anchorItem = if (toIndex < reorderedCurrentDayItems.size-1) {
                             reorderedCurrentDayItems[toIndex + 1]
                         } else {
                             reorderedCurrentDayItems[toIndex - 1]
@@ -890,14 +997,14 @@ class ScheduleDetailViewModel @Inject constructor(
                     reorderedCurrentDayItems.forEachIndexed { index, item ->
                         Log.d(TAG, "moveItem API 호출: [${index + 1}] ${item.title} (ID: ${item.id})")
                     }
-                    
+
                     if (anchorItem != null) {
                         val planSequenceUpdate = PlanSequenceUpdate(
                             planId = movedItem.id.toLongOrNull() ?: 0L,
                             anchorPlanId = anchorItem.id.toLongOrNull() ?: 0L,
                             direction = direction
                         )
-                        
+
                         val result = updatePlanSequenceUseCase(planSequenceUpdate)
                         result.onSuccess {
                             Log.d(TAG, "moveItem API 호출: 서버 순서 변경 성공!")
@@ -915,7 +1022,7 @@ class ScheduleDetailViewModel @Inject constructor(
                     _uiState.update { it.copy(errorMessage = "순서 변경 중 오류가 발생했습니다: ${e.message}") }
                 }
             }
-            
+
             _uiState.update { it.copy(
                 allScheduleItems = updatedAllItems, // 단일 소스 업데이트
                 scheduleItems = reorderedCurrentDayItems, // 파생 데이터
