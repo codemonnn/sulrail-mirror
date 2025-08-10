@@ -1,12 +1,15 @@
 package com.codemon.sulrail.train.application.command;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record GetTrainRoutesCommand(
         String depPlaceCode,
         String arrPlaceCode,
         LocalDate depDate,
-        Integer pageNo
+        Integer size,
+        LocalDateTime lastDepPlanTime,
+        Integer lastTrainNo
 ) {
 
 }

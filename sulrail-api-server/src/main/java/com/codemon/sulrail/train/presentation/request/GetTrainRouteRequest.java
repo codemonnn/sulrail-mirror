@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record GetTrainRouteRequest(
         @NotBlank(message = "출발역 코드는 필수 입력값입니다.")
@@ -13,15 +14,18 @@ public record GetTrainRouteRequest(
         String arrPlaceCode,
         @NotNull(message = "출발일은 필수 입력값입니다.")
         LocalDate depDate,
-        @NotNull(message = "페이지는 필수 입력값입니다.")
-        Integer pageNo
+        Integer size,
+        LocalDateTime lastDepPlanTime,
+        Integer lastTrainNo
 ) {
     public GetTrainRoutesCommand toCommand() {
         return new GetTrainRoutesCommand(
                 depPlaceCode,
                 arrPlaceCode,
                 depDate,
-                pageNo
+                size,
+                lastDepPlanTime,
+                lastTrainNo
         );
     }
 }

@@ -1,6 +1,7 @@
 package com.codemon.sulrail.train.application;
 
 import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.exception.code.TrainErrorCode;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.schedule.domain.CustomPlan;
@@ -41,10 +42,10 @@ public class TrainService {
 
     public RecommendTrainResult recommendTrain(RecommendTrainCommand command) {
         Plan currPlan = trainRecommendRepository.findPlanById(command.planId());
-        if (currPlan == null) throw new SulrailException(TrainErrorCode.NOT_FOUND_PLAN);
+        if (currPlan == null) throw new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID);
 
         Place depPlace = trainRecommendRepository.findPlaceByBasePlanId(currPlan.getId());
-        if (depPlace == null) throw new SulrailException(TrainErrorCode.NOT_FOUND_PLACE);
+        if (depPlace == null) throw new SulrailException(ScheduleErrorCode.NOT_FOUND_PLACE_ID);
 
         List<Station> depStations = findNearestStations(depPlace.getLatitude(), depPlace.getLongitude(), DEP_STATION_CANDIDATES);
         if (depStations.isEmpty()) return RecommendTrainResult.of(currPlan.getId(), Collections.emptyList());
@@ -239,28 +240,33 @@ public class TrainService {
 
     private List<TrainRouteResult.Route> fetchAllRoutes(Station depStation, Station arrStation, LocalDate depDate) {
         List<TrainRouteResult.Route> collected = new ArrayList<>();
-        int pageNo = 1;
-        int totalCount;
-        int numOfRows;
+        final int size = 100;
+
+        LocalDateTime lastDepPlanTime = null;
+        Integer lastTrainNo = null;
 
         while (true) {
-            TrainRouteResult page = trainApiService.getTrainRoutes(
+            TrainRouteResult res = trainApiService.getTrainRoutes(
                     new GetTrainRoutesCommand(
                             depStation.getCode(),
                             arrStation.getCode(),
                             depDate,
-                            pageNo
+                            size,
+                            lastDepPlanTime,
+                            lastTrainNo
                     )
             );
-            collected.addAll(page.routes());
-            totalCount = page.totalCount();
-            numOfRows = page.numOfRows();
 
-            if (collected.size() >= totalCount) break;
-            pageNo++;
-            if (numOfRows <= 0 && collected.size() < totalCount) {
-                throw new SulrailException(TrainErrorCode.EXTERNAL_API_ERROR);
-            }
+            List<TrainRouteResult.Route> batch = res.routes();
+            if (batch == null || batch.isEmpty()) break;
+
+            collected.addAll(batch);
+
+            if (!res.hasNext()) break;
+
+            TrainRouteResult.Route tail = batch.get(batch.size() - 1);
+            lastDepPlanTime = tail.depPlanTime();
+            lastTrainNo     = tail.trainNo();
         }
         return collected;
     }

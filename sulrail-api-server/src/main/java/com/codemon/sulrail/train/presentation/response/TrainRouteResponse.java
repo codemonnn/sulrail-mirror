@@ -8,18 +8,16 @@ import java.util.List;
 public record TrainRouteResponse(
         boolean success,
         List<Route> route,
-        int totalCount,
-        int pageNo,
-        int numOfRows
+        boolean hasNext
 ) {
-
-    public static TrainRouteResponse from(TrainRouteResult result) {
+    public static TrainRouteResponse from(
+            List<TrainRouteResult.Route> routes,
+            boolean hasNext
+    ) {
         return new TrainRouteResponse(
                 true,
-                result.routes().stream().map(Route::from).toList(),
-                result.totalCount(),
-                result.pageNo(),
-                result.numOfRows()
+                routes.stream().map(Route::from).toList(),
+                hasNext
         );
     }
 
@@ -28,11 +26,10 @@ public record TrainRouteResponse(
             String depPlaceName,
             String arrPlaceName,
             LocalDateTime depPlanTime,
-            LocalDateTime  arrPlanTime,
+            LocalDateTime arrPlanTime,
             String trainGradeName,
             int adultCharge
     ) {
-
         public static Route from(TrainRouteResult.Route r) {
             return new Route(
                     r.trainNo(),

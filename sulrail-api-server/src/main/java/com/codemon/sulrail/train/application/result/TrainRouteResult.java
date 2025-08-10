@@ -8,12 +8,15 @@ import java.util.List;
 
 public record TrainRouteResult(
         List<Route> routes,
-        int totalCount,
-        int pageNo,
-        int numOfRows
+        boolean hasNext
 ) {
-    public static TrainRouteResult of(List<Route> routes, int totalCount, int pageNo, int numOfRows) {
-        return new TrainRouteResult(routes, totalCount, pageNo, numOfRows);
+
+    public static TrainRouteResult of(List<Route> routes, boolean hasNext) {
+        return new TrainRouteResult(routes, hasNext);
+    }
+
+    public static TrainRouteResult only(List<Route> routes) {
+        return new TrainRouteResult(routes, false);
     }
 
     public record Route(
