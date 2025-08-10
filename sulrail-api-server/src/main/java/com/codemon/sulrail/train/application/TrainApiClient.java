@@ -1,8 +1,8 @@
 package com.codemon.sulrail.train.application;
 
-import com.codemon.sulrail.exception.SulrailException;
-import com.codemon.sulrail.exception.code.TrainErrorCode;
 import com.codemon.sulrail.train.application.result.TrainRouteResult;
+import com.codemon.sulrail.train.domain.TrainSchedule;
+import com.codemon.sulrail.train.persistence.TrainScheduleRepository;
 import com.codemon.sulrail.train.presentation.response.TrainApiResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
@@ -14,11 +14,16 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Component
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class TrainApiClient {
+    private final TrainScheduleRepository trainScheduleRepository;
     private final RestTemplate trainApiRestTemplate;
     private final ObjectMapper objectMapper;
 
@@ -40,8 +45,16 @@ public class TrainApiClient {
 
         URI uri = builder.build(true).toUri();
 
-        ResponseEntity<String> response = trainApiRestTemplate.getForEntity(uri, String.class);
-        String bodyString = response.getBody();
+        TrainSchedule trainSchedule = trainScheduleRepository.findById(uri.toString())
+                .orElseGet(() -> {
+                    String bodyString = fetchFromApi(uri);
+                    Long ttl = calculateTtl(depDate);
+                    TrainSchedule newTrainSchedule = new TrainSchedule(uri.toString(), bodyString, ttl);
+                    trainScheduleRepository.save(newTrainSchedule);
+                    return newTrainSchedule;
+                });
+
+        String bodyString = trainSchedule.getResponseBodyString();
 
         try {
             TrainApiResponse apiResponse = objectMapper.readValue(bodyString, TrainApiResponse.class);
@@ -70,5 +83,17 @@ public class TrainApiClient {
 
             return TrainRouteResult.of(List.of(), 0, 0, 0);
         }
+    }
+
+    private String fetchFromApi(URI uri) {
+        ResponseEntity<String> response = trainApiRestTemplate.getForEntity(uri, String.class);
+        return response.getBody();
+    }
+
+    private Long calculateTtl(String yyyymmdd) {
+        LocalDate targetDate = LocalDate.parse(yyyymmdd, DateTimeFormatter.ofPattern("yyyyMMdd"));
+        LocalDateTime midnight = targetDate.plusDays(1).atStartOfDay();
+        long seconds = Duration.between(LocalDateTime.now(), midnight).getSeconds();
+        return Math.max(seconds, 0);
     }
 }
