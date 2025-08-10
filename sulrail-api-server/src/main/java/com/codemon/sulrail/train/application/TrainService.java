@@ -1,6 +1,7 @@
 package com.codemon.sulrail.train.application;
 
 import com.codemon.sulrail.exception.SulrailException;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.exception.code.TrainErrorCode;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.schedule.domain.CustomPlan;
@@ -41,10 +42,10 @@ public class TrainService {
 
     public RecommendTrainResult recommendTrain(RecommendTrainCommand command) {
         Plan currPlan = trainRecommendRepository.findPlanById(command.planId());
-        if (currPlan == null) throw new SulrailException(TrainErrorCode.NOT_FOUND_PLAN);
+        if (currPlan == null) throw new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID);
 
         Place depPlace = trainRecommendRepository.findPlaceByBasePlanId(currPlan.getId());
-        if (depPlace == null) throw new SulrailException(TrainErrorCode.NOT_FOUND_PLACE);
+        if (depPlace == null) throw new SulrailException(ScheduleErrorCode.NOT_FOUND_PLACE_ID);
 
         List<Station> depStations = findNearestStations(depPlace.getLatitude(), depPlace.getLongitude(), DEP_STATION_CANDIDATES);
         if (depStations.isEmpty()) return RecommendTrainResult.of(currPlan.getId(), Collections.emptyList());
