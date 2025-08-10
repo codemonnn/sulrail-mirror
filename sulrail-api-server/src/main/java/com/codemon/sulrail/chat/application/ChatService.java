@@ -25,6 +25,7 @@ import com.codemon.sulrail.exception.code.ChatErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
+import com.codemon.sulrail.mate.persistence.GuestScheduleRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
@@ -50,6 +51,7 @@ public class ChatService {
     private final MemberRepository memberRepository;
     private final MateRecruitmentRepository mateRecruitmentRepository;
     private final ChatMessageRepository chatMessageRepository;
+    private final GuestScheduleRepository guestScheduleRepository;
 
     public void createApplyChatRoom(CreateApplyChatRoomCommand command) {
         MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
@@ -108,15 +110,16 @@ public class ChatService {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
-        Member requester = memberRepository.getReferenceById(requesterId);
-
         ChatRoom chatRoom = chatRoomRepository.findRoomByIdWithScheduleOwner(chatRoomId)
                 .orElseThrow(() -> new SulrailException(ChatErrorCode.NOT_FOUND_ROOM_ID, chatRoomId.toString()));
         List<Participant> participants = participantRepository.findAllByChatRoomAndIsLeftFalseWithMember(chatRoom);
 
-        boolean isParticipant = participants.stream().anyMatch(p -> p.getMember().equals(requester));
-        if (!isParticipant) {
-            throw new SulrailException(ChatErrorCode.FORBIDDEN_NOT_PARTICIPANT);
+        Participant requester = participants.stream().filter(p -> p.getMember().getId().equals(requesterId)).findFirst()
+                .orElseThrow(() -> new SulrailException(ChatErrorCode.FORBIDDEN_NOT_PARTICIPANT));
+
+        if (chatRoom.getChatRoomType() == ChatRoomType.MATE) {
+            Boolean isScheduled = guestScheduleRepository.existsByMateRecruitmentAndScheduleOwner(chatRoom.getMateRecruitment(), requester.getMember());
+            return SearchChatDetailResult.of(chatRoom, participants, requester, isScheduled);
         }
 
         return SearchChatDetailResult.of(chatRoom, participants, requester);

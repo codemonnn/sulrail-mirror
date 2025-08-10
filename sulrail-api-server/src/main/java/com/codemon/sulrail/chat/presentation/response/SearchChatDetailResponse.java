@@ -3,13 +3,20 @@ package com.codemon.sulrail.chat.presentation.response;
 import com.codemon.sulrail.chat.application.result.SearchChatDetailResult;
 import com.codemon.sulrail.chat.domain.ChatRoomType;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public record SearchChatDetailResponse(
         Boolean success,
         String	title,
         ChatRoomType type,
+        LocalDate startDate,
+        LocalDate endDate,
         Boolean isHost,
+        Boolean isScheduled,
+        Boolean isReviewed,
+        String image,
         List<Member> participants
 ) {
     public static SearchChatDetailResponse from(SearchChatDetailResult result) {
@@ -17,7 +24,12 @@ public record SearchChatDetailResponse(
                 true,
                 result.title(),
                 result.type(),
+                result.startDate(),
+                result.endDate(),
                 result.isHost(),
+                result.isScheduled(),
+                result.isReviewed(),
+                result.image(),
                 result.participants().stream().map(Member::from).toList()
         );
     }

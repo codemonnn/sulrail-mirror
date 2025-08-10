@@ -43,16 +43,24 @@ public class Participant {
     @Column(nullable = false)
     private Boolean isLeft;
 
+    @Column(nullable = false)
+    private Boolean doneReview;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime joinedAt;
+
+    @Column(nullable = false)
+    private LocalDateTime lastUpdatedAt;
 
     public Participant(ChatRoom chatRoom, Member member) {
         this.chatRoom = chatRoom;
         this.member = member;
         this.isMuted = false;
         this.isLeft = false;
+        this.doneReview = false;
         this.joinedAt = LocalDateTime.now();
         this.lastVisitedAt = this.joinedAt;
+        this.lastUpdatedAt = this.joinedAt;
     }
 
     public void joinToChatRoomAgain() {
@@ -63,5 +71,6 @@ public class Participant {
         this.isMuted = false;
         this.joinedAt = LocalDateTime.now();
         this.lastVisitedAt = this.joinedAt;
+        this.lastUpdatedAt = this.joinedAt;
     }
 }
