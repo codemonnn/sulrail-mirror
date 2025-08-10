@@ -19,7 +19,7 @@ class CreatePlacePlanUseCase @Inject constructor(
             scheduleId = scheduleId,
             placeId = placeId,
             date = LocalDate.parse(date),
-            time = startTime?.let { LocalDateTime.parse(it) }
+            startTime = startTime?.let { LocalDateTime.parse(it) }
         )
         return repository.createPlacePlan(placePlanCreate)
     }

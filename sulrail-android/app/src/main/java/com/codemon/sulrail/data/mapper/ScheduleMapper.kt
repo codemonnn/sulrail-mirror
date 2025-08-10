@@ -275,8 +275,8 @@ object ScheduleMapper {
         PlacePlanCreateRequestDTO(
             scheduleId = scheduleId,
             placeId = placeId,
-            date = date,
-            time = time
+            date = date.toString(),
+            startTime = startTime
         )
 
     fun TrainPlanCreate.toDTO(): TrainPlanCreateRequestDTO =

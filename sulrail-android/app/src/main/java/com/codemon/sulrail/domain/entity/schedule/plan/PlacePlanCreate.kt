@@ -7,5 +7,5 @@ data class PlacePlanCreate(
     val scheduleId: Long,
     val placeId: Long,
     val date: LocalDate,
-    val time: LocalDateTime? = null
+    val startTime: LocalDateTime? = null
 )

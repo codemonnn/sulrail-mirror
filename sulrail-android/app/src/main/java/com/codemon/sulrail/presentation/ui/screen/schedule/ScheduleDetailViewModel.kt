@@ -23,6 +23,7 @@ import com.codemon.sulrail.domain.entity.schedule.plan.Plan
 import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdatePlanSequenceUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeletePlanUseCase
+import com.codemon.sulrail.domain.usecase.schedule.CreatePlacePlanUseCase
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -32,7 +33,8 @@ private const val TAG = "ScheduleDetailViewModel"
 class ScheduleDetailViewModel @Inject constructor(
     private val getScheduleDetailUseCase: GetScheduleDetailUseCase,
     private val updatePlanSequenceUseCase: UpdatePlanSequenceUseCase,
-    private val deletePlanUseCase: DeletePlanUseCase
+    private val deletePlanUseCase: DeletePlanUseCase,
+    private val createPlacePlanUseCase: CreatePlacePlanUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleDetailUiState())
@@ -51,6 +53,7 @@ class ScheduleDetailViewModel @Inject constructor(
                         convertScheduleToItems(schedule)
                         _uiState.update { it.copy(
                             isLoading = false,
+                            schedule = schedule,
                             scheduleTitle = schedule.title,
                             startDate = schedule.startDate.toString().replace("-", "."),
                             endDate = schedule.endDate.toString().replace("-", "."),
@@ -515,97 +518,51 @@ class ScheduleDetailViewModel @Inject constructor(
                 val currentState = _uiState.value
                 val selectedDayIndex = if (targetDayIndex >= 0) targetDayIndex else currentState.currentDayIndex
 
-                Log.d(TAG, "addSelectedPlace: ============= BEFORE PROCESSING =============")
-                Log.d(TAG, "addSelectedPlace: Current allScheduleItems count: ${currentState.allScheduleItems.size}")
-                Log.d(TAG, "addSelectedPlace: AllScheduleItems detailed:")
-                currentState.allScheduleItems.forEachIndexed { index, item ->
-                    Log.d(TAG, "addSelectedPlace: [$index] Day${item.dayIndex}: ${item.title} (id: ${item.id}, seq: ${item.sequence})")
+                Log.d(TAG, "addSelectedPlace: ============= API 호출 시작 =============")
+                Log.d(TAG, "addSelectedPlace: 장소 추가 - ${place.name} (placeId: ${place.id})")
+                Log.d(TAG, "addSelectedPlace: 일정 ID: ${currentState.schedule?.scheduleId}, 대상 일차: $selectedDayIndex")
+                
+                // 스케줄 ID 체크
+                val scheduleId = currentState.schedule?.scheduleId
+                if (scheduleId == null) {
+                    Log.e(TAG, "addSelectedPlace: 스케줄 ID가 없습니다")
+                    _uiState.update { it.copy(errorMessage = "스케줄 정보가 없습니다") }
+                    return@launch
                 }
-                Log.d(TAG, "addSelectedPlace: Items by day BEFORE: ${currentState.allScheduleItems.groupBy { it.dayIndex }.mapValues { it.value.size }}")
-                
-                // allScheduleItems를 단일 소스로 사용 - 불변 리스트로 처리
-                val allItems = currentState.allScheduleItems.toMutableList()
-                
-                // 중복 방지 로직 임시 제거 - 테스트용
-                Log.d(TAG, "addSelectedPlace: Skipping duplicate check for testing")
 
-                Log.d(TAG, "addSelectedPlace: Adding place to day $selectedDayIndex, place: ${place.name}")
+                // 날짜 계산 (스케줄 시작일 + 선택된 일차)
+                val startDate = currentState.schedule.startDate
+                val targetDate = startDate.plusDays(selectedDayIndex.toLong())
                 
-                // 새로운 일정 아이템 생성
-                val newItem = ScheduleDetailItem(
-                    id = "place_${place.id}_${System.currentTimeMillis()}",
-                    title = place.name,
-                    subtitle = place.address,
-                    time = null, // startTime이 없으므로 시계 아이콘 숨김
-                    type = when (place.category) {
-                        com.codemon.sulrail.presentation.ui.screen.place.PlaceCategory.RESTAURANT -> ScheduleItemType.RESTAURANT
-                        com.codemon.sulrail.presentation.ui.screen.place.PlaceCategory.ATTRACTION -> ScheduleItemType.ATTRACTION
-                        com.codemon.sulrail.presentation.ui.screen.place.PlaceCategory.ACCOMMODATION -> ScheduleItemType.ACCOMMODATION
-                        else -> ScheduleItemType.ATTRACTION
-                    },
-                    dayIndex = selectedDayIndex,
-                    sequence = allItems.filter { it.dayIndex == selectedDayIndex }.size + 1,
-                    latitude = place.position?.latitude ?: 0.0,
-                    longitude = place.position?.longitude ?: 0.0,
-                    address = place.address,
-                    description = "",
-                    distance = place.distance,
-                    isCompleted = false
+                Log.d(TAG, "addSelectedPlace: API 파라미터 - scheduleId: $scheduleId, placeId: ${place.id}, date: $targetDate")
+                
+                // API 호출
+                val result = createPlacePlanUseCase(
+                    scheduleId = scheduleId,
+                    placeId = place.id.toLongOrNull() ?: 0L,
+                    date = targetDate.toString(),
+                    startTime = null // 시간 정보 없음
                 )
                 
-                // 전체 리스트에 추가 - 기존 아이템들을 보존하면서 새 아이템 추가
-                allItems.add(newItem)
-
-                Log.d(TAG, "addSelectedPlace: ============= AFTER ADDING =============")
-                Log.d(TAG, "addSelectedPlace: Updated allItems count: ${allItems.size}")
-                Log.d(TAG, "addSelectedPlace: Updated allItems detailed:")
-                allItems.forEachIndexed { index, item ->
-                    Log.d(TAG, "addSelectedPlace: [$index] Day${item.dayIndex}: ${item.title} (id: ${item.id}, seq: ${item.sequence})")
-                }
+                result.fold(
+                    onSuccess = { planId ->
+                        Log.d(TAG, "addSelectedPlace: API 호출 성공 - 생성된 planId: $planId")
+                        
+                        // API 호출이 성공하면 스케줄을 새로고침하여 서버에서 올바른 데이터를 받아옴
+                        reloadScheduleDetail(scheduleId.toString(), selectedDayIndex)
+                        
+                        Log.d(TAG, "addSelectedPlace: 스케줄 새로고침 요청 완료")
+                    },
+                    onFailure = { error ->
+                        Log.e(TAG, "addSelectedPlace: API 호출 실패: ${error.message}")
+                        _uiState.update { it.copy(errorMessage = "장소 추가에 실패했습니다: ${error.message}") }
+                    }
+                )
                 
-                // scheduleItemsByDay 업데이트 - allItems 기준으로 재생성
-                val updatedItemsByDay = allItems.groupBy { it.dayIndex }
-
-                Log.d(TAG, "addSelectedPlace: Updated items by day: ${updatedItemsByDay.mapValues { it.value.size }}")
-                updatedItemsByDay.forEach { (day, items) ->
-                    Log.d(TAG, "addSelectedPlace: Day $day items: ${items.map { "${it.title}(${it.sequence})" }}")
-                }
-                
-                // 현재 day의 아이템들만 scheduleItems에 표시
-                val currentDayItems = updatedItemsByDay[selectedDayIndex] ?: emptyList()
-                
-                // 현재 day의 마커와 루트만 생성
-                val updatedMarkers = createMarkersFromScheduleItems(currentDayItems)
-                val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
-
-                Log.d(TAG, "addSelectedPlace: Current day ($selectedDayIndex) items: ${currentDayItems.size}")
-                Log.d(TAG, "addSelectedPlace: New item added: ${newItem.title} (seq: ${newItem.sequence})")
-                Log.d(TAG, "addSelectedPlace: =============================================")
-                
-                // 상태 업데이트 - 현재 화면의 day만 업데이트하고 currentDayIndex는 유지
-                _uiState.update { currentUiState ->
-                    // 현재 화면에 표시할 day의 아이템들
-                    val displayDayItems = updatedItemsByDay[currentUiState.currentDayIndex] ?: emptyList()
-                    val displayMarkers = createMarkersFromScheduleItems(displayDayItems)
-                    val displayRoutes = createRoutesFromMarkers(displayMarkers)
-                    
-                    val newState = currentUiState.copy(
-                        allScheduleItems = allItems.toList(), // 전체 아이템 업데이트 (모든 day 포함)
-                        scheduleItems = displayDayItems, // 현재 day의 아이템만 화면에 표시
-                        scheduleItemsByDay = updatedItemsByDay, // 파생 데이터
-                        markers = displayMarkers, // 현재 day의 마커만 표시
-                        routes = displayRoutes, // 현재 day의 루트만 표시
-                        // currentDayIndex는 그대로 유지 - day 변경하지 않음
-                        mapState = currentUiState.mapState // 지도 상태도 변경하지 않음
-                    )
-
-                    Log.d(TAG, "addSelectedPlace: State updated - new allScheduleItems count: ${newState.allScheduleItems.size}")
-                    Log.d(TAG, "addSelectedPlace: Current day maintained at: ${newState.currentDayIndex}, added to day: $selectedDayIndex")
-                    Log.d(TAG, "addSelectedPlace: Display items count: ${displayDayItems.size}")
-                    newState
-                }
+                Log.d(TAG, "addSelectedPlace: ============= API 호출 완료 =============")
                 
             } catch (e: Exception) {
+                Log.e(TAG, "addSelectedPlace: 예외 발생: ${e.message}")
                 e.printStackTrace()
                 _uiState.update { it.copy(errorMessage = "장소 추가 중 오류가 발생했습니다: ${e.message}") }
             }
