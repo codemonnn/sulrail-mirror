@@ -228,10 +228,10 @@ public record SearchScheduleDetailResult(
         public static TrainPlanResult from(TrainPlan plan) {
             return new TrainPlanResult(
                     plan.getId(),
-                    plan.getArriveTime(),
-                    plan.getArriveTime(),
-                    StationResult.from(plan.getStartStation()),
-                    StationResult.from(plan.getEndStation()),
+                    plan.getArrivalTime(),
+                    plan.getArrivalTime(),
+                    StationResult.from(plan.getDepartureStation()),
+                    StationResult.from(plan.getArrivalStation()),
                     plan.getTrainType()
             );
         }
