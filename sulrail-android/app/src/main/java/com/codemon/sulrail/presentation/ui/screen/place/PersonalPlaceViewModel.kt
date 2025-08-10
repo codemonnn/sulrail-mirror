@@ -3,17 +3,24 @@ package com.codemon.sulrail.presentation.ui.screen.place
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.R
+import com.codemon.sulrail.domain.usecase.schedule.CreateCustomPlanUseCase
+import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
 class PersonalPlaceViewModel @Inject constructor(
-    // TODO-jh: Repository 의존성 추가 예정
+    private val createCustomPlanUseCase: CreateCustomPlanUseCase
 ) : ViewModel() {
+    
+    private var scheduleId: Long = 0L
+    private var date: String = ""
+    private var dayIndex: Int = 0
     
     private val _uiState = MutableStateFlow(PersonalPlaceUiState())
     val uiState: StateFlow<PersonalPlaceUiState> = _uiState.asStateFlow()
@@ -36,7 +43,13 @@ class PersonalPlaceViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(description = description)
     }
     
-    fun savePersonalPlace() {
+    fun setScheduleInfo(scheduleId: Long, date: String, dayIndex: Int) {
+        this.scheduleId = scheduleId
+        this.date = date
+        this.dayIndex = dayIndex
+    }
+    
+    fun createCustomPlan() {
         if (!validateInputs()) return
         
         viewModelScope.launch {
@@ -46,16 +59,36 @@ class PersonalPlaceViewModel @Inject constructor(
             )
             
             try {
-                // TODO-jh: 실제 저장 로직 구현 예정
-                
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    isSuccess = true
+                val currentState = _uiState.value
+                val customPlanCreate = CustomPlanCreate(
+                    scheduleId = scheduleId,
+                    date = LocalDate.parse(date),
+                    startTime = null, // 시작 시간은 옵션널
+                    title = currentState.placeName,
+                    content = currentState.description.takeIf { it.isNotBlank() },
+                    address = currentState.address.takeIf { it.isNotBlank() }
+                )
+
+                // 백그라운드에서 API 호출 실행
+                val result = createCustomPlanUseCase(customPlanCreate)
+                result.fold(
+                    onSuccess = {
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            isSuccess = true
+                        )
+                    },
+                    onFailure = { exception ->
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            errorMessage = exception.message ?: "커스텀 플랜 생성 중 오류가 발생했습니다."
+                        )
+                    }
                 )
             } catch (e: Exception) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    errorMessage = e.message ?: "장소 저장 중 오류가 발생했습니다."
+                    errorMessage = e.message ?: "커스텀 플랜 생성 중 오류가 발생했습니다."
                 )
             }
         }

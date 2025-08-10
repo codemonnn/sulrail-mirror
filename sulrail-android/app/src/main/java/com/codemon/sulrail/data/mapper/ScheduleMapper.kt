@@ -300,8 +300,8 @@ object ScheduleMapper {
     fun CustomPlanCreate.toDTO(): CustomPlanCreateRequestDTO =
         CustomPlanCreateRequestDTO(
             scheduleId = scheduleId,
-            date = date,
-            startTime = startTime,
+            date = date.toString(),
+            startTime = startTime?.toString(),
             title = title,
             content = content,
             address = address

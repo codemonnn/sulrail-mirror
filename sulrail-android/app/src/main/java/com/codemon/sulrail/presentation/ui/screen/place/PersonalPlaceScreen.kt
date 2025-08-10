@@ -33,7 +33,11 @@ import com.codemon.sulrail.presentation.ui.component.InputCard
 
 @Composable
 fun PersonalPlaceScreen(
+    scheduleId: Long = 0L,
+    date: String = "",
+    dayIndex: Int = 0,
     onNavigateBack: () -> Unit,
+    onCustomPlanCreated: () -> Unit = {},
     viewModel: PersonalPlaceViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -46,14 +50,15 @@ fun PersonalPlaceScreen(
         }
     }
     
+    LaunchedEffect(scheduleId, date, dayIndex) {
+        viewModel.setScheduleInfo(scheduleId, date, dayIndex)
+    }
+    
     LaunchedEffect(uiState.isSuccess) {
-        // TODO-jh: 성공 이후 로직 추가
-
-        // 테스트용
         if (uiState.isSuccess) {
             snackbarHostState.showSnackbar("나만의 장소가 추가되었습니다.")
             viewModel.resetSuccess()
-            onNavigateBack()
+            onCustomPlanCreated()
         }
     }
     
@@ -104,7 +109,7 @@ fun PersonalPlaceScreen(
             )
             
             Button(
-                onClick = viewModel::savePersonalPlace,
+                onClick = viewModel::createCustomPlan,
                 enabled = !uiState.isLoading,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
