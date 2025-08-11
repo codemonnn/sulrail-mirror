@@ -4,6 +4,12 @@ import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.domain.QPlace;
 import com.codemon.sulrail.place.domain.QPlaceSecondCategory;
 import com.codemon.sulrail.place.domain.QPlaceFirstCategory;
+
+import com.codemon.sulrail.place.domain.QReview;
+import com.codemon.sulrail.place.domain.QReviewImage;
+import com.codemon.sulrail.place.domain.QReviewRecomend;
+import com.codemon.sulrail.place.domain.ReviewImage;
+
 import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.CaseBuilder;
@@ -68,6 +74,31 @@ public class PlaceQueryRepository {
         return new SliceImpl<>(places, pageable, hasNext);
     }
 
+    public ReviewImage findRepresentativeImageEntityByPlaceId(Long placeId) {
+        QReview review = QReview.review;
+        QReviewImage reviewImage = QReviewImage.reviewImage;
+
+        return queryFactory
+                .select(reviewImage)
+                .from(review)
+                .join(reviewImage).on(
+                        reviewImage.review.id.eq(review.id)
+                                .and(reviewImage.isDeleted.isFalse())
+                )
+                .where(
+                        review.place.id.eq(placeId)
+                                .and(review.isDeleted.isFalse())
+                )
+                .orderBy(
+                        review.likeCount.coalesce(0).desc(),
+                        review.createdAt.desc(),
+                        reviewImage.sequence.asc(),
+                        reviewImage.id.asc()
+                )
+                .limit(1)
+                .fetchOne();
+    }
+
     private BooleanExpression keywordLike(String keyword, QPlace place, QPlaceSecondCategory sc, QPlaceFirstCategory fc) {
         if (keyword == null || keyword.isBlank()) return null;
         return place.name.contains(keyword)
@@ -80,6 +111,6 @@ public class PlaceQueryRepository {
     }
 
     private BooleanExpression codeStartsWith(String code, QPlace place) {
-        return code == null || code.isBlank() ? null : place.region.code.startsWith(code);
+        return (code == null || code.isBlank()) ? null : place.region.code.startsWith(code);
     }
 }

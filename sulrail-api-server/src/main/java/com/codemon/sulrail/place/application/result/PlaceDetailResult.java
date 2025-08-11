@@ -15,15 +15,17 @@ public record PlaceDetailResult(
         PlaceResult place,
         ReviewResult review
 ) {
-    public static PlaceDetailResult of(Place place, List<Review> reviews) {
+    public static PlaceDetailResult of(Place place, List<Review> reviews, String imageUrl) {
         return new PlaceDetailResult(
                 RegionResult.from(place.getRegion()),
-                PlaceCategoryResult.of(place.getPlaceSecondCategory().getPlaceFirstCategory(), place.getPlaceSecondCategory()),
-                PlaceResult.from(place),
+                PlaceCategoryResult.of(
+                        place.getPlaceSecondCategory().getPlaceFirstCategory(),
+                        place.getPlaceSecondCategory()
+                ),
+                PlaceResult.from(place, imageUrl),
                 ReviewResult.of(reviews)
         );
     }
-
     public record RegionResult(
             String sdName,
             String sggName,
@@ -39,7 +41,6 @@ public record PlaceDetailResult(
             );
         }
     }
-
     public record PlaceCategoryResult(
             Long firstCategoryid,
             String firstCategoryName,
@@ -53,10 +54,8 @@ public record PlaceDetailResult(
                     placeSecondCategory.getId(),
                     placeSecondCategory.getName()
             );
-
         }
     }
-
     public record PlaceResult(
             Long id,
             String name,
@@ -68,11 +67,11 @@ public record PlaceDetailResult(
             Double latitude,
             Double longitude
     ) {
-        public static PlaceResult from(Place place) {
+        public static PlaceResult from(Place place, String imageUrl) {
             return new PlaceResult(
                     place.getId(),
                     place.getName(),
-                    null,   // 추후 리뷰기능 구현 후 리뷰에서 가져 올 예정
+                    imageUrl,
                     place.getStreetAddress(),
                     place.getLotAddress(),
                     place.getStartTime(),
@@ -82,7 +81,6 @@ public record PlaceDetailResult(
             );
         }
     }
-
     public record ReviewResult(
             Integer reviewCount,
             Double positiveRatio
