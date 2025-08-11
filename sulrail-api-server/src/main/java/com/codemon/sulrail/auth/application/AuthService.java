@@ -23,7 +23,6 @@ import com.codemon.sulrail.security.application.dto.JwtType;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,11 +39,6 @@ public class AuthService {
     private final JwtService jwtService;
     private final MemberRepository memberRepository;
     private final RefreshTokenRepository refreshTokenRepository;
-
-    @Value("${jwt.access.header}")
-    private String accessTokenName;
-    @Value("${jwt.refresh.header}")
-    private String refreshTokenName;
 
     @Transactional
     public IssueCodeResult issueVerificationCode(String receiverPhone) {
