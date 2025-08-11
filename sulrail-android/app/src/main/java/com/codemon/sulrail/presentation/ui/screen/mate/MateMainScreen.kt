@@ -92,6 +92,7 @@ fun MateScreen(
             drawerContent = {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     MateFilterDrawer(
+                        viewModel = viewModel,
                         onCloseDrawer = {
                             coroutineScope.launch {
                                 drawerState.close()
@@ -406,7 +407,7 @@ fun MateCard(
                     text = when(recruitment.genderFilter){
                         GenderFilter.MALE -> "♂"
                         GenderFilter.FEMALE -> "♀"
-                        GenderFilter.ANY -> "성별무관"
+                        GenderFilter.ANY -> "혼성"
                     },
                     color = Color.White,
                     style = MaterialTheme.typography.bodyMedium

@@ -28,7 +28,6 @@ import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatRoomScreen
 import com.codemon.sulrail.presentation.ui.screen.auth.LogoutScreen
-import com.codemon.sulrail.presentation.ui.screen.mate.MateManagementScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateReviewScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
@@ -350,10 +349,6 @@ fun SulrailNavigation() {
             // 동행
             composable("mate_plan_select") {
                 MatePlanSelectScreen(navController)
-            }
-
-            composable("mate_management") {
-                MateManagementScreen(navController)
             }
 
             composable(
