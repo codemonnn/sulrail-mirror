@@ -1,6 +1,7 @@
 package com.codemon.sulrail.infra.web.interceptor;
 
 import com.codemon.sulrail.security.application.JwtService;
+import com.codemon.sulrail.security.application.dto.JwtStatus;
 import com.codemon.sulrail.security.config.CustomAuthenticationToken;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +39,8 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
         }
 
         String accessToken = accessor.getFirstNativeHeader(HEADER);
-        if (jwtService.isInvalidAccessToken(accessToken)) {
+        JwtStatus jwtStatus = jwtService.checkAccessToken(accessToken);
+        if (jwtStatus != JwtStatus.VALID) {
             throw new RuntimeException();
         }
 
