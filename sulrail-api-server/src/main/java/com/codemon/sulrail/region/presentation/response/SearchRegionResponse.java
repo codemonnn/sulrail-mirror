@@ -1,0 +1,32 @@
+package com.codemon.sulrail.region.presentation.response;
+
+import com.codemon.sulrail.region.application.result.SearchRegionResult;
+
+import java.util.List;
+
+public record SearchRegionResponse(
+        List<Sd> sds
+) {
+    public static SearchRegionResponse from(SearchRegionResult result) {
+        return new SearchRegionResponse(result.sds().stream().map(Sd::from).toList());
+    }
+
+    record Sd(
+            String sdCode,
+            String sdName,
+            List<Sgg> sggs
+    ) {
+        public static Sd from(SearchRegionResult.SdResult result) {
+            return new Sd(result.sdCode(), result.sdName(), result.sggs().stream().map(Sgg::from).toList());
+        }
+    }
+
+    record Sgg(
+            String sggCode,
+            String sggName
+    ) {
+        public static Sgg from(SearchRegionResult.SggResult result) {
+            return new Sgg(result.sggCode(), result.sggName());
+        }
+    }
+}
