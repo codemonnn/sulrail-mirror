@@ -7,27 +7,24 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 
-@Component
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
-    @Value("${jwt.access.header}")
-    private String accessHeader;
-
     private final JwtService jwtService;
+    private final String accessName;
+
+    public JwtAuthenticationFilter(JwtService jwtService, String accessName) {
+        this.accessName = accessName;
+        this.jwtService = jwtService;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -66,12 +63,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         return Arrays.stream(request.getCookies())
-                .noneMatch(cookie -> accessHeader.equals(cookie.getName()));
+                .noneMatch(cookie -> accessName.equals(cookie.getName()));
     }
 
     private String getAccessToken(HttpServletRequest request) {
         return Arrays.stream(request.getCookies())
-                .filter(cookie -> accessHeader.equals(cookie.getName()))
+                .filter(cookie -> accessName.equals(cookie.getName()))
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException())
                 .getValue();
