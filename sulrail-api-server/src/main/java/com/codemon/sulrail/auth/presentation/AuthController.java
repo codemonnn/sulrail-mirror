@@ -3,14 +3,20 @@ package com.codemon.sulrail.auth.presentation;
 import com.codemon.sulrail.auth.application.AuthService;
 import com.codemon.sulrail.auth.application.command.VerifyCodeCommand;
 import com.codemon.sulrail.auth.application.result.IssueCodeResult;
+import com.codemon.sulrail.auth.application.result.ReissueTokenResult;
 import com.codemon.sulrail.auth.presentation.request.IssueCodeRequest;
 import com.codemon.sulrail.auth.presentation.request.VerifyCodeRequest;
 import com.codemon.sulrail.auth.presentation.response.IssueCodeResponse;
+import com.codemon.sulrail.auth.presentation.response.ReissueTokenResponse;
 import com.codemon.sulrail.auth.presentation.response.VerifyCodeResponse;
+import com.codemon.sulrail.security.util.CookieManager;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,6 +27,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class AuthController {
     private final AuthService authService;
+    private final CookieManager cookieManager;
+
+    @Value("${jwt.refresh.header}")
+    private String refreshTokenName;
 
     @PostMapping("/auth/issue-code")
     public ResponseEntity<IssueCodeResponse> issueCode(@RequestBody @Valid IssueCodeRequest request) {
@@ -36,5 +46,19 @@ public class AuthController {
         authService.verifyCode(command);
 
         return ResponseEntity.ok(new VerifyCodeResponse(true));
+    }
+
+    @PostMapping("/auth/token/reissue")
+    public ResponseEntity<ReissueTokenResponse> reissueAccessToken(HttpServletRequest request) {
+        String refreshToken = CookieManager.getCookieValue(refreshTokenName, request);
+
+        ReissueTokenResult result = authService.reissueAccessToken(refreshToken);
+
+        ReissueTokenResponse responseBody = new ReissueTokenResponse(true);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, result.accessToken())
+                .header(HttpHeaders.SET_COOKIE, result.refreshToken())
+                .body(responseBody);
     }
 }
