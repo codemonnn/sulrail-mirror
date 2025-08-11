@@ -47,12 +47,14 @@ import com.google.android.gms.maps.CameraUpdateFactory
 fun PlaceSearchScreen(
     onNavigateBack: () -> Unit = {},
     onNavigateToPlaceDetail: (String) -> Unit = {},
-    onNavigateToPersonalPlace: () -> Unit = {},
+    onNavigateToPersonalPlace: (Long, String) -> Unit = { _, _ -> },
     onPlaceSelected: (Place) -> Unit = {},
     viewModel: PlaceSearchViewModel = hiltViewModel(),
     mapState: MapState? = null,
     markers: List<TravelMarker> = emptyList(),
     routes: List<TravelRoute> = emptyList(),
+    scheduleId: Long = 0L,
+    currentDate: String = "",
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -77,7 +79,7 @@ fun PlaceSearchScreen(
         onTabSelected = viewModel::selectCategory,
         onPlaceClick = onNavigateToPlaceDetail,
         onPlaceSelected = onPlaceSelected,
-        onNavigateToPersonalPlace = onNavigateToPersonalPlace,
+        onNavigateToPersonalPlace = { onNavigateToPersonalPlace(scheduleId, currentDate) },
         onMapStateChange = viewModel::updateMapState,
         onFocusedPlaceChange = viewModel::setFocusedPlace,
         onLoadMore = viewModel::loadMorePlaces,

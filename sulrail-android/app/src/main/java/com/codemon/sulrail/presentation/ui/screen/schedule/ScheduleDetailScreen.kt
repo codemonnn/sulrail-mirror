@@ -50,13 +50,15 @@ fun ScheduleDetailScreen(
     isFromScheduleMain: Boolean = false,
     onNavigateBack: () -> Unit = {},
     onNavigateToPlaceDetail: (String) -> Unit = {},
-    onNavigateToPlaceSearch: (mapState: com.codemon.sulrail.presentation.ui.component.map.MapState?, markers: List<com.codemon.sulrail.presentation.ui.component.map.TravelMarker>, routes: List<com.codemon.sulrail.presentation.ui.component.map.TravelRoute>, currentDay: Int) -> Unit = { _, _, _, _ -> },
+    onNavigateToPlaceSearch: (mapState: com.codemon.sulrail.presentation.ui.component.map.MapState?, markers: List<com.codemon.sulrail.presentation.ui.component.map.TravelMarker>, routes: List<com.codemon.sulrail.presentation.ui.component.map.TravelRoute>, currentDay: Int, schedule: com.codemon.sulrail.domain.entity.schedule.Schedule?) -> Unit = { _, _, _, _, _ -> },
     onNavigateToTrainPick: (scheduleId: Long) -> Unit,
     onNavigateToTrainChange: () -> Unit = {},
     selectedPlace: Place? = null,
     selectedPlaceTimestamp: Long = 0L,
+    customPlanCreatedTimestamp: Long = 0L,
     returnToDayIndex: Int = -1,
     onPlaceAdded: () -> Unit = {},
+    onCustomPlanAdded: () -> Unit = {},
     preservedScheduleData: List<ScheduleDetailItem>? = null,
     onDataPreserved: (List<ScheduleDetailItem>) -> Unit = {},
     viewModel: ScheduleDetailViewModel = hiltViewModel()
@@ -154,9 +156,16 @@ fun ScheduleDetailScreen(
     // 선택된 장소가 있으면 일정에 추가 - 타임스탬프 변경 시마다 실행
     LaunchedEffect(selectedPlaceTimestamp) {
         if (selectedPlaceTimestamp > 0L && selectedPlace != null) {
-            Log.d(TAG, "ScheduleDetailScreen: Processing place: ${selectedPlace.name} with id: ${selectedPlace.id} at timestamp: $selectedPlaceTimestamp")
             viewModel.addSelectedPlace(selectedPlace, returnToDayIndex)
-            onPlaceAdded() // 처리 완료 콜백 호출 (하지만 상태는 초기화하지 않음)
+            onPlaceAdded()
+        }
+    }
+    
+    // 커스텀 플랜이 생성되면 스케줄 새로고침 - 타임스탬프 변경 시마다 실행
+    LaunchedEffect(customPlanCreatedTimestamp) {
+        if (customPlanCreatedTimestamp > 0L) {
+            viewModel.reloadScheduleDetail(scheduleId, returnToDayIndex)
+            onCustomPlanAdded()
         }
     }
 
@@ -354,7 +363,7 @@ fun ScheduleDetailScreen(
             modifier = Modifier.align(Alignment.BottomCenter),
             uiState = uiState,
             onAddPlaceClick = { 
-                onNavigateToPlaceSearch(uiState.mapState, uiState.markers, uiState.routes, uiState.currentDayIndex)
+                onNavigateToPlaceSearch(uiState.mapState, uiState.markers, uiState.routes, uiState.currentDayIndex, uiState.schedule)
             },
             onAddTrainClick = {
                 onNavigateToTrainPick(uiState.schedule?.scheduleId ?: 0L)
@@ -375,7 +384,7 @@ fun ScheduleDetailScreen(
             AddScheduleContextMenu(
                 onAddPlaceClick = {
                     viewModel.hideAddScheduleMenu()
-                    onNavigateToPlaceSearch(uiState.mapState, uiState.markers, uiState.routes, uiState.currentDayIndex)
+                    onNavigateToPlaceSearch(uiState.mapState, uiState.markers, uiState.routes, uiState.currentDayIndex, uiState.schedule)
                 },
                 onAddTrainClick = {
                     viewModel.hideAddScheduleMenu()
@@ -430,7 +439,7 @@ fun ScheduleDetailScreen(
                 placeCategory = item.subtitle ?: "장소",
                 placeAddress = item.address ?: "",
                 visitTime = item.time,
-                description = null, // 현재 ScheduleDetailItem에 description 필드가 없음
+                description = item.description,
                 planId = item.id,
                 onDismiss = {
                     showBottomSheet = false

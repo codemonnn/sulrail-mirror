@@ -41,6 +41,7 @@ import com.codemon.sulrail.presentation.ui.component.TravelInfoPage
 import com.codemon.sulrail.presentation.ui.screen.mate.MateDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
+import com.codemon.sulrail.presentation.ui.screen.place.PersonalPlaceScreen
 import kotlinx.coroutines.delay
 
 @Composable
@@ -88,6 +89,9 @@ fun SulrailNavigation() {
             null
         )
     }
+    
+    // 커스텀 플랜 생성 상태 - 타임스탬프 포함으로 변경
+    var customPlanCreated by remember { mutableStateOf(0L) }
 
     // PlaceSearch에서 돌아갈 때 유지할 day 정보
     var returnToDayIndex by remember { mutableStateOf(0) }
@@ -231,6 +235,7 @@ fun SulrailNavigation() {
                     isFromScheduleMain = isFromScheduleMain,
                     selectedPlace = selectedPlaceForSchedule?.first,
                     selectedPlaceTimestamp = selectedPlaceForSchedule?.second ?: 0L,
+                    customPlanCreatedTimestamp = customPlanCreated,
                     returnToDayIndex = returnToDayIndex,
                     preservedScheduleData = preservedScheduleData,
                     onDataPreserved = { scheduleData ->
@@ -241,8 +246,13 @@ fun SulrailNavigation() {
                         // 상태를 초기화하지 않음 - 누적 추가를 위해
                         // selectedPlaceForSchedule = null  // 이 줄을 주석 처리
                     },
+                    onCustomPlanAdded = {
+                        println("DEBUG: Navigation - Custom plan added, resetting timestamp")
+                        customPlanCreated = 0L // 타임스탬프 초기화
+                    },
                     onNavigateBack = {
                         selectedPlaceForSchedule = null // 뒤로가기 시에만 상태 초기화
+                        customPlanCreated = 0L // 커스텀 플랜 타임스탬프 초기화
                         preservedScheduleData = null // 데이터도 초기화
                         returnToDayIndex = 0
                         // ScheduleMain으로 이동
@@ -250,13 +260,16 @@ fun SulrailNavigation() {
                             popUpTo("schedule_detail/{scheduleId}") { inclusive = true }
                         }
                     },
-                    onNavigateToPlaceSearch = { mapState, markers, routes, currentDay ->
+                    onNavigateToPlaceSearch = { mapState, markers, routes, currentDay, schedule ->
                         // 지도 데이터와 현재 day 정보 저장
                         placeSearchMapState = mapState
                         placeSearchMarkers = markers
                         placeSearchRoutes = routes
                         returnToDayIndex = currentDay
-                        navController.navigate("place_search")
+                        
+                        // schedule과 currentDay를 사용해서 현재 날짜 계산
+                        val currentDate = schedule?.startDate?.plusDays(currentDay.toLong())?.toString() ?: java.time.LocalDate.now().toString()
+                        navController.navigate("place_search/${scheduleId}/${currentDate}/${currentDay}")
                     },
                     onNavigateToTrainPick = { scheduleId ->
                         navController.navigate("train_select/${scheduleId}")
@@ -266,16 +279,32 @@ fun SulrailNavigation() {
                     }
                 )
             }
-            composable("place_search") {
+            composable(
+                "place_search/{scheduleId}/{currentDate}/{dayIndex}",
+                arguments = listOf(
+                    navArgument("scheduleId") { type = NavType.LongType },
+                    navArgument("currentDate") { type = NavType.StringType },
+                    navArgument("dayIndex") { type = NavType.IntType }
+                )
+            ) { backStackEntry ->
+                val scheduleId = backStackEntry.arguments?.getLong("scheduleId") ?: 0L
+                val currentDate = backStackEntry.arguments?.getString("currentDate") ?: ""
+                val dayIndex = backStackEntry.arguments?.getInt("dayIndex") ?: 0
+                
                 PlaceSearchScreen(
                     mapState = placeSearchMapState,
                     markers = placeSearchMarkers,
                     routes = placeSearchRoutes,
+                    scheduleId = scheduleId,
+                    currentDate = currentDate,
                     onNavigateBack = {
                         navController.popBackStack()
                     },
                     onNavigateToPlaceDetail = { placeId ->
                         navController.navigate("place_detail/$placeId")
+                    },
+                    onNavigateToPersonalPlace = { scheduleId, date ->
+                        navController.navigate("personal_place/$scheduleId/$date/$dayIndex")
                     },
                     onPlaceSelected = { place ->
                         // 선택된 장소를 타임스탬프와 함께 저장하고 ScheduleDetailScreen으로 복귀
@@ -291,6 +320,33 @@ fun SulrailNavigation() {
                 PlaceDetailScreen(
                     onNavigateBack = {
                         navController.popBackStack()
+                    }
+                )
+            }
+            composable(
+                "personal_place/{scheduleId}/{date}/{dayIndex}",
+                arguments = listOf(
+                    navArgument("scheduleId") { type = NavType.LongType },
+                    navArgument("date") { type = NavType.StringType },
+                    navArgument("dayIndex") { type = NavType.IntType }
+                )
+            ) { backStackEntry ->
+                val scheduleId = backStackEntry.arguments?.getLong("scheduleId") ?: 0L
+                val dateString = backStackEntry.arguments?.getString("date") ?: ""
+                val dayIndex = backStackEntry.arguments?.getInt("dayIndex") ?: 0
+                
+                PersonalPlaceScreen(
+                    scheduleId = scheduleId,
+                    date = dateString,
+                    dayIndex = dayIndex,
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
+                    onCustomPlanCreated = {
+                        // 커스텀 플랜이 생성되었음을 타임스탬프로 기록
+                        customPlanCreated = System.currentTimeMillis()
+                        // PlaceSearchScreen과 PersonalPlaceScreen을 모두 pop하여 ScheduleDetailScreen으로 돌아가기
+                        navController.popBackStack("schedule_detail/{scheduleId}", inclusive = false)
                     }
                 )
             }

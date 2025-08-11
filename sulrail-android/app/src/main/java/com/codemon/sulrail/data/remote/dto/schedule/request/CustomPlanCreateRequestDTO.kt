@@ -1,18 +1,16 @@
 package com.codemon.sulrail.data.remote.dto.schedule.request
 
 import com.google.gson.annotations.SerializedName
-import java.time.LocalDate
-import java.time.LocalDateTime
 
 data class CustomPlanCreateRequestDTO(
     @SerializedName("scheduleId")
     val scheduleId: Long,
 
     @SerializedName("date")
-    val date: LocalDate,
+    val date: String,
 
     @SerializedName("startTime")
-    val startTime: LocalDateTime? = null,
+    val startTime: String? = null,
 
     @SerializedName("title")
     val title: String,

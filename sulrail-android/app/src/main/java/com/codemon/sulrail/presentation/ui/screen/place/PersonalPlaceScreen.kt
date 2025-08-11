@@ -22,38 +22,48 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import android.widget.Toast
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 import com.codemon.sulrail.presentation.ui.component.InputCard
+import kotlinx.coroutines.launch
 
 @Composable
 fun PersonalPlaceScreen(
+    scheduleId: Long = 0L,
+    date: String = "",
+    dayIndex: Int = 0,
     onNavigateBack: () -> Unit,
+    onCustomPlanCreated: () -> Unit = {},
     viewModel: PersonalPlaceViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    
+    val context = LocalContext.current
+
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
             viewModel.clearError()
         }
     }
-    
-    LaunchedEffect(uiState.isSuccess) {
-        // TODO-jh: 성공 이후 로직 추가
 
-        // 테스트용
+    LaunchedEffect(scheduleId, date, dayIndex) {
+        viewModel.setScheduleInfo(scheduleId, date, dayIndex)
+    }
+
+    LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
-            snackbarHostState.showSnackbar("나만의 장소가 추가되었습니다.")
+            // Toast 사용으로 즉시 표시하고 navigation 지연 없음
+            Toast.makeText(context, "나만의 장소가 추가되었습니다.", Toast.LENGTH_SHORT).show()
+            onCustomPlanCreated()
             viewModel.resetSuccess()
-            onNavigateBack()
         }
     }
     
@@ -100,11 +110,12 @@ fun PersonalPlaceScreen(
                 placeholder = stringResource(R.string.insert_description),
                 isRequired = false,
                 maxLines = 6,
+                supportingText = "${uiState.description.length}/100",
                 modifier = Modifier.padding(bottom = 32.dp)
             )
             
             Button(
-                onClick = viewModel::savePersonalPlace,
+                onClick = viewModel::createCustomPlan,
                 enabled = !uiState.isLoading,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
