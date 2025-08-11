@@ -33,6 +33,8 @@ public record SearchMateRecruitmentResult(
             GenderFilter genderFilter,
             Boolean bookmark,
             Boolean isClosed,
+            Short leftSeat,
+            LocalDateTime createdAt,
             List<String> regionNames
     ) {
         public static MateRecruitmentResult of(MateRecruitmentPo po, List<String> regionNames) {
@@ -44,6 +46,8 @@ public record SearchMateRecruitmentResult(
                     po.mateRecruitment().getGenderFilter(),
                     po.isBookmarked(),
                     po.mateRecruitment().getIsClosed(),
+                    po.mateRecruitment().getLeftSeat(),
+                    po.mateRecruitment().getCreatedAt(),
                     regionNames
             );
         }

@@ -28,6 +28,8 @@ public record SearchMateRecruitmentResponse(
             GenderFilter genderFilter,
             Boolean bookmark,
             Boolean isClosed,
+            Short leftSeat,
+            LocalDateTime createdAt,
             List<String> regionNames
     ) {
         public static MateRecruitment from(MateRecruitmentResult result) {
@@ -39,6 +41,8 @@ public record SearchMateRecruitmentResponse(
                     result.genderFilter(),
                     result.bookmark(),
                     result.isClosed(),
+                    result.leftSeat(),
+                    result.createdAt(),
                     result.regionNames());
         }
     }
