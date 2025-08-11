@@ -18,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
-@Transactional
 @Slf4j
 public class AuthService {
     private final CodeGenerator codeGenerator;
@@ -48,6 +47,7 @@ public class AuthService {
         return new IssueCodeResult(true);
     }
 
+    @Transactional
     public void verifyCode(VerifyCodeCommand command) {
         VerificationCode code = verificationCodeRepository.findById(command.phone())
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.BAD_REQUEST_VERIFICATION));
@@ -62,6 +62,7 @@ public class AuthService {
         verifiedMemberRepository.save(verifiedMember);
     }
 
+    @Transactional
     public void verifyCodeTrue(VerifyCodeCommand command) {
         VerifiedMember verifiedMember = new VerifiedMember(command.phone(), command.username(), command.password());
         verifiedMemberRepository.save(verifiedMember);
