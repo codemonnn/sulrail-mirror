@@ -1,4 +1,4 @@
-package com.codemon.sulrail.domain.entity.composite
+package com.codemon.sulrail.domain.entity.schedule
 
 data class AiRecommendedCourse(
     val id: String,

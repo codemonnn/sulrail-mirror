@@ -1,6 +1,6 @@
 package com.codemon.sulrail.domain.repository
 
-import com.codemon.sulrail.domain.entity.composite.TravelChecklist
+import com.codemon.sulrail.domain.entity.schedule.checklist.TravelChecklist
 
 interface ChecklistRepository {
     fun getTravelChecklist(): List<TravelChecklist>

@@ -1,12 +1,10 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -14,20 +12,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
-import com.codemon.sulrail.R
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.codemon.sulrail.domain.entity.composite.AiRecommendedCourse
-import com.codemon.sulrail.domain.entity.composite.ChecklistCategory
-import com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails
-import com.codemon.sulrail.domain.entity.composite.TravelChecklist
+import com.codemon.sulrail.domain.entity.schedule.AiRecommendedCourse
+import com.codemon.sulrail.domain.entity.schedule.ScheduleWithDetails
+import com.codemon.sulrail.domain.entity.schedule.checklist.TravelChecklist
 import com.codemon.sulrail.presentation.ui.component.SectionTitle
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarNoButtons
 import com.codemon.sulrail.presentation.ui.component.travel.ScheduleCard
@@ -127,7 +118,6 @@ private fun CurrentScheduleSection(
     onNavigateToScheduleDetail: (Long) -> Unit
 ) {
     Column {
-        // 기존 Text를 SectionTitle로 교체
         SectionTitle(
             title = "현재 내 일정"
         )
@@ -228,120 +218,5 @@ private fun TravelChecklistSection(
                 onChecklistItemToggle = onChecklistItemToggle
             )
         }
-    }
-}
-
-
-@Composable
-private fun AiCourseCard(
-    course: AiRecommendedCourse,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.width(280.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Box {
-            Column {
-                // 배경 이미지 영역
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(140.dp)
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.secondary,
-                                    MaterialTheme.colorScheme.secondaryContainer
-                                )
-                            )
-                        )
-                ) {
-                    // 산 실루엣 이미지 등 추가 가능
-                }
-
-                Column(
-                    modifier = Modifier.padding(16.dp)
-                ) {
-                    Text(
-                        text = course.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Text(
-                        text = course.duration,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            // HOT/NEW 라벨
-            if (course.isHot || course.isNew) {
-                Card(
-                    modifier = Modifier
-                        .padding(12.dp)
-                        .align(Alignment.TopStart),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (course.isHot) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.tertiary
-                    ),
-                    shape = RoundedCornerShape(4.dp)
-                ) {
-                    Text(
-                        text = if (course.isHot) "HOT" else "NEW",
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = if (course.isHot) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onTertiary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ChecklistItem(
-    item: TravelChecklist,
-    onToggle: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Checkbox(
-            checked = item.isCompleted,
-            onCheckedChange = onToggle,
-            colors = CheckboxDefaults.colors(
-                checkedColor = MaterialTheme.colorScheme.primary,
-                uncheckedColor = MaterialTheme.colorScheme.outline
-            )
-        )
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        Text(
-            text = item.title,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (item.isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-            textDecoration = if (item.isCompleted) TextDecoration.LineThrough else null
-        )
-    }
-}
-
-private fun getCategoryTitle(category: ChecklistCategory): String {
-    return when (category) {
-        ChecklistCategory.RESERVATION -> "예약 확인"
-        ChecklistCategory.PREPARATION -> "준비물"
-        ChecklistCategory.DOCUMENT -> "서류"
-        ChecklistCategory.SAFETY -> "안전"
     }
 }

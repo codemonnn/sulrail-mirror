@@ -1,6 +1,6 @@
 package com.codemon.sulrail.domain.usecase.schedule
 
-import com.codemon.sulrail.domain.entity.composite.TravelChecklist
+import com.codemon.sulrail.domain.entity.schedule.checklist.TravelChecklist
 import com.codemon.sulrail.domain.repository.ChecklistRepository
 
 class GetTravelChecklistUseCase(

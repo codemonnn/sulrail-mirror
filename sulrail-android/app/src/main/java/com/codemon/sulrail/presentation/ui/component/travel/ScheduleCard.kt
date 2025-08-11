@@ -14,12 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import com.codemon.sulrail.R
-import com.codemon.sulrail.domain.entity.Gender
-import com.codemon.sulrail.domain.entity.MBTI
-import com.codemon.sulrail.domain.entity.Member
-import com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails
+import com.codemon.sulrail.domain.entity.schedule.ScheduleWithDetails
 import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.presentation.theme.SulrailTheme
@@ -219,24 +215,10 @@ fun ScheduleCardPreview() {
                 regionNames = emptyList(),
                 plans = emptyList()
             ),
-            owner = Member(
-                memberId = 1L,
-                username = "sampleuser",
-                password = "password123",
-                googleEmail = "sample@gmail.com",
-                kakaoEmail = null,
-                sulrailSpeed = 160,
-                name = "홍길동",
-                phone = "010-1234-5678",
-                birthDate = "1990-01-01",
-                gender = Gender.MALE,
+            owner = BasicMember(
+                id = 1L,
                 nickname = "길동이",
                 profile = "https://example.com/profile.jpg",
-                introduction = "안녕하세요! 여행을 사랑하는 길동입니다.",
-                mbti = MBTI.INFP,
-                createdAt = "2024-08-15",
-                updatedAt = "2024-08-17",
-                isDeleted = false
             ),
             route = "서울 → 부산",
             trainCount = 2,
@@ -270,24 +252,10 @@ fun ScheduleCardLongTitlePreview() {
                 regionNames = emptyList(),
                 plans = emptyList()
             ),
-            owner = Member(
-                memberId = 1L,
-                username = "sampleuser",
-                password = "password123",
-                googleEmail = "sample@gmail.com",
-                kakaoEmail = null,
-                sulrailSpeed = 160,
-                name = "홍길동",
-                phone = "010-1234-5678",
-                birthDate = "1990-01-01",
-                gender = Gender.MALE,
+            owner = BasicMember(
+                id = 1L,
                 nickname = "길동이",
                 profile = "https://example.com/profile.jpg",
-                introduction = "안녕하세요! 여행을 사랑하는 길동입니다.",
-                mbti = MBTI.INFP,
-                createdAt = "2024-08-15",
-                updatedAt = "2024-08-17",
-                isDeleted = false
             ),
             route = "서울 → 부산 → 경주 → 대구",
             trainCount = 0,

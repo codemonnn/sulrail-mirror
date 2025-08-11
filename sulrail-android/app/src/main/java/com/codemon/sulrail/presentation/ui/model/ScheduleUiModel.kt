@@ -1,6 +1,6 @@
 package com.codemon.sulrail.presentation.ui.model
 
-import com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails
+import com.codemon.sulrail.domain.entity.schedule.ScheduleWithDetails
 import java.time.LocalDate
 
 data class ScheduleUiModel(

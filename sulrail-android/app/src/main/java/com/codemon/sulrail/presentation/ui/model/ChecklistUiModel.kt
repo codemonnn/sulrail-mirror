@@ -1,7 +1,7 @@
 package com.codemon.sulrail.presentation.ui.model
 
-import com.codemon.sulrail.domain.entity.composite.TravelChecklist
-import com.codemon.sulrail.domain.entity.composite.ChecklistCategory
+import com.codemon.sulrail.domain.entity.schedule.checklist.TravelChecklist
+import com.codemon.sulrail.domain.entity.schedule.checklist.ChecklistCategory
 
 data class ChecklistUiModel(
     val id: String,

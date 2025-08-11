@@ -1,4 +1,4 @@
-package com.codemon.sulrail.domain.entity.composite
+package com.codemon.sulrail.domain.entity.schedule.checklist
 
 enum class ChecklistCategory {
     RESERVATION, // 예약

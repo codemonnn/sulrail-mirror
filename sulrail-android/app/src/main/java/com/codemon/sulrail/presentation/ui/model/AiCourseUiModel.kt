@@ -1,6 +1,6 @@
 package com.codemon.sulrail.presentation.ui.model
 
-import com.codemon.sulrail.domain.entity.composite.AiRecommendedCourse
+import com.codemon.sulrail.domain.entity.schedule.AiRecommendedCourse
 
 data class AiCourseUiModel(
     val id: String,

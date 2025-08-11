@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.R
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
-import com.codemon.sulrail.domain.entity.composite.AiRecommendedCourse
+import com.codemon.sulrail.domain.entity.schedule.AiRecommendedCourse
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 
 /**

@@ -1,4 +1,4 @@
-package com.codemon.sulrail.domain.entity.composite
+package com.codemon.sulrail.domain.entity.schedule.checklist
 
 data class TravelChecklist(
     val id: String,
