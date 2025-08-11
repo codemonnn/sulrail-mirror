@@ -22,10 +22,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import android.widget.Toast
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
@@ -43,6 +45,7 @@ fun PersonalPlaceScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
 
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { message ->
@@ -57,8 +60,8 @@ fun PersonalPlaceScreen(
 
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
-            // 스낵바를 별도 코루틴으로 표시하여 navigation과 병렬 처리 (4초 지연 방지)
-            launch { snackbarHostState.showSnackbar("나만의 장소가 추가되었습니다.") }
+            // Toast 사용으로 즉시 표시하고 navigation 지연 없음
+            Toast.makeText(context, "나만의 장소가 추가되었습니다.", Toast.LENGTH_SHORT).show()
             onCustomPlanCreated()
             viewModel.resetSuccess()
         }
