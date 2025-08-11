@@ -584,6 +584,9 @@ class ScheduleDetailViewModel @Inject constructor(
     fun updatePlacePlanTime(planId: String, newTimeString: String) {
         viewModelScope.launch {
             val currentState = _uiState.value
+            
+            // 원본 시간 값 저장
+            val originalTimeValue = currentState.allScheduleItems.find { it.id == planId }?.time
 
             // 1. UI 상태 즉시 업데이트
             val updatedAllItems = currentState.allScheduleItems.map { item ->
@@ -620,11 +623,51 @@ class ScheduleDetailViewModel @Inject constructor(
                             java.time.LocalDate.now().atTime(hour, minute)
                         } else {
                             Log.w(TAG, "updatePlacePlanTime: 잘못된 시간 형식: '$newTimeString'")
-                            null
+                            
+                            // 원본 값으로 복원
+                            val restoredAllItems = currentState.allScheduleItems.map { item ->
+                                if (item.id == planId) {
+                                    item.copy(time = originalTimeValue)
+                                } else {
+                                    item
+                                }
+                            }
+                            val restoredScheduleItemsByDay = restoredAllItems.groupBy { it.dayIndex }
+                            val restoredCurrentDayItems = restoredScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
+
+                            _uiState.update {
+                                it.copy(
+                                    allScheduleItems = restoredAllItems,
+                                    scheduleItemsByDay = restoredScheduleItemsByDay,
+                                    scheduleItems = restoredCurrentDayItems,
+                                    errorMessage = "잘못된 형식입니다."
+                                )
+                            }
+                            return@launch
                         }
                     } catch (e: Exception) {
                         Log.e(TAG, "updatePlacePlanTime: 시간 파싱 오류: ${e.message}")
-                        null
+                        
+                        // 원본 값으로 복원
+                        val restoredAllItems = currentState.allScheduleItems.map { item ->
+                            if (item.id == planId) {
+                                item.copy(time = originalTimeValue)
+                            } else {
+                                item
+                            }
+                        }
+                        val restoredScheduleItemsByDay = restoredAllItems.groupBy { it.dayIndex }
+                        val restoredCurrentDayItems = restoredScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
+
+                        _uiState.update {
+                            it.copy(
+                                allScheduleItems = restoredAllItems,
+                                scheduleItemsByDay = restoredScheduleItemsByDay,
+                                scheduleItems = restoredCurrentDayItems,
+                                errorMessage = "잘못된 형식입니다."
+                            )
+                        }
+                        return@launch
                     }
                 } else {
                     null
