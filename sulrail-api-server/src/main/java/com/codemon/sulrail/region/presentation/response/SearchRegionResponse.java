@@ -5,10 +5,11 @@ import com.codemon.sulrail.region.application.result.SearchRegionResult;
 import java.util.List;
 
 public record SearchRegionResponse(
+        Boolean success,
         List<Sd> sds
 ) {
     public static SearchRegionResponse from(SearchRegionResult result) {
-        return new SearchRegionResponse(result.sds().stream().map(Sd::from).toList());
+        return new SearchRegionResponse(true, result.sds().stream().map(Sd::from).toList());
     }
 
     record Sd(
