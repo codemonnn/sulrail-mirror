@@ -620,7 +620,34 @@ class ScheduleDetailViewModel @Inject constructor(
                         if (matchResult != null) {
                             val hour = matchResult.groupValues[1].toInt()
                             val minute = matchResult.groupValues[2].toInt()
-                            java.time.LocalDate.now().atTime(hour, minute)
+                            
+                            // 시간과 분 유효성 검사
+                            if (hour in 0..23 && minute in 0..59) {
+                                java.time.LocalDate.now().atTime(hour, minute)
+                            } else {
+                                Log.w(TAG, "updatePlacePlanTime: 잘못된 시간 범위: 시간=$hour, 분=$minute")
+                                
+                                // 원본 값으로 복원
+                                val restoredAllItems = currentState.allScheduleItems.map { item ->
+                                    if (item.id == planId) {
+                                        item.copy(time = originalTimeValue)
+                                    } else {
+                                        item
+                                    }
+                                }
+                                val restoredScheduleItemsByDay = restoredAllItems.groupBy { it.dayIndex }
+                                val restoredCurrentDayItems = restoredScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
+
+                                _uiState.update {
+                                    it.copy(
+                                        allScheduleItems = restoredAllItems,
+                                        scheduleItemsByDay = restoredScheduleItemsByDay,
+                                        scheduleItems = restoredCurrentDayItems,
+                                        errorMessage = "잘못된 형식입니다."
+                                    )
+                                }
+                                return@launch
+                            }
                         } else {
                             Log.w(TAG, "updatePlacePlanTime: 잘못된 시간 형식: '$newTimeString'")
                             
