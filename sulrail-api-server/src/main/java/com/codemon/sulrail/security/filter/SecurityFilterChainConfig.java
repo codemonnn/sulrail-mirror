@@ -1,11 +1,13 @@
 package com.codemon.sulrail.security.filter;
 
+import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.handler.CustomFailureHandler;
 import com.codemon.sulrail.security.handler.CustomSuccessHandler;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -14,20 +16,37 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import static org.springframework.security.config.Customizer.withDefaults;
+import java.util.List;
 
 @Configuration
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class SecurityFilterChainConfig {
+    private static final List<String> publicUrls = List.of(
+            "/auth/verify-code", "/auth/issue-code", "/private/auth/verify-code",
+            "/auth/token/reissue", "/auth/sign-in/basic",
+            "/user/nickname/uniqueness", "/user/sign-up", "/user/username/uniqueness",
+            "/region", "/error"
+    );
+
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final UserDetailsService userDetailsService;
     private final CustomSuccessHandler customSuccessHandler;
     private final CustomFailureHandler customFailureHandler;
 
+    @Autowired
+    public SecurityFilterChainConfig(JwtService jwtService, @Value("${jwt.access.header}") String accessName,
+                                     UserDetailsService userDetailsService, CustomSuccessHandler customSuccessHandler, CustomFailureHandler customFailureHandler) {
+        this.jwtAuthenticationFilter = new JwtAuthenticationFilter(jwtService, accessName);
+        this.userDetailsService = userDetailsService;
+        this.customSuccessHandler = customSuccessHandler;
+        this.customFailureHandler = customFailureHandler;
+    }
+
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    @Order(1)
+    public SecurityFilterChain publicSecurityFilterChain(HttpSecurity http) throws Exception {
         http
-                .httpBasic(withDefaults())
+                .securityMatcher(publicUrls.toArray(String[]::new))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sessionManagement ->
                         sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
@@ -37,15 +56,19 @@ public class SecurityFilterChainConfig {
                         .failureHandler(customFailureHandler)
                         .successHandler(customSuccessHandler)
                         .loginProcessingUrl("/auth/sign-in/basic")
-                ).userDetailsService(userDetailsService)
+                ).userDetailsService(userDetailsService);
 
-                .authorizeHttpRequests(auth -> auth
-                                .requestMatchers("/private/auth/verify-code", "/auth/verify-code", "/auth/issue-code", "/user/nickname/uniqueness", "/user/sign-up", "/user/username/uniqueness").permitAll()
-                                .requestMatchers("/region").permitAll()
-                                .requestMatchers("/error").permitAll()
-                                .anyRequest().authenticated()
-                );
+        return http.build();
+    }
 
+    @Bean
+    @Order(2)
+    public SecurityFilterChain authenticatedSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(sessionManagement ->
+                        sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 

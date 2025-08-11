@@ -1,5 +1,7 @@
 package com.codemon.sulrail.security.handler;
 
+import com.codemon.sulrail.auth.domain.RefreshToken;
+import com.codemon.sulrail.auth.persistence.RefreshTokenRepository;
 import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.application.dto.CustomUserDetails;
 import com.codemon.sulrail.security.util.CookieManager;
@@ -21,6 +23,7 @@ import java.io.IOException;
 public class CustomSuccessHandler implements AuthenticationSuccessHandler {
     private final JwtService jwtService;
     private final CookieManager cookieManager;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     @Value("${jwt.access.header}")
     private String accessHeader;
@@ -34,6 +37,7 @@ public class CustomSuccessHandler implements AuthenticationSuccessHandler {
 
         String accessToken = jwtService.issueAccessToken(userDetails);
         String refreshToken = jwtService.issueRefreshToken(userDetails);
+        refreshTokenRepository.save(new RefreshToken(userDetails.getId(), refreshToken));
 
         response.setStatus(HttpServletResponse.SC_OK);
         response.addHeader(HttpHeaders.SET_COOKIE, cookieManager.generate(accessHeader, accessToken).toString());

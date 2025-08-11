@@ -1,6 +1,8 @@
 package com.codemon.sulrail.security.application;
 
 import com.codemon.sulrail.security.application.dto.CustomUserDetails;
+import com.codemon.sulrail.security.application.dto.JwtStatus;
+import com.codemon.sulrail.security.application.dto.JwtType;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,15 +18,17 @@ import java.sql.Date;
 public class JwtService {
     private final SecretKey accessSecret;
     private final SecretKey refreshSecret;
-    @Value("${jwt.access.expire}")
-    private Long accessTokenExpiredTime;
-    @Value("${jwt.refresh.expire}")
-    private Long refreshTokenExpiredTime;
+    private final Long accessTokenExpiredTime;
+    private final Long refreshTokenExpiredTime;
 
     public JwtService(@Value("${jwt.access.secret}") String accessSecret,
-                      @Value("${jwt.refresh.secret}") String refreshSecret) {
+                      @Value("${jwt.refresh.secret}") String refreshSecret,
+                      @Value("${jwt.access.expire}") Long accessTokenExpiredTime,
+                      @Value("${jwt.refresh.expire}") Long refreshTokenExpiredTime) {
         this.accessSecret = createSecretKey(accessSecret);
         this.refreshSecret = createSecretKey(refreshSecret);
+        this.accessTokenExpiredTime = accessTokenExpiredTime;
+        this.refreshTokenExpiredTime = refreshTokenExpiredTime;
     }
 
     public String issueAccessToken(CustomUserDetails userDetails) {
@@ -51,45 +55,41 @@ public class JwtService {
                 .compact();
     }
 
-    public boolean isInvalidAccessToken(String accessToken) {
-        return isExpiredAccessToken(accessToken);
-    }
-
-    private boolean isExpiredAccessToken(String token) {
-        // TODO: 커스텀 예외 추가
+    public JwtStatus checkToken(String token, JwtType type) {
         try {
             Jwts.parser()
-                    .verifyWith(accessSecret)
+                    .verifyWith(type == JwtType.ACCESS ? accessSecret : refreshSecret)
                     .build()
                     .parseSignedClaims(token)
                     .getPayload()
                     .getExpiration();
         } catch (ExpiredJwtException e) {
-            return true;
+            return JwtStatus.EXPIRED;
         } catch (JwtException | IllegalArgumentException e) {
-            throw new RuntimeException();
+            return JwtStatus.INVALID;
         }
 
-        return false;
+        return JwtStatus.VALID;
     }
 
-    public Long getIdFromAccessToken(String token) {
+    public Long getIdFromToken(String token, JwtType type) {
         return Jwts.parser()
-                .verifyWith(accessSecret)
+                .verifyWith(type == JwtType.ACCESS ? accessSecret : refreshSecret)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload()
                 .get("id", Long.class);
     }
 
-    public String getRoleFromAccessToken(String token) {
+    public String getRoleFromToken(String token, JwtType type) {
         return Jwts.parser()
-                .verifyWith(accessSecret)
+                .verifyWith(type == JwtType.ACCESS ? accessSecret : refreshSecret)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload()
                 .get("role", String.class);
     }
+
     private SecretKey createSecretKey(String secret) {
         return new SecretKeySpec(
                 secret.getBytes(StandardCharsets.UTF_8),

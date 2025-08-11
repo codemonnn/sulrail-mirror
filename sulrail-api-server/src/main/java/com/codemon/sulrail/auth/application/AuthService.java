@@ -2,30 +2,45 @@ package com.codemon.sulrail.auth.application;
 
 import com.codemon.sulrail.auth.application.command.VerifyCodeCommand;
 import com.codemon.sulrail.auth.application.result.IssueCodeResult;
+import com.codemon.sulrail.auth.application.result.ReissueTokenResult;
+import com.codemon.sulrail.auth.domain.RefreshToken;
 import com.codemon.sulrail.auth.domain.VerificationCode;
 import com.codemon.sulrail.auth.domain.VerifiedMember;
+import com.codemon.sulrail.auth.persistence.RefreshTokenRepository;
 import com.codemon.sulrail.auth.persistence.VerificationCodeRepository;
 import com.codemon.sulrail.auth.persistence.VerifiedMemberRepository;
 import com.codemon.sulrail.auth.util.CodeGenerator;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
+import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.infra.messaging.application.MessageSender;
+import com.codemon.sulrail.member.domain.Member;
+import com.codemon.sulrail.member.persistence.MemberRepository;
+import com.codemon.sulrail.security.application.JwtService;
+import com.codemon.sulrail.security.application.dto.CustomUserDetails;
+import com.codemon.sulrail.security.application.dto.JwtStatus;
+import com.codemon.sulrail.security.application.dto.JwtType;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
-@Transactional
 @Slf4j
 public class AuthService {
     private final CodeGenerator codeGenerator;
     private final MessageSender messageSender;
     private final VerificationCodeRepository verificationCodeRepository;
     private final VerifiedMemberRepository verifiedMemberRepository;
+    private final JwtService jwtService;
+    private final MemberRepository memberRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
 
+    @Transactional
     public IssueCodeResult issueVerificationCode(String receiverPhone) {
         String code = codeGenerator.generate();
         String content = String.format("설레일 인증코드 [%s]\n타인에게 절대 알리지 마세요.", code);
@@ -42,6 +57,7 @@ public class AuthService {
         return new IssueCodeResult(true);
     }
 
+    @Transactional
     public void verifyCode(VerifyCodeCommand command) {
         VerificationCode code = verificationCodeRepository.findById(command.phone())
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.BAD_REQUEST_VERIFICATION));
@@ -56,8 +72,43 @@ public class AuthService {
         verifiedMemberRepository.save(verifiedMember);
     }
 
+    @Transactional
     public void verifyCodeTrue(VerifyCodeCommand command) {
         VerifiedMember verifiedMember = new VerifiedMember(command.phone(), command.username(), command.password());
         verifiedMemberRepository.save(verifiedMember);
+    }
+
+    public ReissueTokenResult reissueAccessToken(String refreshToken) {
+        Long id = validateRefreshToken(refreshToken);
+
+        Member member = memberRepository.findById(id)
+                .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_MEMBER_ID, id.toString()));
+        CustomUserDetails customUserDetails = CustomUserDetails.from(member);
+
+        String newAccessToken = jwtService.issueAccessToken(customUserDetails);
+        String newRefreshToken = jwtService.issueRefreshToken(customUserDetails);
+        refreshTokenRepository.save(new RefreshToken(member.getId(), newRefreshToken));
+
+        return new ReissueTokenResult(newAccessToken, newRefreshToken);
+    }
+
+    private Long validateRefreshToken(String refreshToken) {
+        if (refreshToken == null) {
+            throw new SulrailException(AuthErrorCode.BAD_REQUEST_NOT_FOUND_REFRESH);
+        }
+
+        JwtStatus jwtStatus = jwtService.checkToken(refreshToken, JwtType.REFRESH);
+        if (jwtStatus != JwtStatus.VALID) {
+            throw new SulrailException(AuthErrorCode.UNAUTHORIZED_USER);
+        }
+
+        Long id = jwtService.getIdFromToken(refreshToken, JwtType.REFRESH);
+
+        Optional<RefreshToken> existingRefreshToken = refreshTokenRepository.findById(id);
+        if (existingRefreshToken.isEmpty() || !existingRefreshToken.get().getToken().equals(refreshToken)) {
+            throw new SulrailException(AuthErrorCode.BAD_REQUEST_INVALID_REFRESH);
+        }
+
+        return id;
     }
 }

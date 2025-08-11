@@ -1,6 +1,8 @@
 package com.codemon.sulrail.infra.web.interceptor;
 
 import com.codemon.sulrail.security.application.JwtService;
+import com.codemon.sulrail.security.application.dto.JwtStatus;
+import com.codemon.sulrail.security.application.dto.JwtType;
 import com.codemon.sulrail.security.config.CustomAuthenticationToken;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +40,8 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
         }
 
         String accessToken = accessor.getFirstNativeHeader(HEADER);
-        if (jwtService.isInvalidAccessToken(accessToken)) {
+        JwtStatus jwtStatus = jwtService.checkToken(accessToken, JwtType.ACCESS);
+        if (jwtStatus != JwtStatus.VALID) {
             throw new RuntimeException();
         }
 
@@ -48,9 +51,9 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
     }
 
     private void setAuthentication(String accessToken, StompHeaderAccessor accessor) {
-        Long id = jwtService.getIdFromAccessToken(accessToken);
+        Long id = jwtService.getIdFromToken(accessToken, JwtType.ACCESS);
         List<GrantedAuthority> role = List.of(
-                new SimpleGrantedAuthority(jwtService.getRoleFromAccessToken(accessToken))
+                new SimpleGrantedAuthority(jwtService.getRoleFromToken(accessToken, JwtType.ACCESS))
         );
 
         Authentication authentication = new CustomAuthenticationToken(id, role);
