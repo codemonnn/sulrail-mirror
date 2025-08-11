@@ -1,5 +1,6 @@
 package com.codemon.sulrail.security.util;
 
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +9,7 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -34,15 +36,20 @@ public final class CookieManager {
                 .build();
     }
 
-    public static String getCookieValue(String cookieName, HttpServletRequest request) {
+    public static Optional<String> getCookieValue(String cookieName, HttpServletRequest request) {
         if (request.getCookies() == null) {
-            return null;
+            return Optional.empty();
         }
 
-        return Arrays.stream(request.getCookies())
-                .filter(cookie -> cookieName.equals(cookie.getName()))
+        Cookie cookie = Arrays.stream(request.getCookies())
+                .filter(c -> cookieName.equals(c.getName()))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException())
-                .getValue();
+                .orElse(null);
+
+        if (cookie == null) {
+            return Optional.empty();
+        }
+
+        return Optional.of(cookie.getValue());
     }
 }

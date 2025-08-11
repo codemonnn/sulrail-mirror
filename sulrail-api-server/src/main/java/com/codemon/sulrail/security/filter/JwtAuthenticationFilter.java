@@ -30,12 +30,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        if (!CookieManager.existCookie(accessName, request)) {
+        String accessToken = CookieManager.getCookieValue(accessName, request).orElse(null);
+        if (accessToken == null) {
             setErrorResponse(response, JwtStatus.INVALID);
-            return;
         }
 
-        String accessToken = CookieManager.getCookieValue(accessName, request);
         JwtStatus jwtStatus = jwtService.checkToken(accessToken, JwtType.ACCESS);
         if (jwtStatus != JwtStatus.VALID) {
             setErrorResponse(response, jwtStatus);

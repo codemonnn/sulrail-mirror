@@ -50,7 +50,8 @@ public class AuthController {
 
     @PostMapping("/auth/token/reissue")
     public ResponseEntity<ReissueTokenResponse> reissueAccessToken(HttpServletRequest request) {
-        String refreshToken = CookieManager.getCookieValue(refreshTokenName, request);
+        String refreshToken = CookieManager.getCookieValue(refreshTokenName, request)
+                .orElse(null);
 
         ReissueTokenResult result = authService.reissueAccessToken(refreshToken);
 

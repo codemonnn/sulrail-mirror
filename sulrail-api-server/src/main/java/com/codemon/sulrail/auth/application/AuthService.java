@@ -99,6 +99,10 @@ public class AuthService {
     }
 
     private Long validateRefreshToken(String refreshToken) {
+        if (refreshToken == null) {
+            throw new SulrailException(AuthErrorCode.BAD_REQUEST_NOT_FOUND_REFRESH);
+        }
+
         JwtStatus jwtStatus = jwtService.checkToken(refreshToken, JwtType.REFRESH);
         if (jwtStatus != JwtStatus.VALID) {
             throw new SulrailException(AuthErrorCode.UNAUTHORIZED_USER);
