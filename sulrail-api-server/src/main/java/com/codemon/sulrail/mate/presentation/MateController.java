@@ -120,8 +120,8 @@ public class MateController {
     public ResponseEntity<AcceptApplicationResponse> acceptApplication(@RequestBody @Valid AcceptApplicationRequest request) {
         AcceptApplicationCommand command = request.toCommand();
 
-        mateService.acceptApplication(command);
+        Long chatRoomId = mateService.acceptApplication(command);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(new AcceptApplicationResponse(true));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new AcceptApplicationResponse(true, chatRoomId));
     }
 }
