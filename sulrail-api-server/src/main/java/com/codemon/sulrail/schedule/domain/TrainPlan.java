@@ -29,35 +29,34 @@ public class TrainPlan extends Plan {
     private TrainType trainType;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "start_station_id")
-    private Station startStation;
+    @JoinColumn(name = "departure_station_id")
+    private Station departureStation;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "end_station_id")
-    private Station endStation;
+    @JoinColumn(name = "arrival_station_id")
+    private Station arrivalStation;
 
     @Column(nullable = false)
-    private LocalDateTime departTime;
+    private LocalDateTime departureTime;
 
     @Column(nullable = false)
-    private LocalDateTime arriveTime;
+    private LocalDateTime arrivalTime;
 
     @Builder
     public TrainPlan(
             Schedule schedule,
-            LocalTime startTime,
             Double sequence,
             TrainType trainType,
-            Station startStation,
-            Station endStation,
-            LocalDateTime departTime,
-            LocalDateTime arriveTime
+            Station departureStation,
+            Station arrivalStation,
+            LocalDateTime departureTime,
+            LocalDateTime arrivalTime
     ) {
-        super(schedule, departTime.toLocalDate(), startTime, sequence);
+        super(schedule, departureTime.toLocalDate(), departureTime.toLocalTime(), sequence);
         this.trainType = trainType;
-        this.startStation = startStation;
-        this.endStation = endStation;
-        this.departTime = departTime;
-        this.arriveTime = arriveTime;
+        this.departureStation = departureStation;
+        this.arrivalStation = arrivalStation;
+        this.departureTime = departureTime;
+        this.arrivalTime = arrivalTime;
     }
 }

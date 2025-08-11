@@ -2,10 +2,8 @@ package com.codemon.sulrail.train.application;
 
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
-import com.codemon.sulrail.exception.code.TrainErrorCode;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.schedule.domain.CustomPlan;
-import com.codemon.sulrail.schedule.domain.PlacePlan;
 import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.domain.TrainPlan;
 import com.codemon.sulrail.train.application.command.GetTrainRoutesCommand;
@@ -153,11 +151,11 @@ public class TrainService {
             );
         }
 
-        if (plan instanceof TrainPlan tp && tp.getStartStation() != null) {
+        if (plan instanceof TrainPlan tp && tp.getDepartureStation() != null) {
             return new AnchorLocation(
-                    tp.getStartStation().getName(),
-                    tp.getStartStation().getLatitude(),
-                    tp.getStartStation().getLongitude()
+                    tp.getDepartureStation().getName(),
+                    tp.getDepartureStation().getLatitude(),
+                    tp.getDepartureStation().getLongitude()
             );
         }
 

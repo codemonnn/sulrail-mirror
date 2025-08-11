@@ -233,13 +233,12 @@ public class ScheduleService {
 
         TrainPlan trainPlan = TrainPlan.builder()
                 .schedule(schedule)
-                .startTime(command.departTime().toLocalTime())
                 .sequence(lastSequence + 10000d)
                 .trainType(command.trainType())
-                .startStation(startStation)
-                .endStation(endStation)
-                .departTime(command.departTime())
-                .arriveTime(command.arriveTime())
+                .departureStation(startStation)
+                .arrivalStation(endStation)
+                .departureTime(command.departTime())
+                .arrivalTime(command.arriveTime())
                 .build();
         planRepository.save(trainPlan);
 
