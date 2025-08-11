@@ -344,8 +344,8 @@ fun SulrailNavigation() {
                     onCustomPlanCreated = {
                         // 커스텀 플랜이 생성되었음을 타임스탬프로 기록
                         customPlanCreated = System.currentTimeMillis()
-                        // ScheduleDetailScreen으로 돌아가기
-                        navController.popBackStack("place_search/{scheduleId}/{currentDate}/{dayIndex}", inclusive = true)
+                        // PlaceSearchScreen과 PersonalPlaceScreen을 모두 pop하여 ScheduleDetailScreen으로 돌아가기
+                        navController.popBackStack("schedule_detail/{scheduleId}", inclusive = false)
                     }
                 )
             }

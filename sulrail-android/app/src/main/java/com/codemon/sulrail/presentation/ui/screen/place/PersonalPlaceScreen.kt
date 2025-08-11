@@ -30,6 +30,7 @@ import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 import com.codemon.sulrail.presentation.ui.component.InputCard
+import kotlinx.coroutines.launch
 
 @Composable
 fun PersonalPlaceScreen(
@@ -42,23 +43,24 @@ fun PersonalPlaceScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    
+
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
             viewModel.clearError()
         }
     }
-    
+
     LaunchedEffect(scheduleId, date, dayIndex) {
         viewModel.setScheduleInfo(scheduleId, date, dayIndex)
     }
-    
+
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
-            snackbarHostState.showSnackbar("나만의 장소가 추가되었습니다.")
-            viewModel.resetSuccess()
+            // 스낵바를 별도 코루틴으로 표시하여 navigation과 병렬 처리 (4초 지연 방지)
+            launch { snackbarHostState.showSnackbar("나만의 장소가 추가되었습니다.") }
             onCustomPlanCreated()
+            viewModel.resetSuccess()
         }
     }
     
