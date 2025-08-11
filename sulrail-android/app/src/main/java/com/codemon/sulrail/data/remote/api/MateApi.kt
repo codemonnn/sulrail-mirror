@@ -55,7 +55,7 @@ interface MateApi {
     ): MateRecruitmentListResponseDTO
 
     // 동행 구인 글 상세 조회
-    @GET("/mate/recruitment/{mateRecruitmentId}")
+    @GET("/mate/{mateRecruitmentId}")
     suspend fun getMateRecruitmentDetail(
         @Path("mateRecruitmentId") mateRecruitmentId: Long
     ): MateRecruitmentDetailResponse

@@ -2,6 +2,7 @@ package com.codemon.sulrail.domain.entity.mate
 
 import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.domain.entity.schedule.plan.Plan
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 data class MateRecruitmentDetail(
@@ -10,8 +11,8 @@ data class MateRecruitmentDetail(
     val content: String,
     val startPlanId: Long? = null,
     val endPlanId: Long? = null,
-    val startDate: LocalDateTime,
-    val endDate: LocalDateTime,
+    val startDate: LocalDate,
+    val endDate: LocalDate,
     val maximumPeople: Short?,
     val genderFilter: GenderFilter,
     val minimumAgeFilter: Short?,
@@ -24,5 +25,6 @@ data class MateRecruitmentDetail(
     val bookmark: Boolean,
     val host: BasicMember,
     val guests: List<BasicMember>,
-    val plans: List<Plan>
+    val plans: List<Plan>,
+    val regionNames: List<String>
 )
