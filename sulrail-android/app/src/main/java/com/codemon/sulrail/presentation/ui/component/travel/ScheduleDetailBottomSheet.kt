@@ -1,9 +1,12 @@
 package com.codemon.sulrail.presentation.ui.component.travel
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material3.*
@@ -14,6 +17,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -32,13 +36,31 @@ fun PlaceDetailBottomSheet(
     placeAddress: String,
     visitTime: String? = null,
     description: String? = null,
+    planId: String? = null,
     onDismiss: () -> Unit,
     onLocationClick: () -> Unit = {},
-    onDeleteClick: () -> Unit = {}
+    onDeleteClick: () -> Unit = {},
+    onTimeUpdate: ((String, String?) -> Unit)? = null
 ) {
     val bottomSheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
     )
+
+    // 편집 상태 관리
+    var isEditing by remember { mutableStateOf(false) }
+    var editingHour by remember { mutableStateOf("") }
+    var editingMinute by remember { mutableStateOf("") }
+    
+    // 초기화 시에만 visitTime 분리 (편집 모드가 아닐 때만)
+    LaunchedEffect(visitTime, isEditing) {
+        if (!isEditing && visitTime != null && visitTime.contains(":")) {
+            val parts = visitTime.split(":")
+            if (parts.size >= 2) {
+                editingHour = parts[0]
+                editingMinute = parts[1]
+            }
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -113,31 +135,148 @@ fun PlaceDetailBottomSheet(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // 방문 시간 (있는 경우)
-            visitTime?.let { time ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AccessTime,
-                        contentDescription = "시간",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(20.dp)
-                    )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.AccessTime,
+                    contentDescription = "시간",
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(20.dp)
+                )
 
-                    Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(12.dp))
 
+                if (isEditing) {
+                    // 편집 모드: 시간/분 별도 입력 필드
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = "시작 시간 : ",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Medium
+                        )
+                        
+                        // 시간 입력 - 커스텀 패딩을 위한 BasicTextField
+                        Box(
+                            modifier = Modifier
+                                .width(45.dp)
+                                .height(36.dp)
+                                .border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outline,
+                                    RoundedCornerShape(4.dp)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            BasicTextField(
+                                value = editingHour,
+                                onValueChange = { newValue: String ->
+                                    if (newValue.length <= 2 && newValue.all { it.isDigit() }) {
+                                        editingHour = newValue
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(4.dp),
+                                textStyle = MaterialTheme.typography.bodySmall.copy(
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                ),
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                decorationBox = { innerTextField ->
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        if (editingHour.isEmpty()) {
+                                            Text(
+                                                "HH",
+                                                style = MaterialTheme.typography.bodySmall.copy(
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    textAlign = TextAlign.Center
+                                                )
+                                            )
+                                        }
+                                        innerTextField()
+                                    }
+                                }
+                            )
+                        }
+                        
+                        Text(
+                            text = ":",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                        
+                        // 분 입력 - 커스텀 패딩을 위한 BasicTextField
+                        Box(
+                            modifier = Modifier
+                                .width(45.dp)
+                                .height(36.dp)
+                                .border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outline,
+                                    RoundedCornerShape(4.dp)
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            BasicTextField(
+                                value = editingMinute,
+                                onValueChange = { newValue ->
+                                    if (newValue.length <= 2 && newValue.all { it.isDigit() }) {
+                                        editingMinute = newValue
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(4.dp),
+                                textStyle = MaterialTheme.typography.bodySmall.copy(
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                ),
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                decorationBox = { innerTextField ->
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        if (editingMinute.isEmpty()) {
+                                            Text(
+                                                "MM",
+                                                style = MaterialTheme.typography.bodySmall.copy(
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    textAlign = TextAlign.Center
+                                                )
+                                            )
+                                        }
+                                        innerTextField()
+                                    }
+                                }
+                            )
+                        }
+                    }
+                } else {
+                    // 표시 모드: 텍스트
                     Text(
-                        text = "시작 시간 : $time",
+                        text = if (visitTime != null) "시작 시간 : $visitTime" else "시작 시간 : 설정되지 않음",
                         style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = if (visitTime != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = FontWeight.Medium
                     )
                 }
-
-                Spacer(modifier = Modifier.height(20.dp))
             }
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             // 설명 (있는 경우)
             description?.let { desc ->
@@ -158,38 +297,90 @@ fun PlaceDetailBottomSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // 삭제하기 버튼
-                OutlinedButton(
-                    onClick = onDeleteClick,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    ),
-                    border = ButtonDefaults.outlinedButtonBorder.copy(
-                        brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.error)
-                    )
-                ) {
-                    Text(
-                        text = "삭제하기",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+                if (isEditing) {
+                    // 편집 모드: 취소/확인 버튼
+                    OutlinedButton(
+                        onClick = {
+                            // 취소: 필드를 비우고 편집 모드 종료
+                            editingHour = ""
+                            editingMinute = ""
+                            isEditing = false
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    ) {
+                        Text(
+                            text = "취소",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
 
-                // 수정하기 버튼
-                Button(
-                    onClick = onLocationClick,
-                    modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    )
-                ) {
-                    Text(
-                        text = "수정하기",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
+                    Button(
+                        onClick = {
+                            // 확인: API 호출
+                            planId?.let { id ->
+                                val timeToUpdate = if (editingHour.isBlank() || editingMinute.isBlank()) {
+                                    null
+                                } else {
+                                    "$editingHour:$editingMinute"
+                                }
+                                onTimeUpdate?.invoke(id, timeToUpdate)
+                            }
+                            isEditing = false
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        )
+                    ) {
+                        Text(
+                            text = "확인",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                } else {
+                    // 표시 모드: 삭제하기/수정하기 버튼
+                    OutlinedButton(
+                        onClick = onDeleteClick,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
+                        border = ButtonDefaults.outlinedButtonBorder.copy(
+                            brush = androidx.compose.ui.graphics.SolidColor(MaterialTheme.colorScheme.error)
+                        )
+                    ) {
+                        Text(
+                            text = "삭제하기",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+
+                    Button(
+                        onClick = {
+                            // 편집 모드로 전환 - placeholder가 보이도록 필드를 비움
+                            editingHour = ""
+                            editingMinute = ""
+                            isEditing = true
+                        },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        )
+                    ) {
+                        Text(
+                            text = "수정하기",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
                 }
             }
         }
