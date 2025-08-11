@@ -105,7 +105,7 @@ public class AuthService {
         Long id = jwtService.getIdFromToken(refreshToken, JwtType.REFRESH);
 
         Optional<RefreshToken> existingRefreshToken = refreshTokenRepository.findById(id);
-        if (existingRefreshToken.isEmpty() || existingRefreshToken.get().getToken().equals(refreshToken)) {
+        if (existingRefreshToken.isEmpty() || !existingRefreshToken.get().getToken().equals(refreshToken)) {
             throw new SulrailException(AuthErrorCode.BAD_REQUEST_INVALID_REFRESH);
         }
 
