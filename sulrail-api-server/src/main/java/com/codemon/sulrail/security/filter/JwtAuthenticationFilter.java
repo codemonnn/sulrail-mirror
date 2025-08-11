@@ -4,6 +4,7 @@ import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
 import com.codemon.sulrail.security.application.dto.JwtType;
 import com.codemon.sulrail.security.config.CustomAuthenticationToken;
+import com.codemon.sulrail.security.util.CookieManager;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,7 +16,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.List;
 
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -30,14 +30,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        // Access token이 없으면 다음 필터로 넘김
-        if (hasNoAccessCookie(request)) {
+        if (!CookieManager.existCookie(accessName, request)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        // Access token 검증
-        String accessToken = getAccessToken(request);
+        String accessToken = CookieManager.getCookieValue(accessName, request);
         JwtStatus jwtStatus = jwtService.checkToken(accessToken, JwtType.ACCESS);
         if (jwtStatus != JwtStatus.VALID) {
             String jsonBody = String.format(
@@ -52,27 +50,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // SecurityContextHolder에 Authentication 객체 등록
         setAuthentication(accessToken);
 
         filterChain.doFilter(request, response);
-    }
-
-    private boolean hasNoAccessCookie(HttpServletRequest request) {
-        if (request.getCookies() == null) {
-            return true;
-        }
-
-        return Arrays.stream(request.getCookies())
-                .noneMatch(cookie -> accessName.equals(cookie.getName()));
-    }
-
-    private String getAccessToken(HttpServletRequest request) {
-        return Arrays.stream(request.getCookies())
-                .filter(cookie -> accessName.equals(cookie.getName()))
-                .findFirst()
-                .orElseThrow(() -> new RuntimeException())
-                .getValue();
     }
 
     private void setAuthentication(String accessToken) {
