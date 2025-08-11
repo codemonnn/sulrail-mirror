@@ -29,6 +29,8 @@ public class AuthController {
     private final AuthService authService;
     private final CookieManager cookieManager;
 
+    @Value("${jwt.access.header}")
+    private String accessTokenName;
     @Value("${jwt.refresh.header}")
     private String refreshTokenName;
 
@@ -55,11 +57,9 @@ public class AuthController {
 
         ReissueTokenResult result = authService.reissueAccessToken(refreshToken);
 
-        ReissueTokenResponse responseBody = new ReissueTokenResponse(true);
-
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, result.accessToken())
-                .header(HttpHeaders.SET_COOKIE, result.refreshToken())
-                .body(responseBody);
+                .header(HttpHeaders.SET_COOKIE, cookieManager.generate(accessTokenName, result.accessToken()).toString())
+                .header(HttpHeaders.SET_COOKIE, cookieManager.generate(refreshTokenName, result.refreshToken()).toString())
+                .body(new ReissueTokenResponse(true));
     }
 }
