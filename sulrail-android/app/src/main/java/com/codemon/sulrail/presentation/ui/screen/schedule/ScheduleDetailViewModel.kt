@@ -614,7 +614,7 @@ class ScheduleDetailViewModel @Inject constructor(
 
                 val newDateTime = if (newTimeString.isNotBlank()) {
                     try {
-                        val timePattern = """^(\d{1,2}):(\d{2})$""".toRegex()
+                        val timePattern = """^(\d+):(\d+)$""".toRegex()
                         val matchResult = timePattern.find(newTimeString.trim())
 
                         if (matchResult != null) {
