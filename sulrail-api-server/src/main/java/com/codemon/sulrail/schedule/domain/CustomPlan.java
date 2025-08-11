@@ -17,7 +17,6 @@ import java.time.LocalTime;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 public class CustomPlan extends Plan {
-
     @Column(nullable = false)
     private String title;
 
