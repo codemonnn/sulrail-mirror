@@ -11,6 +11,7 @@ import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.schedule.application.command.CreateCustomPlanCommand;
 import com.codemon.sulrail.schedule.application.command.CreatePlacePlanCommand;
 import com.codemon.sulrail.schedule.application.command.CreateTrainPlanCommand;
+import com.codemon.sulrail.schedule.application.command.UpdateCustomPlanCommand;
 import com.codemon.sulrail.schedule.application.command.UpdatePlacePlanCommand;
 import com.codemon.sulrail.schedule.application.command.UpdatePlanSequenceCommand;
 import com.codemon.sulrail.schedule.application.option.SequencePair;
@@ -211,6 +212,26 @@ public class PlanService {
         }
 
         plan.updateTime(requester, command.startTime());
+    }
+
+    @Transactional
+    public void updateCustomPlan(UpdateCustomPlanCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(requesterId);
+
+        Plan plan = planRepository.findByIdAndIsDeletedFalse(command.id())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, command.id().toString()));
+        if (!(plan instanceof CustomPlan customPlan)) {
+            throw new SulrailException(ScheduleErrorCode.BAD_REQUEST_INVALID_PLAN_TYPE);
+        }
+
+        customPlan.updateTime(requester, command.startTime());    // TODO: 시간 수정이 가능한지 확인
+        customPlan.updateTitle(command.title(), requester);
+        customPlan.updateContent(command.content(), requester);
+        customPlan.updateAddress(command.address(), requester);
+        customPlan.updateLatitude(command.latitude(), requester);
+        customPlan.updateLongitude(command.longitude(), requester);
     }
 
     @Transactional
