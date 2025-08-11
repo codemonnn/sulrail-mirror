@@ -31,28 +31,32 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         if (!CookieManager.existCookie(accessName, request)) {
-            filterChain.doFilter(request, response);
+            setErrorResponse(response, JwtStatus.INVALID);
             return;
         }
 
         String accessToken = CookieManager.getCookieValue(accessName, request);
         JwtStatus jwtStatus = jwtService.checkToken(accessToken, JwtType.ACCESS);
         if (jwtStatus != JwtStatus.VALID) {
-            String jsonBody = String.format(
-                    "{\"success\": false,\n\"code\": \"%s\",\n\"message\": \"%s\"}",
-                    jwtStatus.getErrorCode().getCode(),
-                    jwtStatus.getErrorCode().getMessage());
-
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json");
-            response.setCharacterEncoding("UTF-8");
-            response.getWriter().write(jsonBody);
+            setErrorResponse(response, jwtStatus);
             return;
         }
 
         setAuthentication(accessToken);
 
         filterChain.doFilter(request, response);
+    }
+
+    private void setErrorResponse(HttpServletResponse response, JwtStatus jwtStatus) throws IOException {
+        String jsonBody = String.format(
+                "{\"success\": false,\n\"code\": \"%s\",\n\"message\": \"%s\"}",
+                jwtStatus.getErrorCode().getCode(),
+                jwtStatus.getErrorCode().getMessage());
+
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        response.getWriter().write(jsonBody);
     }
 
     private void setAuthentication(String accessToken) {
