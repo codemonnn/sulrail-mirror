@@ -54,7 +54,7 @@ public class PlaceService {
                 .searchPlaces(command.keyword(), command.firstCategoryId(), command.code(), pageable, command.lastPlaceId());
 
         if (slice.isEmpty()) {
-            return PlaceSearchResult.from(slice, null); // image 전부 null
+            return PlaceSearchResult.from(slice, null);
         }
 
         List<Long> placeIds = slice.getContent().stream()

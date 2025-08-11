@@ -14,7 +14,7 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
         WITH ranked_reviews AS (
           SELECT
             r.review_id,
-            r.placd_id              AS place_id,            -- 주의: placd_id (오타 컬럼명 유지)
+            r.placd_id              AS place_id,          
             r.created_at,
             COALESCE(r.like_count, 0) AS like_cnt,
             ROW_NUMBER() OVER (
@@ -36,7 +36,6 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
             ri.url             AS img_url,
             ROW_NUMBER() OVER (
               PARTITION BY rr.place_id
-              -- ✅ 리뷰 랭킹을 그대로 따르면서, 각 리뷰의 맨 앞 이미지부터
               ORDER BY rr.review_rn ASC, ri.sequence ASC, ri.review_image_id ASC
             ) AS place_img_rn
           FROM ranked_reviews rr

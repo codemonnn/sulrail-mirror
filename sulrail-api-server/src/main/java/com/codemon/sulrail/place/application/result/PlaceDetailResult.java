@@ -15,7 +15,6 @@ public record PlaceDetailResult(
         PlaceResult place,
         ReviewResult review
 ) {
-    // ✅ 단일 팩토리 메서드: 대표 이미지 URL이 없으면 null 전달
     public static PlaceDetailResult of(Place place, List<Review> reviews, String imageUrl) {
         return new PlaceDetailResult(
                 RegionResult.from(place.getRegion()),
@@ -27,7 +26,6 @@ public record PlaceDetailResult(
                 ReviewResult.of(reviews)
         );
     }
-
     public record RegionResult(
             String sdName,
             String sggName,
@@ -43,7 +41,6 @@ public record PlaceDetailResult(
             );
         }
     }
-
     public record PlaceCategoryResult(
             Long firstCategoryid,
             String firstCategoryName,
@@ -59,11 +56,10 @@ public record PlaceDetailResult(
             );
         }
     }
-
     public record PlaceResult(
             Long id,
             String name,
-            String image,          // 대표 이미지 URL (없으면 null)
+            String image,
             String streetAddress,
             String lotAddress,
             LocalTime startTime,
@@ -75,7 +71,7 @@ public record PlaceDetailResult(
             return new PlaceResult(
                     place.getId(),
                     place.getName(),
-                    imageUrl, // null이면 프론트에서 기본 이미지 처리
+                    imageUrl,
                     place.getStreetAddress(),
                     place.getLotAddress(),
                     place.getStartTime(),
@@ -85,7 +81,6 @@ public record PlaceDetailResult(
             );
         }
     }
-
     public record ReviewResult(
             Integer reviewCount,
             Double positiveRatio
