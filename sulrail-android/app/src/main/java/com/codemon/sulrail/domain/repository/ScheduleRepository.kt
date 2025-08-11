@@ -1,6 +1,7 @@
 package com.codemon.sulrail.domain.repository
 
 import com.codemon.sulrail.domain.entity.schedule.Schedule
+import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
@@ -12,7 +13,7 @@ interface ScheduleRepository {
     // API 연동 메서드들
     suspend fun getSchedules(filter: ScheduleSearchFilter): Result<List<Schedule>>
     suspend fun getScheduleDetail(scheduleId: Long): Result<Schedule>
-    suspend fun createSchedule(title: String, startDate: String, endDate: String): Result<Long>
+    suspend fun createSchedule(scheduleCreate: ScheduleCreate): Result<Long>
     suspend fun deleteSchedule(scheduleId: Long): Result<Unit>
     suspend fun createPlacePlan(placePlanCreate: PlacePlanCreate): Result<Long>
     suspend fun updatePlacePlan(placePlanUpdate: PlacePlanUpdate): Result<Unit>

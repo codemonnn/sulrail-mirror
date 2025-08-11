@@ -33,8 +33,8 @@ import com.codemon.sulrail.presentation.ui.screen.place.Place
 import com.codemon.sulrail.presentation.ui.component.map.TravelMapComponent
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarWithTwoActions
 import com.codemon.sulrail.presentation.ui.component.SectionTitle
-import com.codemon.sulrail.presentation.ui.component.travel.PlaceDetailBottomSheet
-import com.codemon.sulrail.presentation.ui.component.travel.TrainDetailBottomSheet
+import com.codemon.sulrail.presentation.ui.component.schedule.PlaceDetailBottomSheet
+import com.codemon.sulrail.presentation.ui.component.schedule.TrainDetailBottomSheet
 import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleDetailItemCard
 import com.codemon.sulrail.presentation.ui.component.schedule.BottomActionButtons
 import com.codemon.sulrail.presentation.ui.component.schedule.AddScheduleContextMenu

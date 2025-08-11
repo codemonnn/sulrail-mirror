@@ -1,7 +1,6 @@
-package com.codemon.sulrail.presentation.ui.component.travel
+package com.codemon.sulrail.presentation.ui.component.schedule
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -42,7 +41,7 @@ fun EmptyScheduleCard(
                 val dashWidth = 8.dp.toPx()
                 val dashGap = 6.dp.toPx()
                 val cornerRadius = 16.dp.toPx()
-                val borderColor = androidx.compose.ui.graphics.Color(0xFF9E9E9E).copy(alpha = 0.6f)
+                val borderColor = Color(0xFF9E9E9E).copy(alpha = 0.6f)
                 
                 drawRoundRect(
                     color = borderColor,

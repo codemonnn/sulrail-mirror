@@ -22,23 +22,82 @@ data class ScheduleCreateUiState(
     val createdScheduleId: Long? = null,
     val isAiRecommendationMode: Boolean = true
 ) {
+    // Date validation properties
     val isValidPeriod: Boolean
-        get() = startDate != null && endDate != null && startDate <= endDate
+        get() = hasValidDateRange() && isDateRangeLogical()
 
+    val hasDatesSelected: Boolean
+        get() = startDate != null && endDate != null
+
+    // Formatted text properties
     val periodText: String
-        get() = when {
-            startDate != null && endDate != null -> {
-                "${startDate.year}.${startDate.monthValue.toString().padStart(2, '0')}.${startDate.dayOfMonth.toString().padStart(2, '0')} ~ ${endDate.year}.${endDate.monthValue.toString().padStart(2, '0')}.${endDate.dayOfMonth.toString().padStart(2, '0')}"
+        get() = formatDateRange(startDate, endDate)
+
+    val selectedRegionText: String
+        get() = formatRegionSelection(selectedRegions)
+
+    val departureStationText: String
+        get() = departureRegion?.let { formatStationName(it) } ?: ""
+
+    val arrivalStationText: String
+        get() = arrivalRegion?.let { formatStationName(it) } ?: ""
+
+    // Validation state properties
+    val isTitleValid: Boolean
+        get() = title.isNotBlank()
+
+    val isStationSelectionComplete: Boolean
+        get() = departureRegion != null && arrivalRegion != null
+
+    val isThemeSelectionComplete: Boolean
+        get() = selectedThemes.isNotEmpty()
+
+    val isRegionSelectionComplete: Boolean
+        get() = selectedRegions.isNotEmpty()
+
+    // Helper methods for better readability
+    private fun hasValidDateRange(): Boolean = startDate != null && endDate != null
+
+    private fun isDateRangeLogical(): Boolean = 
+        startDate != null && endDate != null && 
+        !startDate.isBefore(LocalDate.now()) && 
+        startDate <= endDate
+
+    private fun formatDateRange(start: LocalDate?, end: LocalDate?): String {
+        return when {
+            start != null && end != null -> {
+                "${formatDate(start)} ~ ${formatDate(end)}"
             }
             else -> ""
         }
+    }
 
-    val selectedRegionText: String
-        get() = when {
-            selectedRegions.isEmpty() -> ""
-            selectedRegions.size == 1 -> selectedRegions.first().sdName
-            else -> "${selectedRegions.first().sdName} 외 ${selectedRegions.size - 1}곳"
+    private fun formatDate(date: LocalDate): String {
+        return "${date.year}.${date.monthValue.toString().padStart(2, '0')}.${date.dayOfMonth.toString().padStart(2, '0')}"
+    }
+
+    private fun formatRegionSelection(regions: List<Region>): String {
+        return when {
+            regions.isEmpty() -> ""
+            regions.size == 1 -> regions.first().sdName
+            else -> "${regions.first().sdName} 외 ${regions.size - 1}곳"
         }
+    }
+
+    private fun formatStationName(region: Region): String {
+        return if (region.sggName.isNotBlank() && !isSpecialCity(region.sdName)) {
+            region.sggName
+        } else {
+            region.sdName
+        }
+    }
+
+    private fun isSpecialCity(cityName: String): Boolean {
+        return cityName.contains("특별시") || 
+               cityName.contains("광역시") || 
+               cityName.contains("특별자치시") || 
+               cityName.contains("특별자치도")
+    }
 }
 
 enum class TravelTheme(val displayName: String, val icon: String) {

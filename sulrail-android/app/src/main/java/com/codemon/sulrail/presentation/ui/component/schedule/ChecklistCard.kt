@@ -1,4 +1,4 @@
-package com.codemon.sulrail.presentation.ui.component.travel
+package com.codemon.sulrail.presentation.ui.component.schedule
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape

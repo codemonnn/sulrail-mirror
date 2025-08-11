@@ -21,10 +21,10 @@ import com.codemon.sulrail.domain.entity.schedule.ScheduleWithDetails
 import com.codemon.sulrail.domain.entity.schedule.checklist.TravelChecklist
 import com.codemon.sulrail.presentation.ui.component.SectionTitle
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarNoButtons
-import com.codemon.sulrail.presentation.ui.component.travel.ScheduleCard
-import com.codemon.sulrail.presentation.ui.component.travel.AiCourseCard
-import com.codemon.sulrail.presentation.ui.component.travel.EmptyScheduleCard
-import com.codemon.sulrail.presentation.ui.component.travel.ChecklistCard
+import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleCard
+import com.codemon.sulrail.presentation.ui.component.schedule.AiCourseCard
+import com.codemon.sulrail.presentation.ui.component.schedule.EmptyScheduleCard
+import com.codemon.sulrail.presentation.ui.component.schedule.ChecklistCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -16,8 +16,10 @@ import com.codemon.sulrail.data.remote.dto.schedule.request.PlanSequenceUpdateRe
 import com.codemon.sulrail.data.remote.dto.schedule.common.StationDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.TrainDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.TrainPlanDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
 import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.domain.entity.schedule.Schedule
+import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.entity.schedule.place.Place
 import com.codemon.sulrail.domain.entity.schedule.plan.Plan
@@ -273,6 +275,13 @@ object ScheduleMapper {
         )
 
     // Entity to DTO 변환 함수들
+    fun ScheduleCreate.toDTO(): ScheduleCreateRequestDTO =
+        ScheduleCreateRequestDTO(
+            title = title,
+            startDate = startDate,
+            endDate = endDate,
+        )
+
     fun PlacePlanCreate.toDTO(): PlacePlanCreateRequestDTO =
         PlacePlanCreateRequestDTO(
             scheduleId = scheduleId,
