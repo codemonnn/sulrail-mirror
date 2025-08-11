@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record SearchMateRecruitmentDetailResponse(
+        Boolean success,
         Long id,
         String title,
         String content,
@@ -30,6 +31,7 @@ public record SearchMateRecruitmentDetailResponse(
 ) {
     public static SearchMateRecruitmentDetailResponse from(SearchMateRecruitmentDetailResult result) {
         return new SearchMateRecruitmentDetailResponse(
+                true,
                 result.id(),
                 result.title(),
                 result.content(),
