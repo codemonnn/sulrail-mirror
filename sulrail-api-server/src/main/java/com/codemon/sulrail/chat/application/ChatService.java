@@ -72,7 +72,7 @@ public class ChatService {
     }
 
     @Transactional
-    public void inviteToMateRoom(InviteMateRoomCommand command) {
+    public Long inviteToMateRoom(InviteMateRoomCommand command) {
         MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
         Member guest = memberRepository.getReferenceById(command.guestId());
@@ -82,6 +82,8 @@ public class ChatService {
 
         inviteToChatRoom(chatRoom, mateRecruitment.getStartPlan().getSchedule().getOwner());
         inviteToChatRoom(chatRoom, guest);
+
+        return chatRoom.getId();
     }
 
     @Transactional(readOnly = true)

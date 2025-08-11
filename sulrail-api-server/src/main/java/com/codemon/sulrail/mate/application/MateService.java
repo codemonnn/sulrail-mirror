@@ -234,7 +234,7 @@ public class MateService {
     }
 
     @Transactional
-    public void acceptApplication(AcceptApplicationCommand command) {
+    public Long acceptApplication(AcceptApplicationCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
@@ -257,6 +257,8 @@ public class MateService {
                 });
 
         mateRecruitment.fillSeat();
-        chatService.inviteToMateRoom(new InviteMateRoomCommand(mateRecruitment.getId(), guest.getId()));
+        Long chatRoomId = chatService.inviteToMateRoom(new InviteMateRoomCommand(mateRecruitment.getId(), guest.getId()));
+
+        return chatRoomId;
     }
 }

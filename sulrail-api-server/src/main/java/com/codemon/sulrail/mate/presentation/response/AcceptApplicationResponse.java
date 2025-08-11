@@ -1,6 +1,7 @@
 package com.codemon.sulrail.mate.presentation.response;
 
 public record AcceptApplicationResponse(
-        Boolean success
+        Boolean success,
+        Long mateChatRoomId
 ) {
 }
