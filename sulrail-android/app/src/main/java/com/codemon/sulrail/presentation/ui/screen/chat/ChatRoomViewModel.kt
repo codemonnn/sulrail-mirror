@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.codemon.sulrail.data.remote.dto.chat.ChatRoomResponse
 import com.codemon.sulrail.data.remote.dto.chat.toDomain
 import com.codemon.sulrail.data.remote.websocket.StompManager
 import com.codemon.sulrail.domain.entity.chat.ChatMessage
@@ -94,7 +93,7 @@ class ChatRoomViewModel @Inject constructor(
             }
             _uiState.update { prev ->
                 val merged = (newPage + prev.messages)
-                    .distinctBy { m -> m.id ?: "${m.sentAt}_${m.senderId}" }
+                    .distinctBy { m -> m.id }
                 prev.copy(
                     messages = merged,
                     hasNext = res.hasNext,   // 서버 값 사용
@@ -142,11 +141,7 @@ class ChatRoomViewModel @Inject constructor(
         }
     }
 
-
-    // ---------------------------
-    // 이하 버튼 액션 (서버 연동 TODO 자리)
-    // ---------------------------
-
+    // TODO
     // 동행 수락
     fun acceptCompanion() {
         viewModelScope.launch {
