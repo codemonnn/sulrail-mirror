@@ -19,16 +19,16 @@ data class MateRecruitmentDetailResponse(
     val content: String,
 
     @SerializedName("startDate")
-    val startDate: LocalDateTime,
+    val startDate: String,
 
     @SerializedName("endDate")
-    val endDate: LocalDateTime,
+    val endDate: String,
 
     @SerializedName("maximumPeople")
     val maximumPeople: Short? = null,
 
     @SerializedName("genderFilter")
-    val genderFilter: String, // "MALE", "FEMALE", "ALL"
+    val genderFilter: String, // "MALE", "FEMALE", "ANY"
 
     @SerializedName("minimumAgeFilter")
     val minimumAgeFilter: Short, // 20 이상
@@ -39,17 +39,17 @@ data class MateRecruitmentDetailResponse(
     @SerializedName("budget")
     val budget: Int? = null,
 
-    @SerializedName("style")
+    @SerializedName("mateStyle")
     val style: String? = null, // 여행 스타일
 
     @SerializedName("isClosed")
     val isClosed: Boolean,
 
     @SerializedName("createdAt")
-    val createdAt: LocalDateTime,
+    val createdAt: String,
 
     @SerializedName("updatedAt")
-    val updatedAt: LocalDateTime,
+    val updatedAt: String,
 
     @SerializedName("bookmark")
     val bookmark: Boolean,
@@ -61,5 +61,8 @@ data class MateRecruitmentDetailResponse(
     val guests: List<MemberDTO> = emptyList(),
 
     @SerializedName("plans")
-    val plans: List<PlanDTO> = emptyList()
+    val plans: List<PlanDTO>? = null,
+
+    @SerializedName("regionNames")
+    val regionNames: List<String> = emptyList()
 )

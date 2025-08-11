@@ -16,7 +16,10 @@ import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
 import com.codemon.sulrail.domain.entity.mate.MateReview
 import com.codemon.sulrail.domain.entity.mate.TravelStyle
+import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.Locale
 
 object MateMapper {
 
@@ -38,8 +41,10 @@ object MateMapper {
 
     // 도메인 MateRecruitmentDetail → 수정용 DTO (MateUpdateRequest) 변환
     fun MateRecruitmentDetail.toMateRecruitmentUpdateDTO(): MateUpdateRequestDTO {
-        val sId = startPlanId ?: throw IllegalStateException("startPlanId must not be null when updating DTO")
-        val eId = endPlanId ?: throw IllegalStateException("endPlanId must not be null when updating DTO")
+        val sId = startPlanId
+            ?: throw IllegalStateException("startPlanId must not be null when updating DTO")
+        val eId =
+            endPlanId ?: throw IllegalStateException("endPlanId must not be null when updating DTO")
 
         return MateUpdateRequestDTO(
             title = title,
@@ -124,8 +129,8 @@ object MateMapper {
             mateRecruitmentId = id,
             title = title,
             content = content,
-            startDate = startDate,
-            endDate = endDate,
+            startDate = LocalDate.parse(startDate.substring(0, 10)),
+            endDate = LocalDate.parse(endDate.substring(0, 10)),
             maximumPeople = maximumPeople,
             genderFilter = GenderFilter.valueOf(genderFilter),
             minimumAgeFilter = minimumAgeFilter,
@@ -133,12 +138,13 @@ object MateMapper {
             budget = budget,
             style = style?.let { TravelStyle.valueOf(it) },
             isClosed = isClosed,
-            createdAt = createdAt,
-            updatedAt = updatedAt,
+            createdAt = LocalDateTime.parse(createdAt),
+            updatedAt = LocalDateTime.parse(updatedAt),
             bookmark = bookmark,
             host = host.toEntity(),
             guests = guests.map { it.toEntity() },
-            plans = plans.map { it.toEntity() }
+            plans = plans?.map { it.toEntity() } ?: emptyList(),
+            regionNames = regionNames
         )
 
     fun MateReview.toDto(): MateReviewCreateRequestDTO =

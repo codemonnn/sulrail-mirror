@@ -33,6 +33,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -43,6 +45,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -83,18 +86,23 @@ fun MateScreen(
         }
     }
     
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        drawerContent = {
-            MateFilterDrawer(
-                onCloseDrawer = {
-                    coroutineScope.launch {
-                        drawerState.close()
-                    }
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    MateFilterDrawer(
+                        onCloseDrawer = {
+                            coroutineScope.launch {
+                                drawerState.close()
+                            }
+                        }
+                    )
                 }
-            )
-        }
-    ) {
+            },
+            gesturesEnabled = true
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Scaffold(
             topBar = {
                 CenterAlignedAppBarNoButtons(title = "동행")
@@ -105,7 +113,7 @@ fun MateScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
-                    .padding(paddingValues)
+                    .padding(top = paddingValues.calculateTopPadding())
             ) {
 
                 // 새 동행 모집하기 카드
@@ -297,12 +305,16 @@ fun MateScreen(
                         } else {
                             MateCardList(
                                 recruitments = uiState.recruitments,
-                                onMateClick = { /* TODO: 상세보기 */ },
+                                onMateClick = { recruitment ->
+                                    navController.navigate("mate_detail/${recruitment.mateRecruitmentId}")
+                                },
                                 onBookmarkClick = viewModel::toggleBookmark
                             )
                         }
                     }
                 }
+            }
+        }
             }
         }
     }

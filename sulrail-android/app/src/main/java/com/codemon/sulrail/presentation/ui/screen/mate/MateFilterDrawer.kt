@@ -50,7 +50,7 @@ fun MateFilterDrawer(
     var selectedRegions by remember { mutableStateOf(setOf("서울 동작구", "경남 진주시")) }
     var selectedCity by remember { mutableStateOf("시/도") }
     var selectedDistrict by remember { mutableStateOf("시/군/구") }
-    var minBudget by remember { mutableStateOf("000,000") }
+    var minBudget by remember { mutableStateOf("10,000") }
     var maxBudget by remember { mutableStateOf("000,000") }
     var selectedTravelStyle by remember { mutableStateOf(setOf("빽빽빽빽")) }
     var selectedGender by remember { mutableStateOf(setOf("남성")) }
