@@ -40,7 +40,13 @@ class PersonalPlaceViewModel @Inject constructor(
     }
     
     fun updateDescription(description: String) {
-        _uiState.value = _uiState.value.copy(description = description)
+        // 설명은 100자로 제한
+        val limitedDescription = if (description.length > 100) {
+            description.substring(0, 100)
+        } else {
+            description
+        }
+        _uiState.value = _uiState.value.copy(description = limitedDescription)
     }
     
     fun setScheduleInfo(scheduleId: Long, date: String, dayIndex: Int) {

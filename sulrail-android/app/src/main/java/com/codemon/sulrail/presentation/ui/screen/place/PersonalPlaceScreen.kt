@@ -110,6 +110,7 @@ fun PersonalPlaceScreen(
                 placeholder = stringResource(R.string.insert_description),
                 isRequired = false,
                 maxLines = 6,
+                supportingText = "${uiState.description.length}/100",
                 modifier = Modifier.padding(bottom = 32.dp)
             )
             

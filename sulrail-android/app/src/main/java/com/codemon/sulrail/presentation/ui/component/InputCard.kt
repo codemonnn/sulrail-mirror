@@ -29,7 +29,8 @@ fun InputCard(
     isRequired: Boolean = true,
     errorMessage: String? = null,
     maxLines: Int = 1,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
+    supportingText: String? = null
 ) {
     Column(
         modifier = modifier
@@ -75,6 +76,15 @@ fun InputCard(
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = if (maxLines > 1) 144.dp else 48.dp)
         )
+        
+        supportingText?.let { supportText ->
+            Text(
+                text = supportText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
         
         errorMessage?.let { error ->
             Text(

@@ -436,7 +436,7 @@ fun ScheduleDetailScreen(
                 placeCategory = item.subtitle ?: "장소",
                 placeAddress = item.address ?: "",
                 visitTime = item.time,
-                description = null, // 현재 ScheduleDetailItem에 description 필드가 없음
+                description = item.description,
                 planId = item.id,
                 onDismiss = {
                     showBottomSheet = false
