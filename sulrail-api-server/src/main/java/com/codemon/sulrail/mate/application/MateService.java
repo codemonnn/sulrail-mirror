@@ -12,15 +12,21 @@ import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.mate.application.command.AcceptApplicationCommand;
+import com.codemon.sulrail.mate.application.command.BookmarkMateCommand;
+import com.codemon.sulrail.mate.application.command.CancelBookmarkCommand;
 import com.codemon.sulrail.mate.application.command.EditMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
+import com.codemon.sulrail.mate.domain.Bookmark;
+import com.codemon.sulrail.mate.domain.BookmarkId;
 import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
+import com.codemon.sulrail.mate.persistence.BookmarkRepository;
 import com.codemon.sulrail.mate.persistence.MateQueryRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
+import com.codemon.sulrail.mate.persistence.po.MateRecruitmentPo;
 import com.codemon.sulrail.member.domain.Gender;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
@@ -37,10 +43,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 
 @Service
-@Transactional
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class MateService {
     private final ChatService chatService;
@@ -51,9 +55,11 @@ public class MateService {
     private final MemberRepository memberRepository;
     private final ChatRoomRepository chatRoomRepository;
     private final ParticipantRepository participantRepository;
+    private final BookmarkRepository bookmarkRepository;
 
     private String mateImagePath = "https://i13d105.p.ssafy.io/images/mate/";
 
+    @Transactional
     public void recruitMate(RecruitMateCommand command) {
         Long userId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
@@ -98,16 +104,19 @@ public class MateService {
         Member requester = memberRepository.findById(userId)
                 .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_MEMBER_ID, userId.toString()));
 
-        Slice<MateRecruitment> mateRecruitments = mateQueryRepository.searchMateRecruitment(command, requester);
+        Slice<MateRecruitmentPo> result = mateQueryRepository.searchMateRecruitment(command, requester);
         Map<Long, List<String>> scheduleToRegions = scheduleQueryRepository.findRegionNamesByScheduleIds(
-                mateRecruitments.getContent().stream().map((mr) -> mr.getStartPlan().getSchedule().getId()).toList()
+                result.getContent().stream().map((po) -> po.mateRecruitment().getStartPlan().getSchedule().getId()).toList()
         );
 
-        return SearchMateRecruitmentResult.of(mateRecruitments.getContent(), scheduleToRegions, mateRecruitments.hasNext());
+        return SearchMateRecruitmentResult.of(result.getContent(), scheduleToRegions, result.hasNext());
     }
 
     @Transactional(readOnly = true)
     public SearchMateRecruitmentDetailResult searchDetail(Long id) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
         MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(id)
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, id.toString()));
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
@@ -116,8 +125,9 @@ public class MateService {
         Map<Long, List<String>> scheduleToRegions = scheduleQueryRepository.findRegionNamesByScheduleIds(
                 List.of(mateRecruitment.getStartPlan().getSchedule().getId())
         );
+        Boolean existingBookmark = bookmarkRepository.existsById(new BookmarkId(requesterId, id));
 
-        return SearchMateRecruitmentDetailResult.of(mateRecruitment, host, guests, scheduleToRegions.get(mateRecruitment.getStartPlan().getSchedule().getId()));
+        return SearchMateRecruitmentDetailResult.of(mateRecruitment, existingBookmark, host, guests, scheduleToRegions.get(mateRecruitment.getStartPlan().getSchedule().getId()));
     }
 
     @Transactional(readOnly = true)
@@ -135,6 +145,7 @@ public class MateService {
         return SearchMateRecruitmentPlanResult.from(plans);
     }
 
+    @Transactional
     public void editMateRecruitment(EditMateRecruitmentCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
@@ -172,6 +183,27 @@ public class MateService {
         mateRecruitment.editMaximumPeople(command.maximumPeople());
     }
 
+    @Transactional
+    public void bookmark(BookmarkMateCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalse(command.id())
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.id().toString()));
+
+        Bookmark bookmark = new Bookmark(requesterId, mateRecruitment.getId());
+
+        bookmarkRepository.save(bookmark);
+    }
+
+    @Transactional
+    public void cancelBookmark(CancelBookmarkCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        bookmarkRepository.deleteById(new BookmarkId(requesterId, command.mateRecruitmentId()));
+    }
+
+    @Transactional
     public void apply(Long mateRecruitmentId) {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
@@ -201,6 +233,7 @@ public class MateService {
         chatService.createApplyChatRoom(command);
     }
 
+    @Transactional
     public void acceptApplication(AcceptApplicationCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));

@@ -9,6 +9,8 @@ import java.util.Optional;
 
 @Repository
 public interface MateRecruitmentRepository extends JpaRepository<MateRecruitment, Long> {
+    Optional<MateRecruitment> findByIdAndIsDeletedFalse(Long id);
+
     @Query("""
         SELECT mr
         FROM MateRecruitment mr

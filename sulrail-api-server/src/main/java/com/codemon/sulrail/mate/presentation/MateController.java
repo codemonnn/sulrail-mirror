@@ -2,6 +2,8 @@ package com.codemon.sulrail.mate.presentation;
 
 import com.codemon.sulrail.mate.application.MateService;
 import com.codemon.sulrail.mate.application.command.AcceptApplicationCommand;
+import com.codemon.sulrail.mate.application.command.BookmarkMateCommand;
+import com.codemon.sulrail.mate.application.command.CancelBookmarkCommand;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.command.EditMateRecruitmentCommand;
@@ -9,11 +11,14 @@ import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailRe
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
 import com.codemon.sulrail.mate.presentation.request.AcceptApplicationRequest;
 import com.codemon.sulrail.mate.presentation.request.ApplyMateRequest;
+import com.codemon.sulrail.mate.presentation.request.BookmarkMateRequest;
 import com.codemon.sulrail.mate.presentation.request.RecruitMateRequest;
 import com.codemon.sulrail.mate.presentation.request.SearchMateRecruitmentRequest;
 import com.codemon.sulrail.mate.presentation.request.EditMateRecruitmentRequest;
 import com.codemon.sulrail.mate.presentation.response.AcceptApplicationResponse;
 import com.codemon.sulrail.mate.presentation.response.ApplyMateResponse;
+import com.codemon.sulrail.mate.presentation.response.BookmarkMateResponse;
+import com.codemon.sulrail.mate.presentation.response.CancelBookmarkResponse;
 import com.codemon.sulrail.mate.presentation.response.EditMateRecruitmentResponse;
 import com.codemon.sulrail.mate.presentation.response.RecruitMateResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentDetailResponse;
@@ -26,6 +31,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -83,6 +89,24 @@ public class MateController {
         SearchMateRecruitmentPlanResult result = mateService.searchPlanOfMateRecruitment(mateRecruitmentId);
 
         return ResponseEntity.ok(SearchMateRecruitmentPlanResponse.from(result));
+    }
+
+    @PostMapping("/bookmark")
+    public ResponseEntity<BookmarkMateResponse> bookmark(@RequestBody @Valid BookmarkMateRequest request) {
+        BookmarkMateCommand command = request.toCommand();
+
+        mateService.bookmark(command);
+
+        return ResponseEntity.ok(new BookmarkMateResponse(true));
+    }
+
+    @DeleteMapping("/bookmark/{mate-recruitment-id}")
+    public ResponseEntity<CancelBookmarkResponse> cancelBookmark(@PathVariable("mate-recruitment-id") Long mateRecruitmentId) {
+        CancelBookmarkCommand command = new CancelBookmarkCommand(mateRecruitmentId);
+
+        mateService.cancelBookmark(command);
+
+        return ResponseEntity.ok(new CancelBookmarkResponse(true));
     }
 
     @PostMapping("/application")
