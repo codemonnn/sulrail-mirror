@@ -181,7 +181,7 @@ public class MateQueryRepository {
     }
 
     private BooleanExpression checkBookmark(Boolean isBookmark, Member requester) {
-        return isBookmark == null || !isBookmark
+        return !Boolean.TRUE.equals(isBookmark)
                 ? null
                 : QBookmark.bookmark.id.memberId.eq(requester.getId())
                         .and(QBookmark.bookmark.id.memberId.eq(QMateRecruitment.mateRecruitment.id));
