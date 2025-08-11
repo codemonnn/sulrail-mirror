@@ -72,31 +72,22 @@ public class JwtService {
         return JwtStatus.VALID;
     }
 
-    public Long getIdFromAccessToken(String token) {
+    public Long getIdFromToken(String token, JwtType type) {
         return Jwts.parser()
-                .verifyWith(accessSecret)
+                .verifyWith(type == JwtType.ACCESS ? accessSecret : refreshSecret)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload()
                 .get("id", Long.class);
     }
 
-    public String getRoleFromAccessToken(String token) {
+    public String getRoleFromToken(String token, JwtType type) {
         return Jwts.parser()
-                .verifyWith(accessSecret)
+                .verifyWith(type == JwtType.ACCESS ? accessSecret : refreshSecret)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload()
                 .get("role", String.class);
-    }
-
-    public Long getIdFromRefreshToken(String token) {
-        return Jwts.parser()
-                .verifyWith(refreshSecret)
-                .build()
-                .parseSignedClaims(token)
-                .getPayload()
-                .get("id", Long.class);
     }
 
     private SecretKey createSecretKey(String secret) {

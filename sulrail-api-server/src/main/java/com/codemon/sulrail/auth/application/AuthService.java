@@ -104,7 +104,7 @@ public class AuthService {
             throw new SulrailException(AuthErrorCode.UNAUTHORIZED_USER);
         }
 
-        Long id = jwtService.getIdFromRefreshToken(refreshToken);
+        Long id = jwtService.getIdFromToken(refreshToken, JwtType.REFRESH);
 
         Optional<RefreshToken> existingRefreshToken = refreshTokenRepository.findById(id);
         if (existingRefreshToken.isEmpty() || existingRefreshToken.get().getToken().equals(refreshToken)) {
