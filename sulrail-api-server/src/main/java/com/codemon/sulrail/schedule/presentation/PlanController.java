@@ -4,6 +4,7 @@ import com.codemon.sulrail.schedule.application.PlanService;
 import com.codemon.sulrail.schedule.application.command.CreateCustomPlanCommand;
 import com.codemon.sulrail.schedule.application.command.CreatePlacePlanCommand;
 import com.codemon.sulrail.schedule.application.command.CreateTrainPlanCommand;
+import com.codemon.sulrail.schedule.application.command.UpdateCustomPlanCommand;
 import com.codemon.sulrail.schedule.application.command.UpdatePlacePlanCommand;
 import com.codemon.sulrail.schedule.application.command.UpdatePlanSequenceCommand;
 import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
@@ -12,10 +13,12 @@ import com.codemon.sulrail.schedule.application.result.CreateTrainPlanResult;
 import com.codemon.sulrail.schedule.presentation.request.CreateCustomPlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreatePlacePlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreateTrainPlanRequest;
+import com.codemon.sulrail.schedule.presentation.request.UpdateCustomPlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.UpdatePlacePlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.UpdatePlanSequenceRequest;
 import com.codemon.sulrail.schedule.presentation.response.CreatePlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeletePlanResponse;
+import com.codemon.sulrail.schedule.presentation.response.UpdateCustomPlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.UpdatePlacePlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.UpdatePlanSequenceResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -79,6 +82,15 @@ public class PlanController {
         planService.updatePlacePlan(command);
 
         return ResponseEntity.ok(new UpdatePlacePlanResponse(true));
+    }
+
+    @PatchMapping("/custom")
+    public ResponseEntity<UpdateCustomPlanResponse> updateCustomPlan(@RequestBody @Valid UpdateCustomPlanRequest request) {
+        UpdateCustomPlanCommand command = request.toCommand();
+
+        planService.updateCustomPlan(command);
+
+        return ResponseEntity.ok(new UpdateCustomPlanResponse(true));
     }
 
     @DeleteMapping("/{plan-id}")
