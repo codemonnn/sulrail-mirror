@@ -1,5 +1,6 @@
 package com.codemon.sulrail.schedule.domain;
 
+import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.schedule.constant.PlanTypeConstant;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
@@ -17,7 +18,6 @@ import java.time.LocalTime;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 public class CustomPlan extends Plan {
-
     @Column(nullable = false)
     private String title;
 
@@ -43,5 +43,40 @@ public class CustomPlan extends Plan {
         this.address = address;
         this.latitude = latitude;
         this.longitude = longitude;
+    }
+
+    public void updateTitle(String title, Member member) {
+        validateUpdateRequest(member);
+
+        this.title = title;
+        setUpdatedAtAsNow();
+    }
+
+    public void updateContent(String content, Member member) {
+        validateUpdateRequest(member);
+
+        this.content = content;
+        setUpdatedAtAsNow();
+    }
+
+    public void updateAddress(String address, Member member) {
+        validateUpdateRequest(member);
+
+        this.address = address;
+        setUpdatedAtAsNow();
+    }
+
+    public void updateLatitude(Double latitude, Member member) {
+        validateUpdateRequest(member);
+
+        this.latitude = latitude;
+        setUpdatedAtAsNow();
+    }
+
+    public void updateLongitude(Double longitude, Member member) {
+        validateUpdateRequest(member);
+
+        this.longitude = longitude;
+        setUpdatedAtAsNow();
     }
 }

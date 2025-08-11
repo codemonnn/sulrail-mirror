@@ -69,21 +69,15 @@ public class Plan {
     }
 
     public void updateSequence(Member member, Double sequence) {
-        if (!this.schedule.isOwnedBy(member)) {
-            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
-        }
-        if (this.isDeleted) {
-            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, this.id.toString());
-        }
+        validateUpdateRequest(member);
 
         this.updatedAt = LocalDateTime.now();
         this.sequence = sequence;
     }
 
     public void updateTime(Member member, LocalTime startTime) {
-        if (!this.schedule.isOwnedBy(member)) {
-            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
-        }
+        validateUpdateRequest(member);
+
         this.updatedAt = LocalDateTime.now();
         this.startTime = startTime;
     }
@@ -97,5 +91,19 @@ public class Plan {
         }
         this.isDeleted = true;
         this.updatedAt = LocalDateTime.now();
+    }
+
+    protected void setUpdatedAtAsNow() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    protected void validateUpdateRequest(Member member) {
+        if (this.isDeleted) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, this.id.toString());
+        }
+
+        if (!this.schedule.isOwnedBy(member)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
     }
 }
