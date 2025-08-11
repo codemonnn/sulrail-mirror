@@ -25,4 +25,14 @@ public class PrivateAuthController {
 
         return ResponseEntity.ok(new VerifyCodeResponse(true));
     }
+
+    @PostMapping(value = "/auth/sign-in/basic", consumes = "multipart/form-data")
+    public ResponseEntity<Void> signIn(@RequestBody SignInRequest request) {
+        return ResponseEntity.ok(null);
+    }
+
+    record SignInRequest(
+            String username,
+            String password
+    ) {}
 }
