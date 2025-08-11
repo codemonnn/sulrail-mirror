@@ -2,6 +2,7 @@ package com.codemon.sulrail.security.filter;
 
 import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
+import com.codemon.sulrail.security.application.dto.JwtType;
 import com.codemon.sulrail.security.config.CustomAuthenticationToken;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -35,9 +36,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Access token 검증 & 유효하지 않은 토큰이면 다음으로 넘김
+        // Access token 검증
         String accessToken = getAccessToken(request);
-        JwtStatus jwtStatus = jwtService.checkAccessToken(accessToken);
+        JwtStatus jwtStatus = jwtService.checkToken(accessToken, JwtType.ACCESS);
         if (jwtStatus != JwtStatus.VALID) {
             String jsonBody = String.format(
                     "{\"success\": false,\n\"code\": \"%s\",\n\"message\": \"%s\"}",

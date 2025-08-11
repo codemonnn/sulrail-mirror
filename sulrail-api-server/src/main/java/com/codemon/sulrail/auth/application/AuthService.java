@@ -19,6 +19,7 @@ import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.application.dto.CustomUserDetails;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
+import com.codemon.sulrail.security.application.dto.JwtType;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -98,7 +99,7 @@ public class AuthService {
     }
 
     private Long validateRefreshToken(String refreshToken) {
-        JwtStatus jwtStatus = jwtService.checkRefreshToken(refreshToken);
+        JwtStatus jwtStatus = jwtService.checkToken(refreshToken, JwtType.REFRESH);
         if (jwtStatus != JwtStatus.VALID) {
             throw new SulrailException(AuthErrorCode.UNAUTHORIZED_USER);
         }

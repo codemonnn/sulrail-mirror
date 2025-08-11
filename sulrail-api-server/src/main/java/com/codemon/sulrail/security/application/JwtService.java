@@ -2,6 +2,7 @@ package com.codemon.sulrail.security.application;
 
 import com.codemon.sulrail.security.application.dto.CustomUserDetails;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
+import com.codemon.sulrail.security.application.dto.JwtType;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import org.springframework.beans.factory.annotation.Value;
@@ -54,29 +55,12 @@ public class JwtService {
                 .compact();
     }
 
-    public JwtStatus checkAccessToken(String token) {
+    public JwtStatus checkToken(String token, JwtType type) {
         try {
             Jwts.parser()
-                    .verifyWith(accessSecret)
+                    .verifyWith(type == JwtType.ACCESS ? accessSecret : refreshSecret)
                     .build()
                     .parseSignedClaims(token)
-                    .getPayload()
-                    .getExpiration();
-        } catch (ExpiredJwtException e) {
-            return JwtStatus.EXPIRED;
-        } catch (JwtException | IllegalArgumentException e) {
-            return JwtStatus.INVALID;
-        }
-
-        return JwtStatus.VALID;
-    }
-
-    public JwtStatus checkRefreshToken(String refreshToken) {
-        try {
-            Jwts.parser()
-                    .verifyWith(refreshSecret)
-                    .build()
-                    .parseSignedClaims(refreshToken)
                     .getPayload()
                     .getExpiration();
         } catch (ExpiredJwtException e) {
