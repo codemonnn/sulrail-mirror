@@ -26,6 +26,12 @@ public class AuthService {
     private final VerificationCodeRepository verificationCodeRepository;
     private final VerifiedMemberRepository verifiedMemberRepository;
 
+    @Value("${jwt.access.header}")
+    private String accessTokenName;
+    @Value("${jwt.refresh.header}")
+    private String refreshTokenName;
+
+    @Transactional
     public IssueCodeResult issueVerificationCode(String receiverPhone) {
         String code = codeGenerator.generate();
         String content = String.format("설레일 인증코드 [%s]\n타인에게 절대 알리지 마세요.", code);
