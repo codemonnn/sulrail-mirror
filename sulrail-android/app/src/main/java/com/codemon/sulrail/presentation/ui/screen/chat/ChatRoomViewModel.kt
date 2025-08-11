@@ -5,98 +5,181 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomResponse
+import com.codemon.sulrail.data.remote.dto.chat.toDomain
 import com.codemon.sulrail.data.remote.websocket.StompManager
-import com.codemon.sulrail.domain.repository.ChatRepository
 import com.codemon.sulrail.domain.entity.chat.ChatMessage
+import com.codemon.sulrail.domain.repository.ChatRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.inject.Inject
 
 @HiltViewModel
 class ChatRoomViewModel @Inject constructor(
-    private val savedStateHandle: SavedStateHandle,
-    private val chatRepository: ChatRepository
+    private val chatRepository: ChatRepository,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _chatRoomId: Long = checkNotNull(
-        savedStateHandle.get<Long>("chatRoomId")
-    )
+    private val _chatRoomId: Long = savedStateHandle["chatRoomId"]
+        ?: throw IllegalArgumentException("chatRoomId is required")
 
-    val chatRoomId: Long
-        get() = _chatRoomId
+    val chatRoomId: Long get() = _chatRoomId
 
     private val _uiState = MutableStateFlow(ChatRoomUiState())
     val uiState: StateFlow<ChatRoomUiState> = _uiState
 
-//    val fakeMessages = listOf(
-//        ChatMessage(1, "안녕하세요", LocalDateTime.parse("2025-07-21T09:00:00"), 1, "CHAT"),
-//        ChatMessage(2, "두둥근님", LocalDateTime.parse("2025-07-21T09:01:00"), 1, "CHAT"),
-//        ChatMessage(3, "네 안녕하세요", LocalDateTime.parse("2025-07-21T09:02:00"), 2, "CHAT"),
-//        ChatMessage(4, "내일 보실까요?", LocalDateTime.parse("2025-07-21T09:03:00"), 1, "CHAT"),
-//        ChatMessage(5, null, LocalDateTime.parse("2025-07-21T09:03:00"), 3, "JOIN"),
-//        ChatMessage(6, "언제 오세요?", LocalDateTime.parse("2025-07-22T09:00:00"), 1, "CHAT"),
-//        ChatMessage(7, "기다리고 있어요!", LocalDateTime.parse("2025-07-22T09:00:30"), 1, "CHAT"),
-//        ChatMessage(8, null, LocalDateTime.parse("2025-07-22T09:05:00"), 3, "LEAVE"),
-//        ChatMessage(9, "죄송합니다 금방 가겠습니다", LocalDateTime.parse("2025-07-22T09:06:00"), 2, "CHAT"),
-//        ChatMessage(10, "카페 앞에서 기다릴게요!", LocalDateTime.parse("2025-07-22T09:07:00"), 1, "CHAT"),
-//    )
+    private var oldestSentAt: LocalDateTime? = null
 
     init {
         Log.d("ChatRoomViewModel", "chatRoomId: $chatRoomId")
-        loadChatRoom(chatRoomId)
+
+        // 목록 화면에서 넘겨준 프리뷰 메타(있으면 먼저 뿌림)
+        savedStateHandle.get<String?>("roomTitle")?.let { preTitle ->
+            _uiState.update { it.copy(title = preTitle) }
+        }
+        savedStateHandle.get<String?>("roomImageUrl")?.let { preImage ->
+            _uiState.update { it.copy(imageUrl = preImage) }
+        }
+
+        // 초기 로딩
+        loadRoomDetail(_chatRoomId)
+        loadInitialMessages(_chatRoomId)
     }
 
-    fun loadChatRoom(chatRoomId: Long, lastMessageId: Long? = null, size: Int? = null) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+    fun loadInitialMessages(chatRoomId: Long) = viewModelScope.launch {
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            try {
-                val response: ChatRoomResponse = chatRepository.getChatMessages(
-                    chatRoomId = chatRoomId,
-                    lastMessageId = lastMessageId,
-                    size = size
+        runCatching {
+            chatRepository.getMessages(
+                chatRoomId = chatRoomId,
+                lastSentAt = null, // 최신부터
+                size = 30
+            )
+        }.onSuccess { res ->
+            val initial = res.messages.map { it.toDomain() }
+
+            oldestSentAt = initial.lastOrNull()?.sentAt
+            _uiState.update {
+                it.copy(
+                    messages = initial,
+                    hasNext = res.hasNext,   // 서버 값 사용
+                    isLoading = false
                 )
-
-                if (response.success) {
-                    val messages = response.messages.map { it.toChatMessage() }
-                    val participants = response.participants
-                        ?.associateBy { it.id }
-                        ?.mapValues { it.value.toChatParticipant() }
-                        ?: emptyMap()
-
-                    Log.d("ChatRoomViewModel", "불러온 메시지 수: ${messages.size}")
-
-                    _uiState.update {
-                        it.copy(
-                            messages = messages,
-                            participants = participants,
-                            isLoading = false
-                        )
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e("ChatRoomViewModel", "채팅방 로딩 실패: ${e.message}", e)
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
             }
+        }.onFailure { e ->
+            _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
+        }
+    }
+
+    fun loadMoreOlder(chatRoomId: Long) = viewModelScope.launch {
+        val start = uiState.value
+        if (start.isPaging || !start.hasNext) return@launch
+        _uiState.update { it.copy(isPaging = true, errorMessage = null) }
+
+        runCatching {
+            chatRepository.getMessages(
+                chatRoomId = chatRoomId,
+                lastSentAt = oldestSentAt, // 커서 기준
+                size = 30
+            )
+        }.onSuccess { res ->
+            val newPage = res.messages.map { it.toDomain() }
+
+            if (newPage.isNotEmpty()) {
+                oldestSentAt = newPage.last().sentAt
+            }
+            _uiState.update { prev ->
+                val merged = (newPage + prev.messages)
+                    .distinctBy { m -> m.id ?: "${m.sentAt}_${m.senderId}" }
+                prev.copy(
+                    messages = merged,
+                    hasNext = res.hasNext,   // 서버 값 사용
+                    isPaging = false
+                )
+            }
+        }.onFailure { e ->
+            _uiState.update { it.copy(isPaging = false, errorMessage = e.message) }
         }
     }
 
     fun addSocketMessage(socketMessage: StompManager.ChatSocketResponse) {
-        val message = ChatMessage(
+        // 소켓 메시지 → Domain 변환 후 tail 추가
+        val domain = ChatMessage(
             id = System.currentTimeMillis(),
-            content = socketMessage.content,
+            content = socketMessage.content.orEmpty(),
             sentAt = LocalDateTime.parse(socketMessage.sentAt),
             senderId = socketMessage.senderId,
             messageType = socketMessage.type
         )
+        _uiState.update { it.copy(messages = it.messages + domain) }
+    }
 
-        _uiState.update {
-            it.copy(messages = it.messages + message)
+    fun loadRoomDetail(chatRoomId: Long) = viewModelScope.launch {
+        runCatching {
+            chatRepository.getChatRoomDetail(chatRoomId)
+        }.onSuccess { res ->
+            _uiState.update { prev ->
+                prev.copy(
+                    title = res.title,
+                    imageUrl = res.image,
+                    type = res.type,
+                    planStartDate = LocalDate.parse(res.startDate),
+                    planEndDate = LocalDate.parse(res.endDate),
+                    hasAddedToPlan = res.isScheduled,
+                    hasReviewedCompanion = res.isReviewed,
+                    isHost = res.isHost,
+                    participants = res.participants
+                        .map { it.toChatParticipant() }
+                        .associateBy { it.id }
+                )
+            }
+        }.onFailure { e ->
+            _uiState.update { it.copy(errorMessage = e.message) }
         }
     }
 
+
+    // ---------------------------
+    // 이하 버튼 액션 (서버 연동 TODO 자리)
+    // ---------------------------
+
+    // 동행 수락
+    fun acceptCompanion() {
+        viewModelScope.launch {
+            try {
+                // chatRepository.acceptCompanion(chatRoomId)
+                _uiState.update { it.copy(hasAcceptedCompanion = true) }
+            } catch (e: Exception) {
+                Log.e("ChatRoomViewModel", "동행 수락 실패: ${e.message}", e)
+            }
+        }
+    }
+
+    // 내 계획에 추가
+    fun addRoomPlanToMyPlan() {
+        viewModelScope.launch {
+            try {
+                // chatRepository.addRoomPlanToMyPlan(chatRoomId)
+                _uiState.update { it.copy(hasAddedToPlan = true) }
+            } catch (e: Exception) {
+                Log.e("ChatRoomViewModel", "계획 추가 실패: ${e.message}", e)
+            }
+        }
+    }
+
+    // 동행인 리뷰 완료 처리
+    fun markReviewedCompanion() {
+        viewModelScope.launch {
+            try {
+                // chatRepository.markReviewedCompanion(chatRoomId)
+                _uiState.update { it.copy(hasReviewedCompanion = true) }
+            } catch (e: Exception) {
+                Log.e("ChatRoomViewModel", "리뷰 처리 실패: ${e.message}", e)
+            }
+        }
+    }
 }

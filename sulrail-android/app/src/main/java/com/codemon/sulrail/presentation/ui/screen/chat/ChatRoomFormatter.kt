@@ -5,21 +5,10 @@ import com.codemon.sulrail.data.remote.dto.chat.ChatParticipantDto
 import com.codemon.sulrail.domain.entity.chat.ChatMessage
 import com.codemon.sulrail.domain.entity.chat.ChatParticipant
 import java.time.LocalDateTime
+import com.codemon.sulrail.data.remote.dto.chat.toDomain
 
 fun ChatMessageDto.toChatMessage(): ChatMessage {
-    val parsedTime = try {
-        LocalDateTime.parse(sentAt)
-    } catch (e: Exception) {
-        LocalDateTime.now()
-    }
-
-    return ChatMessage(
-        id = id,
-        content = content,
-        sentAt = parsedTime,
-        senderId = senderId,
-        messageType = messageType
-    )
+    return this.toDomain()
 }
 
 fun ChatParticipantDto.toChatParticipant(): ChatParticipant {

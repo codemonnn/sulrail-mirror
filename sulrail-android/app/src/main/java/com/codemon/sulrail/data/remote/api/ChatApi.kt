@@ -10,12 +10,6 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface ChatApi {
-//    @GET("/chat/messages")
-//    suspend fun getChatRoomDetail(
-//        @Query("chat-room-id") chatRoomId: Long,
-//        @Query("last-message") lastMessageId: Long? = null,
-//        @Query("size") size: Int? = null
-//    ): ChatRoomResponse
 
     @GET("chat/{chatRoomId}/detail")
     suspend fun getChatRoomDetail(

@@ -40,12 +40,12 @@ class ChatRepositoryImpl @Inject constructor(
 
     override suspend fun getMessages(
         chatRoomId: Long,
-        lastSentAt: String?,
-        size: Int?
+        lastSentAt: java.time.LocalDateTime?,
+        size: Int
     ): ChatMessageListResponse {
         return chatApi.getMessages(
             chatRoomId = chatRoomId,
-            lastSentAt = lastSentAt,
+            lastSentAt = lastSentAt?.toString(),
             size = size
         )
     }

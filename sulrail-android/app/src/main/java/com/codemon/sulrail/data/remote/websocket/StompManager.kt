@@ -11,10 +11,13 @@ import ua.naiksoftware.stomp.Stomp
 import ua.naiksoftware.stomp.StompClient
 import ua.naiksoftware.stomp.dto.LifecycleEvent
 import ua.naiksoftware.stomp.dto.StompHeader
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class StompManager(
+
+@Singleton
+class StompManager @Inject constructor() {
     private val wssUrl: String = "wss://i13d105.p.ssafy.io/ws-connect"
-) {
 
     private val gson = Gson()
     private var stompClient: StompClient? = null
@@ -89,41 +92,6 @@ class StompManager(
         Log.d("STOMP", "WebSocket 연결 해제됨")
     }
 
-//    fun subscribe(
-//        roomId: Long,
-//        onMessageReceived: (ChatSocketResponse) -> Unit
-//    ) {
-//        val topicPath = "/subscriber/chat.$roomId"
-//
-//        Log.d("STOMP", "구독 시도: $topicPath")
-//
-//        if (stompClient == null) {
-//            Log.w("STOMP", "구독 실패: stompClient == null")
-//            return
-//        }
-//        if (!stompClient!!.isConnected) {
-//            Log.w("STOMP", "구독 실패: stompClient 연결 안됨")
-//            return
-//        }
-//        if (topicDisposables.containsKey(topicPath)) {
-//            Log.w("STOMP", "구독 스킵: 이미 구독된 topic")
-//            return
-//        }
-//
-//        val disposable = stompClient!!
-//            .topic(topicPath)
-//            .subscribe { topicMessage ->
-//                val json = topicMessage.payload
-//                Log.d("STOMP", "받은 메시지: $json")
-//
-//                val message = gson.fromJson(json, ChatSocketResponse::class.java)
-//                onMessageReceived(message)
-//            }
-//
-//        topicDisposables[topicPath] = disposable
-//        Log.d("STOMP", "구독 시작: $topicPath")
-//    }
-
     fun safeSubscribe(
         roomId: Long,
         maxRetries: Int = 10,
@@ -167,9 +135,6 @@ class StompManager(
 
         trySubscribe(0)
     }
-
-
-
 
     fun sendMessage(roomId: Long, content: String) {
         val destination = "/publisher/chat.$roomId"
