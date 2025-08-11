@@ -11,7 +11,7 @@ import org.springframework.data.redis.core.TimeToLive;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-@RedisHash(value = "TrainSchedule", timeToLive = 60 * 60 * 24)
+@RedisHash(value = "TrainSchedule")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 @Setter
@@ -28,6 +28,6 @@ public class TrainSchedule implements Serializable {
         this.request = request;
         this.responseBodyString = responseBodyString;
         this.createdAt = LocalDateTime.now();
-        this.ttl = ttl;
+        this.ttl = ttl != null ? ttl : 60 * 60 * 24;
     }
 }
