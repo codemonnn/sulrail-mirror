@@ -33,6 +33,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String accessToken = CookieManager.getCookieValue(accessName, request).orElse(null);
         if (accessToken == null) {
             setErrorResponse(response, JwtStatus.INVALID);
+            return;
         }
 
         JwtStatus jwtStatus = jwtService.checkToken(accessToken, JwtType.ACCESS);
