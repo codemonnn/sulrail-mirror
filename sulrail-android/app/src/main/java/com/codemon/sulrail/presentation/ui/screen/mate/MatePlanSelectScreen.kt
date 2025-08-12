@@ -76,7 +76,7 @@ fun MatePlanSelectScreen(
             }
             else -> {
                 MatePlanSelectContent(
-                    modifier = Modifier.padding(paddingValues),
+                    modifier = Modifier.padding(top = paddingValues.calculateTopPadding()),
                     uiState = uiState,
                     daySectionItems = viewModel.getDaySectionItems(),
                     onPlanClick = { item -> viewModel.selectPlan(item) }
@@ -289,24 +289,6 @@ private fun PlanItemCard(
     isLast: Boolean,
     onClick: () -> Unit
 ) {
-    val backgroundColor = when (highlightType) {
-        HighlightType.STRONG -> primaryLight.copy(alpha = 0.1f)
-        HighlightType.WEAK -> primaryLight.copy(alpha = 0.05f)
-        HighlightType.NONE -> MaterialTheme.colorScheme.surface
-    }
-    
-    val borderColor = when (highlightType) {
-        HighlightType.STRONG -> primaryLight
-        HighlightType.WEAK -> primaryLight.copy(alpha = 0.3f)
-        HighlightType.NONE -> null
-    }
-    
-    val borderWidth = when (highlightType) {
-        HighlightType.STRONG -> 2.dp
-        HighlightType.WEAK -> 1.dp
-        HighlightType.NONE -> 0.dp
-    }
-
     ScheduleDetailItemCard(
         item = item,
         index = index,
