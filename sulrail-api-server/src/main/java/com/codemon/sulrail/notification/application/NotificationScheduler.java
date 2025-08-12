@@ -35,6 +35,24 @@ public class NotificationScheduler {
 
         Integer result = firebaseMessageSender.sendAll(command);
 
-        log.info("{}개의 알림을 보냈습니다", result);
+        log.info("{}개의 여행 리마인드 알림을 보냈습니다", result);
+    }
+
+//    @Scheduled(cron = "*/10 * * * * *") // 테스트용
+    @Scheduled(cron = "0 0 21 * * *")
+    public void sendBookingTrainNotification() {
+        LocalDate passEndDate = LocalDate.now().plusDays(14);
+        List<FcmToken> tokens = fcmTokenRepository.findAllByScheduleEndAtAndIsDeletedFalse(passEndDate);
+
+        if (tokens.isEmpty()) {
+            log.info("내일로 패스를 구매할 사용자가 없어 알림을 보내지 않았습니다");
+            return;
+        }
+
+        SendMessageCommand command = SendMessageCommand.of(tokens, NotificationType.BOOK_TRAIN);
+
+        Integer result = firebaseMessageSender.sendAll(command);
+
+        log.info("{}개의 내일로 패스 예매 알림을 보냈습니다", result);
     }
 }
