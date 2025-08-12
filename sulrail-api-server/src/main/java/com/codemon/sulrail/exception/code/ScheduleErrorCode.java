@@ -24,6 +24,7 @@ public enum ScheduleErrorCode implements ErrorCode {
     NOT_FOUND_PLAN_ID(HttpStatus.NOT_FOUND, "SC40402", "ID가 %s인 플랜을 찾을 수 없습니다"),
     NOT_FOUND_PLACE_ID(HttpStatus.NOT_FOUND, "SC40403", "ID가 %s인 플레이스를 찾을 수 없습니다"),
     NOT_FOUND_STATION_ID(HttpStatus.NOT_FOUND, "SC40404", "ID가 %s인 기차역을 찾을 수 없습니다"),
+    NOT_FOUND_AI_CREATION_ID(HttpStatus.NOT_FOUND, "SC40405", "ID가 %s인 AI 스케줄의 생성 요청을 찾을 수 없습니다"),
 
     CONFLICT_ALREADY_INSERTED_MATE(HttpStatus.CONFLICT, "SC40902", "이미 내 여행에 추가한 동행 여행입니다");
 
