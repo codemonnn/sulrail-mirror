@@ -38,4 +38,4 @@ out/
 
 .env
 
-./src/main/resources/key/
+src/main/resources/key/
