@@ -184,7 +184,7 @@ public class MateQueryRepository {
         return !Boolean.TRUE.equals(isBookmark)
                 ? null
                 : QBookmark.bookmark.id.memberId.eq(requester.getId())
-                        .and(QBookmark.bookmark.id.memberId.eq(QMateRecruitment.mateRecruitment.id));
+                        .and(QBookmark.bookmark.id.mateRecruitmentId.eq(QMateRecruitment.mateRecruitment.id));
     }
 
     private BooleanExpression targetPlanBetween(QPlan start, QPlan end, QPlan target) {
