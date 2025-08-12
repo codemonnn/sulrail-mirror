@@ -222,13 +222,3 @@ fun TrainRouteDisplay(
         }
     }
 }
-
-
-
-@Preview(showBackground = true)
-@Composable
-fun TravelPlanSelectScreenPreview() {
-    SulrailTheme {
-        MatePlanSelectScreen(navController = rememberNavController())
-    }
-}
