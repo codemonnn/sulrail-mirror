@@ -1,4 +1,4 @@
-package com.codemon.sulrail.mate.domain;
+package com.codemon.sulrail.schedule.domain;
 
 
 import com.codemon.sulrail.mate.domain.MateRecruitment;
@@ -30,4 +30,9 @@ public class GuestSchedule {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mate_recruitment_id", nullable = false)
     private MateRecruitment mateRecruitment;
+
+    public GuestSchedule(Schedule schedule, MateRecruitment mateRecruitment) {
+        this.schedule = schedule;
+        this.mateRecruitment = mateRecruitment;
+    }
 }
