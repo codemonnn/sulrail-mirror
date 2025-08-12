@@ -10,10 +10,20 @@ import java.util.List;
 @Getter
 public enum TravelTheme {
     CULTURE_HISTORY("문화/역사", List.of(
+            new Category("명소", null)
     )),
     NATURE_RELAX("자연/힐링", List.of(
+            new Category("명소", null)
     )),
     ACTIVITY_EXPERIENCE("체험/엑티비티", List.of(
+            new Category("가게", List.of(
+                    "수상/해양 레저업",
+                    "수영장",
+                    "볼링장",
+                    "기타 오락관련 서비스업",
+                    "기타 스포츠시설 운영업",
+                    "종합 스포츠시설"
+            ))
     ));
 
     private final String keyword;
