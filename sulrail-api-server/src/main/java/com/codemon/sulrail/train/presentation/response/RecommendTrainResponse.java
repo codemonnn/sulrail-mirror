@@ -37,6 +37,7 @@ public record RecommendTrainResponse(
     }
 
     public record DepStation(
+            Long stationId,
             String depPlaceName,
             String stationCode,
             Double latitude,
@@ -44,6 +45,7 @@ public record RecommendTrainResponse(
     ) {
         public static DepStation from(RecommendTrainResult.DepStationResult depStation) {
             return new DepStation(
+                    depStation.stationId(),
                     depStation.depPlaceName(),
                     depStation.stationCode(),
                     depStation.latitude(),
@@ -53,6 +55,7 @@ public record RecommendTrainResponse(
     }
 
     public record ArrStation(
+            Long stationId,
             String arrPlaceName,
             String stationCode,
             Double latitude,
@@ -60,6 +63,7 @@ public record RecommendTrainResponse(
     ) {
         public static ArrStation from(RecommendTrainResult.ArrStationResult arrStation) {
             return new ArrStation(
+                    arrStation.stationId(),
                     arrStation.arrPlaceName(),
                     arrStation.stationCode(),
                     arrStation.latitude(),
