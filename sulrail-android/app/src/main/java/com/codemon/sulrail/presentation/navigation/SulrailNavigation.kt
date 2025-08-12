@@ -27,7 +27,7 @@ import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatRoomScreen
 import com.codemon.sulrail.presentation.ui.screen.auth.LogoutScreen
-import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
+import com.codemon.sulrail.presentation.ui.screen.mate.MateScheduleSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateReviewScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleCreateScreen
@@ -36,6 +36,7 @@ import com.codemon.sulrail.presentation.ui.screen.place.PlaceSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateDetailScreen
+import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
@@ -400,8 +401,21 @@ fun SulrailNavigation() {
             }
 
             // 동행
-            composable("mate_plan_select") {
-                MatePlanSelectScreen(navController)
+            composable("mate_schedule_select") {
+                MateScheduleSelectScreen(
+                    navController = navController,
+                    onScheduleSelected = {schedule ->
+                        navController.navigate("mate_plan_select/${schedule.scheduleId}")
+                    }
+                )
+            }
+
+            composable("mate_plan_select/{scheduleId}",
+                arguments = listOf(navArgument("scheduleId") { type = NavType.LongType })
+            ) {
+                MatePlanSelectScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                )
             }
 
             composable(
