@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.domain.entity.Region
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
+private const val TAG = "ScheduleCreateViewModel"
 @HiltViewModel
 class ScheduleCreateViewModel @Inject constructor(
     private val createScheduleUseCase: CreateScheduleUseCase
@@ -40,50 +42,51 @@ class ScheduleCreateViewModel @Inject constructor(
 
     fun updateStartDate(date: LocalDate) {
         val today = LocalDate.now()
-        println("ViewModel - updateStartDate 호출됨: $date")
+
+        Log.d(TAG, "updateStartDate: updateStartDate 호출됨: $date")
         
         _uiState.update { currentState ->
             // 오늘 이전 날짜 선택 시 검증 실패
             if (date.isBefore(today)) {
-                println("ViewModel - 출발일 검증 실패: $date < $today")
+                Log.d(TAG, "updateStartDate: 출발일 검증 실패: $date < $today")
                 currentState.copy(
                     errorMessage = "출발일은 오늘(${today}) 이후 날짜만 선택할 수 있습니다. 선택한 날짜: ${date}",
                     isStartDatePickerVisible = false
                 )
             } else {
                 // 유효한 날짜인 경우에만 업데이트
-                println("ViewModel - 출발일 업데이트 성공: $date")
+                Log.d(TAG, "updateStartDate: 출발일 업데이트 성공: $date")
                 val updatedState = currentState.copy(
                     startDate = date,
                     endDate = adjustEndDateIfInvalid(currentState.endDate, date),
                     isStartDatePickerVisible = false,
                     errorMessage = null
                 )
-                println("ViewModel - 새로운 출발일: ${updatedState.startDate}")
+                Log.d(TAG, "updateStartDate: 새로운 출발일: ${updatedState.startDate}")
                 updatedState.copy(isCreateButtonEnabled = validateForm(updatedState))
             }
         }
     }
 
     fun updateEndDate(date: LocalDate) {
-        println("ViewModel - updateEndDate 호출됨: $date")
+        Log.d(TAG, "updateEndDate: updateEndDate 호출됨: $date")
         _uiState.update { currentState ->
             val validEndDate = validateEndDate(date, currentState.startDate)
             if (validEndDate == null && currentState.startDate != null) {
                 // 출발일보다 이른 도착일 선택 시 에러 메시지 표시
-                println("ViewModel - 도착일 검증 실패: $date < ${currentState.startDate}")
+                Log.d(TAG, "updateEndDate: 도착일 검증 실패: $date < ${currentState.startDate}")
                 currentState.copy(
                     errorMessage = "도착일은 출발일 이후 날짜여야 합니다.",
                     isEndDatePickerVisible = false
                 )
             } else {
-                println("ViewModel - 도착일 업데이트 성공: $validEndDate")
+                Log.d(TAG, "updateEndDate: 도착일 업데이트 성공: $validEndDate")
                 val updatedState = currentState.copy(
                     endDate = validEndDate,
                     isEndDatePickerVisible = false,
                     errorMessage = null
                 )
-                println("ViewModel - 새로운 도착일: ${updatedState.endDate}")
+                Log.d(TAG, "updateEndDate: 새로운 도착일: ${updatedState.endDate}")
                 updatedState.copy(isCreateButtonEnabled = validateForm(updatedState))
             }
         }
