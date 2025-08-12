@@ -23,7 +23,6 @@ public class FirebaseInitializer {
     @PostConstruct
     public void initialize() {
         String encodedFirebaseKey = System.getenv(FIREBASE_KEY_ENV_NAME);
-        log.info(encodedFirebaseKey);
         byte[] decodedFirebaseKey = Base64.getDecoder().decode(encodedFirebaseKey);
 
         try (InputStream inputStream = new ByteArrayInputStream(decodedFirebaseKey)) {
