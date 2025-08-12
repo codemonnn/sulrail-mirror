@@ -35,7 +35,7 @@ public class NotificationScheduler {
 
         Integer result = firebaseMessageSender.sendAll(command);
 
-        log.info("{}개의 알림을 보냈습니다", result);
+        log.info("{}개의 여행 리마인드 알림을 보냈습니다", result);
     }
 
 //    @Scheduled(cron = "*/10 * * * * *") // 테스트용
