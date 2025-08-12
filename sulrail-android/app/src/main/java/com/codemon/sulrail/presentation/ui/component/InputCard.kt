@@ -68,7 +68,6 @@ fun InputCard(
             val isPressed by interactionSource.collectIsPressedAsState()
             LaunchedEffect(isPressed) {
                 if (isPressed) {
-                    Log.d("InputCard", "TextField clicked!")
                     onClick()
                 }
             }
