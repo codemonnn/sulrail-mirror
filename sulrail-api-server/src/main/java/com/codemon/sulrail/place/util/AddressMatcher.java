@@ -27,9 +27,9 @@ public class AddressMatcher {
         public static Verification fail(OcrFailReason r) { return new Verification(false, r, null); }
     }
 
-    private static final int ADDR_PASS = 55;   // 주소 점수 합격선 (기본)
+    private static final int ADDR_threshold = 55;   // 주소 점수 합격선 (기본)
     private static final int ADDR_STRONG = 80; // 주소가 매우 강하게 맞으면 상호 없어도 통과
-    private static final double NAME_PASS = 0.55; // 상호 유사도 합격선 (0~1)
+    private static final double NAME_threshold = 0.55; // 상호 유사도 합격선 (0~1)
 
     public Verification verify(MultipartFile receipt,
                                String placeName,
@@ -74,7 +74,7 @@ public class AddressMatcher {
         double bestNameSim = bestNameSimilarity(placeName, nameCandidates);
         boolean brandOk = brandAliasMatch(placeName, nameCandidates);
 
-        return (addrScore >= ADDR_PASS && (bestNameSim >= NAME_PASS || brandOk))
+        return (addrScore >= ADDR_threshold && (bestNameSim >= NAME_threshold || brandOk))
                 || (addrScore >= ADDR_STRONG);
     }
 
