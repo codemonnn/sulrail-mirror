@@ -1,6 +1,7 @@
 package com.codemon.sulrail.schedule.presentation;
 
 
+import com.codemon.sulrail.schedule.application.ScheduleAiService;
 import com.codemon.sulrail.schedule.application.ScheduleService;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
@@ -64,5 +65,14 @@ public class ScheduleController {
         SearchScheduleDetailResult result = scheduleService.searchScheduleDetail(scheduleId);
 
         return ResponseEntity.ok(SearchScheduleDetailResponse.from(result));
+    }
+
+    @PostMapping("/ai-creation")
+    public ResponseEntity<CreateAiScheduleResponse> createAiSchedule(@RequestBody CreateAiScheduleRequest request) {
+        CreateAiScheduleCommand command = request.toCommand();
+
+        CreateAiScheduleResult result = scheduleAiService.createAiSchedule(command);
+
+        return ResponseEntity.ok(CreateAiScheduleResponse.from(result));
     }
 }
