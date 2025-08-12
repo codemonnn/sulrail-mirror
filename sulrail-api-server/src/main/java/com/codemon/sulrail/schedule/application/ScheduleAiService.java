@@ -132,6 +132,7 @@ public class ScheduleAiService {
                 .aiCreated(true)
                 .build();
         scheduleRepository.save(schedule);
+        schedule.delete(requester);
 
         TreeSet<Plan> plans = new TreeSet<>(Comparator.comparing(p -> p.getDate().atTime(p.getStartTime())));
 
