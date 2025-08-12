@@ -8,8 +8,6 @@ import com.codemon.sulrail.domain.usecase.auth.ReissueTokenUseCase
 import com.codemon.sulrail.domain.usecase.auth.SignOutUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeleteScheduleUseCase
-import com.codemon.sulrail.domain.usecase.schedule.GetAiRecommendedCoursesUseCase
-import com.codemon.sulrail.domain.usecase.schedule.GetCurrentSchedulesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetSchedulesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetTravelChecklistUseCase
@@ -41,18 +39,6 @@ object UseCaseModule {
     fun provideReissueTokenUseCase(
         authRepository: AuthRepository
     ): ReissueTokenUseCase = ReissueTokenUseCase(authRepository)
-
-    @Provides
-    @Singleton
-    fun provideGetCurrentSchedulesUseCase(
-        scheduleRepository: ScheduleRepository
-    ): GetCurrentSchedulesUseCase = GetCurrentSchedulesUseCase(scheduleRepository)
-
-    @Provides
-    @Singleton
-    fun provideGetAiRecommendedCoursesUseCase(
-        scheduleRepository: ScheduleRepository
-    ): GetAiRecommendedCoursesUseCase = GetAiRecommendedCoursesUseCase(scheduleRepository)
 
     @Provides
     @Singleton
