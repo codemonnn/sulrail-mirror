@@ -149,7 +149,7 @@ public class PlanService {
                 .build();
 
         if (command.address() != null) {
-            setLatLng(customPlan);
+            setLatLng(customPlan, requester);
         }
 
         planRepository.save(customPlan);
@@ -236,7 +236,7 @@ public class PlanService {
         customPlan.updateContent(command.content(), requester);
         if (!customPlan.getAddress().equals(command.address())) {
             customPlan.updateAddress(command.address(), requester);
-            setLatLng(customPlan);
+            setLatLng(customPlan, requester);
         }
 
         // TODO: 기존 주소 변경 시 위경도 조회 및 수정
@@ -254,10 +254,10 @@ public class PlanService {
         plan.delete(requester);
     }
 
-    private void setLatLng(CustomPlan customPlan) {
+    private void setLatLng(CustomPlan customPlan, Member requester) {
         TransformCoordinateResult result = addressService.transformAddressToCoordinate(customPlan.getAddress());
 
-        customPlan.updateLatitude(result.latitude());
-        customPlan.updateLongitude(result.longitude());
+        customPlan.updateLatitude(result.latitude(), requester);
+        customPlan.updateLongitude(result.longitude(), requester);
     }
 }

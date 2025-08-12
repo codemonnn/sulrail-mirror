@@ -73,19 +73,9 @@ public class CustomPlan extends Plan {
         setUpdatedAtAsNow();
     }
 
-    public void updateLatitude(Double latitude) {
-        this.latitude = latitude;
-        setUpdatedAtAsNow();
-    }
-
     public void updateLongitude(Double longitude, Member member) {
         validateUpdateRequest(member);
 
-        this.longitude = longitude;
-        setUpdatedAtAsNow();
-    }
-
-    public void updateLongitude(Double longitude) {
         this.longitude = longitude;
         setUpdatedAtAsNow();
     }
