@@ -20,10 +20,12 @@ import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.option.ScheduleStyle;
 import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.application.result.CreateAiScheduleResult;
+import com.codemon.sulrail.schedule.domain.AiCreation;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
 import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.domain.Schedule;
 import com.codemon.sulrail.schedule.domain.TrainPlan;
+import com.codemon.sulrail.schedule.persistence.AiCreationRepository;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
 import com.codemon.sulrail.schedule.persistence.VPlaceRepository;
@@ -69,6 +71,7 @@ public class ScheduleAiService {
     private final VPlaceRepository vPlaceRepository;
     private final PlaceRepository placeRepository;
     private final PlanRepository planRepository;
+    private final AiCreationRepository aiCreationRepository;
 
     private final TrainApiService trainApiService;
     private final AiService aiService;
@@ -163,6 +166,19 @@ public class ScheduleAiService {
             seq += 10000;
         }
         planRepository.saveAll(plans);
+
+        AiCreation aiCreation = AiCreation.builder()
+                .scheduleId(schedule.getId())
+                .requesterId(requester.getId())
+                .title(command.title())
+                .start(command.start())
+                .end(command.end())
+                .codes(command.codes())
+                .travelTheme(command.travelTheme())
+                .companionType(command.companionType())
+                .scheduleStyle(command.scheduleStyle())
+                .build();
+        aiCreationRepository.save(aiCreation);
 
         return CreateAiScheduleResult.of(schedule, plans.stream().toList());
     }
