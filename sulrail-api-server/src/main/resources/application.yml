@@ -66,6 +66,9 @@ logging:
           descriptor:
             sql: trace
 
+firebase:
+  credential:
+    path: ${FIREBASE_CREDENTIAL_PATH}
 
 external:
   api:
