@@ -2,21 +2,17 @@ package com.codemon.sulrail.presentation.ui.screen.chat
 
 import com.bumptech.glide.integration.compose.GlideImage
 import android.util.Log
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.NotificationsOff
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
@@ -44,6 +41,12 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.ContentScale
+import com.codemon.sulrail.presentation.theme.*
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collectLatest
 
@@ -108,7 +111,6 @@ fun ChatRoomScreen(
         onDispose { socketViewModel.disconnectSocket() }
     }
 
-    // ============ prepend 안정화용 상태 (index 기반) ============
     var isPrepending by remember { mutableStateOf(false) }
     var anchorIndex by remember { mutableStateOf(0) }
     var anchorOffset by remember { mutableStateOf(0) }
@@ -136,10 +138,9 @@ fun ChatRoomScreen(
         currentUserId = userDataViewModel.userDataManager.getMemberId()
     }
 
-    // 초기 1회만 바닥으로 (즉시 → 선언적 요청으로 교체)
+    // 초기 1회만 바닥으로
     LaunchedEffect(allItems.size, uiState.isLoading) {
         if (!didScrollToBottom && !uiState.isLoading && allItems.isNotEmpty()) {
-            // 🔁 scrollToItem -> requestScrollToItem (블로그 권장)
             listState.requestScrollToItem(allItems.lastIndex)
             didScrollToBottom = true
             return@LaunchedEffect
@@ -171,7 +172,7 @@ fun ChatRoomScreen(
             .distinctUntilChanged()
             .collectLatest { atTop ->
                 if (atTop && !uiState.isPaging && uiState.hasNext) {
-                    // ✅ prepend 시작 직전 위치 캡처 (index/offset)
+                    // prepend 시작 직전 위치 캡처 (index/offset)
                     anchorIndex = listState.firstVisibleItemIndex
                     anchorOffset = listState.firstVisibleItemScrollOffset
                     beforeSizeWhenPrepend = allItems.size
@@ -188,10 +189,7 @@ fun ChatRoomScreen(
         if (pagingDone) {
             val added = (allItems.size - beforeSizeWhenPrepend).coerceAtLeast(0)
             if (added > 0) {
-                // 👉 레이아웃이 한 프레임 반영된 뒤에 복원 (타이밍 핵심)
-                withFrameNanos { /* wait one frame */ }
                 val targetIndex = (anchorIndex + added).coerceAtMost(allItems.lastIndex)
-                // 👉 즉시가 아니라 선언적 요청으로 위치 고정
                 listState.requestScrollToItem(targetIndex, anchorOffset)
             }
             isPrepending = false
@@ -205,14 +203,14 @@ fun ChatRoomScreen(
         Log.d(
             "TopBarCheck",
             """
-        participants=${uiState.participants.size}
-        isHost=${uiState.isHost}
-        hasAcceptedCompanion=${uiState.hasAcceptedCompanion}
-        hasAddedToPlan=${uiState.hasAddedToPlan}
-        hasReviewedCompanion=${uiState.hasReviewedCompanion}
-        planStartDate=${uiState.planStartDate}
-        today=${LocalDate.now()}
-        """.trimIndent()
+            participants=${uiState.participants.size}
+            isHost=${uiState.isHost}
+            hasAcceptedCompanion=${uiState.hasAcceptedCompanion}
+            hasAddedToPlan=${uiState.hasAddedToPlan}
+            hasReviewedCompanion=${uiState.hasReviewedCompanion}
+            planStartDate=${uiState.planStartDate}
+            today=${LocalDate.now()}
+            """.trimIndent()
         )
     }
 
@@ -264,12 +262,12 @@ fun ChatRoomScreen(
 
     Scaffold(
         topBar = {
-            Column {
+            Column ( modifier = Modifier.shadow(elevation = 2.dp) ) {
                 CenterAlignedAppBarWithTwoActions(
                     title = uiState.title?.ifBlank { null } ?: "채팅방",
                     onNavigationClick = { navController.popBackStack() },
                     firstActionIcon = R.drawable.ic_search_fill,
-                    onFirstActionClick = { /* TODO */ },
+                    onFirstActionClick = { /* TODO: 채팅 검색 */ },
                     firstActionContentDescription = "검색",
                     secondActionIcon = R.drawable.ic_menu_fill,
                     onSecondActionClick = { showBottomSheet = true },
@@ -278,24 +276,29 @@ fun ChatRoomScreen(
 
                 Row(
                     modifier = Modifier
+                        .clickable { /* TODO: 동행 계획 보기 */ }
+                        .height(72.dp)
                         .fillMaxWidth()
                         .background(Color.White)
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (uiState.imageUrl.isNullOrBlank()) {
-                        Icon(
-                            imageVector = Icons.Default.AccountCircle,
-                            contentDescription = "기본 이미지",
-                            tint = Color.Gray,
-                            modifier = Modifier.size(40.dp)
-                        )
-                    } else {
-                        GlideImage(
-                            model = uiState.imageUrl,
-                            contentDescription = "채팅방 사진",
-                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp))
-                        )
+                    // 동행 계획 사진
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color.LightGray),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (!uiState.imageUrl.isNullOrBlank()) {
+                            GlideImage(
+                                model = uiState.imageUrl,
+                                contentDescription = "채팅방 사진",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))
@@ -307,6 +310,7 @@ fun ChatRoomScreen(
                         if (s != null && e != null) "$s ~ $e" else null
                     }
 
+                    // 동행 계획 제목, 날짜
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.Center
@@ -315,6 +319,9 @@ fun ChatRoomScreen(
                             text = uiState.title?.ifBlank { null } ?: "채팅방",
                             style = MaterialTheme.typography.titleMedium
                         )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
                         if (dateLine != null) {
                             Text(
                                 text = dateLine,
@@ -326,6 +333,7 @@ fun ChatRoomScreen(
 
                     Spacer(modifier = Modifier.width(12.dp))
 
+                    // 버튼 분기
                     val participantsCount = uiState.participants.size
                     val isGroupChat = participantsCount >= 3
                     val today = LocalDate.now()
@@ -338,7 +346,7 @@ fun ChatRoomScreen(
                     }
 
                     if (buttonLabel != null) {
-                        Button(
+                        TextButton(
                             onClick = {
                                 when (buttonLabel) {
                                     "동행 수락" -> viewModel.acceptCompanion()
@@ -348,7 +356,12 @@ fun ChatRoomScreen(
                             },
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) { Text(buttonLabel) }
+                        ) {
+                            Text(
+                                text = buttonLabel,
+                                color = tertiaryLight
+                            )
+                        }
                     }
                 }
             }
@@ -360,7 +373,7 @@ fun ChatRoomScreen(
                     .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { /* TODO */ }) {
+                IconButton(onClick = { /* TODO: 추가 버튼 */ }) {
                     Icon(imageVector = Icons.Default.Add, contentDescription = "추가")
                 }
 
@@ -389,29 +402,51 @@ fun ChatRoomScreen(
             modifier = Modifier
                 .background(Color.White)
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 16.dp)
                 .fillMaxSize(),
         ) {
             if (uiState.isPaging) {
                 item(key = "top-loading") { TopPagingIndicator() }
             }
 
-            items(
+            itemsIndexed(
                 items = allItems,
-                key = { item ->
+                key = { index, item ->
                     when (item) {
                         is String -> item
                         is ChatMessage -> item.id?.let { "msg_$it" } ?: "msg_${item.sentAt}_${item.senderId}"
                         else -> item.hashCode()
                     }
                 }
-            ) { item ->
+            ) { index, item ->
+                val timeFmt = remember { DateTimeFormatter.ofPattern("HH:mm") }
+                fun minuteTextOf(msg: ChatMessage) = msg.sentAt.format(timeFmt)
+
+                // 프로필, 채팅 시간 표시
                 when (item) {
                     is String -> DateSeparator(item.removePrefix("DATE:"))
                     is ChatMessage -> {
                         val isMe = currentUserId?.let { id -> item.senderId == id } ?: false
+                        val prev = allItems.getOrNull(index - 1)
+                        val next = allItems.getOrNull(index + 1)
+
+                        // 프로필: 직전 메시지가 같은 사람이고 같은 HH:mm이면 숨김
+                        val showProfile = !(prev is ChatMessage
+                                && prev.senderId == item.senderId
+                                && minuteTextOf(prev) == minuteTextOf(item))
+
+                        // 시간: 다음 메시지가 같은 사람이고 같은 HH:mm이면 숨김
+                        val showTime = !(next is ChatMessage
+                                && next.senderId == item.senderId
+                                && minuteTextOf(next) == minuteTextOf(item))
+
                         when (item.messageType) {
-                            "CHAT" -> ChatBubble(item.content.orEmpty(), isMe = isMe)
+                            "CHAT" -> ChatBubble(
+                                text = item.content.orEmpty(),
+                                isMe = isMe,
+                                showProfile = showProfile,
+                                timeText = if (showTime) minuteTextOf(item) else null
+                            )
                             "JOIN" -> SystemMessage("${item.senderId}님이 입장하셨습니다")
                             "LEAVE" -> SystemMessage("${item.senderId}님이 퇴장하셨습니다")
                         }
@@ -449,15 +484,15 @@ fun ChatRoomBottomSheet(
             ) {
                 Column {
                     SheetItem(text = "신고하기", icon = Icons.Default.Warning, onClick = onReportClick,)
-                    HorizontalDivider(thickness = 1.dp, color = Color(0xFFEAEAEA))
+                    HorizontalDivider(thickness = 1.dp, color = surfaceContainerHighLight)
                     SheetItem(text = "차단하기", icon = Icons.Default.Block, onClick = onBlockClick)
-                    HorizontalDivider(thickness = 1.dp, color = Color(0xFFEAEAEA))
+                    HorizontalDivider(thickness = 1.dp, color = surfaceContainerHighLight)
                     SheetItem(text = "알림 끄기", icon = Icons.Default.NotificationsOff, onClick = onMuteClick)
-                    HorizontalDivider(thickness = 1.dp, color = Color(0xFFEAEAEA))
+                    HorizontalDivider(thickness = 1.dp, color = surfaceContainerHighLight)
                     SheetItem(
                         text = "채팅방 나가기",
                         icon = Icons.Default.Delete,
-                        textColor = Color(0xFFE53935),
+                        textColor = errorLight ,
                         onClick = onLeaveClick
                     )
                 }
@@ -533,35 +568,85 @@ fun SheetItem(
 }
 
 @Composable
-fun ChatBubble(text: String, isMe: Boolean) {
+fun ChatBubble(
+    text: String,
+    isMe: Boolean,
+    showProfile: Boolean = true,
+    timeText: String? = null
+) {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isMe) Arrangement.End else Arrangement.Start,
-        verticalAlignment = Alignment.Bottom
+        verticalAlignment = Alignment.Top
     ) {
-        if (!isMe) {
-            Icon(
-                imageVector = Icons.Default.AccountCircle,
-                contentDescription = "프로필",
+        if (!isMe && showProfile) {
+            Box(
                 modifier = Modifier
-                    .size(32.dp)
-                    .padding(end = 8.dp),
-                tint = Color.Gray
-            )
+                    .size(40.dp)
+                    .clip(CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = rememberVectorPainter(Icons.Default.AccountCircle),
+                    contentDescription = "프로필",
+                    contentScale = ContentScale.Crop,
+                    colorFilter = ColorFilter.tint(Color.Gray),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { scaleX = 1.15f; scaleY = 1.15f }
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+        } else if (!isMe) {
+            Spacer(modifier = Modifier.width(52.dp))
         }
 
-        Surface(
-            modifier = Modifier.widthIn(max = screenWidth * 0.7f),
-            color = if (isMe) Color(0xFF4DA6B3) else Color(0xFFF1F1F1),
-            shape = MaterialTheme.shapes.medium
-        ) {
-            Text(
-                text = text,
-                modifier = Modifier.padding(10.dp),
-                color = if (isMe) Color.White else Color.Black
-            )
+        Row (verticalAlignment = Alignment.Bottom) {
+            if (isMe) {
+                // 내 채팅이라면 좌하단에 시간 표시
+                if (!timeText.isNullOrEmpty()) {
+                    Text(
+                        text = timeText,
+                        fontSize = 10.sp,
+                        color = outlineDark
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
+                Surface(
+                    modifier = Modifier.widthIn(max = screenWidth * 0.7f),
+                    color = secondaryLight,
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text(
+                        text = text,
+                        modifier = Modifier.padding(10.dp),
+                        color = Color.White
+                    )
+                }
+            } else {
+                // 상대 채팅이라면 우하단에 시간 표시
+                Surface(
+                    modifier = Modifier.widthIn(max = screenWidth * 0.6f),
+                    color = surfaceContainerLight,
+                    shape = MaterialTheme.shapes.medium
+                ) {
+                    Text(
+                        text = text,
+                        modifier = Modifier.padding(10.dp),
+                        color = Color.Black
+                    )
+                }
+                if (!timeText.isNullOrEmpty()) {
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = timeText,
+                        fontSize = 10.sp,
+                        color = outlineDark
+                    )
+                }
+            }
         }
     }
     Spacer(modifier = Modifier.height(6.dp))
@@ -603,7 +688,7 @@ fun CustomTextField(
             .heightIn(min = 40.dp, max = 60.dp)
             .verticalScroll(scrollState)
             .background(
-                color = Color(0xFFF5F5F5),
+                color = surfaceContainerLowLight,
                 shape = RoundedCornerShape(12.dp)
             )
             .padding(horizontal = 12.dp, vertical = 10.dp)
@@ -626,13 +711,13 @@ fun SystemMessage(text: String) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            color = Color(0xFFF2F2F2),
+            color = surfaceContainerLight,
             shape = RoundedCornerShape(16.dp)
         ) {
             Text(
                 text = text,
                 fontSize = 12.sp,
-                color = Color(0xFF888888),
+                color = outlineLight,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
             )

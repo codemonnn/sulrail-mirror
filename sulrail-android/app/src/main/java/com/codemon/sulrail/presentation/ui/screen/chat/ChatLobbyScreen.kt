@@ -128,7 +128,7 @@ fun ChatListItem(
                     fontSize = 18.sp,
                     modifier = Modifier.widthIn(max = 240.dp)
                 )
-                if (chatItem.participantSize > 1) {
+                if (chatItem.participantSize > 2) {
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "${chatItem.participantSize}",
