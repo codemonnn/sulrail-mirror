@@ -117,6 +117,11 @@ public class ScheduleService {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN_NOT_OWNER);
         }
 
+        Boolean exist = guestScheduleRepository.existsByMateRecruitmentAndScheduleOwner(participant.getChatRoom().getMateRecruitment(), schedule.getOwner());
+        if (exist) {
+            throw new SulrailException(ScheduleErrorCode.CONFLICT_ALREADY_INSERTED_MATE);
+        }
+
         GuestSchedule guestSchedule = new GuestSchedule(schedule, participant.getChatRoom().getMateRecruitment());
 
         guestScheduleRepository.save(guestSchedule);
