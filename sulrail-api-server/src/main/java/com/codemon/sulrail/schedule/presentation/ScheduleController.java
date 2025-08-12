@@ -2,6 +2,11 @@ package com.codemon.sulrail.schedule.presentation;
 
 
 import com.codemon.sulrail.schedule.application.ScheduleAiService;
+import com.codemon.sulrail.schedule.application.command.ConfirmAiScheduleCommand;
+import com.codemon.sulrail.schedule.application.command.RecreateAiScheduleCommand;
+import com.codemon.sulrail.schedule.presentation.request.ConfirmAiScheduleRequest;
+import com.codemon.sulrail.schedule.presentation.request.RecreateAiScheduleRequest;
+import com.codemon.sulrail.schedule.presentation.response.ConfirmAiScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.CreateGuestScheduleResponse;
 import com.codemon.sulrail.schedule.application.ScheduleService;
 import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
@@ -18,6 +23,7 @@ import com.codemon.sulrail.schedule.presentation.request.SearchScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.response.CreateAiScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.CreateScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeleteScheduleResponse;
+import com.codemon.sulrail.schedule.presentation.response.RecreateAiScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.SearchScheduleDetailResponse;
 import com.codemon.sulrail.schedule.presentation.response.SearchScheduleResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -83,6 +89,25 @@ public class ScheduleController {
 
         return ResponseEntity.ok(CreateAiScheduleResponse.from(result));
     }
+
+    @PostMapping("/ai-creation/recreate")
+    public ResponseEntity<RecreateAiScheduleResponse> recreateAiSchedule(@RequestBody RecreateAiScheduleRequest request) {
+        RecreateAiScheduleCommand command = request.toCommand();
+
+        CreateAiScheduleResult result = scheduleAiService.recreateAiSchedule(command);
+
+        return ResponseEntity.ok(RecreateAiScheduleResponse.from(result));
+    }
+
+    @PostMapping("/ai-creation/confirm")
+    public ResponseEntity<ConfirmAiScheduleResponse> confirmAiSchedule(@RequestBody ConfirmAiScheduleRequest request) {
+        ConfirmAiScheduleCommand command = request.toCommand();
+
+        scheduleAiService.confirmAiSchedule(command);
+
+        return ResponseEntity.ok(new ConfirmAiScheduleResponse(true));
+    }
+
 
     @PostMapping("/{schedule-id}/mate")
     public ResponseEntity<CreateGuestScheduleResponse> createGuestSchedule(
