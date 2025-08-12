@@ -13,12 +13,12 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class MatePlanSelectViewModel @Inject constructor(
+class MateScheduleSelectViewModel @Inject constructor(
     private val getSchedulesUseCase: GetSchedulesUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(MatePlanSelectUiState())
-    val uiState: StateFlow<MatePlanSelectUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(MateScheduleSelectUiState())
+    val uiState: StateFlow<MateScheduleSelectUiState> = _uiState.asStateFlow()
 
     init {
         loadSchedules()

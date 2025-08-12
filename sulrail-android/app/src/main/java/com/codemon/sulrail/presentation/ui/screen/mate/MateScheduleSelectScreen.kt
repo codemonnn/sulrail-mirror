@@ -36,24 +36,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.schedule.Schedule
-import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 import java.time.format.DateTimeFormatter
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MatePlanSelectScreen(
+fun MateScheduleSelectScreen(
     navController: NavController,
     onScheduleSelected: (Schedule) -> Unit = {},
-    viewModel: MatePlanSelectViewModel = hiltViewModel()
+    viewModel: MateScheduleSelectViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     Scaffold(
@@ -101,10 +98,7 @@ fun MatePlanSelectScreen(
                     items(uiState.schedules) { schedule ->
                         SchedulePlanCard(
                             schedule = schedule,
-                            onClick = {
-                                Log.d("MatePlanSelect", "Selected schedule: ${schedule.scheduleId}")
-                                navController.navigate("mate_create/${schedule.scheduleId}")
-                            }
+                            onClick = { onScheduleSelected(schedule) }
                         )
                     }
                 }
