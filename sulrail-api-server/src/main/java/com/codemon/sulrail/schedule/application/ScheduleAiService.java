@@ -3,6 +3,7 @@ package com.codemon.sulrail.schedule.application;
 
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.infra.ai.application.AiService;
 import com.codemon.sulrail.infra.ai.application.command.RecommendPlacePlanCommand;
 import com.codemon.sulrail.infra.ai.application.command.RecommendStationCommand;
@@ -14,6 +15,7 @@ import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.region.domain.Region;
+import com.codemon.sulrail.schedule.application.command.ConfirmAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.option.ScheduleStyle;
 import com.codemon.sulrail.schedule.application.option.TrainType;
@@ -73,6 +75,17 @@ public class ScheduleAiService {
 
     private final EmbeddingModel embeddingModel;
 
+
+    public void confirmAiSchedule(ConfirmAiScheduleCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+
+        Schedule schedule = scheduleRepository.findById(command.scheduleId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, String.valueOf(command.scheduleId())));
+
+        schedule.restoration(requester);
+    }
 
     public CreateAiScheduleResult createAiSchedule(CreateAiScheduleCommand command) {
         Long userId = UserPrincipalUtil.getId()
