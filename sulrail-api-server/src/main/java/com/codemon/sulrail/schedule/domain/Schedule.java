@@ -80,7 +80,7 @@ public class Schedule {
         touchUpdatedAt();
     }
 
-    public void restoration(Member member) {
+    public void restore(Member member) {
         if (!isOwnedBy(member)) {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
         }

@@ -84,7 +84,7 @@ public class ScheduleAiService {
         Schedule schedule = scheduleRepository.findById(command.scheduleId())
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, String.valueOf(command.scheduleId())));
 
-        schedule.restoration(requester);
+        schedule.restore(requester);
     }
 
     public CreateAiScheduleResult createAiSchedule(CreateAiScheduleCommand command) {
