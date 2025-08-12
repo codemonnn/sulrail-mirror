@@ -16,7 +16,7 @@ public record SearchMemberResult(
         LocalDate birthDate,
         String introduction,
         String mbti,
-        Integer sulrailSpeed,
+        Double sulrailSpeed,
         List<MateReviewResult> mateReviews
 ) {
     public record MateReviewResult (
