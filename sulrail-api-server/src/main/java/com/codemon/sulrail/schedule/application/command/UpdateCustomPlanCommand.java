@@ -7,8 +7,6 @@ public record UpdateCustomPlanCommand(
         LocalTime startTime,
         String title,
         String content,
-        String address,
-        Double latitude,
-        Double longitude
+        String address
 ) {
 }
