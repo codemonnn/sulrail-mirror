@@ -1,6 +1,9 @@
 package com.codemon.sulrail.infra.ai.application;
 
+
+import com.codemon.sulrail.infra.ai.application.command.RecommendPlacePlanCommand;
 import com.codemon.sulrail.infra.ai.application.command.RecommendStationCommand;
+import com.codemon.sulrail.infra.ai.application.result.RecommendPlacePlanResult;
 import com.codemon.sulrail.infra.ai.application.result.RecommendStationResult;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -33,6 +36,22 @@ public class AiService {
         } catch (JsonProcessingException e) {
             // TODO: 커스텀 예외 처리
             throw new RuntimeException("station recommendation 실패" + e.getMessage());
+        }
+    }
+
+    public RecommendPlacePlanResult recommendPlacePlan(RecommendPlacePlanCommand command) {
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(command);
+
+            String userInput = "아래부터는 사용자의 DB입니다.\n" + jsonPayload;
+
+            return placePlanRecommendChatClient.prompt()
+                    .user(userInput)
+                    .call()
+                    .entity(new ParameterizedTypeReference<>() {});
+        } catch (JsonProcessingException e) {
+            // TODO: 커스텀 예외 처리
+            throw new RuntimeException("placePlan recommendation 실패" + e.getMessage());
         }
     }
 }
