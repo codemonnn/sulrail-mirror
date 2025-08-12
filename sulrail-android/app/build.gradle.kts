@@ -121,4 +121,6 @@ dependencies {
     // Gson
     implementation(libs.gson)
 
+    // WebView
+    implementation("com.google.accompanist:accompanist-webview:0.24.13-rc")
 }
