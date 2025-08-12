@@ -4,13 +4,13 @@ import com.codemon.sulrail.data.mapper.ScheduleMapper.toDTO
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.ScheduleApi
-import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.Schedule
+import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.repository.ScheduleRepository
 import javax.inject.Inject
@@ -22,13 +22,9 @@ class ScheduleRepositoryImpl @Inject constructor(
 ) : ScheduleRepository {
 
     // API 연동 메서드들
-    override suspend fun createSchedule(title: String, startDate: String, endDate: String): Result<Long> {
+    override suspend fun createSchedule(scheduleCreate: ScheduleCreate): Result<Long> {
         return try {
-            val request = ScheduleCreateRequestDTO(
-                title = title,
-                startDate = startDate.toString(),
-                endDate = endDate.toString()
-            )
+            val request = scheduleCreate.toDTO()
             val response = scheduleApi.createSchedule(request)
             Result.success(response.scheduleId)
         } catch (e: Exception) {

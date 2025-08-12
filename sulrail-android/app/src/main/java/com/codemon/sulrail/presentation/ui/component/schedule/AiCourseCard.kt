@@ -1,4 +1,4 @@
-package com.codemon.sulrail.presentation.ui.component.travel
+package com.codemon.sulrail.presentation.ui.component.schedule
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
