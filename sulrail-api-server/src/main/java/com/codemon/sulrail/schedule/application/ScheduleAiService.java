@@ -17,13 +17,16 @@ import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.region.domain.Region;
 import com.codemon.sulrail.schedule.application.command.ConfirmAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
+import com.codemon.sulrail.schedule.application.command.RecreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.option.ScheduleStyle;
 import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.application.result.CreateAiScheduleResult;
+import com.codemon.sulrail.schedule.domain.AiCreation;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
 import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.domain.Schedule;
 import com.codemon.sulrail.schedule.domain.TrainPlan;
+import com.codemon.sulrail.schedule.persistence.AiCreationRepository;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
 import com.codemon.sulrail.schedule.persistence.VPlaceRepository;
@@ -69,11 +72,28 @@ public class ScheduleAiService {
     private final VPlaceRepository vPlaceRepository;
     private final PlaceRepository placeRepository;
     private final PlanRepository planRepository;
+    private final AiCreationRepository aiCreationRepository;
 
     private final TrainApiService trainApiService;
     private final AiService aiService;
 
     private final EmbeddingModel embeddingModel;
+
+    public CreateAiScheduleResult recreateAiSchedule(RecreateAiScheduleCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+        AiCreation aiCreation = aiCreationRepository.findById(command.scheduleId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_AI_CREATION_ID, String.valueOf(command.scheduleId())));
+
+        if (!aiCreation.isOwnedBy(requester.getId())) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_AI_CREATION_ID, String.valueOf(command.scheduleId()));
+        }
+
+        CreateAiScheduleCommand createCommand = CreateAiScheduleCommand.from(aiCreation);
+
+        return createAiSchedule(createCommand);
+    }
 
 
     public void confirmAiSchedule(ConfirmAiScheduleCommand command) {
@@ -163,6 +183,19 @@ public class ScheduleAiService {
             seq += 10000;
         }
         planRepository.saveAll(plans);
+
+        AiCreation aiCreation = AiCreation.builder()
+                .scheduleId(schedule.getId())
+                .requesterId(requester.getId())
+                .title(command.title())
+                .start(command.start())
+                .end(command.end())
+                .codes(command.codes())
+                .travelTheme(command.travelTheme())
+                .companionType(command.companionType())
+                .scheduleStyle(command.scheduleStyle())
+                .build();
+        aiCreationRepository.save(aiCreation);
 
         return CreateAiScheduleResult.of(schedule, plans.stream().toList());
     }
