@@ -230,8 +230,8 @@ public class PlanService {
         customPlan.updateTitle(command.title(), requester);
         customPlan.updateContent(command.content(), requester);
         customPlan.updateAddress(command.address(), requester);
-        customPlan.updateLatitude(command.latitude(), requester);
-        customPlan.updateLongitude(command.longitude(), requester);
+
+        // TODO: 기존 주소 변경 시 위경도 조회 및 수정
     }
 
     @Transactional
