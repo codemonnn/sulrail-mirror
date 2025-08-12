@@ -65,7 +65,7 @@ public class Member {
     private String mbti;
 
     @Column(nullable = false)
-    private Integer sulrailSpeed;
+    private Double sulrailSpeed;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -92,7 +92,7 @@ public class Member {
         this.profile = profile;
         this.introduction = introduction;
         this.mbti = mbti;
-        this.sulrailSpeed = 150;
+        this.sulrailSpeed = 150.0;
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
@@ -101,5 +101,9 @@ public class Member {
 
     public Integer getAge() {
         return Period.between(this.birthDate, LocalDate.now()).getYears();
+    }
+
+    public void updateSulrailSpeed(double value) {
+        this.sulrailSpeed = value;   // 소수 유지
     }
 }
