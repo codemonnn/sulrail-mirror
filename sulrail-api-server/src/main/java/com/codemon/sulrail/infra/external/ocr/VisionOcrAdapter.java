@@ -1,12 +1,20 @@
-package com.codemon.sulrail.infra.external.ocr.application;
+package com.codemon.sulrail.infra.external.ocr;
 
 import com.codemon.sulrail.place.application.OcrPort;
 import com.codemon.sulrail.place.domain.OcrFailReason;
 import com.google.api.gax.grpc.GrpcCallContext;
 import com.google.api.gax.rpc.ApiCallContext;
 import com.google.api.gax.rpc.DeadlineExceededException;
-import com.google.cloud.vision.v1.*;
+
+import com.google.cloud.vision.v1.AnnotateImageRequest;
+import com.google.cloud.vision.v1.AnnotateImageResponse;
+import com.google.cloud.vision.v1.BatchAnnotateImagesRequest;
+import com.google.cloud.vision.v1.BatchAnnotateImagesResponse;
+import com.google.cloud.vision.v1.Feature;
+import com.google.cloud.vision.v1.Image;
+import com.google.cloud.vision.v1.ImageAnnotatorClient;
 import com.google.protobuf.ByteString;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -54,10 +62,8 @@ public class VisionOcrAdapter implements OcrPort {
 
             AnnotateImageResponse r = resp.getResponses(0);
             if (r.hasError()) {
-                log.warn("Vision error: code={}, msg={}",
-                        r.getError().getCode(), r.getError().getMessage());
-                return new Failure(OcrFailReason.OCR_ERROR,
-                        "vision error: " + r.getError().getMessage());
+                log.warn("Vision error: code={}, msg={}", r.getError().getCode(), r.getError().getMessage());
+                return new Failure(OcrFailReason.OCR_ERROR, "vision error: " + r.getError().getMessage());
             }
 
             String text = "";
