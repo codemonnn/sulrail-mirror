@@ -43,16 +43,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
 import com.codemon.sulrail.domain.entity.mate.TravelStyle
-import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
-import com.codemon.sulrail.presentation.ui.component.SectionTitle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,7 +76,7 @@ fun MateRecruitmentCreateScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(top = paddingValues.calculateTopPadding())
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -128,30 +124,11 @@ fun MateRecruitmentCreateScreen(
                 onContentChange = viewModel::updateContent
             )
 
-            // 유효성 검증 오류 메시지
-            uiState.validationError?.let { error ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    ),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
 
             // 버튼 영역
             ButtonSection(
                 isLoading = uiState.isLoading,
+                isFormValid = isFormValid(uiState),
                 onSubmit = viewModel::createMateRecruitment
             )
         }
@@ -171,7 +148,16 @@ fun TitleSection(
         Column(
             modifier = Modifier.padding(20.dp)
         ) {
-            SectionTitle(title = "제목")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "제목",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -182,32 +168,27 @@ fun TitleSection(
                 OutlinedTextField(
                     value = title,
                     onValueChange = onTitleChange,
-                    placeholder = {
-                        Text(
-                            text = "제목을 입력해주세요.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    },
-                    modifier = Modifier.weight(1f),
+                    placeholder = { Text(text = "어떤 동행을 찾고 계신가요?") },
+                    modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true
                 )
 
-                // 코스 보기 버튼
-                Button(
-                    onClick = { /* TODO: 코스 보기 기능 */ },
-                    modifier = Modifier.size(width = 80.dp, height = 56.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "코스\n선택",
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
+//                // 코스 보기 버튼
+//                Button(
+//                    onClick = { /* TODO: 코스 보기 기능 */ },
+//                    modifier = Modifier.size(width = 80.dp, height = 56.dp),
+//                    shape = RoundedCornerShape(12.dp)
+//                ) {
+//                    Column(
+//                        horizontalAlignment = Alignment.CenterHorizontally
+//                    ) {
+//                        Text(
+//                            text = "코스\n선택",
+//                            style = MaterialTheme.typography.bodySmall
+//                        )
+//                    }
+//                }
             }
         }
     }
@@ -226,19 +207,53 @@ fun TravelStyleSection(
         Column(
             modifier = Modifier.padding(20.dp)
         ) {
-            SectionTitle(title = "여행 스타일")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "여행 스타일",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                TravelStyle.entries.forEach { style ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     FilterButton(
-                        text = style.displayName,
-                        isSelected = selectedStyle == style,
-                        onClick = { onStyleSelected(style) },
+                        text = TravelStyle.RELAXED.displayName,
+                        isSelected = selectedStyle == TravelStyle.RELAXED,
+                        onClick = { onStyleSelected(TravelStyle.RELAXED) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterButton(
+                        text = TravelStyle.ACTIVE.displayName,
+                        isSelected = selectedStyle == TravelStyle.ACTIVE,
+                        onClick = { onStyleSelected(TravelStyle.ACTIVE) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterButton(
+                        text = TravelStyle.CULTURAL.displayName,
+                        isSelected = selectedStyle == TravelStyle.CULTURAL,
+                        onClick = { onStyleSelected(TravelStyle.CULTURAL) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    FilterButton(
+                        text = TravelStyle.FOODIE.displayName,
+                        isSelected = selectedStyle == TravelStyle.FOODIE,
+                        onClick = { onStyleSelected(TravelStyle.FOODIE) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -260,7 +275,16 @@ fun BudgetSection(
         Column(
             modifier = Modifier.padding(20.dp)
         ) {
-            SectionTitle(title = "예상 경비")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "예상 경비",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -277,7 +301,7 @@ fun BudgetSection(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
-                    modifier = Modifier.width(150.dp),
+                    modifier = Modifier.width(200.dp),
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -305,7 +329,16 @@ fun GenderFilterSection(
         Column(
             modifier = Modifier.padding(20.dp)
         ) {
-            SectionTitle(title = "모집 성별")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "모집 성별",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -326,7 +359,7 @@ fun GenderFilterSection(
                     modifier = Modifier.weight(1f)
                 )
                 FilterButton(
-                    text = "성별 무관",
+                    text = "혼성",
                     isSelected = selectedGender == GenderFilter.ANY,
                     onClick = { onGenderSelected(GenderFilter.ANY) },
                     modifier = Modifier.weight(1f)
@@ -352,7 +385,16 @@ fun RecruitmentCountSection(
         Column(
             modifier = Modifier.padding(20.dp)
         ) {
-            SectionTitle(title = "모집 인원")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "모집 인원",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
             
@@ -437,7 +479,16 @@ fun AgeRangeSection(
         Column(
             modifier = Modifier.padding(20.dp)
         ) {
-            SectionTitle(title = "연령대")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "연령대",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -453,9 +504,10 @@ fun AgeRangeSection(
                 )
 
                 Text(
-                    text = if(minAge == 20 && maxAge == 60) "연령 무관" else "${minAge}세 이상 ${maxAge}세 이하",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    text = if(minAge == 20 && maxAge == 60) "연령 무관" else "${minAge}세 ~ ${maxAge}세",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
@@ -518,7 +570,16 @@ fun ContentSection(
         Column(
             modifier = Modifier.padding(20.dp)
         ) {
-            SectionTitle(title = "상세 설명")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "상세 설명",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -544,6 +605,7 @@ fun ContentSection(
 @Composable
 fun ButtonSection(
     isLoading: Boolean,
+    isFormValid: Boolean,
     onSubmit: () -> Unit
 ) {
     Row(
@@ -557,9 +619,13 @@ fun ButtonSection(
                 .height(56.dp),
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary
+                containerColor = if (isFormValid && !isLoading) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                }
             ),
-            enabled = !isLoading
+            enabled = !isLoading && isFormValid
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
@@ -569,9 +635,13 @@ fun ButtonSection(
                 )
             } else {
                 Text(
-                    text = "모집하기",
+                    text = "동행 모집하기",
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = if (isFormValid && !isLoading) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -588,7 +658,7 @@ fun FilterButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(48.dp),
+        modifier = modifier.height(56.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = if (isSelected) {
                 MaterialTheme.colorScheme.primary
@@ -606,23 +676,22 @@ fun FilterButton(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = if (isSelected) {
                 MaterialTheme.colorScheme.onPrimary
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1
         )
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun MateRecruitmentCreateScreenPreview() {
-    SulrailTheme {
-        MateRecruitmentCreateScreen(
-            navController = rememberNavController()
-        )
-    }
+fun isFormValid(uiState: MateRecruitmentCreateUiState): Boolean {
+    return uiState.mateRecruitment.title.isNotBlank() &&
+            uiState.mateRecruitment.style != null &&
+            uiState.budgetText.isNotBlank() &&
+            uiState.mateRecruitment.content.isNotBlank()
 }
