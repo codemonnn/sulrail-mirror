@@ -2,6 +2,7 @@ package com.codemon.sulrail.schedule.presentation;
 
 
 import com.codemon.sulrail.schedule.application.ScheduleAiService;
+import com.codemon.sulrail.schedule.presentation.response.CreateGuestScheduleResponse;
 import com.codemon.sulrail.schedule.application.ScheduleService;
 import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
@@ -11,6 +12,7 @@ import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleDetailResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
 import com.codemon.sulrail.schedule.presentation.request.CreateAiScheduleRequest;
+import com.codemon.sulrail.schedule.presentation.request.CreateGuestScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreateScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.SearchScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.response.CreateAiScheduleResponse;
@@ -22,6 +24,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -79,5 +82,15 @@ public class ScheduleController {
         CreateAiScheduleResult result = scheduleAiService.createAiSchedule(command);
 
         return ResponseEntity.ok(CreateAiScheduleResponse.from(result));
+    }
+
+    @PostMapping("/{schedule-id}/mate")
+    public ResponseEntity<CreateGuestScheduleResponse> createGuestSchedule(
+            @PathVariable("schedule-id") Long scheduleId,
+            @RequestBody @Valid CreateGuestScheduleRequest request
+    ) {
+        scheduleService.insertMateToScheduleOfGuest(scheduleId, request.mateRecruitmentId());
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(new CreateGuestScheduleResponse(true));
     }
 }

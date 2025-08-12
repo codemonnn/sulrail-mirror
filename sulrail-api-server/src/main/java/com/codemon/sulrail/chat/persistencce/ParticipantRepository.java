@@ -15,6 +15,19 @@ import java.util.Optional;
 public interface ParticipantRepository extends JpaRepository<Participant, Long> {
     Optional<Participant> findByMemberIdAndChatRoomId(Long memberId, Long chatRoomId);
 
+    @Query("""
+        SELECT p
+        FROM Participant p
+        JOIN FETCH p.chatRoom ch
+        JOIN FETCH p.chatRoom.mateRecruitment
+        WHERE p.member.id = :memberId
+        AND p.chatRoom.chatRoomType = 'MATE'
+        AND p.chatRoom.mateRecruitment.id = :mateRecruitmentId
+        AND p.isLeft = false
+        AND p.chatRoom.mateRecruitment.startPlan.schedule.owner.id != :memberId
+    """)
+    Optional<Participant> findGuestWithMateByMemberIdAndMateRecruitmentId(Long memberId, Long mateRecruitmentId);
+
     Optional<Participant> findByMemberAndChatRoom(Member member, ChatRoom chatRoom);
 
     @Query("""

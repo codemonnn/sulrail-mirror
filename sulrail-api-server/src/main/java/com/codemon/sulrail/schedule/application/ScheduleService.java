@@ -1,7 +1,10 @@
 package com.codemon.sulrail.schedule.application;
 
+import com.codemon.sulrail.chat.domain.Participant;
+import com.codemon.sulrail.chat.persistencce.ParticipantRepository;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
+import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
@@ -10,8 +13,10 @@ import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleDetailResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
+import com.codemon.sulrail.schedule.domain.GuestSchedule;
 import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.domain.Schedule;
+import com.codemon.sulrail.schedule.persistence.GuestScheduleRepository;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleQueryRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
@@ -35,6 +40,8 @@ public class ScheduleService {
     private final MemberRepository memberRepository;
     private final PlanRepository planRepository;
     private final ScheduleQueryRepository scheduleQueryRepository;
+    private final ParticipantRepository participantRepository;
+    private final GuestScheduleRepository guestScheduleRepository;
 
     @Transactional
     public CreateScheduleResult createSchedule(CreateScheduleCommand command) {
@@ -94,5 +101,29 @@ public class ScheduleService {
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, scheduleId.toString()));
 
         schedule.delete(member);
+    }
+
+    @Transactional
+    public void insertMateToScheduleOfGuest(Long scheduleId, Long mateRecruitmentId) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Participant participant = participantRepository.findGuestWithMateByMemberIdAndMateRecruitmentId(requesterId, mateRecruitmentId)
+                .orElseThrow(() -> new SulrailException(MateErrorCode.FORBIDDEN_NOT_GUEST));
+
+        Schedule schedule = scheduleRepository.findWithOwnerByIdAndIsDeletedFalse(scheduleId)
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, scheduleId.toString()));
+        if (schedule.getOwner().getId().equals(requesterId)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN_NOT_OWNER);
+        }
+
+        Boolean exist = guestScheduleRepository.existsByMateRecruitmentAndScheduleOwner(participant.getChatRoom().getMateRecruitment(), schedule.getOwner());
+        if (exist) {
+            throw new SulrailException(ScheduleErrorCode.CONFLICT_ALREADY_INSERTED_MATE);
+        }
+
+        GuestSchedule guestSchedule = new GuestSchedule(schedule, participant.getChatRoom().getMateRecruitment());
+
+        guestScheduleRepository.save(guestSchedule);
     }
 }
