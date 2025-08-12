@@ -53,7 +53,7 @@ public class MateQueryRepository {
                 .select(Projections.constructor(
                         MateRecruitmentPo.class,
                         mateRecruitment,
-                        bookmark.id.memberId.isNotNull().as("isBookmarked"))
+                        bookmark.id.isNotNull().as("isBookmarked"))
                 )
                 .from(mateRecruitment)
                 .distinct()
@@ -64,7 +64,7 @@ public class MateQueryRepository {
                 .join(placePlan).on(placePlan.id.eq(targetPlan.id))
                 .join(place).on(place.eq(placePlan.place))
                 .join(region).on(region.eq(place.region))
-                .leftJoin(bookmark).on(bookmark.id.mateRecruitmentId.eq(mateRecruitment.id))
+                .leftJoin(bookmark).on(bookmark.id.mateRecruitmentId.eq(mateRecruitment.id).and(bookmark.id.memberId.eq(requester.getId())))
                 .where(
                         offset(command.lastCreatedAt(), command.lastDeadline(), command.lastLeftSeat(), command.sortKey()),
                         filterDeleted(),
