@@ -4,6 +4,7 @@ import com.codemon.sulrail.place.domain.Menu;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.persistence.MenuRepository;
 import com.codemon.sulrail.place.util.MenuParser;
+import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +14,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
+@Transactional
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class MenuService {
 
     private final MenuRepository menuRepository;
