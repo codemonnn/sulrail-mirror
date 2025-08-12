@@ -14,18 +14,18 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
         WITH ranked_reviews AS (
           SELECT
             r.review_id,
-            r.placd_id              AS place_id,          
+            r.placde_id,          
             r.created_at,
             COALESCE(r.like_count, 0) AS like_cnt,
             ROW_NUMBER() OVER (
-              PARTITION BY r.placd_id
+              PARTITION BY r.place_id
               ORDER BY COALESCE(r.like_count, 0) DESC,
                        r.created_at DESC,
                        r.review_id ASC
             ) AS review_rn
           FROM review r
           WHERE r.is_deleted = 0
-            AND r.placd_id IN (:placeIds)
+            AND r.place_id IN (:placeIds)
         ),
         ranked_place_images AS (
           SELECT
