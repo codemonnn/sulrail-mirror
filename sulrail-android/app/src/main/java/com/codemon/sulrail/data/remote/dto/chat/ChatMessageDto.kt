@@ -6,10 +6,10 @@ import java.time.LocalDateTime
 
 data class ChatMessageDto(
     @SerializedName("id")
-    val id: Long,
+    val id: Long?,
 
     @SerializedName("content")
-    val content: String,
+    val content: String?,
 
     @SerializedName("sentAt")
     val sentAt: String, // ISO 8601 문자열
@@ -23,7 +23,7 @@ data class ChatMessageDto(
 
 fun ChatMessageDto.toDomain(): ChatMessage {
     return ChatMessage(
-        id = id,
+        id = id ?: -1L,
         content = content,
         sentAt = LocalDateTime.parse(sentAt),
         senderId = senderId,
