@@ -25,6 +25,28 @@ import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleItemType
 import com.codemon.sulrail.presentation.ui.screen.schedule.TrainInfo
 
+/**
+ * 스케줄 상세 화면에서 사용되는 개별 일정 아이템 카드
+ * 장소, 기차, 커스텀 플랜 등 다양한 타입의 아이템을 표시
+ * 드래그 앤 드롭, 편집 모드, 일정 조정 모드 등 다양한 상호작용 지원
+ * 
+ * @param item 표시할 스케줄 아이템 데이터
+ * @param index 리스트에서의 인덱스 (드래그 앤 드롭용)
+ * @param isSelected 현재 선택된 아이템인지 여부 (지도 마커 연동)
+ * @param isLast 리스트의 마지막 아이템인지 여부 (연결선 표시용)
+ * @param isEditMode 편집 모드 활성화 여부
+ * @param isSelectedForEdit 편집 모드에서 선택된 아이템인지 여부
+ * @param isDraggedItem 현재 드래그 중인 아이템인지 여부
+ * @param dragOffset 드래그 오프셋 (드래그 중일 때 위치 조정)
+ * @param isScheduleAdjustMode 일정 조정 모드 활성화 여부
+ * @param selectedItemForAdjust 일정 조정 모드에서 선택된 아이템 ID
+ * @param onClick 아이템 클릭 콜백 (Bottom Sheet 표시용)
+ * @param onToggleCompletion 완료 상태 토글 콜백
+ * @param onToggleEditSelection 편집 모드에서 선택 토글 콜백
+ * @param onDragStart 드래그 시작 콜백 (인덱스 전달)
+ * @param onDragEnd 드래그 종료 콜백 (시작 인덱스, 종료 인덱스)
+ * @param onDrag 드래그 중 콜백 (오프셋 변화)
+ */
 @Composable
 fun ScheduleDetailItemCard(
     item: ScheduleDetailItem,
@@ -244,6 +266,16 @@ fun ScheduleDetailItemCard(
     }
 }
 
+/**
+ * 스케줄 아이템 타입에 따른 아이콘을 표시하는 컴포넌트
+ * 원형 배경에 아이템 타입별 아이콘과 인덱스 번호를 표시
+ * 선택 상태와 완료 상태에 따라 색상과 스타일이 변경됨
+ * 
+ * @param item 아이콘을 표시할 스케줄 아이템
+ * @param index 아이템의 순서 번호 (1부터 시작)
+ * @param isSelected 현재 선택된 아이템인지 여부
+ * @param isCompleted 완료된 아이템인지 여부
+ */
 @Composable
 private fun ScheduleItemIcon(
     item: ScheduleDetailItem,
@@ -310,6 +342,12 @@ private fun ScheduleItemIcon(
     }
 }
 
+/**
+ * 기차 정보를 칩 형태로 표시하는 컴포넌트
+ * 기차 번호, 출발/도착 시간, 소요 시간을 컴팩트하게 표시
+ * 
+ * @param trainInfo 표시할 기차 정보 (번호, 시간, 소요시간 등)
+ */
 @Composable
 private fun TrainInfoChip(trainInfo: TrainInfo) {
     Surface(

@@ -21,7 +21,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.codemon.sulrail.data.auth.AuthEvent
 import com.codemon.sulrail.presentation.ui.component.LoadingAi
-import com.codemon.sulrail.presentation.ui.component.LoadingAi2
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
@@ -36,7 +35,6 @@ import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainSelectScreen
-import com.codemon.sulrail.presentation.ui.component.TravelInfoPage
 import com.codemon.sulrail.presentation.ui.screen.mate.MateDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateSearchScreen
@@ -242,12 +240,10 @@ fun SulrailNavigation() {
                         preservedScheduleData = scheduleData
                     },
                     onPlaceAdded = {
-                        println("DEBUG: Navigation - Place added, keeping state for accumulation")
                         // 상태를 초기화하지 않음 - 누적 추가를 위해
                         // selectedPlaceForSchedule = null  // 이 줄을 주석 처리
                     },
                     onCustomPlanAdded = {
-                        println("DEBUG: Navigation - Custom plan added, resetting timestamp")
                         customPlanCreated = 0L // 타임스탬프 초기화
                     },
                     onNavigateBack = {

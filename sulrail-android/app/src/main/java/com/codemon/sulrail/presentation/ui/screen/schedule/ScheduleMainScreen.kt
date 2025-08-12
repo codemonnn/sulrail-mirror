@@ -21,6 +21,8 @@ import com.codemon.sulrail.domain.entity.schedule.ScheduleWithDetails
 import com.codemon.sulrail.domain.entity.schedule.checklist.TravelChecklist
 import com.codemon.sulrail.presentation.ui.component.SectionTitle
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarNoButtons
+import com.codemon.sulrail.presentation.ui.component.LoadingIndicator
+import com.codemon.sulrail.presentation.ui.component.ToastMessage
 import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleCard
 import com.codemon.sulrail.presentation.ui.component.schedule.AiCourseCard
 import com.codemon.sulrail.presentation.ui.component.schedule.EmptyScheduleCard
@@ -43,12 +45,10 @@ fun ScheduleMainScreen(
     }
     
     // Toast 메시지 처리
-    LaunchedEffect(uiState.toastMessage) {
-        uiState.toastMessage?.let { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-            viewModel.clearToastMessage()
-        }
-    }
+    ToastMessage(
+        message = uiState.toastMessage,
+        onMessageCleared = { viewModel.clearToastMessage() }
+    )
 
     Column(
         modifier = Modifier
@@ -61,12 +61,7 @@ fun ScheduleMainScreen(
         )
 
         if (uiState.isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-            }
+            LoadingIndicator()
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
