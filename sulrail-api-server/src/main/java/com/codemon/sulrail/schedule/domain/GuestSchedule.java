@@ -1,7 +1,7 @@
 package com.codemon.sulrail.mate.domain;
 
 
-import com.codemon.sulrail.schedule.domain.Schedule;
+import com.codemon.sulrail.mate.domain.MateRecruitment;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

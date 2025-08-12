@@ -1,6 +1,6 @@
-package com.codemon.sulrail.mate.persistence;
+package com.codemon.sulrail.schedule.persistence;
 
-import com.codemon.sulrail.mate.domain.GuestSchedule;
+import com.codemon.sulrail.schedule.domain.GuestSchedule;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.member.domain.Member;
 import org.springframework.data.jpa.repository.JpaRepository;
