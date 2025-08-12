@@ -1,14 +1,37 @@
 package com.codemon.sulrail.schedule.persistence;
 
+import com.codemon.sulrail.schedule.persistence.po.VPlace;
+import com.codemon.sulrail.schedule.persistence.po.SearchVPlaceCommand;
 import io.qdrant.client.PointIdFactory;
 import io.qdrant.client.QdrantClient;
+import io.qdrant.client.WithVectorsSelectorFactory;
 import jakarta.annotation.PostConstruct;
+import io.qdrant.client.grpc.Points.Filter;
+import io.qdrant.client.grpc.Points.Condition;
+import io.qdrant.client.grpc.Points.PointStruct;
+import io.qdrant.client.grpc.Points.ScoredPoint;
+import io.qdrant.client.grpc.Points.QueryPoints;
+import io.qdrant.client.grpc.Points.RetrievedPoint;
 import io.qdrant.client.grpc.Collections.Distance;
 import io.qdrant.client.grpc.Collections.VectorParams;
+import io.qdrant.client.grpc.JsonWithInt.Value;
+import io.qdrant.client.grpc.JsonWithInt.Struct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ExecutionException;
+
+import static io.qdrant.client.ConditionFactory.matchKeyword;
+import static io.qdrant.client.ConditionFactory.geoRadius;
+import static io.qdrant.client.ConditionFactory.matchKeywords;
+import static io.qdrant.client.QueryFactory.nearest;
+import static io.qdrant.client.VectorsFactory.vectors;
+import static io.qdrant.client.WithPayloadSelectorFactory.enable;
 
 @Slf4j
 @Repository
@@ -29,4 +52,93 @@ public class VPlaceRepository {
             log.error(e.getMessage());
         }
     }
+
+    public void save(VPlace place) {
+        saveAll(List.of(place));
+    }
+
+    public void saveAll(List<VPlace> places) {
+        List<PointStruct> pointStructs = places.stream().map(p -> toPointStruct(p, false)).toList();
+        try {
+            qdrantClient.upsertAsync(COLLECTION_NAME, pointStructs).get();
+        } catch (InterruptedException | ExecutionException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void saveVectorOnly(VPlace place) {
+        saveVectorOnly(List.of(place));
+    }
+
+    public void saveVectorOnly(List<VPlace> places) {
+        List<PointStruct> pointStructs = places.stream().map(p -> toPointStruct(p, true)).toList();
+        qdrantClient.upsertAsync(COLLECTION_NAME, pointStructs);
+    }
+
+    public Optional<VPlace> findById(Long id) {
+        List<RetrievedPoint> points = null;
+        try {
+            points = qdrantClient
+                    .retrieveAsync(COLLECTION_NAME, PointIdFactory.id(id), true, true, null)
+                    .get();
+        } catch (InterruptedException | ExecutionException e) {
+            // TODO: 커스텀 예외처리
+            throw new RuntimeException(e);
+        }
+
+        return points.isEmpty()
+                ? Optional.empty()
+                : Optional.of(toVPlace(points.getFirst()));
+    }
+
+    private PointStruct toPointStruct(VPlace place, boolean onlyVector) {
+        PointStruct.Builder builder = PointStruct.newBuilder()
+                .setId(PointIdFactory.id(place.getId()))
+                .setVectors(vectors(place.getTextVector()));
+
+        if (!onlyVector) {
+            builder.putAllPayload(place.getPayload());
+        }
+
+        return builder.build();
+    }
+
+    private VPlace toVPlace(ScoredPoint point) {
+        return toVPlace(
+                point.getId().getNum(),
+                point.getVectors().getVector().getDataList(),
+                point.getPayloadMap()
+        );
+    }
+    private VPlace toVPlace(RetrievedPoint point) {
+        return toVPlace(
+                point.getId().getNum(),
+                point.getVectors().getVector().getDataList(),
+                point.getPayloadMap()
+        );
+    }
+
+    private VPlace toVPlace(Long id, List<Float> textVector, Map<String, Value> payload) {
+        Value locationValue = payload.get("location");
+        Struct struct = locationValue.getStructValue();
+        Map<String, Value> locMap = struct.getFieldsMap();
+        Value latitude = locMap.get("lat");
+        Value longitude = locMap.get("lon");
+
+        return VPlace.builder()
+                .id(id)
+                .textVector(textVector)
+                .name(payload.get("name").getStringValue())
+                .firstCategory(payload.get("firstCategory").getStringValue())
+                .secondCategory(payload.get("secondCategory").getStringValue())
+                .latitude(latitude.getDoubleValue())
+                .longitude(longitude.getDoubleValue())
+                .streetAddress(payload.get("streetAddress").getStringValue())
+                .sdCode(payload.get("sdCode").getStringValue())
+                .sggCode(payload.get("sggCode").getStringValue())
+                .umdCode(payload.get("umdCode").getStringValue())
+                .summary(payload.get("summary").getStringValue())
+                .build();
+    }
+
 }
