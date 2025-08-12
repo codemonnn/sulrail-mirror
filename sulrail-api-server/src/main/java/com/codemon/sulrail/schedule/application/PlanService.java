@@ -146,9 +146,11 @@ public class PlanService {
                 .title(command.title())
                 .content(command.content())
                 .address(command.address())
-                .latitude(command.latitude())
-                .longitude(command.longitude())
                 .build();
+
+        if (command.address() != null) {
+            setLatLng(customPlan);
+        }
 
         planRepository.save(customPlan);
         customPlanRepository.save(customPlan);
@@ -232,7 +234,10 @@ public class PlanService {
         customPlan.updateTime(requester, command.startTime());    // TODO: 시간 수정이 가능한지 확인
         customPlan.updateTitle(command.title(), requester);
         customPlan.updateContent(command.content(), requester);
-        customPlan.updateAddress(command.address(), requester);
+        if (!customPlan.getAddress().equals(command.address())) {
+            customPlan.updateAddress(command.address(), requester);
+            setLatLng(customPlan);
+        }
 
         // TODO: 기존 주소 변경 시 위경도 조회 및 수정
     }
