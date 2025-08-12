@@ -28,8 +28,6 @@ import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import com.codemon.sulrail.presentation.util.ScheduleDetailUiMapper
-import java.time.LocalDate
-import java.time.LocalDateTime
 
 private const val TAG = "ScheduleDetailViewModel"
 @HiltViewModel
@@ -44,7 +42,14 @@ class ScheduleDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ScheduleDetailUiState())
     val uiState: StateFlow<ScheduleDetailUiState> = _uiState.asStateFlow()
 
-
+    // ===================================================================================================
+    // 1. 데이터 로딩 및 초기화 관련 함수들
+    // ===================================================================================================
+    
+    /**
+     * 스케줄 상세 정보를 로딩하여 UI 상태 업데이트
+     * @param scheduleId 로딩할 스케줄 ID
+     */
     fun loadScheduleDetail(scheduleId: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
@@ -88,7 +93,9 @@ class ScheduleDetailViewModel @Inject constructor(
     }
 
     /**
-     * 플랜 순서 변경 시 스케줄 reload
+     * 플랜 순서 변경 후 스케줄을 다시 로딩하면서 현재 선택된 날짜 인덱스를 유지
+     * @param scheduleId 리로드할 스케줄 ID
+     * @param maintainDayIndex 유지할 현재 날짜 인덱스
      */
     fun reloadScheduleDetail(scheduleId: String, maintainDayIndex: Int) {
         viewModelScope.launch {
@@ -132,7 +139,35 @@ class ScheduleDetailViewModel @Inject constructor(
     }
 
     /**
-     * Schedule 엔티티를 ScheduleDetailItem 목록으로 변환 (Mapper 사용)
+     * Navigation에서 보존된 스케줄 데이터를 복원하여 UI 상태 업데이트
+     * @param preservedItems 보존된 스케줄 아이템 리스트
+     */
+    fun restoreScheduleData(preservedItems: List<ScheduleDetailItem>) {
+        Log.d(TAG, "restoreScheduleData: Restoring ${preservedItems.size} preserved items")
+        val scheduleItemsByDay = preservedItems.groupBy { it.dayIndex }
+        val currentDayItems = scheduleItemsByDay[_uiState.value.currentDayIndex] ?: emptyList()
+        val markers = createMarkersFromScheduleItems(currentDayItems)
+        val routes = createRoutesFromMarkers(markers)
+
+        _uiState.update { it.copy(
+            isLoading = false,
+            allScheduleItems = preservedItems,
+            scheduleItems = currentDayItems,
+            scheduleItemsByDay = scheduleItemsByDay,
+            markers = markers,
+            routes = routes
+        ) }
+    }
+
+    // ===================================================================================================
+    // 2. 데이터 변환 및 매핑 관련 함수들
+    // ===================================================================================================
+    
+    /**
+     * Schedule 엔티티를 UI용 ScheduleDetailItem 리스트로 변환하고 UI 상태 업데이트
+     * UiMapper를 사용하여 도메인 엔티티를 프레젠테이션 모델로 변환
+     * @param schedule 변환할 Schedule 엔티티
+     * @param maintainDayIndex 유지할 현재 날짜 인덱스 (기본값: 0)
      */
     private fun convertScheduleToItems(schedule: Schedule, maintainDayIndex: Int = 0) {
         // Mapper를 통해 데이터 변환
@@ -171,6 +206,12 @@ class ScheduleDetailViewModel @Inject constructor(
         ) }
     }
 
+    /**
+     * 스케줄 아이템들로부터 지도에 표시할 마커들을 생성
+     * 위도/경도 정보가 있는 아이템들만 마커로 변환
+     * @param items 마커로 변환할 스케줄 아이템 리스트
+     * @return 생성된 TravelMarker 리스트
+     */
     private fun createMarkersFromScheduleItems(items: List<ScheduleDetailItem>): List<TravelMarker> {
         return items.mapIndexedNotNull { index, item ->
             if (item.latitude != null && item.longitude != null) {
@@ -193,6 +234,12 @@ class ScheduleDetailViewModel @Inject constructor(
         }
     }
 
+    /**
+     * 마커들 간의 이동 경로를 생성하여 지도에 선으로 표시
+     * 순서대로 연결된 마커들 사이에 TravelRoute를 생성
+     * @param markers 경로를 생성할 마커 리스트
+     * @return 생성된 TravelRoute 리스트
+     */
     private fun createRoutesFromMarkers(markers: List<TravelMarker>): List<TravelRoute> {
         if (markers.size < 2) return emptyList()
 
@@ -225,6 +272,15 @@ class ScheduleDetailViewModel @Inject constructor(
         return routes
     }
 
+    // ===================================================================================================
+    // 3. 지도 관련 기능 함수들
+    // ===================================================================================================
+    
+    /**
+     * 특정 마커를 선택하고 카메라를 해당 위치로 이동
+     * @param markerId 선택할 마커의 ID
+     * @param cameraPositionState 카메라 위치 상태 (옵션)
+     */
     fun selectMarker(markerId: String, cameraPositionState: CameraPositionState? = null) {
         val marker = _uiState.value.markers.find { it.id == markerId }
         if (marker != null) {
@@ -258,6 +314,10 @@ class ScheduleDetailViewModel @Inject constructor(
         }
     }
 
+    /**
+     * 지도 상태 업데이트 (줌 레벨, 카메라 위치 등)
+     * @param newMapState 새로운 지도 상태
+     */
     fun updateMapState(newMapState: MapState) {
         val currentState = _uiState.value
 
@@ -274,6 +334,10 @@ class ScheduleDetailViewModel @Inject constructor(
         _uiState.update { it.copy(mapState = finalMapState) }
     }
 
+    /**
+     * 지도 클릭 시 처리 (마커 선택 해제)
+     * @param latLng 클릭된 위치의 좌표
+     */
     fun onMapClick(latLng: LatLng) {
         val currentState = _uiState.value
         val updatedMarkers = currentState.markers.map {
@@ -294,12 +358,23 @@ class ScheduleDetailViewModel @Inject constructor(
         ) }
     }
 
+    /**
+     * 지도 확장/축소 토글
+     */
     fun toggleMapExpanded() {
         _uiState.update { it.copy(
             isMapExpanded = !it.isMapExpanded
         ) }
     }
 
+    // ===================================================================================================
+    // 4. 날짜/일차 관리 관련 함수들
+    // ===================================================================================================
+    
+    /**
+     * 특정 날짜(일차)를 선택하여 해당 날짜의 스케줄 아이템들을 표시
+     * @param dayIndex 선택할 날짜 인덱스 (0부터 시작)
+     */
     fun selectDay(dayIndex: Int) {
         if (dayIndex in 0 until _uiState.value.totalDays) {
             val currentState = _uiState.value
@@ -342,29 +417,11 @@ class ScheduleDetailViewModel @Inject constructor(
         }
     }
 
-    fun toggleItemCompletion(itemId: String) {
-        val currentState = _uiState.value
-
-        Log.d(TAG, "toggleItemCompletion: toggleItemCompletion - itemId: $itemId")
-
-        // allScheduleItems를 단일 소스로 업데이트 (가장 중요!)
-        val updatedAllItems = currentState.allScheduleItems.map { item ->
-            if (item.id == itemId) {
-                item.copy(isCompleted = !item.isCompleted)
-            } else item
-        }
-
-        // allScheduleItems에서 파생 데이터 생성
-        val updatedScheduleItemsByDay = updatedAllItems.groupBy { it.dayIndex }
-        val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
-
-        _uiState.update { it.copy(
-            allScheduleItems = updatedAllItems, // 단일 소스 업데이트
-            scheduleItems = updatedCurrentDayItems, // 파생 데이터
-            scheduleItemsByDay = updatedScheduleItemsByDay // 파생 데이터
-        ) }
-    }
-
+    /**
+     * 스케줄의 모든 날짜 정보를 DayInfo 리스트로 반환
+     * UI에서 날짜 선택기나 탭에 사용
+     * @return 날짜 정보가 담긴 DayInfo 리스트
+     */
     fun getDaysInfo(): List<DayInfo> {
         val dateFormat = SimpleDateFormat("MM.dd", Locale.getDefault())
         val dayFormat = SimpleDateFormat("E", Locale.getDefault())
@@ -388,27 +445,53 @@ class ScheduleDetailViewModel @Inject constructor(
         }
     }
 
+    // ===================================================================================================
+    // 5. 아이템 상태 관리 관련 함수들
+    // ===================================================================================================
+    
+    /**
+     * 스케줄 아이템의 완료 상태를 토글
+     * @param itemId 상태를 변경할 아이템 ID
+     */
+    fun toggleItemCompletion(itemId: String) {
+        val currentState = _uiState.value
+
+        Log.d(TAG, "toggleItemCompletion: toggleItemCompletion - itemId: $itemId")
+
+        // allScheduleItems를 단일 소스로 업데이트 (가장 중요!)
+        val updatedAllItems = currentState.allScheduleItems.map { item ->
+            if (item.id == itemId) {
+                item.copy(isCompleted = !item.isCompleted)
+            } else item
+        }
+
+        // allScheduleItems에서 파생 데이터 생성
+        val updatedScheduleItemsByDay = updatedAllItems.groupBy { it.dayIndex }
+        val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
+
+        _uiState.update { it.copy(
+            allScheduleItems = updatedAllItems, // 단일 소스 업데이트
+            scheduleItems = updatedCurrentDayItems, // 파생 데이터
+            scheduleItemsByDay = updatedScheduleItemsByDay // 파생 데이터
+        ) }
+    }
+
+    /**
+     * 에러 메시지를 클리어하여 UI에서 에러 상태 제거
+     */
     fun clearError() {
         _uiState.update { it.copy(errorMessage = null) }
     }
 
-    fun restoreScheduleData(preservedItems: List<ScheduleDetailItem>) {
-        Log.d(TAG, "restoreScheduleData: Restoring ${preservedItems.size} preserved items")
-        val scheduleItemsByDay = preservedItems.groupBy { it.dayIndex }
-        val currentDayItems = scheduleItemsByDay[_uiState.value.currentDayIndex] ?: emptyList()
-        val markers = createMarkersFromScheduleItems(currentDayItems)
-        val routes = createRoutesFromMarkers(markers)
-
-        _uiState.update { it.copy(
-            isLoading = false,
-            allScheduleItems = preservedItems,
-            scheduleItems = currentDayItems,
-            scheduleItemsByDay = scheduleItemsByDay,
-            markers = markers,
-            routes = routes
-        ) }
-    }
-
+    // ===================================================================================================
+    // 6. 장소 추가 및 시간 업데이트 관련 함수들
+    // ===================================================================================================
+    
+    /**
+     * PlaceSearch에서 선택된 장소를 현재 스케줄에 추가
+     * @param place 추가할 장소 정보
+     * @param targetDayIndex 추가할 목표 날짜 인덱스 (-1이면 현재 날짜)
+     */
     fun addSelectedPlace(place: com.codemon.sulrail.presentation.ui.screen.place.Place, targetDayIndex: Int = -1) {
         viewModelScope.launch {
             try {
@@ -470,7 +553,9 @@ class ScheduleDetailViewModel @Inject constructor(
     }
 
     /**
-     * Place Plan 시간 수정
+     * 장소 계획의 방문 시간을 업데이트하고 서버에 반영
+     * @param planId 업데이트할 계획 ID
+     * @param newTimeString 새로운 시간 문자열 (HH:mm 형식)
      */
     fun updatePlacePlanTime(planId: String, newTimeString: String) {
         viewModelScope.launch {
@@ -641,6 +726,14 @@ class ScheduleDetailViewModel @Inject constructor(
      * 모드 설정 함수들
      */
 
+    // ===================================================================================================
+    // 7. 모드 관리 (AI, 편집, 일정조정) 관련 함수들
+    // ===================================================================================================
+    
+    /**
+     * AI 추천에서 온 스케줄인지 설정
+     * @param isFromAi AI 추천 여부
+     */
     fun setFromAiRecommendation(isFromAi: Boolean) {
         _uiState.update { it.copy(
             isFromAiRecommendation = isFromAi,
@@ -648,29 +741,28 @@ class ScheduleDetailViewModel @Inject constructor(
         ) }
     }
 
+    /**
+     * ScheduleMain에서 온 스케줄인지 설정
+     * @param isFromMain ScheduleMain에서 온 여부
+     */
     fun setFromScheduleMain(isFromMain: Boolean) {
         _uiState.update { it.copy(
             isFromScheduleMain = isFromMain
         ) }
     }
 
+    /**
+     * AI 추천 선택 확정 처리
+     */
     fun onAiSelectionConfirmed() {
         _uiState.update { it.copy(isAiSelectionMode = false) }
     }
 
     /**
-     *  일정 추가 context menu 관련
-     */
-    fun toggleAddScheduleMenu() {
-        _uiState.update { it.copy(showAddScheduleMenu = !it.showAddScheduleMenu) }
-    }
-
-    fun hideAddScheduleMenu() {
-        _uiState.update { it.copy(showAddScheduleMenu = false) }
-    }
-
-    /**
      * 일정 조정 모드 관련
+     */
+    /**
+     * 스케줄 조정 모드 토글
      */
     fun toggleScheduleAdjustMode() {
         _uiState.update { it.copy(
@@ -680,89 +772,10 @@ class ScheduleDetailViewModel @Inject constructor(
         ) }
     }
 
-    /**
-     * 일정 조정 모드에서 단일 아이템 선택
-     */
-    fun selectItemForAdjust(itemId: String) {
-        _uiState.update { it.copy(
-            selectedItemForAdjust = if (it.selectedItemForAdjust == itemId) null else itemId
-        ) }
-    }
-
-    /**
-     * 일정 당기기/미루기 기능
-     */
-    fun moveDayEarlier() {
-        val currentState = _uiState.value
-        val selectedItemId = currentState.selectedItemForAdjust
-
-        if (selectedItemId != null && currentState.currentDayIndex > 0) {
-            // 선택된 아이템을 이전 날로 이동
-            moveItemToDay(selectedItemId, currentState.currentDayIndex - 1)
-        } else if (selectedItemId == null && currentState.currentDayIndex > 0) {
-            // 아이템이 선택되지 않은 경우 전체 날짜 이동
-            selectDay(currentState.currentDayIndex - 1)
-        }
-    }
-
-    fun moveDayLater() {
-        val currentState = _uiState.value
-        val selectedItemId = currentState.selectedItemForAdjust
-
-        if (selectedItemId != null && currentState.currentDayIndex < currentState.totalDays - 1) {
-            // 선택된 아이템을 다음 날로 이동
-            moveItemToDay(selectedItemId, currentState.currentDayIndex + 1)
-        } else if (selectedItemId == null && currentState.currentDayIndex < currentState.totalDays - 1) {
-            // 아이템이 선택되지 않은 경우 전체 날짜 이동
-            selectDay(currentState.currentDayIndex + 1)
-        }
-    }
-
-    /**
-     * 특정 아이템을 다른 날로 이동
-     */
-    private fun moveItemToDay(itemId: String, targetDayIndex: Int) {
-        val currentState = _uiState.value
-        val item = currentState.allScheduleItems.find { it.id == itemId } ?: return
-
-        Log.d(TAG, "moveItemToDay: moveItemToDay - itemId: $itemId, from day: ${item.dayIndex}, to day: $targetDayIndex")
-
-        // allScheduleItems에서 해당 아이템을 대상 day로 이동하고 sequence 재정렬 (단일 소스 업데이트)
-        val updatedAllItems = currentState.allScheduleItems.map { existingItem ->
-            if (existingItem.id == itemId) {
-                // 이동할 아이템의 dayIndex 변경
-                existingItem.copy(dayIndex = targetDayIndex)
-            } else {
-                existingItem
-            }
-        }
-
-        // 각 day별로 sequence 재정렬
-        val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
-            items.mapIndexed { index, item ->
-                item.copy(sequence = index + 1)
-            }
-        }
-
-        // 파생 데이터 생성
-        val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
-        val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
-
-        // 현재 날짜의 마커와 경로 업데이트
-        val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
-        val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
-
-        _uiState.update { it.copy(
-            allScheduleItems = resequencedAllItems, // 단일 소스 업데이트
-            scheduleItems = updatedCurrentDayItems, // 파생 데이터
-            scheduleItemsByDay = updatedScheduleItemsByDay, // 파생 데이터
-            markers = updatedMarkers,
-            routes = updatedRoutes,
-            selectedItemForAdjust = null // 이동 후 선택 해제
-        ) }
-    }
-
     // 편집 모드 관련 함수들
+    /**
+     * 편집 모드 토글
+     */
     fun toggleEditMode() {
         val currentState = _uiState.value
         _uiState.update { it.copy(
@@ -771,6 +784,10 @@ class ScheduleDetailViewModel @Inject constructor(
         ) }
     }
 
+    /**
+     * 편집 모드 완료 및 서버에 변경사항 반영
+     * @param scheduleId 업데이트할 스케줄 ID
+     */
     fun completeEditMode(scheduleId: String) {
         val currentState = _uiState.value
         val currentDayIndex = currentState.currentDayIndex
@@ -784,6 +801,14 @@ class ScheduleDetailViewModel @Inject constructor(
         reloadScheduleDetail(scheduleId, currentDayIndex)
     }
 
+    // ===================================================================================================
+    // 8. 아이템 선택 및 삭제 관련 함수들
+    // ===================================================================================================
+    
+    /**
+     * 편집 모드에서 아이템 선택/선택해제 토글
+     * @param itemId 선택할 아이템 ID
+     */
     fun toggleItemSelection(itemId: String) {
         val currentState = _uiState.value
         val updatedSelection = if (currentState.selectedItemsForEdit.contains(itemId)) {
@@ -794,6 +819,9 @@ class ScheduleDetailViewModel @Inject constructor(
         _uiState.update { it.copy(selectedItemsForEdit = updatedSelection) }
     }
 
+    /**
+     * 선택된 아이템들을 일괄 삭제
+     */
     fun deleteSelectedItems() {
         val currentState = _uiState.value
         val selectedIds = currentState.selectedItemsForEdit
@@ -830,6 +858,10 @@ class ScheduleDetailViewModel @Inject constructor(
 
     /**
      * 플랜 카드 삭제
+     */
+    /**
+     * 단일 아이템 삭제
+     * @param itemId 삭제할 아이템 ID
      */
     fun deleteSingleItem(itemId: String) {
         viewModelScope.launch {
@@ -895,6 +927,15 @@ class ScheduleDetailViewModel @Inject constructor(
         }
     }
 
+    // ===================================================================================================
+    // 9. 아이템 이동 및 순서 변경 관련 함수들
+    // ===================================================================================================
+    
+    /**
+     * 같은 날짜 내에서 아이템 순서 변경 (드래그 앤 드롭)
+     * @param fromIndex 원래 위치 인덱스
+     * @param toIndex 이동할 위치 인덱스
+     */
     fun moveItem(fromIndex: Int, toIndex: Int) {
         val currentState = _uiState.value
         val currentDayItems = currentState.scheduleItems.toMutableList()
@@ -992,5 +1033,124 @@ class ScheduleDetailViewModel @Inject constructor(
                 routes = updatedRoutes
             ) }
         }
+    }
+
+    /**
+     * 일정 조정 모드에서 단일 아이템 선택
+     */
+    /**
+     * 스케줄 조정 모드에서 이동할 아이템 선택
+     * @param itemId 선택할 아이템 ID
+     */
+    fun selectItemForAdjust(itemId: String) {
+        _uiState.update { it.copy(
+            selectedItemForAdjust = if (it.selectedItemForAdjust == itemId) null else itemId
+        ) }
+    }
+
+    /**
+     * 일정 당기기/미루기 기능
+     */
+    /**
+     * 선택된 아이템을 이전 날짜로 이동
+     */
+    fun moveDayEarlier() {
+        val currentState = _uiState.value
+        val selectedItemId = currentState.selectedItemForAdjust
+
+        if (selectedItemId != null && currentState.currentDayIndex > 0) {
+            // 선택된 아이템을 이전 날로 이동
+            moveItemToDay(selectedItemId, currentState.currentDayIndex - 1)
+        } else if (selectedItemId == null && currentState.currentDayIndex > 0) {
+            // 아이템이 선택되지 않은 경우 전체 날짜 이동
+            selectDay(currentState.currentDayIndex - 1)
+        }
+    }
+
+    /**
+     * 선택된 아이템을 다음 날짜로 이동
+     */
+    fun moveDayLater() {
+        val currentState = _uiState.value
+        val selectedItemId = currentState.selectedItemForAdjust
+
+        if (selectedItemId != null && currentState.currentDayIndex < currentState.totalDays - 1) {
+            // 선택된 아이템을 다음 날로 이동
+            moveItemToDay(selectedItemId, currentState.currentDayIndex + 1)
+        } else if (selectedItemId == null && currentState.currentDayIndex < currentState.totalDays - 1) {
+            // 아이템이 선택되지 않은 경우 전체 날짜 이동
+            selectDay(currentState.currentDayIndex + 1)
+        }
+    }
+
+    /**
+     * 특정 아이템을 다른 날로 이동
+     */
+    /**
+     * 아이템을 지정된 날짜로 이동하고 서버에 반영
+     * @param itemId 이동할 아이템 ID
+     * @param targetDayIndex 목표 날짜 인덱스
+     */
+    private fun moveItemToDay(itemId: String, targetDayIndex: Int) {
+        val currentState = _uiState.value
+        val item = currentState.allScheduleItems.find { it.id == itemId } ?: return
+
+        Log.d(TAG, "moveItemToDay: moveItemToDay - itemId: $itemId, from day: ${item.dayIndex}, to day: $targetDayIndex")
+
+        // allScheduleItems에서 해당 아이템을 대상 day로 이동하고 sequence 재정렬 (단일 소스 업데이트)
+        val updatedAllItems = currentState.allScheduleItems.map { existingItem ->
+            if (existingItem.id == itemId) {
+                // 이동할 아이템의 dayIndex 변경
+                existingItem.copy(dayIndex = targetDayIndex)
+            } else {
+                existingItem
+            }
+        }
+
+        // 각 day별로 sequence 재정렬
+        val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
+            items.mapIndexed { index, item ->
+                item.copy(sequence = index + 1)
+            }
+        }
+
+        // 파생 데이터 생성
+        val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
+        val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
+
+        // 현재 날짜의 마커와 경로 업데이트
+        val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
+        val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
+
+        _uiState.update { it.copy(
+            allScheduleItems = resequencedAllItems, // 단일 소스 업데이트
+            scheduleItems = updatedCurrentDayItems, // 파생 데이터
+            scheduleItemsByDay = updatedScheduleItemsByDay, // 파생 데이터
+            markers = updatedMarkers,
+            routes = updatedRoutes,
+            selectedItemForAdjust = null // 이동 후 선택 해제
+        ) }
+    }
+
+    // ===================================================================================================
+    // 10. UI 상태 관리 관련 함수들
+    // ===================================================================================================
+
+    /**
+     *  일정 추가 context menu 관련
+     */
+
+    /**
+     * 일정 추가 메뉴 표시/숨기기 토글
+     */
+    fun toggleAddScheduleMenu() {
+        _uiState.update { it.copy(showAddScheduleMenu = !it.showAddScheduleMenu) }
+    }
+
+    /**
+     * 일정 추가 메뉴 숨기기
+     */
+    fun hideAddScheduleMenu() {
+        _uiState.update { it.copy(showAddScheduleMenu = false) }
     }
 }

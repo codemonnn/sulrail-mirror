@@ -49,6 +49,31 @@ import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.rememberCameraPositionState
 
 private const val TAG = "ScheduleDetailScreen"
+
+/**
+ * 스케줄 상세 화면 메인 Composable
+ * 여행 일정의 상세 정보를 표시하고 편집할 수 있는 화면
+ * 지도, 일정 목록, 편집 기능, Bottom Sheet 등을 포함
+ * 
+ * @param scheduleId 표시할 스케줄의 고유 ID
+ * @param scheduleTitle 스케줄 제목 (Navigation에서 전달)
+ * @param isFromAiRecommendation AI 추천에서 왔는지 여부 (AI 선택 모드 활성화)
+ * @param isFromScheduleMain ScheduleMain에서 왔는지 여부 (백 네비게이션 처리)
+ * @param onNavigateBack 뒤로 가기 버튼 클릭 시 호출되는 콜백
+ * @param onNavigateToPlaceDetail 장소 상세 화면으로 이동하는 콜백 (placeId 전달)
+ * @param onNavigateToPlaceSearch 장소 검색 화면으로 이동하는 콜백 (지도 상태, 마커, 경로, 현재 날짜, 스케줄 전달)
+ * @param onNavigateToTrainPick 기차 선택 화면으로 이동하는 콜백 (scheduleId 전달)
+ * @param onNavigateToTrainChange 기차 변경 화면으로 이동하는 콜백
+ * @param selectedPlace PlaceSearch에서 선택된 장소 정보 (추가할 장소)
+ * @param selectedPlaceTimestamp 장소 선택 타임스탬프 (변경 감지용)
+ * @param customPlanCreatedTimestamp 커스텀 플랜 생성 타임스탬프 (변경 감지용)
+ * @param returnToDayIndex PlaceSearch에서 돌아올 날짜 인덱스
+ * @param onPlaceAdded 장소 추가 완료 시 호출되는 콜백
+ * @param onCustomPlanAdded 커스텀 플랜 추가 완료 시 호출되는 콜백
+ * @param preservedScheduleData Navigation에서 보존된 스케줄 데이터
+ * @param onDataPreserved 스케줄 데이터 보존을 위한 콜백
+ * @param viewModel 스케줄 상세 화면의 ViewModel
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleDetailScreen(
@@ -268,6 +293,33 @@ fun ScheduleDetailScreen(
 }
 
 
+/**
+ * 스케줄 상세 화면의 메인 콘텐츠 영역
+ * 앱바, 로딩 화면, 지도, 일정 목록을 포함하는 전체 레이아웃 컨테이너
+ * 
+ * @param uiState 화면의 UI 상태 정보
+ * @param cameraPositionState 지도 카메라 위치 상태
+ * @param lazyListState 일정 목록 스크롤 상태
+ * @param nestedScrollConnection 지도와 리스트 간 중첩 스크롤 연결
+ * @param maxMapHeight 지도의 최대 높이
+ * @param mapOffsetHeight 지도의 현재 오프셋 높이 (콜랩싱)
+ * @param headerOffsetHeight 헤더의 현재 오프셋 높이 (콜랩싱)
+ * @param draggedIndex 현재 드래그 중인 아이템의 인덱스
+ * @param dragOffset 드래그 오프셋 거리
+ * @param targetIndex 드래그 목표 위치 인덱스
+ * @param onNavigateBack 뒤로 가기 클릭 콜백
+ * @param onItemClick 일정 아이템 클릭 콜백
+ * @param onToggleCompletion 아이템 완료 상태 토글 콜백
+ * @param onToggleEditSelection 편집 모드에서 아이템 선택 토글 콜백
+ * @param onDragStart 드래그 시작 콜백
+ * @param onDragEnd 드래그 종료 콜백 (원래 위치, 새 위치)
+ * @param onDrag 드래그 중 콜백 (드래그 오프셋)
+ * @param onSelectDay 날짜 선택 콜백
+ * @param onToggleMapExpanded 지도 확장/축소 토글 콜백
+ * @param onMarkerClick 지도 마커 클릭 콜백
+ * @param onMapClick 지도 클릭 콜백
+ * @param onMapStateChange 지도 상태 변경 콜백
+ */
 @Composable
 private fun ScheduleDetailContent(
     uiState: ScheduleDetailUiState,
@@ -350,6 +402,21 @@ private fun ScheduleDetailContent(
     }
 }
 
+/**
+ * 스크롤에 따라 콜랩싱되는 지도 섹션
+ * 지도 컴포넌트와 날짜 선택 헤더를 포함하며, 스크롤 시 크기가 변경됨
+ * 
+ * @param uiState 화면의 UI 상태 정보
+ * @param cameraPositionState 지도 카메라 위치 상태
+ * @param maxMapHeight 지도의 최대 높이
+ * @param mapOffsetHeight 지도의 현재 오프셋 높이 (스크롤에 따라 변경)
+ * @param headerOffsetHeight 헤더의 현재 오프셋 높이 (스크롤에 따라 변경)
+ * @param onToggleMapExpanded 지도 확장/축소 토글 콜백
+ * @param onMarkerClick 지도 마커 클릭 콜백
+ * @param onMapClick 지도 빈 영역 클릭 콜백
+ * @param onMapStateChange 지도 상태 변경 콜백 (줌, 카메라 이동 등)
+ * @param onSelectDay 날짜 선택 콜백
+ */
 @Composable
 private fun CollapsibleMapSection(
     uiState: ScheduleDetailUiState,
@@ -418,11 +485,29 @@ private fun CollapsibleMapSection(
     }
 }
 
+/**
+ * 스케줄 아이템 목록을 표시하는 섹션
+ * LazyColumn을 사용하여 현재 선택된 날짜의 일정 아이템들을 리스트로 표시
+ * 드래그 앤 드롭, 편집 모드, 완료 체크 등의 기능 포함
+ * 
+ * @param uiState 화면의 UI 상태 정보
+ * @param lazyListState 리스트 스크롤 상태
+ * @param headerOffsetHeight 헤더 오프셋 높이 (스크롤 연동)
+ * @param draggedIndex 현재 드래그 중인 아이템의 인덱스
+ * @param dragOffset 드래그 오프셋 거리
+ * @param targetIndex 드래그 목표 위치 인덱스
+ * @param onItemClick 아이템 클릭 콜백 (Bottom Sheet 표시)
+ * @param onToggleCompletion 아이템 완료 상태 토글 콜백
+ * @param onToggleEditSelection 편집 모드에서 아이템 선택 토글 콜백
+ * @param onDragStart 드래그 시작 콜백
+ * @param onDragEnd 드래그 종료 콜백 (원래 인덱스, 새 인덱스)
+ * @param onDrag 드래그 중 콜백 (오프셋 변화)
+ */
 @Composable
 private fun ScheduleItemListSection(
     uiState: ScheduleDetailUiState,
-    lazyListState: androidx.compose.foundation.lazy.LazyListState,
-    headerOffsetHeight: androidx.compose.ui.unit.Dp,
+    lazyListState: LazyListState,
+    headerOffsetHeight: Dp,
     draggedIndex: Int,
     dragOffset: Offset,
     targetIndex: Int,
@@ -488,6 +573,33 @@ private fun ScheduleItemListSection(
     }
 }
 
+/**
+ * 스케줄 상세 화면의 오버레이 요소들을 관리하는 컴포넌트
+ * 하단 액션 버튼들, 컨텍스트 메뉴, Bottom Sheet 등을 포함
+ * 메인 콘텐츠 위에 떠있는 UI 요소들을 담당
+ * 
+ * @param uiState 화면의 UI 상태 정보
+ * @param scheduleId 현재 스케줄 ID
+ * @param showBottomSheet Bottom Sheet 표시 여부
+ * @param selectedItem Bottom Sheet에 표시할 선택된 아이템
+ * @param onNavigateToPlaceSearch 장소 검색 화면으로 이동 콜백
+ * @param onNavigateToTrainPick 기차 선택 화면으로 이동 콜백
+ * @param onNavigateToTrainChange 기차 변경 화면으로 이동 콜백
+ * @param onNavigateToPlaceDetail 장소 상세 화면으로 이동 콜백
+ * @param onBottomSheetDismiss Bottom Sheet 닫기 콜백
+ * @param onItemDelete 아이템 삭제 콜백
+ * @param onTimeUpdate 시간 업데이트 콜백 (planId, newTime)
+ * @param onEditClick 편집 버튼 클릭 콜백
+ * @param onSelectClick AI 선택 확정 버튼 클릭 콜백
+ * @param onDeleteClick 선택된 아이템들 삭제 버튼 클릭 콜백
+ * @param onEditCompleteClick 편집 완료 버튼 클릭 콜백
+ * @param onToggleItemSelection 아이템 선택 토글 콜백
+ * @param onAddScheduleClick 일정 추가 버튼 클릭 콜백
+ * @param onScheduleAdjustClick 일정 조정 버튼 클릭 콜백
+ * @param onMoveDayEarlier 이전 날짜로 이동 콜백
+ * @param onMoveDayLater 다음 날짜로 이동 콜백
+ * @param onHideAddScheduleMenu 일정 추가 메뉴 숨기기 콜백
+ */
 @Composable 
 private fun ScheduleDetailOverlay(
     uiState: ScheduleDetailUiState,
@@ -558,6 +670,19 @@ private fun ScheduleDetailOverlay(
     )
 }
 
+/**
+ * 아이템 상세 정보를 표시하는 Bottom Sheet 관리자
+ * 선택된 아이템 타입에 따라 적절한 Bottom Sheet를 표시
+ * (기차 정보 Bottom Sheet 또는 장소 정보 Bottom Sheet)
+ * 
+ * @param showBottomSheet Bottom Sheet 표시 여부
+ * @param selectedItem 상세 정보를 표시할 선택된 아이템
+ * @param onDismiss Bottom Sheet 닫기 콜백
+ * @param onNavigateToTrainChange 기차 변경 화면으로 이동 콜백
+ * @param onNavigateToPlaceDetail 장소 상세 화면으로 이동 콜백
+ * @param onItemDelete 아이템 삭제 콜백
+ * @param onTimeUpdate 시간 업데이트 콜백 (planId, newTime)
+ */
 @Composable
 private fun BottomSheetHandler(
     showBottomSheet: Boolean,
