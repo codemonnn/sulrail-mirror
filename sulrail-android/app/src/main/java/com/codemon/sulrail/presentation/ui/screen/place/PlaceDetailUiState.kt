@@ -1,8 +1,10 @@
 package com.codemon.sulrail.presentation.ui.screen.place
 
 import com.codemon.sulrail.domain.entity.place.PlaceDetail
+import com.codemon.sulrail.domain.entity.place.Review
 
 data class PlaceDetailUiState(
+    val placeId: Long,
     val placeDetail: PlaceDetail? = null,
     val currentImageIndex: Int = 0,
     val isLiked: Boolean = false,
@@ -22,6 +24,8 @@ data class PlaceDetailUiState(
     val reviewCount: Int = 0,
     val showAllReviews: Boolean = false,
     val maxReviewsToShow: Int = 5,
+    val isLoadingReviews: Boolean = false,
+    val reviewsErrorMessage: String? = null,
     
     // 로딩 및 에러 상태
     val isLoading: Boolean = false,
@@ -31,15 +35,6 @@ data class PlaceDetailUiState(
 data class MenuItem(
     val name: String,
     val price: Int
-)
-
-data class Review(
-    val id: String,
-    val userName: String,
-    val rating: Float,
-    val content: String,
-    val date: String,
-    val images: List<String> = emptyList()
 )
 
 enum class PlaceDetailTab(val displayName: String) {

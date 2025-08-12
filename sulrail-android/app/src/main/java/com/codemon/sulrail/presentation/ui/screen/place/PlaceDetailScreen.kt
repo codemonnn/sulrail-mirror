@@ -52,14 +52,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
 import com.bumptech.glide.integration.compose.placeholder
 import com.codemon.sulrail.R
-import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 import kotlinx.coroutines.launch
 
@@ -86,7 +84,7 @@ fun PlaceDetailScreen(
     Scaffold(
         topBar = {
             CenterAlignedAppBar(
-                title = "상세보기",
+                title = "장소 상세",
                 onNavigationClick = onNavigateBack,
                 showNavigationIcon = true
             )
@@ -105,7 +103,7 @@ fun PlaceDetailScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
-                    .padding(paddingValues)
+                    .padding(top = paddingValues.calculateTopPadding())
             ) {
                 // 장소 헤더 (이미지 + 정보)
                 uiState.placeDetail?.let { placeDetail ->
@@ -215,215 +213,12 @@ fun PlaceDetailScreen(
                                 Column {
                                     reviewsToShow.forEach { review ->
                                         ReviewItemRow(
-                                            userName = review.userName,
-                                            rating = review.rating,
+                                            userName = review.reviewer.nickname,
+                                            rating = review.rating.toFloat(),
                                             content = review.content,
-                                            date = review.date,
-                                            images = review.images
-                                        )
-                                    }
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * 테스트용 Screen
- */
-@Composable
-fun placeDetailScreenTest() {
-    var uiState by remember { mutableStateOf(PlaceDetailUiState(
-        placeDetail = com.codemon.sulrail.domain.entity.place.PlaceDetail(
-            placeId = 1L,
-            category = "음식점",
-            name = "떡볶이 참 잘하는 집",
-            image = null,
-            streetAddress = "부산광역시 수영구",
-            lotAddress = "부산광역시 수영구",
-            startTime = "09:00",
-            endTime = "22:00",
-            latitude = 35.1661,
-            longitude = 129.1334
-        ),
-        currentImageIndex = 0,
-        isLiked = false,
-        likeCount = 4,
-        selectedTab = PlaceDetailTab.PRICE_INFO,
-        menuItems = listOf(
-            MenuItem("즉석떡볶이 2인분", 12000),
-            MenuItem("김밥", 3000),
-            MenuItem("라면", 4000),
-            MenuItem("튀김", 2000)
-        ),
-        reviews = listOf(
-            Review(
-                id = "1",
-                userName = "석남",
-                rating = 5f,
-                content = "여행중 두번이나 갔음\n\n첫번째 방문\n...더보기",
-                date = "2023년 5월 여행",
-                images = listOf("logo1", "logo2", "logo3", "logo4", "logo5", "logo6")
-            ),
-            Review(
-                id = "2",
-                userName = "민지님",
-                rating = 4f,
-                content = "가서 어떻게 준 우리집 밑전만 맞지만 떡볶이가 정말 맛있어요. 기계 근처에 집간장 좋고, 어떻게 추천 할 건 같아요.",
-                date = "2023년 6월 여행",
-                images = listOf("logo1", "logo2", "logo3", "logo4")
-            )
-        ),
-        reviewCount = 2,
-        showAllMenus = false,
-        showAllReviews = false
-    )) }
-
-    SulrailTheme {
-        Scaffold(
-            topBar = {
-                CenterAlignedAppBar(
-                    title = "상세보기",
-                    onNavigationClick = {},
-                    showNavigationIcon = true
-                )
-            }
-        ) { paddingValues ->
-            val listState = rememberLazyListState()
-            val coroutineScope = rememberCoroutineScope()
-            
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(paddingValues)
-            ) {
-                // 장소 헤더 (이미지 + 정보)
-                uiState.placeDetail?.let { placeDetail ->
-                    PlaceHeaderCard(
-                        image = placeDetail.image ?: "",
-                        placeName = placeDetail.name,
-                        category = placeDetail.category,
-                        address = placeDetail.streetAddress ?: "주소 정보 없음",
-                        isLiked = uiState.isLiked,
-                        likeCount = uiState.likeCount,
-                        onLikeClick = { 
-                            uiState = uiState.copy(
-                                isLiked = !uiState.isLiked,
-                                likeCount = if (!uiState.isLiked) uiState.likeCount + 1 else uiState.likeCount - 1
-                            )
-                        }
-                    )
-                }
-
-                // 탭 바
-                TabRow(
-                    selectedTabIndex = uiState.selectedTab.ordinal,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                    indicator = { tabPositions ->
-                        TabRowDefaults.Indicator(
-                            modifier = Modifier.tabIndicatorOffset(tabPositions[uiState.selectedTab.ordinal]),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    PlaceDetailTab.values().forEach { tab ->
-                        val tabText = when (tab) {
-                            PlaceDetailTab.REVIEWS -> "${tab.displayName} ${uiState.reviewCount}"
-                            else -> tab.displayName
-                        }
-
-                        Tab(
-                            selected = uiState.selectedTab == tab,
-                            onClick = {
-                                uiState = uiState.copy(selectedTab = tab)
-                                // 탭 클릭 시 해당 섹션으로 스크롤
-                                coroutineScope.launch {
-                                    when (tab) {
-                                        PlaceDetailTab.PRICE_INFO -> listState.animateScrollToItem(0)
-                                        PlaceDetailTab.REVIEWS -> listState.animateScrollToItem(1)
-                                    }
-                                }
-                            },
-                            text = {
-                                Text(
-                                    text = tabText,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (uiState.selectedTab == tab) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
-                                )
-                            }
-                        )
-                    }
-                }
-
-                // 섹션 컨텐츠
-                LazyColumn(
-                    state = listState,
-                    contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // 가격 정보 섹션
-                    item {
-                        val menuItemsToShow = if (uiState.showAllMenus) {
-                            uiState.menuItems
-                        } else {
-                            uiState.menuItems.take(uiState.maxMenuItemsToShow)
-                        }
-                        val shouldShowMoreButton = uiState.menuItems.size > uiState.maxMenuItemsToShow && !uiState.showAllMenus
-
-                        SectionCard(
-                            title = "메뉴",
-                            showMoreButton = shouldShowMoreButton,
-                            onShowMoreClick = {
-                                uiState = uiState.copy(showAllMenus = !uiState.showAllMenus)
-                            },
-                            content = {
-                                Column {
-                                    menuItemsToShow.forEach { menuItem ->
-                                        MenuItemRow(
-                                            menuName = menuItem.name,
-                                            price = menuItem.price
-                                        )
-                                    }
-                                }
-                            }
-                        )
-                    }
-
-                    // 리뷰 섹션
-                    item {
-                        val reviewsToShow = if (uiState.showAllReviews) {
-                            uiState.reviews
-                        } else {
-                            uiState.reviews.take(uiState.maxReviewsToShow)
-                        }
-                        val shouldShowMoreButton = uiState.reviews.size > uiState.maxReviewsToShow && !uiState.showAllReviews
-
-                        SectionCard(
-                            title = "리뷰 ${uiState.reviewCount}",
-                            showMoreButton = shouldShowMoreButton,
-                            onShowMoreClick = {
-                                uiState = uiState.copy(showAllReviews = !uiState.showAllReviews)
-                            },
-                            content = {
-                                Column {
-                                    reviewsToShow.forEach { review ->
-                                        ReviewItemRow(
-                                            userName = review.userName,
-                                            rating = review.rating,
-                                            content = review.content,
-                                            date = review.date,
-                                            images = review.images
+                                            date = review.createdAt.toLocalDate().toString(),
+                                            images = review.images,
+                                            isVerified = review.isVerified
                                         )
                                     }
                                 }
@@ -582,6 +377,7 @@ fun ReviewItemRow(
     content: String,
     date: String,
     images: List<String> = emptyList(),
+    isVerified: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     var selectedImageIndex by remember { mutableStateOf<Int?>(null) }
@@ -616,12 +412,14 @@ fun ReviewItemRow(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Image(
-                        painter = painterResource(id = R.drawable.verify),
-                        contentDescription = "인증 뱃지",
-                        modifier = Modifier.size(24.dp)
-                    )
+                    if (isVerified) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Image(
+                            painter = painterResource(id = R.drawable.verify),
+                            contentDescription = "인증 뱃지",
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -789,13 +587,5 @@ fun ImageViewerDialog(
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun PlaceDetailScreenPreview() {
-    SulrailTheme {
-        placeDetailScreenTest()
     }
 }

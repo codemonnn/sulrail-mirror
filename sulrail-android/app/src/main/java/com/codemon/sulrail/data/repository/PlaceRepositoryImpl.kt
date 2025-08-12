@@ -1,6 +1,5 @@
 package com.codemon.sulrail.data.repository
 
-import android.util.Log
 import com.codemon.sulrail.data.mapper.PlaceMapper.toDTO
 import com.codemon.sulrail.data.mapper.PlaceMapper.toEntity
 import com.codemon.sulrail.data.mapper.PlaceMapper.toQueryMap
@@ -8,6 +7,8 @@ import com.codemon.sulrail.data.remote.api.PlaceApi
 import com.codemon.sulrail.domain.entity.place.PlaceCategory
 import com.codemon.sulrail.domain.entity.place.PlaceDetail
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
+import com.codemon.sulrail.domain.entity.place.Review
+import com.codemon.sulrail.domain.entity.place.ReviewSearchFilter
 import com.codemon.sulrail.domain.repository.PlaceRepository
 import javax.inject.Inject
 
@@ -50,6 +51,21 @@ class PlaceRepositoryImpl @Inject constructor(
                 Result.success(response.toEntity())
             } else {
                 Result.failure(Exception("Failed to fetch place categories"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getPlaceReviews(filter: ReviewSearchFilter): Result<List<Review>> {
+        return try {
+            val dto = filter.toDTO()
+            val request = dto.toQueryMap()
+            val response = placeApi.getPlaceReviews(filter.placeId, request)
+            if (response.success) {
+                Result.success(response.toEntity())
+            } else {
+                Result.failure(Exception("Failed to fetch reviews"))
             }
         } catch (e: Exception) {
             Result.failure(e)

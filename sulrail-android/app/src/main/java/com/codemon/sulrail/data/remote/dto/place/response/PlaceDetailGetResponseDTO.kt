@@ -1,8 +1,8 @@
 package com.codemon.sulrail.data.remote.dto.place.response
 
-import com.codemon.sulrail.data.remote.dto.place.PlaceCategoryDTO
-import com.codemon.sulrail.data.remote.dto.place.PlaceDetailDTO
-import com.codemon.sulrail.data.remote.dto.place.RegionDTO
+import com.codemon.sulrail.data.remote.dto.place.common.PlaceCategoryDTO
+import com.codemon.sulrail.data.remote.dto.place.common.PlaceDetailDTO
+import com.codemon.sulrail.data.remote.dto.place.common.RegionDTO
 import com.google.gson.annotations.SerializedName
 
 data class PlaceDetailGetResponseDTO(
