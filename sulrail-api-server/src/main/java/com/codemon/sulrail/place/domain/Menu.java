@@ -1,6 +1,5 @@
 package com.codemon.sulrail.place.domain;
 
-import com.codemon.sulrail.region.domain.Region;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -10,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -41,4 +41,14 @@ public class Menu {
 
     @Column(nullable = false)
     private Boolean isDeleted;
+
+    @Builder
+    private Menu(Place place, String name, Integer price) {
+        this.place = place;
+        this.name = name;
+        this.price = price;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = this.createdAt;
+        this.isDeleted = false;
+    }
 }
