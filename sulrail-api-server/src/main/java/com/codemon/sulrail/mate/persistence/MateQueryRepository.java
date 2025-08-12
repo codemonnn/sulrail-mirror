@@ -76,7 +76,7 @@ public class MateQueryRepository {
                         maximumAgeSmallerOrEqualThan(command.maximumAge()),
                         genderEqual(command.genderFilter()),
                         styleIn(command.styles()),
-                        checkBookmark(command.isBookmark(), requester),
+                        filterBookmark(command.isBookmark(), requester),
                         targetPlanBetween(startPlan, endPlan, targetPlan),
                         regionStartWith(region, command.regionCodes())
                 )
@@ -180,7 +180,7 @@ public class MateQueryRepository {
         return styles == null || styles.isEmpty() ? null : QMateRecruitment.mateRecruitment.style.in(styles);
     }
 
-    private BooleanExpression checkBookmark(Boolean isBookmark, Member requester) {
+    private BooleanExpression filterBookmark(Boolean isBookmark, Member requester) {
         return !Boolean.TRUE.equals(isBookmark)
                 ? null
                 : QBookmark.bookmark.id.memberId.eq(requester.getId())
