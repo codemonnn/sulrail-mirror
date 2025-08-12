@@ -39,6 +39,7 @@ import com.codemon.sulrail.presentation.ui.screen.train.TrainSelectScreen
 import com.codemon.sulrail.presentation.ui.component.TravelInfoPage
 import com.codemon.sulrail.presentation.ui.screen.mate.MateDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScreen
+import com.codemon.sulrail.presentation.ui.screen.mate.MateSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PersonalPlaceScreen
 import kotlinx.coroutines.delay
@@ -431,6 +432,10 @@ fun SulrailNavigation() {
                 arguments = listOf(navArgument("scheduleId") { type = NavType.LongType })
             ) {
                 MateRecruitmentCreateScreen(navController)
+            }
+
+            composable("mate_search") {
+                MateSearchScreen(navController)
             }
 
             // 상세 채팅방 화면

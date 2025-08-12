@@ -16,24 +16,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -60,7 +53,7 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MateFilterDrawer(
-    viewModel: MateViewModel,
+    viewModel: MateSearchViewModel,
     onCloseDrawer: () -> Unit
 ) {
     val filterState by viewModel.filterState.collectAsState()
@@ -79,8 +72,6 @@ fun MateFilterDrawer(
             isVisible = true,
             onDismiss = { viewModel.hideDatePicker() },
             onDateRangeSelected = { dateRange ->
-                // 날짜 선택 시 상태는 업데이트하지만 모달은 닫지 않음
-                // 확인 버튼을 눌렀을 때만 onDismiss()가 호출되어 모달이 닫힘
                 viewModel.selectDateRange(dateRange)
             },
             selectedDateRange = filterState.dateRange
@@ -96,7 +87,7 @@ fun MateFilterDrawer(
         Column(
             modifier = Modifier
                 .fillMaxHeight()
-                .padding(20.dp)
+                .padding(top = 20.dp, start = 20.dp, end = 20.dp)
                 .verticalScroll(rememberScrollState())
         ) {
             // 헤더
@@ -222,8 +213,8 @@ fun MateFilterDrawer(
                                 GenderFilter.FEMALE -> "여성만"
                                 GenderFilter.ANY -> "혼성"
                             },
-                            isSelected = filterState.selectedGenders.contains(gender),
-                            onClick = { viewModel.toggleGender(gender) }
+                            isSelected = filterState.selectedGender == gender,
+                            onClick = { viewModel.selectGender(gender) }
                         )
                     }
                 }

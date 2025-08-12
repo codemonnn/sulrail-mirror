@@ -2,10 +2,16 @@ package com.codemon.sulrail.di
 
 import com.codemon.sulrail.domain.repository.AuthRepository
 import com.codemon.sulrail.domain.repository.ChecklistRepository
+import com.codemon.sulrail.domain.repository.MateRepository
+import com.codemon.sulrail.domain.repository.RegionRepository
 import com.codemon.sulrail.domain.repository.ScheduleRepository
 import com.codemon.sulrail.domain.usecase.auth.LoginUseCase
 import com.codemon.sulrail.domain.usecase.auth.ReissueTokenUseCase
 import com.codemon.sulrail.domain.usecase.auth.SignOutUseCase
+import com.codemon.sulrail.domain.usecase.mate.CreateBookmarkUseCase
+import com.codemon.sulrail.domain.usecase.mate.DeleteBookmarkUseCase
+import com.codemon.sulrail.domain.usecase.mate.GetMateRecruitmentListUseCase
+import com.codemon.sulrail.domain.usecase.region.GetRegionsUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeleteScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
@@ -75,4 +81,29 @@ object UseCaseModule {
     fun provideGetScheduleDetailUseCase(
         scheduleRepository: ScheduleRepository
     ): GetScheduleDetailUseCase = GetScheduleDetailUseCase(scheduleRepository)
+
+    @Provides
+    @Singleton
+    fun provideGetMateRecruitmentListUseCase(
+        mateRepository: MateRepository
+    ): GetMateRecruitmentListUseCase = GetMateRecruitmentListUseCase(mateRepository)
+
+    @Provides
+    @Singleton
+    fun provideCreateBookmarkUseCase(
+        mateRepository: MateRepository
+    ): CreateBookmarkUseCase = CreateBookmarkUseCase(mateRepository)
+
+    @Provides
+    @Singleton
+    fun provideDeleteBookmarkUseCase(
+        mateRepository: MateRepository
+    ): DeleteBookmarkUseCase = DeleteBookmarkUseCase(mateRepository)
+
+    // Region UseCase들
+    @Provides
+    @Singleton
+    fun provideGetRegionsUseCase(
+        regionRepository: RegionRepository
+    ): GetRegionsUseCase = GetRegionsUseCase(regionRepository)
 }
