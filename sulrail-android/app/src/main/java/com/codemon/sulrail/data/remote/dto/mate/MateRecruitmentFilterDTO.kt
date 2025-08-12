@@ -29,7 +29,7 @@ data class MateRecruitmentFilterDTO(
     @SerializedName("maxBudget")
     val maxBudget: Int? = null, // 최대 경비
 
-    @SerializedName("style")
+    @SerializedName("styles")
     val styles: List<String>? = null, // 여행 스타일
 
     @SerializedName("isBookmark")

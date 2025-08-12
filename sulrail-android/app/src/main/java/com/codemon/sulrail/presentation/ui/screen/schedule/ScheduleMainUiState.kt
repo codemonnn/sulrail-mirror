@@ -1,8 +1,8 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
-import com.codemon.sulrail.domain.entity.composite.AiRecommendedCourse
-import com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails
-import com.codemon.sulrail.domain.entity.composite.TravelChecklist
+import com.codemon.sulrail.domain.entity.schedule.AiRecommendedCourse
+import com.codemon.sulrail.domain.entity.schedule.ScheduleWithDetails
+import com.codemon.sulrail.domain.entity.schedule.checklist.TravelChecklist
 
 data class ScheduleMainUiState(
     val currentSchedules: List<ScheduleWithDetails> = emptyList(),

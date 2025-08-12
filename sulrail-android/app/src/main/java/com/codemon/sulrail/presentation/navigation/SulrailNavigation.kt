@@ -21,14 +21,12 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.codemon.sulrail.data.auth.AuthEvent
 import com.codemon.sulrail.presentation.ui.component.LoadingAi
-import com.codemon.sulrail.presentation.ui.component.LoadingAi2
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatRoomScreen
 import com.codemon.sulrail.presentation.ui.screen.auth.LogoutScreen
-import com.codemon.sulrail.presentation.ui.screen.mate.MateManagementScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateReviewScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
@@ -37,9 +35,9 @@ import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainSelectScreen
-import com.codemon.sulrail.presentation.ui.component.TravelInfoPage
 import com.codemon.sulrail.presentation.ui.screen.mate.MateDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScreen
+import com.codemon.sulrail.presentation.ui.screen.mate.MateSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PersonalPlaceScreen
 import kotlinx.coroutines.delay
@@ -242,12 +240,10 @@ fun SulrailNavigation() {
                         preservedScheduleData = scheduleData
                     },
                     onPlaceAdded = {
-                        println("DEBUG: Navigation - Place added, keeping state for accumulation")
                         // 상태를 초기화하지 않음 - 누적 추가를 위해
                         // selectedPlaceForSchedule = null  // 이 줄을 주석 처리
                     },
                     onCustomPlanAdded = {
-                        println("DEBUG: Navigation - Custom plan added, resetting timestamp")
                         customPlanCreated = 0L // 타임스탬프 초기화
                     },
                     onNavigateBack = {
@@ -408,10 +404,6 @@ fun SulrailNavigation() {
                 MatePlanSelectScreen(navController)
             }
 
-            composable("mate_management") {
-                MateManagementScreen(navController)
-            }
-
             composable(
                 "mate_review/{mateRecruitmentId}",
                 arguments = listOf(navArgument("mateRecruitmentId") { type = NavType.LongType })
@@ -436,6 +428,10 @@ fun SulrailNavigation() {
                 arguments = listOf(navArgument("scheduleId") { type = NavType.LongType })
             ) {
                 MateRecruitmentCreateScreen(navController)
+            }
+
+            composable("mate_search") {
+                MateSearchScreen(navController)
             }
 
             // 상세 채팅방 화면

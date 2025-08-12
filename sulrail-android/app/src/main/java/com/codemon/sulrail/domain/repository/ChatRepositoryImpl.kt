@@ -5,7 +5,6 @@ import com.codemon.sulrail.data.remote.dto.chat.ChatMessageListResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomDetailResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomListResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomResponse
-import com.codemon.sulrail.domain.repository.ChatRepository
 import javax.inject.Inject
 
 class ChatRepositoryImpl @Inject constructor(
@@ -40,12 +39,12 @@ class ChatRepositoryImpl @Inject constructor(
 
     override suspend fun getMessages(
         chatRoomId: Long,
-        lastSentAt: String?,
-        size: Int?
+        lastSentAt: java.time.LocalDateTime?,
+        size: Int
     ): ChatMessageListResponse {
         return chatApi.getMessages(
             chatRoomId = chatRoomId,
-            lastSentAt = lastSentAt,
+            lastSentAt = lastSentAt?.toString(),
             size = size
         )
     }

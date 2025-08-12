@@ -1,8 +1,8 @@
 package com.codemon.sulrail.data.repository
 
 import android.content.Context
-import com.codemon.sulrail.domain.entity.composite.ChecklistCategory
-import com.codemon.sulrail.domain.entity.composite.TravelChecklist
+import com.codemon.sulrail.domain.entity.schedule.checklist.ChecklistCategory
+import com.codemon.sulrail.domain.entity.schedule.checklist.TravelChecklist
 import com.codemon.sulrail.domain.repository.ChecklistRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject

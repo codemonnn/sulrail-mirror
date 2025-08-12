@@ -4,13 +4,13 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.data.local.UserDataManager
-import com.codemon.sulrail.domain.usecase.schedule.GetAiRecommendedCoursesUseCase
-import com.codemon.sulrail.domain.usecase.schedule.GetCurrentSchedulesUseCase
+import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.domain.usecase.schedule.GetTravelChecklistUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdateChecklistItemUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetSchedulesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeleteScheduleUseCase
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
+import com.codemon.sulrail.domain.entity.schedule.ScheduleWithDetails
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +22,6 @@ import kotlinx.coroutines.launch
 private const val TAG = "ScheduleMainViewModel"
 @HiltViewModel
 class ScheduleMainViewModel @Inject constructor(
-    private val getCurrentSchedulesUseCase: GetCurrentSchedulesUseCase,
-    private val getAiRecommendedCoursesUseCase: GetAiRecommendedCoursesUseCase,
     private val getTravelChecklistUseCase: GetTravelChecklistUseCase,
     private val updateChecklistItemUseCase: UpdateChecklistItemUseCase,
     private val getSchedulesUseCase: GetSchedulesUseCase,
@@ -62,41 +60,28 @@ class ScheduleMainViewModel @Inject constructor(
                 
                 // 변환: Schedule -> ScheduleWithDetails (간단하게)
                 val currentSchedules = schedulesResult.getOrNull()?.map { schedule ->
-                    com.codemon.sulrail.domain.entity.composite.ScheduleWithDetails(
+                    ScheduleWithDetails(
                         schedule = schedule,
-                        owner = com.codemon.sulrail.domain.entity.Member(
-                            memberId = schedule.owner.id,
-                            username = "user", // BasicMember에는 username이 없으므로 기본값
-                            password = "",
-                            googleEmail = null,
-                            kakaoEmail = null,
-                            name = schedule.owner.nickname, // name 대신 nickname 사용
-                            phone = "",
-                            birthDate = "",
-                            gender = com.codemon.sulrail.domain.entity.Gender.MALE,
+                        owner = BasicMember(
+                            id = schedule.owner.id,
                             nickname = schedule.owner.nickname,
                             profile = schedule.owner.profile,
-                            introduction = null,
-                            mbti = com.codemon.sulrail.domain.entity.MBTI.INFP,
-                            createdAt = "",
-                            updatedAt = ""
                         ),
                         planCount = schedule.plans?.size ?: 0,
-                        trainCount = schedule.plans?.count { it.javaClass.simpleName.contains("Train") } ?: 0,
+                        trainCount = schedule.plans?.count { it.javaClass.simpleName.contains("Train") }
+                            ?: 0,
                         route = schedule.regionNames.joinToString(" → ")
                     )
                 } ?: emptyList()
 
                 Log.d(TAG, "loadScheduleData: Converted ${currentSchedules.size} schedules for UI")
 
-                val aiCourses = getAiRecommendedCoursesUseCase()
 
                 // 체크리스트는 로컬에서 즉시 가져오기
                 val checklist = getTravelChecklistUseCase()
 
                 _uiState.update { it.copy(
                     currentSchedules = currentSchedules,
-                    aiRecommendedCourses = aiCourses,
                     travelChecklist = checklist,
                     isLoading = false
                 ) }

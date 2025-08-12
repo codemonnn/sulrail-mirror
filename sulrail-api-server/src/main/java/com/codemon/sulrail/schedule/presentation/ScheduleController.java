@@ -1,14 +1,19 @@
 package com.codemon.sulrail.schedule.presentation;
 
 
+import com.codemon.sulrail.schedule.application.ScheduleAiService;
 import com.codemon.sulrail.schedule.application.ScheduleService;
+import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
+import com.codemon.sulrail.schedule.application.result.CreateAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleDetailResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
+import com.codemon.sulrail.schedule.presentation.request.CreateAiScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreateScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.SearchScheduleRequest;
+import com.codemon.sulrail.schedule.presentation.response.CreateAiScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.CreateScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeleteScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.SearchScheduleDetailResponse;
@@ -33,6 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/schedule")
 public class ScheduleController {
     private final ScheduleService scheduleService;
+    private final ScheduleAiService scheduleAiService;
 
     @GetMapping
     public ResponseEntity<SearchScheduleResponse> searchSchedule(@ModelAttribute SearchScheduleRequest request) {
@@ -64,5 +70,14 @@ public class ScheduleController {
         SearchScheduleDetailResult result = scheduleService.searchScheduleDetail(scheduleId);
 
         return ResponseEntity.ok(SearchScheduleDetailResponse.from(result));
+    }
+
+    @PostMapping("/ai-creation")
+    public ResponseEntity<CreateAiScheduleResponse> createAiSchedule(@RequestBody CreateAiScheduleRequest request) {
+        CreateAiScheduleCommand command = request.toCommand();
+
+        CreateAiScheduleResult result = scheduleAiService.createAiSchedule(command);
+
+        return ResponseEntity.ok(CreateAiScheduleResponse.from(result));
     }
 }
