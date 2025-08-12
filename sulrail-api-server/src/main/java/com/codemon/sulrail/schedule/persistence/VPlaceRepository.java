@@ -75,6 +75,42 @@ public class VPlaceRepository {
         qdrantClient.upsertAsync(COLLECTION_NAME, pointStructs);
     }
 
+    public List<VPlace> search(SearchVPlaceCommand command) {
+        Filter.Builder filterBuilder = Filter.newBuilder();
+
+        if (command.getLatitude() != null && command.getLongitude() != null && command.getDistance() != null) {
+            Condition geoCondition = geoRadius("location", command.getLatitude(), command.getLongitude(), command.getDistance());
+            filterBuilder.addMust(geoCondition);
+        }
+        if (command.getFirstCategory() != null) {
+            filterBuilder.addMust(matchKeyword("firstCategory", command.getFirstCategory()));
+        }
+        if (command.getSecondCategories() != null) {
+            filterBuilder.addMust(matchKeywords("secondCategory", command.getSecondCategories()));
+        }
+
+        QueryPoints.Builder queryBuilder = QueryPoints.newBuilder()
+                .setCollectionName(COLLECTION_NAME)
+                .setFilter(filterBuilder.build())
+                .setWithPayload(enable(true))
+                .setWithVectors(WithVectorsSelectorFactory.enable(true))
+                .setLimit(command.getLimit());
+
+        if (command.getTextVector() != null) {
+            queryBuilder.setQuery(nearest(command.getTextVector()));
+        }
+
+        List<ScoredPoint> points = null;
+        try {
+            points = qdrantClient.queryAsync(queryBuilder.build()).get();
+        } catch (InterruptedException | ExecutionException e) {
+            // TODO: 커스텀 예외처리
+            throw new RuntimeException(e);
+        }
+
+        return points.stream().map(this::toVPlace).toList();
+    }
+
     public Optional<VPlace> findById(Long id) {
         List<RetrievedPoint> points = null;
         try {
