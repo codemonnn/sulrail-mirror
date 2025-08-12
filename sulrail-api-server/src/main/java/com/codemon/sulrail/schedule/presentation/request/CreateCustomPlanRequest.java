@@ -16,9 +16,7 @@ public record CreateCustomPlanRequest(
         @NotBlank(message = "타이틀은 필수입니다")
         String title,
         String content,
-        String address,
-        Double latitude,
-        Double longitude
+        String address
 ) {
     public CreateCustomPlanCommand toCommand() {
         return new CreateCustomPlanCommand(
@@ -27,9 +25,7 @@ public record CreateCustomPlanRequest(
                 startTime,
                 title,
                 content,
-                address,
-                latitude,
-                longitude
+                address
         );
     }
 }
