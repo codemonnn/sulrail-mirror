@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.data.remote.dto.chat.toDomain
 import com.codemon.sulrail.data.remote.websocket.StompManager
+import com.codemon.sulrail.domain.chat.usecase.GetInitialMessagesUseCase
+import com.codemon.sulrail.domain.chat.usecase.GetOlderMessagesUseCase
 import com.codemon.sulrail.domain.entity.chat.ChatMessage
 import com.codemon.sulrail.domain.repository.ChatRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +21,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ChatRoomViewModel @Inject constructor(
+    private val getInitialMessages: GetInitialMessagesUseCase,
+    private val getOlderMessages: GetOlderMessagesUseCase,
     private val chatRepository: ChatRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -53,11 +57,7 @@ class ChatRoomViewModel @Inject constructor(
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
         runCatching {
-            chatRepository.getMessages(
-                chatRoomId = chatRoomId,
-                lastSentAt = null, // 최신부터
-                size = 30
-            )
+            getInitialMessages(chatRoomId, size = 30)
         }.onSuccess { res ->
             val initial = res.messages.map { it.toDomain() }
 
@@ -80,11 +80,7 @@ class ChatRoomViewModel @Inject constructor(
         _uiState.update { it.copy(isPaging = true, errorMessage = null) }
 
         runCatching {
-            chatRepository.getMessages(
-                chatRoomId = chatRoomId,
-                lastSentAt = oldestSentAt, // 커서 기준
-                size = 30
-            )
+            getOlderMessages(chatRoomId, oldestSentAt, size = 30)
         }.onSuccess { res ->
             val newPage = res.messages.map { it.toDomain() }
 
