@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddLocation
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -31,17 +30,18 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemon.sulrail.domain.entity.Region
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
-import com.codemon.sulrail.presentation.ui.component.CustomDatePickerModal
-import com.codemon.sulrail.presentation.ui.component.DateRange
-import com.codemon.sulrail.presentation.ui.component.Loading
+import com.codemon.sulrail.presentation.ui.component.CustomSingleDatePickerModal
 import com.codemon.sulrail.presentation.ui.component.LoadingAi
-import com.codemon.sulrail.presentation.ui.component.LoadingAi2
 import com.codemon.sulrail.presentation.ui.component.RegionSelectionModal
-import java.time.LocalDate
+import com.codemon.sulrail.presentation.ui.component.schedule.ProgressIndicator
+import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleStep
+import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleTitleInput
+import com.codemon.sulrail.presentation.ui.component.schedule.StepDot
+import com.codemon.sulrail.presentation.ui.component.schedule.StepHeader
+import com.codemon.sulrail.presentation.ui.component.schedule.DateCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleCreateScreen(
     onNavigateBack: () -> Unit,
@@ -52,8 +52,6 @@ fun ScheduleCreateScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var currentStep by remember { mutableIntStateOf(0) }
     var showStepAnimation by remember { mutableStateOf(false) }
-    var showStartDatePicker by remember { mutableStateOf(false) }
-    var showEndDatePicker by remember { mutableStateOf(false) }
     var showDepartureRegionModal by remember { mutableStateOf(false) }
     var showArrivalRegionModal by remember { mutableStateOf(false) }
     var showTravelRegionModal by remember { mutableStateOf(false) }
@@ -84,6 +82,8 @@ fun ScheduleCreateScreen(
     // 에러 메시지 처리
     uiState.errorMessage?.let { errorMessage ->
         LaunchedEffect(errorMessage) {
+            // 에러 메시지를 3초 후에 자동으로 제거
+            kotlinx.coroutines.delay(3000)
             viewModel.clearErrorMessage()
         }
     }
@@ -196,6 +196,28 @@ fun ScheduleCreateScreen(
             }
         }
 
+        // 에러 메시지 표시
+        uiState.errorMessage?.let { errorMessage ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFFFEE2E2)
+                ),
+                border = BorderStroke(1.dp, Color(0xFFDC2626))
+            ) {
+                Text(
+                    text = errorMessage,
+                    modifier = Modifier.padding(16.dp),
+                    color = Color(0xFFDC2626),
+                    fontSize = 14.sp
+                )
+            }
+            
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
         // 하단 버튼과 단계 표시
         Column {
             // 단계 표시 점들
@@ -285,30 +307,6 @@ fun ScheduleCreateScreen(
         }
     }
 
-    // 날짜 선택 다이얼로그
-    if (showStartDatePicker) {
-        CustomDatePickerModal(
-            isVisible = true,
-            onDismiss = { showStartDatePicker = false },
-            onDateRangeSelected = { dateRange ->
-                dateRange.startDate?.let { viewModel.updateStartDate(it) }
-                showStartDatePicker = false
-            },
-            selectedDateRange = DateRange(startDate = uiState.startDate)
-        )
-    }
-
-    if (showEndDatePicker) {
-        CustomDatePickerModal(
-            isVisible = true,
-            onDismiss = { showEndDatePicker = false },
-            onDateRangeSelected = { dateRange ->
-                dateRange.startDate?.let { viewModel.updateEndDate(it) }
-                showEndDatePicker = false
-            },
-            selectedDateRange = DateRange(startDate = uiState.endDate)
-        )
-    }
 
     // 출발지 선택 모달
     RegionSelectionModal(
@@ -349,79 +347,6 @@ fun ScheduleCreateScreen(
 
 }
 
-@Composable
-private fun ProgressIndicator(
-    current: Int,
-    total: Int,
-    modifier: Modifier = Modifier
-) {
-    val progress by animateFloatAsState(
-        targetValue = (current + 1).toFloat() / total.toFloat(),
-        animationSpec = tween(durationMillis = 500)
-    )
-
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(6.dp)
-            .background(
-                Color(0xFFE5E7EB),
-                RoundedCornerShape(3.dp)
-            )
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(progress)
-                .background(
-                    Brush.horizontalGradient(
-                        colors = listOf(
-                            Color(0xFF06B6D4),
-                            Color(0xFF3B82F6)
-                        )
-                    ),
-                    RoundedCornerShape(3.dp)
-                )
-        )
-    }
-}
-
-@Composable
-private fun StepDot(
-    isActive: Boolean,
-    isCompleted: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val size by animateDpAsState(
-        targetValue = if (isActive) 24.dp else 8.dp,
-        animationSpec = tween(300)
-    )
-
-    val color by animateColorAsState(
-        targetValue = when {
-            isCompleted -> Color(0xFF10B981)
-            isActive -> Color(0xFF06B6D4)
-            else -> Color(0xFFE5E7EB)
-        },
-        animationSpec = tween(300)
-    )
-
-    Box(
-        modifier = modifier
-            .size(size, 8.dp)
-            .background(color, RoundedCornerShape(4.dp)),
-        contentAlignment = Alignment.Center
-    ) {
-        if (isCompleted) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                modifier = Modifier.size(12.dp),
-                tint = Color.White
-            )
-        }
-    }
-}
 
 @Composable
 private fun StepContent(
@@ -442,63 +367,23 @@ private fun StepContent(
             .fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 단계 헤더
-        StepHeader(step = step)
+        StepHeader(
+            title = step.title,
+            description = step.description,
+            emoji = step.emoji
+        )
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // 단계별 콘텐츠
         when (step.id) {
             "title" -> TitleStepContent(uiState, viewModel)
             "dates" -> DatesStepContent(uiState, viewModel)
-            "stations" -> StationsStepContent(uiState, viewModel)
+            "stations" -> if (isAiRecommendationMode) StationsStepContent(uiState, viewModel) else Unit
             "regions" -> if (isAiRecommendationMode) RegionsStepContent(uiState, viewModel) else Unit
             "themes" -> if (isAiRecommendationMode) ThemesStepContent(uiState, viewModel) else Unit
             "companion" -> if (isAiRecommendationMode) CompanionStepContent(uiState, viewModel) else Unit
             "style" -> if (isAiRecommendationMode) StyleStepContent(uiState, viewModel) else Unit
         }
-    }
-}
-
-@Composable
-private fun StepHeader(step: ScheduleStep) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // 애니메이션 이모지
-        val infiniteTransition = rememberInfiniteTransition()
-        val animationValue by infiniteTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(2000),
-                repeatMode = RepeatMode.Reverse
-            )
-        )
-
-        Text(
-            text = step.emoji,
-            fontSize = 64.sp,
-            modifier = Modifier.scale(1f + animationValue * 0.1f)
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = step.title,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF1F2937)
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = step.description,
-            fontSize = 16.sp,
-            color = Color(0xFF6B7280),
-            textAlign = TextAlign.Center
-        )
     }
 }
 
@@ -509,22 +394,9 @@ private fun TitleStepContent(
     uiState: ScheduleCreateUiState,
     viewModel: ScheduleCreateViewModel
 ) {
-    OutlinedTextField(
-        value = uiState.title,
-        onValueChange = viewModel::updateTitle,
-        modifier = Modifier.fillMaxWidth(),
-        placeholder = {
-            Text(
-                "예: 부산 맛집 탐방 여행",
-                color = Color(0xFF9CA3AF)
-            )
-        },
-        singleLine = true,
-        shape = RoundedCornerShape(16.dp),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Color(0xFF06B6D4),
-            unfocusedBorderColor = Color(0xFFE5E7EB)
-        )
+    ScheduleTitleInput(
+        title = uiState.title,
+        onTitleChange = viewModel::updateTitle
     )
 }
 
@@ -533,9 +405,6 @@ private fun DatesStepContent(
     uiState: ScheduleCreateUiState,
     viewModel: ScheduleCreateViewModel
 ) {
-    var showStartDatePicker by remember { mutableStateOf(false) }
-    var showEndDatePicker by remember { mutableStateOf(false) }
-
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -543,100 +412,43 @@ private fun DatesStepContent(
         DateCard(
             label = "출발일",
             date = uiState.startDate,
-            onClick = { showStartDatePicker = true },
+            onClick = { viewModel.showStartDatePicker() },
             modifier = Modifier.weight(1f)
         )
 
         DateCard(
             label = "도착일",
             date = uiState.endDate,
-            onClick = { showEndDatePicker = true },
+            onClick = { viewModel.showEndDatePicker() },
             modifier = Modifier.weight(1f)
         )
     }
 
-    // 날짜 선택 다이얼로그
-    if (showStartDatePicker) {
-        CustomDatePickerModal(
-            isVisible = true,
-            onDismiss = { showStartDatePicker = false },
-            onDateRangeSelected = { dateRange ->
-                dateRange.startDate?.let { viewModel.updateStartDate(it) }
-                showStartDatePicker = false
-            },
-            selectedDateRange = DateRange(startDate = uiState.startDate)
-        )
-    }
+    // 출발일 선택 다이얼로그 - CustomSingleDatePicker 사용
+    CustomSingleDatePickerModal(
+        isVisible = uiState.isStartDatePickerVisible,
+        onDismiss = { viewModel.hideStartDatePicker() },
+        onDateSelected = { date ->
+            println("Screen - 출발일 CustomSingleDatePicker에서 선택됨: $date")
+            viewModel.updateStartDate(date)
+        },
+        selectedDate = uiState.startDate,
+        minDate = java.time.LocalDate.now()
+    )
 
-    if (showEndDatePicker) {
-        CustomDatePickerModal(
-            isVisible = true,
-            onDismiss = { showEndDatePicker = false },
-            onDateRangeSelected = { dateRange ->
-                dateRange.startDate?.let { viewModel.updateEndDate(it) }
-                showEndDatePicker = false
-            },
-            selectedDateRange = DateRange(startDate = uiState.endDate)
-        )
-    }
+    // 도착일 선택 다이얼로그 - CustomSingleDatePicker 사용
+    CustomSingleDatePickerModal(
+        isVisible = uiState.isEndDatePickerVisible,
+        onDismiss = { viewModel.hideEndDatePicker() },
+        onDateSelected = { date ->
+            println("Screen - 도착일 CustomSingleDatePicker에서 선택됨: $date")
+            viewModel.updateEndDate(date)
+        },
+        selectedDate = uiState.endDate,
+        minDate = uiState.startDate ?: java.time.LocalDate.now()
+    )
 }
 
-@Composable
-private fun DateCard(
-    label: String,
-    date: LocalDate?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier
-            .clickable { onClick() },
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFF8FAFC)
-        ),
-        border = BorderStroke(1.dp, Color(0xFFE5E7EB))
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Icon(
-                imageVector = Icons.Default.DateRange,
-                contentDescription = "달력",
-                modifier = Modifier.size(16.dp)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = label,
-                fontSize = 12.sp,
-                color = Color(0xFF6B7280)
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = date?.let {
-                    "${it.monthValue}월 ${it.dayOfMonth}일"
-                } ?: "날짜 선택",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = if (date != null) Color(0xFF1F2937) else Color(0xFF9CA3AF)
-            )
-        }
-    }
-}
-
-data class ScheduleStep(
-    val id: String,
-    val title: String,
-    val emoji: String,
-    val description: String
-)
 
 @Composable
 private fun StationsStepContent(

@@ -9,6 +9,7 @@ import com.codemon.sulrail.data.remote.api.PlaceApi
 import com.codemon.sulrail.data.remote.api.UserApi
 import com.codemon.sulrail.data.remote.api.ScheduleApi
 import com.codemon.sulrail.data.remote.api.ChatApi
+import com.codemon.sulrail.data.remote.api.RegionApi
 import com.codemon.sulrail.data.remote.api.TrainApi
 import dagger.Module
 import dagger.Provides
@@ -139,5 +140,11 @@ object NetworkModule {
     @Singleton
     fun provideTrainApi(retrofit: Retrofit): TrainApi {
         return retrofit.create(TrainApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideRegionApi(retrofit: Retrofit): RegionApi {
+        return retrofit.create(RegionApi::class.java)
     }
 }

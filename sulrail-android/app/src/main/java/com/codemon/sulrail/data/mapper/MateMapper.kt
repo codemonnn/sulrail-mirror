@@ -69,7 +69,9 @@ object MateMapper {
             endDate = LocalDateTime.parse(endDate),
             genderFilter = GenderFilter.valueOf(genderFilter),
             isClosed = isClosed,
-            bookmark = bookmark
+            bookmark = bookmark,
+            createdAt = LocalDateTime.parse(createdAt),
+            leftSeat = leftSeat
         )
 
     // MateRecruitmentListFilterEntity → DTO(MateRecruitmentListRequest) 변환

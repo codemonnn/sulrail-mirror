@@ -53,7 +53,7 @@ public class MateQueryRepository {
                 .select(Projections.constructor(
                         MateRecruitmentPo.class,
                         mateRecruitment,
-                        bookmark.id.memberId.isNotNull().as("isBookmarked"))
+                        bookmark.id.isNotNull().as("isBookmarked"))
                 )
                 .from(mateRecruitment)
                 .distinct()
@@ -64,7 +64,7 @@ public class MateQueryRepository {
                 .join(placePlan).on(placePlan.id.eq(targetPlan.id))
                 .join(place).on(place.eq(placePlan.place))
                 .join(region).on(region.eq(place.region))
-                .leftJoin(bookmark).on(bookmark.id.mateRecruitmentId.eq(mateRecruitment.id))
+                .leftJoin(bookmark).on(bookmark.id.mateRecruitmentId.eq(mateRecruitment.id).and(bookmark.id.memberId.eq(requester.getId())))
                 .where(
                         offset(command.lastCreatedAt(), command.lastDeadline(), command.lastLeftSeat(), command.sortKey()),
                         filterDeleted(),
@@ -76,7 +76,7 @@ public class MateQueryRepository {
                         maximumAgeSmallerOrEqualThan(command.maximumAge()),
                         genderEqual(command.genderFilter()),
                         styleIn(command.styles()),
-                        checkBookmark(command.isBookmark(), requester),
+                        filterBookmark(command.isBookmark(), requester),
                         targetPlanBetween(startPlan, endPlan, targetPlan),
                         regionStartWith(region, command.regionCodes())
                 )
@@ -180,11 +180,11 @@ public class MateQueryRepository {
         return styles == null || styles.isEmpty() ? null : QMateRecruitment.mateRecruitment.style.in(styles);
     }
 
-    private BooleanExpression checkBookmark(Boolean isBookmark, Member requester) {
+    private BooleanExpression filterBookmark(Boolean isBookmark, Member requester) {
         return !Boolean.TRUE.equals(isBookmark)
                 ? null
                 : QBookmark.bookmark.id.memberId.eq(requester.getId())
-                        .and(QBookmark.bookmark.id.memberId.eq(QMateRecruitment.mateRecruitment.id));
+                        .and(QBookmark.bookmark.id.mateRecruitmentId.eq(QMateRecruitment.mateRecruitment.id));
     }
 
     private BooleanExpression targetPlanBetween(QPlan start, QPlan end, QPlan target) {

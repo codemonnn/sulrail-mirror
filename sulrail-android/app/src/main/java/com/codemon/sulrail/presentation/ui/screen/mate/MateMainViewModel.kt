@@ -24,7 +24,6 @@ class MateViewModel @Inject constructor(
     val uiState: StateFlow<MateMainUiState> = _uiState.asStateFlow()
 
     init {
-        // 초기 데이터 로드
         loadMateRecruitments()
     }
 
@@ -48,7 +47,8 @@ class MateViewModel @Inject constructor(
             isBookmark = false,
             lastCreatedAt = null,
             lastDeadline = null,
-            lastLeftSeat = null
+            lastLeftSeat = null,
+            size = 5
         )
 
         viewModelScope.launch {
@@ -58,8 +58,7 @@ class MateViewModel @Inject constructor(
                 .onSuccess { response ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        recruitments = response,
-//                        hasNext = hasNext
+                        recruitments = response
                     )
                 }
                 .onFailure { error ->

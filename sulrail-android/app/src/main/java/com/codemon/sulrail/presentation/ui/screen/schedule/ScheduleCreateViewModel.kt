@@ -1,8 +1,10 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.domain.entity.Region
+import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
 import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +15,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 import javax.inject.Inject
 
+private const val TAG = "ScheduleCreateViewModel"
 @HiltViewModel
 class ScheduleCreateViewModel @Inject constructor(
     private val createScheduleUseCase: CreateScheduleUseCase
@@ -38,33 +41,64 @@ class ScheduleCreateViewModel @Inject constructor(
     }
 
     fun updateStartDate(date: LocalDate) {
+        val today = LocalDate.now()
+
+        Log.d(TAG, "updateStartDate: updateStartDate 호출됨: $date")
+        
         _uiState.update { currentState ->
-            val newState = currentState.copy(
-                startDate = date,
-                endDate = if (currentState.endDate != null && date > currentState.endDate) {
-                    null // 도착일이 출발일보다 빠를 경우 초기화
-                } else currentState.endDate,
-                isStartDatePickerVisible = false
-            )
-            newState.copy(isCreateButtonEnabled = validateForm(newState))
+            // 오늘 이전 날짜 선택 시 검증 실패
+            if (date.isBefore(today)) {
+                Log.d(TAG, "updateStartDate: 출발일 검증 실패: $date < $today")
+                currentState.copy(
+                    errorMessage = "출발일은 오늘(${today}) 이후 날짜만 선택할 수 있습니다. 선택한 날짜: ${date}",
+                    isStartDatePickerVisible = false
+                )
+            } else {
+                // 유효한 날짜인 경우에만 업데이트
+                Log.d(TAG, "updateStartDate: 출발일 업데이트 성공: $date")
+                val updatedState = currentState.copy(
+                    startDate = date,
+                    endDate = adjustEndDateIfInvalid(currentState.endDate, date),
+                    isStartDatePickerVisible = false,
+                    errorMessage = null
+                )
+                Log.d(TAG, "updateStartDate: 새로운 출발일: ${updatedState.startDate}")
+                updatedState.copy(isCreateButtonEnabled = validateForm(updatedState))
+            }
         }
     }
 
     fun updateEndDate(date: LocalDate) {
+        Log.d(TAG, "updateEndDate: updateEndDate 호출됨: $date")
         _uiState.update { currentState ->
-            // 도착일이 출발일보다 빠른지 검증
-            val validEndDate = if (currentState.startDate != null && date < currentState.startDate) {
-                null // 날짜가 잘못된 경우 설정하지 않음
+            val validEndDate = validateEndDate(date, currentState.startDate)
+            if (validEndDate == null && currentState.startDate != null) {
+                // 출발일보다 이른 도착일 선택 시 에러 메시지 표시
+                Log.d(TAG, "updateEndDate: 도착일 검증 실패: $date < ${currentState.startDate}")
+                currentState.copy(
+                    errorMessage = "도착일은 출발일 이후 날짜여야 합니다.",
+                    isEndDatePickerVisible = false
+                )
             } else {
-                date
+                Log.d(TAG, "updateEndDate: 도착일 업데이트 성공: $validEndDate")
+                val updatedState = currentState.copy(
+                    endDate = validEndDate,
+                    isEndDatePickerVisible = false,
+                    errorMessage = null
+                )
+                Log.d(TAG, "updateEndDate: 새로운 도착일: ${updatedState.endDate}")
+                updatedState.copy(isCreateButtonEnabled = validateForm(updatedState))
             }
-            
-            val newState = currentState.copy(
-                endDate = validEndDate,
-                isEndDatePickerVisible = false
-            )
-            newState.copy(isCreateButtonEnabled = validateForm(newState))
         }
+    }
+
+
+    private fun adjustEndDateIfInvalid(endDate: LocalDate?, startDate: LocalDate): LocalDate? {
+        return if (endDate != null && startDate > endDate) null else endDate
+    }
+
+    private fun validateEndDate(endDate: LocalDate, startDate: LocalDate?): LocalDate? {
+        return if (startDate != null && endDate < startDate) null else endDate
     }
 
     fun toggleRegionSelection(region: Region) {
@@ -134,51 +168,73 @@ class ScheduleCreateViewModel @Inject constructor(
 
     fun createSchedule() {
         val currentState = _uiState.value
-        if (!validateForm(currentState)) {
-            _uiState.update { it.copy(errorMessage = "필수 항목을 모두 입력해주세요.") }
-            return
-        }
-
-        // 추가 안전성 검사
-        if (currentState.startDate == null || currentState.endDate == null) {
-            _uiState.update { it.copy(errorMessage = "여행 날짜를 선택해주세요.") }
+        
+        val validationResult = getValidationError(currentState)
+        if (validationResult != null) {
+            _uiState.update { it.copy(errorMessage = validationResult) }
             return
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            executeScheduleCreation(currentState)
+        }
+    }
 
-            try {
-                val result = createScheduleUseCase(
-                    title = currentState.title,
-                    startDate = currentState.startDate.toString(),
-                    endDate = currentState.endDate.toString()
+    private fun getValidationError(state: ScheduleCreateUiState): String? {
+        return when {
+            !validateForm(state) -> "필수 항목을 모두 입력해주세요."
+            state.startDate == null || state.endDate == null -> "여행 날짜를 선택해주세요."
+            else -> null
+        }
+    }
+
+    private suspend fun executeScheduleCreation(state: ScheduleCreateUiState) {
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+        try {
+            val result = createScheduleUseCase(
+                ScheduleCreate(
+                    title = state.title,
+                    startDate = state.startDate.toString(),
+                    endDate = state.endDate.toString()
                 )
+            )
 
-                result.fold(
-                    onSuccess = { scheduleId ->
-                        _uiState.update { it.copy(
-                            isLoading = false, 
-                            isScheduleCreated = true,
-                            createdScheduleId = scheduleId
-                        ) }
-                    },
-                    onFailure = { error ->
-                        _uiState.update { it.copy(
-                            isLoading = false,
-                            errorMessage = "일정 생성에 실패했습니다: ${error.message}"
-                        ) }
-                    }
-                )
+            handleScheduleCreationResult(result)
 
-            } catch (e: Exception) {
-                _uiState.update {
+        } catch (e: Exception) {
+            handleScheduleCreationError(e)
+        }
+    }
+
+    private fun handleScheduleCreationResult(result: Result<Long>) {
+        result.fold(
+            onSuccess = { scheduleId ->
+                _uiState.update { 
+                    it.copy(
+                        isLoading = false, 
+                        isScheduleCreated = true,
+                        createdScheduleId = scheduleId
+                    ) 
+                }
+            },
+            onFailure = { error ->
+                _uiState.update { 
                     it.copy(
                         isLoading = false,
-                        errorMessage = "일정 생성에 실패했습니다. 다시 시도해주세요."
-                    )
+                        errorMessage = "일정 생성에 실패했습니다: ${error.message}"
+                    ) 
                 }
             }
+        )
+    }
+
+    private fun handleScheduleCreationError(error: Exception) {
+        _uiState.update {
+            it.copy(
+                isLoading = false,
+                errorMessage = "일정 생성에 실패했습니다. 다시 시도해주세요."
+            )
         }
     }
 
@@ -191,22 +247,30 @@ class ScheduleCreateViewModel @Inject constructor(
     }
 
     private fun validateForm(state: ScheduleCreateUiState): Boolean {
-        val basicValidation = state.title.isNotBlank() &&
+        return if (state.isAiRecommendationMode) {
+            validateAiModeForm(state)
+        } else {
+            validateDirectModeForm(state)
+        }
+    }
+
+    private fun validateAiModeForm(state: ScheduleCreateUiState): Boolean {
+        return validateBasicForm(state) &&
+                state.departureRegion != null &&
+                state.arrivalRegion != null &&
+                state.selectedRegions.isNotEmpty() &&
+                state.selectedThemes.isNotEmpty()
+    }
+
+    private fun validateDirectModeForm(state: ScheduleCreateUiState): Boolean {
+        return validateBasicForm(state)
+    }
+
+    private fun validateBasicForm(state: ScheduleCreateUiState): Boolean {
+        return state.title.isNotBlank() &&
                 state.startDate != null &&
                 state.endDate != null &&
                 state.isValidPeriod
-
-        // AI 추천 모드일 때는 여행 지역, 테마, 출발지/도착지 필수
-        return if (state.isAiRecommendationMode) {
-            basicValidation &&
-                    state.departureRegion != null &&
-                    state.arrivalRegion != null &&
-                    state.selectedRegions.isNotEmpty() &&
-                    state.selectedThemes.isNotEmpty()
-        } else {
-            // 직접 일정 생성 모드일 때는 기본 정보만 필수 (출발지/도착지 제외)
-            basicValidation
-        }
     }
 
     // 임시 더미 데이터 - 향후 Repository에서 가져올 예정
