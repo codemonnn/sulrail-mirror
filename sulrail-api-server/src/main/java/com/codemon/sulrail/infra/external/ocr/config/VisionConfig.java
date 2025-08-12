@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class VisionConfig {
-    @Bean(destroyMethod = "close")
+    @Bean
     public ImageAnnotatorClient imageAnnotatorClient() throws Exception {
         return ImageAnnotatorClient.create();
     }
