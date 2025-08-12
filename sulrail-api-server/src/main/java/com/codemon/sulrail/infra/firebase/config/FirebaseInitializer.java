@@ -6,26 +6,27 @@ import com.google.firebase.FirebaseOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.util.Base64;
 
 @Configuration
 @EnableScheduling
 @Slf4j
 public class FirebaseInitializer {
-    @Value("${firebase.credential.path}")
-    private String firebaseCredentialPath;
+    private static final String FIREBASE_KEY_ENV_NAME = "FIREBASE_SERVICE_KEY";
 
     @PostConstruct
     public void initialize() {
-        ClassPathResource resource = new ClassPathResource(firebaseCredentialPath);
+        String encodedFirebaseKey = System.getenv(FIREBASE_KEY_ENV_NAME);
+        log.info(encodedFirebaseKey);
+        byte[] decodedFirebaseKey = Base64.getDecoder().decode(encodedFirebaseKey);
 
-        try (InputStream inputStream = resource.getInputStream()) {
+        try (InputStream inputStream = new ByteArrayInputStream(decodedFirebaseKey)) {
             FirebaseOptions options = FirebaseOptions.builder()
                     .setCredentials(GoogleCredentials.fromStream(inputStream))
                     .build();

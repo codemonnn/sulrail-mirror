@@ -83,10 +83,6 @@ logging:
           descriptor:
             sql: trace
 
-firebase:
-  credential:
-    path: ${FIREBASE_CREDENTIAL_PATH}
-
 qdrant:
   host: ${QDRANT_HOST}
   port: ${QDRANT_PORT}
