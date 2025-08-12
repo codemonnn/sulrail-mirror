@@ -1,6 +1,5 @@
 package com.codemon.sulrail.presentation.ui.screen.mate
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
