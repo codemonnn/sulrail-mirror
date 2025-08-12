@@ -79,4 +79,12 @@ public class Schedule {
         this.isDeleted = true;
         this.updatedAt = LocalDateTime.now();
     }
+
+    public void restoration(Member member) {
+        if (!isOwnedBy(member)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+        this.isDeleted = false;
+        this.updatedAt = LocalDateTime.now();
+    }
 }
