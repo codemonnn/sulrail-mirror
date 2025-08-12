@@ -22,5 +22,11 @@ data class MateRecruitmentDTO(
     val isClosed: Boolean, // 구인 마감 여부
 
     @SerializedName("bookmark")
-    val bookmark: Boolean // 북마크 여부
+    val bookmark: Boolean, // 북마크 여부
+
+    @SerializedName("createdAt")
+    val createdAt: String, // 동행 구인 글 작성 일시
+
+    @SerializedName("leftSeat")
+    val leftSeat: Short // 동행 구인 글의 빈자리 수
 )
