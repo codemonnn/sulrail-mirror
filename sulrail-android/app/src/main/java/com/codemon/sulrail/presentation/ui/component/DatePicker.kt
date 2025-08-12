@@ -213,7 +213,7 @@ private fun DatePickerContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.End
         ) {
-            Button(onClick = onCancel) {
+            TextButton(onClick = onCancel) {
                 Text(
                     text = stringResource(R.string.cancel),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -222,7 +222,7 @@ private fun DatePickerContent(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            Button(onClick = {
+            TextButton(onClick = {
                 if (tempSelectedDate != null) {
                     onConfirm(tempSelectedDate!!, selectedAmPm, selectedHour)
                 }
