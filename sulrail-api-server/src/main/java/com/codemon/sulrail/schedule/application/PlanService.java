@@ -4,6 +4,8 @@ package com.codemon.sulrail.schedule.application;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
+import com.codemon.sulrail.infra.kakao.application.AddressService;
+import com.codemon.sulrail.infra.kakao.application.dto.TransformCoordinateResult;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.place.domain.Place;
@@ -41,6 +43,7 @@ import java.time.LocalDate;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class PlanService {
+    private final AddressService addressService;
     private final ScheduleRepository scheduleRepository;
     private final MemberRepository memberRepository;
     private final PlanRepository planRepository;
@@ -244,5 +247,12 @@ public class PlanService {
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, planId.toString()));
 
         plan.delete(requester);
+    }
+
+    private void setLatLng(CustomPlan customPlan) {
+        TransformCoordinateResult result = addressService.transformAddressToCoordinate(customPlan.getAddress());
+
+        customPlan.updateLatitude(result.latitude());
+        customPlan.updateLongitude(result.longitude());
     }
 }
