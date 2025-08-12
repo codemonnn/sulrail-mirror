@@ -17,6 +17,7 @@ import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.region.domain.Region;
 import com.codemon.sulrail.schedule.application.command.ConfirmAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
+import com.codemon.sulrail.schedule.application.command.RecreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.option.ScheduleStyle;
 import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.application.result.CreateAiScheduleResult;
@@ -77,6 +78,22 @@ public class ScheduleAiService {
     private final AiService aiService;
 
     private final EmbeddingModel embeddingModel;
+
+    public CreateAiScheduleResult recreateAiSchedule(RecreateAiScheduleCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+        AiCreation aiCreation = aiCreationRepository.findById(command.scheduleId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_AI_CREATION_ID, String.valueOf(command.scheduleId())));
+
+        if (!aiCreation.isOwnedBy(requester.getId())) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_AI_CREATION_ID, String.valueOf(command.scheduleId()));
+        }
+
+        CreateAiScheduleCommand createCommand = CreateAiScheduleCommand.from(aiCreation);
+
+        return createAiSchedule(createCommand);
+    }
 
 
     public void confirmAiSchedule(ConfirmAiScheduleCommand command) {
