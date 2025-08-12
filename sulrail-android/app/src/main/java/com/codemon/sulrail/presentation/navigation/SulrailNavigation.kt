@@ -40,6 +40,7 @@ import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScre
 import com.codemon.sulrail.presentation.ui.screen.mate.MateSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PersonalPlaceScreen
+import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
 import kotlinx.coroutines.delay
 
 @Composable
@@ -83,7 +84,7 @@ fun SulrailNavigation() {
 
     // 선택된 장소를 저장하는 상태 - 타임스탬프 포함으로 변경
     var selectedPlaceForSchedule by remember {
-        mutableStateOf<Pair<com.codemon.sulrail.presentation.ui.screen.place.Place, Long>?>(
+        mutableStateOf<Pair<PlaceCardDetail, Long>?>(
             null
         )
     }

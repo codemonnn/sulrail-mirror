@@ -28,6 +28,7 @@ import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import com.codemon.sulrail.presentation.util.ScheduleDetailUiMapper
+import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
 
 private const val TAG = "ScheduleDetailViewModel"
 @HiltViewModel
@@ -224,7 +225,7 @@ class ScheduleDetailViewModel @Inject constructor(
                         ScheduleItemType.ATTRACTION -> MarkerType.ATTRACTION
                         ScheduleItemType.RESTAURANT -> MarkerType.RESTAURANT
                         ScheduleItemType.TRAIN -> MarkerType.TRAIN
-                        ScheduleItemType.ACCOMMODATION -> MarkerType.HOTEL
+                        ScheduleItemType.ACCOMMODATION -> MarkerType.ACCOMMODATION
                         else -> MarkerType.CUSTOM
                     },
                     number = index + 1, // 각 날짜별로 1부터 시작
@@ -492,14 +493,14 @@ class ScheduleDetailViewModel @Inject constructor(
      * @param place 추가할 장소 정보
      * @param targetDayIndex 추가할 목표 날짜 인덱스 (-1이면 현재 날짜)
      */
-    fun addSelectedPlace(place: com.codemon.sulrail.presentation.ui.screen.place.Place, targetDayIndex: Int = -1) {
+    fun addSelectedPlace(place: PlaceCardDetail, targetDayIndex: Int = -1) {
         viewModelScope.launch {
             try {
                 val currentState = _uiState.value
                 val selectedDayIndex = if (targetDayIndex >= 0) targetDayIndex else currentState.currentDayIndex
 
                 Log.d(TAG, "addSelectedPlace: ============= API 호출 시작 =============")
-                Log.d(TAG, "addSelectedPlace: 장소 추가 - ${place.name} (placeId: ${place.id})")
+                Log.d(TAG, "addSelectedPlace: 장소 추가 - ${place.placeDetail.name} (placeId: ${place.placeDetail.placeId})")
                 Log.d(TAG, "addSelectedPlace: 일정 ID: ${currentState.schedule?.scheduleId}, 대상 일차: $selectedDayIndex")
 
                 // 스케줄 ID 체크
@@ -514,12 +515,12 @@ class ScheduleDetailViewModel @Inject constructor(
                 val startDate = currentState.schedule.startDate
                 val targetDate = startDate.plusDays(selectedDayIndex.toLong())
 
-                Log.d(TAG, "addSelectedPlace: API 파라미터 - scheduleId: $scheduleId, placeId: ${place.id}, date: $targetDate")
+                Log.d(TAG, "addSelectedPlace: API 파라미터 - scheduleId: $scheduleId, placeId: ${place.placeDetail.placeId}, date: $targetDate")
 
                 // PlacePlanCreate 객체 생성
                 val placePlanCreate = PlacePlanCreate(
                     scheduleId = scheduleId,
-                    placeId = place.id.toLongOrNull() ?: 0L,
+                    placeId = place.placeDetail.placeId,
                     date = targetDate,
                     startTime = null // 시간 정보 없음
                 )
