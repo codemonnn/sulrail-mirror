@@ -3,10 +3,7 @@ package com.codemon.sulrail.presentation.ui.screen.mate
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
 import com.codemon.sulrail.domain.entity.mate.TravelStyle
 import com.codemon.sulrail.domain.entity.region.Region
-import com.codemon.sulrail.domain.entity.region.Sido
-import com.codemon.sulrail.domain.entity.region.Sigungu
 import com.codemon.sulrail.presentation.ui.component.DateRange
-import java.time.LocalDate
 
 data class MateFilterState(
     // 여행 기간
@@ -26,7 +23,7 @@ data class MateFilterState(
     val selectedTravelStyles: Set<TravelStyle> = emptySet(),
     
     // 성별
-    val selectedGenders: Set<GenderFilter> = emptySet(),
+    val selectedGender: GenderFilter? = null,
     
     // 연령대
     val minAge: String = "",
