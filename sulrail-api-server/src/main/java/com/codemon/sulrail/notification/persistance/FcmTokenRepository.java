@@ -16,6 +16,7 @@ public interface FcmTokenRepository extends JpaRepository<FcmToken, Long> {
         JOIN Member m on sc.owner = m
         JOIN FcmToken fcm on fcm.member = m
         WHERE sc.startDate = :day
+        AND sc.isDeleted = false
     """)
-    List<FcmToken> findAllByScheduleStartAt(LocalDate day);
+    List<FcmToken> findAllByScheduleStartAtAndIsDeletedFalse(LocalDate day);
 }
