@@ -31,7 +31,6 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-@Transactional
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class MemberService {
@@ -44,6 +43,7 @@ public class MemberService {
     private final FileStore fileStore;
     private final PasswordEncoder passwordEncoder;
 
+    @Transactional
     public CheckUsernameUniquenessResult checkUsernameUniqueness(CheckUsernameUniquenessCommand command) {
         if (isAlreadyRequest(command.key(), command.username())) {
             return new CheckUsernameUniquenessResult(true);
@@ -70,6 +70,7 @@ public class MemberService {
         return new CheckNicknameUniquenessResult(true);
     }
 
+    @Transactional
     public void signUp(SignUpCommand command) {
         // 인증 정보 확인
         VerifiedMember verifiedMember = verifiedMemberRepository.findById(command.phone())
