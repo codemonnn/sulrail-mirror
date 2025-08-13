@@ -141,6 +141,7 @@ class ChatRoomViewModel @Inject constructor(
                     hasAddedToPlan = res.isScheduled,
                     hasReviewedCompanion = res.isReviewed,
                     isHost = res.isHost,
+                    mateRecruitmentId = res.mateRecruitmentId,
                     participants = res.participants
                         .map { it.toChatParticipant() }
                         .associateBy { it.id }
