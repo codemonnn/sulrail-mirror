@@ -261,7 +261,7 @@ fun ChatRoomScreen(
             onDismiss = { if (!uiState.isLeaving) showLeaveDialog = false },
             onConfirm = {
                 if (!uiState.isLeaving) {
-                    viewModel.leaveChatRoom()
+//                    viewModel.leaveChatRoom()
                 }
             }
         )
