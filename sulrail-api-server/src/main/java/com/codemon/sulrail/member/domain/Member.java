@@ -104,6 +104,7 @@ public class Member {
     }
 
     public void updateSulrailSpeed(double value) {
-        this.sulrailSpeed = value;   // 소수 유지
+        this.sulrailSpeed = value;
+        this.updatedAt = LocalDateTime.now();
     }
 }
