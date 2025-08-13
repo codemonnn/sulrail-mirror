@@ -12,17 +12,41 @@ import com.codemon.sulrail.presentation.ui.component.map.MapState
 import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
 import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.domain.usecase.place.GetPlaceListUseCase
+import com.codemon.sulrail.domain.usecase.place.GetPlaceCategoriesUseCase
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
+import com.codemon.sulrail.domain.entity.place.PlaceCategoryType
+import com.codemon.sulrail.presentation.util.PlaceUiMapper
 import javax.inject.Inject
 
 @HiltViewModel
 class PlaceSearchViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
-    private val getPlaceListUseCase: GetPlaceListUseCase
+    private val getPlaceListUseCase: GetPlaceListUseCase,
+    private val getPlaceCategoriesUseCase: GetPlaceCategoriesUseCase
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow(PlaceSearchUiState())
     val uiState: StateFlow<PlaceSearchUiState> = _uiState.asStateFlow()
+    
+    init {
+        loadCategories()
+    }
+    
+    /**
+     * 장소 카테고리 목록 로드
+     */
+    private fun loadCategories() {
+        viewModelScope.launch {
+            getPlaceCategoriesUseCase()
+                .onSuccess { categories ->
+                    _uiState.value = _uiState.value.copy(availableCategories = categories)
+                }
+                .onFailure { exception ->
+                    android.util.Log.e("PlaceSearchViewModel", "Failed to load categories: ${exception.message}", exception)
+                    // 카테고리 로드 실패는 UI에 에러로 표시하지 않고 로그만 남김
+                }
+        }
+    }
     
     fun updateSearchText(text: String) {
         _uiState.value = _uiState.value.copy(searchText = text)
@@ -47,7 +71,7 @@ class PlaceSearchViewModel @Inject constructor(
                 val filter = PlaceSearchFilter(
                     keyword = query,
                     size = 20,
-                    firstCategoryId = getCategoryId(_uiState.value.selectedCategory)
+                    firstCategoryId = getSelectedCategoryId()
                 )
                 
                 android.util.Log.d("PlaceSearchViewModel", "Calling getPlaceListUseCase with filter: $filter")
@@ -55,7 +79,7 @@ class PlaceSearchViewModel @Inject constructor(
                 getPlaceListUseCase(filter)
                     .onSuccess { placeDetails ->
                         android.util.Log.d("PlaceSearchViewModel", "Success: received ${placeDetails.size} places")
-                        val places = placeDetails.map { it.toPlace() }
+                        val places = PlaceUiMapper.mapToUiModelList(placeDetails)
                         _uiState.value = _uiState.value.copy(
                             places = places,
                             isLoading = false,
@@ -104,7 +128,10 @@ class PlaceSearchViewModel @Inject constructor(
         )
     }
     
-    fun selectCategory(category: PlaceCategory) {
+    /**
+     * 카테고리 선택 및 재검색
+     */
+    fun selectCategory(category: PlaceCategoryType) {
         _uiState.value = _uiState.value.copy(selectedCategory = category)
         
         // 카테고리 변경 시 재검색
@@ -113,13 +140,17 @@ class PlaceSearchViewModel @Inject constructor(
         }
     }
     
-    private fun getCategoryId(category: PlaceCategory): Long? {
-        return when (category) {
-            PlaceCategory.RESTAURANT -> 1L
-            PlaceCategory.ATTRACTION -> 2L 
-            PlaceCategory.ACCOMMODATION -> 3L
-            PlaceCategory.ALL -> null
-        }
+    /**
+     * 선택된 카테고리에 해당하는 실제 PlaceCategory ID 반환
+     */
+    private fun getSelectedCategoryId(): Long? {
+        val selectedCategoryType = _uiState.value.selectedCategory
+        if (selectedCategoryType == PlaceCategoryType.ALL) return null
+        
+        // availableCategories에서 선택된 타입에 맞는 카테고리 찾기
+        return _uiState.value.availableCategories.find { category ->
+            PlaceCategoryType.fromString(category.name) == selectedCategoryType
+        }?.placeCategoryId
     }
     
     fun updateMapState(newMapState: MapState) {
@@ -161,12 +192,12 @@ class PlaceSearchViewModel @Inject constructor(
             _uiState.value = currentState.copy(isLoadingMore = true)
             
             try {
-                val lastPlaceId = currentState.places.lastOrNull()?.id?.toLongOrNull()
+                val lastPlaceId = currentState.places.lastOrNull()?.placeDetail?.placeId
                 
                 val filter = PlaceSearchFilter(
                     keyword = currentState.searchText,
                     size = 20,
-                    firstCategoryId = getCategoryId(currentState.selectedCategory),
+                    firstCategoryId = getSelectedCategoryId(),
                     lastPlaceId = lastPlaceId
                 )
                 
@@ -175,7 +206,7 @@ class PlaceSearchViewModel @Inject constructor(
                 getPlaceListUseCase(filter)
                     .onSuccess { placeDetails ->
                         android.util.Log.d("PlaceSearchViewModel", "LoadMore success: received ${placeDetails.size} places")
-                        val newPlaces = placeDetails.map { it.toPlace() }
+                        val newPlaces = PlaceUiMapper.mapToUiModelList(placeDetails)
                         _uiState.value = _uiState.value.copy(
                             places = currentState.places + newPlaces,
                             isLoadingMore = false,
