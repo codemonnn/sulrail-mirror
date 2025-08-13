@@ -37,7 +37,7 @@ public class SearchVPlaceCommand {
         this.firstCategory = firstCategory;
         this.secondCategories = secondCategories;
         this.threshold = threshold;
-        this.isRandom = isRandom;
+        this.isRandom = Boolean.TRUE.equals(isRandom);
     }
 
     public static class SearchVPlaceCommandBuilder {
