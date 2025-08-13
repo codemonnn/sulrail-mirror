@@ -14,6 +14,7 @@ import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.mate.application.command.AcceptApplicationCommand;
 import com.codemon.sulrail.mate.application.command.BookmarkMateCommand;
 import com.codemon.sulrail.mate.application.command.CancelBookmarkCommand;
+import com.codemon.sulrail.mate.application.command.CreateMateReviewCommand;
 import com.codemon.sulrail.mate.application.command.EditMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
@@ -23,9 +24,11 @@ import com.codemon.sulrail.mate.domain.Bookmark;
 import com.codemon.sulrail.mate.domain.BookmarkId;
 import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
+import com.codemon.sulrail.mate.domain.MateReview;
 import com.codemon.sulrail.mate.persistence.BookmarkRepository;
 import com.codemon.sulrail.mate.persistence.MateQueryRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
+import com.codemon.sulrail.mate.persistence.MateReviewRepository;
 import com.codemon.sulrail.mate.persistence.po.MateRecruitmentPo;
 import com.codemon.sulrail.member.domain.Gender;
 import com.codemon.sulrail.member.domain.Member;
@@ -41,8 +44,13 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -56,6 +64,7 @@ public class MateService {
     private final ChatRoomRepository chatRoomRepository;
     private final ParticipantRepository participantRepository;
     private final BookmarkRepository bookmarkRepository;
+    private final MateReviewRepository mateReviewRepository;
 
     private String mateImagePath = "https://i13d105.p.ssafy.io/images/mate/";
 
@@ -261,4 +270,56 @@ public class MateService {
 
         return chatRoomId;
     }
+
+    //Todo: 이미 리뷰를 남긴 적 있는 사용자에게는 다시 리뷰 X 처리
+    @Transactional
+    public void createReviews(CreateMateReviewCommand command) {
+        Long reviewerId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member reviewer = memberRepository.getReferenceById(reviewerId);
+
+        Set<Long> revieweeIds = command.mateReview().stream()
+                .map(CreateMateReviewCommand.MateReview::revieweeId)
+                .collect(Collectors.toSet());
+
+        Map<Long, Member> revieweeMap = memberRepository.findAllById(revieweeIds).stream()
+                .collect(Collectors.toMap(Member::getId, Function.identity()));
+
+        List<MateReview> entities = new ArrayList<>(command.mateReview().size());
+        for (CreateMateReviewCommand.MateReview m : command.mateReview()) {
+            Member reviewee = Optional.ofNullable(revieweeMap.get(m.revieweeId()))
+                    .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_MEMBER_ID));
+
+            MateReview review = MateReview.builder()
+                    .reviewer(reviewer)
+                    .reviewee(reviewee)
+                    .rating(m.rating())
+                    .content(m.content())
+                    .build();
+            entities.add(review);
+
+            updateSulrailSpeed(reviewee, m.rating()); // 시속 갱신
+        }
+
+        mateReviewRepository.saveAll(entities);
+    }
+    /**
+     * 설레일 시속: new = old * 0.95 + score(rating) * 0.05
+     */
+    private void updateSulrailSpeed(Member reviewee, Short rating) {
+        int score = mapRatingToScore(rating);
+        double old = reviewee.getSulrailSpeed();
+        double updated = old * 0.95 + score * 0.05;
+        reviewee.updateSulrailSpeed(updated);
+    }
+
+    private int mapRatingToScore(Short rating) {
+        return switch (rating) {
+            case 1 -> 0;
+            case 2 -> 150;
+            case 3 -> 300;
+            default -> 0;
+        };
+    }
 }
+
