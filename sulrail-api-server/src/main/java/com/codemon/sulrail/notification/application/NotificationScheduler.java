@@ -24,7 +24,8 @@ public class NotificationScheduler {
     @Scheduled(cron = "*/10 * * * * *") // 테스트용
 //    @Scheduled(cron = "0 0 21 * * *")
     public void sendRemindNotification() {
-        List<FcmToken> tokens = fcmTokenRepository.findAllByScheduleStartAtAndIsDeletedFalse(LocalDate.now().plusDays(1));
+        LocalDate scheduleStartDate = LocalDate.now().plusDays(1);
+        List<FcmToken> tokens = fcmTokenRepository.findAllByScheduleStartAtAndIsDeletedFalse(scheduleStartDate);
 
         if (tokens.isEmpty()) {
             log.info("내일 여행을 떠나는 사용자가 없어 알림을 보내지 않았습니다");
