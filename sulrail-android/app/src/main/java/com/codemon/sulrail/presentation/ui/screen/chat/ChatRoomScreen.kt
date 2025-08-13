@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
+import com.bumptech.glide.integration.compose.placeholder
 import com.codemon.sulrail.presentation.theme.*
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collectLatest
@@ -276,7 +277,17 @@ fun ChatRoomScreen(
 
                 Row(
                     modifier = Modifier
-                        .clickable { /* TODO: 동행 계획 보기 */ }
+                        .clickable {
+                            val mateRecruitmentId = uiState.mateRecruitmentId
+                            if (mateRecruitmentId != null) {
+                                navController.navigate("mate_detail/$mateRecruitmentId")
+
+                            } else {
+                                // id가 없을 때의 안전 처리 (선택)
+                                Log.w("ChatRoom", "mateRecruitmentId is null: 동행 계획 화면으로 이동 불가")
+                                // 스낵바를 사용하신다면 여기서 노출
+                            }
+                        }
                         .height(72.dp)
                         .fillMaxWidth()
                         .background(Color.White)
@@ -287,18 +298,17 @@ fun ChatRoomScreen(
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color.LightGray),
+                            .clip(RoundedCornerShape(8.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (!uiState.imageUrl.isNullOrBlank()) {
-                            GlideImage(
-                                model = uiState.imageUrl,
-                                contentDescription = "채팅방 사진",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize()
-                            )
-                        }
+                        GlideImage(
+                            model = uiState.imageUrl,
+                            contentDescription = "채팅방 사진",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                            loading = placeholder(R.drawable.logo),
+                            failure = placeholder(R.drawable.logo)
+                        )
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))

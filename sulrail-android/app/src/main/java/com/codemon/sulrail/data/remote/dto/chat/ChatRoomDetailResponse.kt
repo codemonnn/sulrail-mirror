@@ -6,6 +6,9 @@ data class ChatRoomDetailResponse(
     @SerializedName("success")
     val success: Boolean,
 
+    @SerializedName("mateRecruitmentId")
+    val mateRecruitmentId: Long?,
+
     @SerializedName("title")
     val title: String,
 

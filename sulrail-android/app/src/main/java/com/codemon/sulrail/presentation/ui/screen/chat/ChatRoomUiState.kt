@@ -6,6 +6,8 @@ import java.time.LocalDate
 
 data class ChatRoomUiState(
     val title: String? = "",
+
+    val mateRecruitmentId: Long? = null,
     val imageUrl: String? = null,
     val type: String? = "",
 
