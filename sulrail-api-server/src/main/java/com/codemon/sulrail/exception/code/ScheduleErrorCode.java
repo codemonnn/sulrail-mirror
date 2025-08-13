@@ -16,6 +16,7 @@ public enum ScheduleErrorCode implements ErrorCode {
     BAD_REQUEST_PLAN_SCHEDULE_MISMATCH(HttpStatus.BAD_REQUEST, "SC40005", "앵커 플랜은 다른 스케줄의 플랜일 수 없습니다"),
     BAD_REQUEST_SAME_PLAN_AND_ANCHOR(HttpStatus.BAD_REQUEST, "SC40006", "플랜과 앵커 플랜은 동일할 수 없습니다"),
     BAD_REQUEST_DIFFERENT_DATE_FROM_ANCHOR(HttpStatus.BAD_REQUEST, "SC40007", "플랜과 앵커 플랜의 날짜는 다를 수 없습니다"),
+    BAD_REQUEST_TRAIN_GRADE(HttpStatus.BAD_REQUEST, "SC4008", "기차 등급이 유효하지 않습니다"),
 
     FORBIDDEN(HttpStatus.FORBIDDEN, "SC40300", "권한이 없습니다"),
     FORBIDDEN_NOT_OWNER(HttpStatus.FORBIDDEN, "SC40301", "여행의 주인이 아닙니다"),

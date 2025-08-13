@@ -319,7 +319,7 @@ public class ScheduleAiService {
 
             TrainPlan trainPlan = TrainPlan.builder()
                     .schedule(schedule)
-                    .trainType(route.isKtx ? TrainType.KTX : TrainType.GENERAL)
+                    .trainType(TrainType.getByGrade(route.trainGradeName).orElse(TrainType.UNKNOWN))
                     .departureStation(depStation)
                     .arrivalStation(arrStation)
                     .departureTime(route.depPlanTime)
@@ -362,7 +362,7 @@ public class ScheduleAiService {
                         continue;
                     }
                 }
-                if (route.isKtx && ktx == null) {
+                if (isKtx(route.trainGradeName) && ktx == null) {
                     ktx = route;
                 } else if (general == null) {
                     general = route;
@@ -376,6 +376,10 @@ public class ScheduleAiService {
             currTime = currTime.plusMinutes(totalMinute * nextStation.getStayRatio() / 100);
         }
         return candidateRoutes;
+    }
+
+    private boolean isKtx(String trainGradeName) {
+        return trainGradeName.toLowerCase().contains("ktx");
     }
 
     private List<Route> selectOptimalRoutes(List<RoutePair> candidateRoutes) {
@@ -569,7 +573,6 @@ public class ScheduleAiService {
             LocalDateTime arrPlanTime,
             String trainGradeName,
             int adultCharge,
-            boolean isKtx,
             String depStationCode,
             String arrStationCode,
             Long sectionTime
@@ -587,7 +590,6 @@ public class ScheduleAiService {
                     route.arrPlanTime(),
                     route.trainGradeName(),
                     route.adultCharge(),
-                    route.trainGradeName().toLowerCase().contains("ktx"),
                     depStationCode,
                     arrStationCode,
                     Duration.between(route.depPlanTime(), route.arrPlanTime()).toMinutes()
