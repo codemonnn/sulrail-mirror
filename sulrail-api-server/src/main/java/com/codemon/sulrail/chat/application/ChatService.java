@@ -228,6 +228,7 @@ public class ChatService {
                 .sender(member)
                 .type(MessageType.JOIN)
                 .content(null)
+                .sentAt(LocalDateTime.now())
                 .build();
         chatMessageRepository.save(joinMessage);
 
