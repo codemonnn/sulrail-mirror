@@ -20,7 +20,7 @@ public record SearchRegionResult(
             return new SdResult(
                     regions.getFirst().code().substring(0, 2),
                     regions.getFirst().sdName(),
-                    regions.stream().map(SggResult::from).toList());
+                    regions.size() == 1 ? null : regions.stream().map(SggResult::from).toList());
         }
     }
 
