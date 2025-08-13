@@ -8,6 +8,7 @@ import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.command.EditMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.result.CreateMateReviewResult;
+import com.codemon.sulrail.mate.application.result.MateDashboardResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
 import com.codemon.sulrail.mate.presentation.request.AcceptApplicationRequest;
@@ -22,6 +23,7 @@ import com.codemon.sulrail.mate.presentation.response.ApplyMateResponse;
 import com.codemon.sulrail.mate.presentation.response.BookmarkMateResponse;
 import com.codemon.sulrail.mate.presentation.response.CancelBookmarkResponse;
 import com.codemon.sulrail.mate.presentation.response.EditMateRecruitmentResponse;
+import com.codemon.sulrail.mate.presentation.response.MateDashboardResponse;
 import com.codemon.sulrail.mate.presentation.response.RecruitMateResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentDetailResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentPlanResponse;
@@ -125,6 +127,13 @@ public class MateController {
         Long chatRoomId = mateService.acceptApplication(command);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(new AcceptApplicationResponse(true, chatRoomId));
+    }
+
+    @GetMapping("/dashboard")
+    public ResponseEntity<MateDashboardResponse> getDashboard() {
+        MateDashboardResult result = mateService.getMateDashboard();
+
+        return ResponseEntity.ok(MateDashboardResponse.from(result));
     }
 
     @PostMapping("/mate-review")
