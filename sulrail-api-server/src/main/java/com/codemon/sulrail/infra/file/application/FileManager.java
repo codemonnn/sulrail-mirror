@@ -83,4 +83,13 @@ public class FileManager implements FileStore {
         return originalFilename.substring(originalFilename.lastIndexOf("."));
     }
 
+    @Override
+    public void delete(String path) {
+        try {
+            Files.deleteIfExists(Paths.get(path));
+        } catch (Exception e) {
+            log.warn("파일 삭제 실패: {}", path, e);
+        }
+    }
+
 }

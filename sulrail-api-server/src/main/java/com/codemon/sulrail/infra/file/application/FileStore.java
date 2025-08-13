@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface FileStore {
     List<String> store(UploadFileCommand command);
+    void delete(String path);
 }
