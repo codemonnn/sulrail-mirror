@@ -1,9 +1,12 @@
 package com.codemon.sulrail.presentation.ui.screen.place
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.codemon.sulrail.domain.entity.place.ReviewSearchFilter
 import com.codemon.sulrail.domain.usecase.place.GetPlaceDetailUseCase
+import com.codemon.sulrail.domain.usecase.place.GetPlaceReviewUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,17 +17,19 @@ import javax.inject.Inject
 @HiltViewModel
 class PlaceDetailViewModel @Inject constructor(
     private val getPlaceDetailUseCase: GetPlaceDetailUseCase,
+    private val getPlaceReviewUseCase: GetPlaceReviewUseCase,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     
-    private val _uiState = MutableStateFlow(PlaceDetailUiState())
+    private val _uiState = MutableStateFlow(PlaceDetailUiState(
+        placeId = savedStateHandle.get<Long>("placeId") ?: 0L
+    ))
     val uiState: StateFlow<PlaceDetailUiState> = _uiState.asStateFlow()
-
-    private val placeId: Long = savedStateHandle.get<Long>("placeId") ?: 0L
     
     init {
         initializeDummyData()
-        loadPlaceDetail(placeId)
+        loadPlaceDetail()
+        loadPlaceReviews()
     }
     
     private fun initializeDummyData() {
@@ -41,59 +46,14 @@ class PlaceDetailViewModel @Inject constructor(
             MenuItem("칼국수", 6500)
         )
         
-        val dummyReviews = listOf(
-            Review(
-                id = "1",
-                userName = "맛집탐험가",
-                rating = 4.5f,
-                content = "정말 맛있어요! 김치찌개가 특히 맛있었습니다. 다음에 또 올게요.",
-                date = "2024-01-15",
-                images = listOf()
-            ),
-            Review(
-                id = "2", 
-                userName = "음식러버",
-                rating = 5.0f,
-                content = "분위기도 좋고 음식도 맛있어요. 친구들과 오기 좋은 곳입니다.",
-                date = "2024-01-10",
-                images = listOf()
-            ),
-            Review(
-                id = "3",
-                userName = "미식가123",
-                rating = 4.0f,
-                content = "가격대비 좋은 음식점이에요. 양도 많고 맛도 괜찮습니다.",
-                date = "2024-01-05",
-                images = listOf()
-            ),
-            Review(
-                id = "4",
-                userName = "맛있는하루",
-                rating = 4.8f,
-                content = "사장님이 정말 친절하시고 음식도 빨리 나와요. 추천합니다!",
-                date = "2024-01-01",
-                images = listOf()
-            ),
-            Review(
-                id = "5",
-                userName = "행복한식사",
-                rating = 4.2f,
-                content = "깔끔하고 맛있어요. 재방문 의사 있습니다.",
-                date = "2023-12-28",
-                images = listOf()
-            )
-        )
-        
         _uiState.value = _uiState.value.copy(
             menuItems = dummyMenuItems,
-            reviews = dummyReviews,
             averageRating = 4.5f,
-            reviewCount = dummyReviews.size,
             likeCount = 127
         )
     }
     
-    private fun loadPlaceDetail(placeId: Long) {
+    private fun loadPlaceDetail() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(
                 isLoading = true,
@@ -101,7 +61,7 @@ class PlaceDetailViewModel @Inject constructor(
             )
             
             try {
-                getPlaceDetailUseCase(placeId).fold(
+                getPlaceDetailUseCase(uiState.value.placeId).fold(
                     onSuccess = { placeDetail ->
                         _uiState.value = _uiState.value.copy(
                             isLoading = false,
@@ -122,6 +82,56 @@ class PlaceDetailViewModel @Inject constructor(
                 )
             }
         }
+    }
+    
+    private fun loadPlaceReviews() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isLoadingReviews = true,
+                reviewsErrorMessage = null
+            )
+            
+            try {
+                val filter = ReviewSearchFilter(
+                    placeId = uiState.value.placeId,
+                    lastLike = null,
+                    lastCreatedAt = null,
+                    sort = null
+                )
+                
+                getPlaceReviewUseCase(filter).fold(
+                    onSuccess = { reviews ->
+                        _uiState.value = _uiState.value.copy(
+                            isLoadingReviews = false,
+                            reviews = reviews,
+                            reviewCount = reviews.size,
+                            averageRating = if (reviews.isNotEmpty()) {
+                                reviews.map { it.rating }.average().toFloat()
+                            } else {
+                                0f
+                            }
+                        )
+                    },
+                    onFailure = { throwable ->
+                        _uiState.value = _uiState.value.copy(
+                            isLoadingReviews = false,
+                            reviewsErrorMessage = throwable.message ?: "리뷰를 불러오는 중 오류가 발생했습니다."
+                        )
+                        Log.d("리뷰 조회 실패", "loadPlaceDetail: ${throwable.message}")
+                    }
+                )
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoadingReviews = false,
+                    reviewsErrorMessage = e.message ?: "리뷰를 불러오는 중 오류가 발생했습니다."
+                )
+                Log.d("리뷰 조회 실패", "loadPlaceDetail: ${e.message}")
+            }
+        }
+    }
+
+    fun refreshReviews() {
+        loadPlaceReviews()
     }
     
     fun selectTab(tab: PlaceDetailTab) {
@@ -164,5 +174,9 @@ class PlaceDetailViewModel @Inject constructor(
     
     fun clearError() {
         _uiState.value = _uiState.value.copy(errorMessage = null)
+    }
+    
+    fun clearReviewError() {
+        _uiState.value = _uiState.value.copy(reviewsErrorMessage = null)
     }
 }

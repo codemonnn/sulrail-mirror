@@ -27,7 +27,7 @@ import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatRoomScreen
 import com.codemon.sulrail.presentation.ui.screen.auth.LogoutScreen
-import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
+import com.codemon.sulrail.presentation.ui.screen.mate.MateScheduleSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateReviewScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleCreateScreen
@@ -36,6 +36,7 @@ import com.codemon.sulrail.presentation.ui.screen.place.PlaceSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateDetailScreen
+import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
@@ -86,11 +87,11 @@ fun SulrailNavigation() {
 
     // 선택된 장소를 저장하는 상태 - 타임스탬프 포함으로 변경
     var selectedPlaceForSchedule by remember {
-        mutableStateOf<Pair<com.codemon.sulrail.presentation.ui.screen.place.Place, Long>?>(
+        mutableStateOf<Pair<PlaceCardDetail, Long>?>(
             null
         )
     }
-    
+
     // 커스텀 플랜 생성 상태 - 타임스탬프 포함으로 변경
     var customPlanCreated by remember { mutableStateOf(0L) }
 
@@ -209,11 +210,11 @@ fun SulrailNavigation() {
             composable("ai_loading/{scheduleId}?title={title}") { backStackEntry ->
                 val scheduleId = backStackEntry.arguments?.getString("scheduleId") ?: ""
                 val title = backStackEntry.arguments?.getString("title") ?: ""
-                
+
                 // Loading 화면 표시
                 LoadingAi()
 //                LoadingAi2()
-                
+
                 // 10초 후 ScheduleDetailScreen으로 이동
                 LaunchedEffect(Unit) {
                     delay(10000)
@@ -267,9 +268,11 @@ fun SulrailNavigation() {
                         placeSearchMarkers = markers
                         placeSearchRoutes = routes
                         returnToDayIndex = currentDay
-                        
+
                         // schedule과 currentDay를 사용해서 현재 날짜 계산
-                        val currentDate = schedule?.startDate?.plusDays(currentDay.toLong())?.toString() ?: java.time.LocalDate.now().toString()
+                        val currentDate =
+                            schedule?.startDate?.plusDays(currentDay.toLong())?.toString()
+                                ?: java.time.LocalDate.now().toString()
                         navController.navigate("place_search/${scheduleId}/${currentDate}/${currentDay}")
                     },
                     onNavigateToTrainPick = { scheduleId ->
@@ -291,7 +294,7 @@ fun SulrailNavigation() {
                 val scheduleId = backStackEntry.arguments?.getLong("scheduleId") ?: 0L
                 val currentDate = backStackEntry.arguments?.getString("currentDate") ?: ""
                 val dayIndex = backStackEntry.arguments?.getInt("dayIndex") ?: 0
-                
+
                 PlaceSearchScreen(
                     mapState = placeSearchMapState,
                     markers = placeSearchMarkers,
@@ -335,7 +338,7 @@ fun SulrailNavigation() {
                 val scheduleId = backStackEntry.arguments?.getLong("scheduleId") ?: 0L
                 val dateString = backStackEntry.arguments?.getString("date") ?: ""
                 val dayIndex = backStackEntry.arguments?.getInt("dayIndex") ?: 0
-                
+
                 PersonalPlaceScreen(
                     scheduleId = scheduleId,
                     date = dateString,
@@ -347,7 +350,10 @@ fun SulrailNavigation() {
                         // 커스텀 플랜이 생성되었음을 타임스탬프로 기록
                         customPlanCreated = System.currentTimeMillis()
                         // PlaceSearchScreen과 PersonalPlaceScreen을 모두 pop하여 ScheduleDetailScreen으로 돌아가기
-                        navController.popBackStack("schedule_detail/{scheduleId}", inclusive = false)
+                        navController.popBackStack(
+                            "schedule_detail/{scheduleId}",
+                            inclusive = false
+                        )
                     }
                 )
             }
@@ -414,7 +420,10 @@ fun SulrailNavigation() {
                         navController.popBackStack()
                     },
                     onNavigateToScheduleDetail = {
-                        navController.popBackStack("schedule_detail/{scheduleId}", inclusive = false)
+                        navController.popBackStack(
+                            "schedule_detail/{scheduleId}",
+                            inclusive = false
+                        )
                     }
                 )
             }
@@ -445,8 +454,25 @@ fun SulrailNavigation() {
             }
 
             // 동행
-            composable("mate_plan_select") {
-                MatePlanSelectScreen(navController)
+            composable("mate_schedule_select") {
+                MateScheduleSelectScreen(
+                    navController = navController,
+                    onScheduleSelected = { schedule ->
+                        navController.navigate("mate_plan_select/${schedule.scheduleId}")
+                    }
+                )
+            }
+
+            composable(
+                "mate_plan_select/{scheduleId}",
+                arguments = listOf(navArgument("scheduleId") { type = NavType.LongType })
+            ) {
+                MatePlanSelectScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onPlanSelectionComplete = { startPlan, endPlan ->
+                        navController.navigate("mate_create?startPlanId=${startPlan.id}&endPlanId=${endPlan.id}")
+                    }
+                )
             }
 
             composable(
@@ -469,8 +495,10 @@ fun SulrailNavigation() {
             }
 
             composable(
-                "mate_create/{scheduleId}",
-                arguments = listOf(navArgument("scheduleId") { type = NavType.LongType })
+                "mate_create?startPlanId={startPlanId}&endPlanId={endPlanId}",
+                arguments = listOf(
+                    navArgument("startPlanId") { type = NavType.LongType },
+                    navArgument("endPlanId") { type = NavType.LongType })
             ) {
                 MateRecruitmentCreateScreen(navController)
             }
@@ -480,10 +508,12 @@ fun SulrailNavigation() {
             }
 
             // 상세 채팅방 화면
-            composable("chat_room/{chatRoomId}",
+            composable(
+                "chat_room/{chatRoomId}",
                 arguments = listOf(navArgument("chatRoomId") { type = NavType.LongType })
             ) { backStackEntry ->
-                val chatRoomId = backStackEntry.arguments?.getLong("chatRoomId") ?: return@composable
+                val chatRoomId =
+                    backStackEntry.arguments?.getLong("chatRoomId") ?: return@composable
                 ChatRoomScreen(
                     navController = navController,
                     viewModel = hiltViewModel(backStackEntry)

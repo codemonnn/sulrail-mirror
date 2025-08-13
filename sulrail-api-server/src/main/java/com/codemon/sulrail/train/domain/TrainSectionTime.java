@@ -19,7 +19,7 @@ public class TrainSectionTime {
     private Long sectionTime;
 
     public TrainSectionTime(String departureStationCode, String arrivalStationCode, Long sectionTime) {
-        this.id = departureStationCode + ":" + arrivalStationCode;
+        this.id = toId(departureStationCode, arrivalStationCode);
         this.departureStationCode = departureStationCode;
         this.arrivalStationCode = arrivalStationCode;
         this.sectionTime = sectionTime;

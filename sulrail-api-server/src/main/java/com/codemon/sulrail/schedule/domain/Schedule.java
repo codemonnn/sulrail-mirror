@@ -77,6 +77,18 @@ public class Schedule {
             throw new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, this.getId().toString());
         }
         this.isDeleted = true;
+        touchUpdatedAt();
+    }
+
+    public void restore(Member member) {
+        if (!isOwnedBy(member)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
+        }
+        this.isDeleted = false;
+        touchUpdatedAt();
+    }
+
+    private void touchUpdatedAt() {
         this.updatedAt = LocalDateTime.now();
     }
 }

@@ -7,6 +7,7 @@ import io.qdrant.client.QdrantClient;
 import io.qdrant.client.WithVectorsSelectorFactory;
 import jakarta.annotation.PostConstruct;
 import io.qdrant.client.grpc.Points.Filter;
+import io.qdrant.client.grpc.Points.Sample;
 import io.qdrant.client.grpc.Points.Condition;
 import io.qdrant.client.grpc.Points.PointStruct;
 import io.qdrant.client.grpc.Points.ScoredPoint;
@@ -30,6 +31,7 @@ import static io.qdrant.client.ConditionFactory.matchKeyword;
 import static io.qdrant.client.ConditionFactory.geoRadius;
 import static io.qdrant.client.ConditionFactory.matchKeywords;
 import static io.qdrant.client.QueryFactory.nearest;
+import static io.qdrant.client.QueryFactory.sample;
 import static io.qdrant.client.VectorsFactory.vectors;
 import static io.qdrant.client.WithPayloadSelectorFactory.enable;
 
@@ -100,7 +102,15 @@ public class VPlaceRepository {
             queryBuilder.setQuery(nearest(command.getTextVector()));
         }
 
-        List<ScoredPoint> points = null;
+        if (command.getThreshold() != null) {
+            queryBuilder.setScoreThreshold(command.getThreshold());
+        }
+
+        if (command.getIsRandom()) {
+            queryBuilder.setQuery(sample(Sample.Random));
+        }
+
+        List<ScoredPoint> points;
         try {
             points = qdrantClient.queryAsync(queryBuilder.build()).get();
         } catch (InterruptedException | ExecutionException e) {

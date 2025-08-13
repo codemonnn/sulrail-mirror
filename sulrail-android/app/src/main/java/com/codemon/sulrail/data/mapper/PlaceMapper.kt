@@ -1,12 +1,19 @@
 package com.codemon.sulrail.data.mapper
 
+import com.codemon.sulrail.data.mapper.MemberMapper.toEntity
+import com.codemon.sulrail.data.remote.dto.place.request.PlaceReviewGetRequestDTO
 import com.codemon.sulrail.data.remote.dto.place.request.PlaceSearchRequestDTO
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceCategoryGetResponseDTO
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceDetailGetResponseDTO
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceGetResponseDTO
+import com.codemon.sulrail.data.remote.dto.place.response.PlaceReviewGetResponseDTO
 import com.codemon.sulrail.domain.entity.place.PlaceCategory
 import com.codemon.sulrail.domain.entity.place.PlaceDetail
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
+import com.codemon.sulrail.domain.entity.place.Review
+import com.codemon.sulrail.domain.entity.place.ReviewSearchFilter
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 object PlaceMapper {
 
@@ -69,6 +76,40 @@ object PlaceMapper {
             PlaceCategory(
                 placeCategoryId = category.placeCategoryId,
                 name = category.name
+            )
+        }
+    }
+
+    fun ReviewSearchFilter.toDTO(): PlaceReviewGetRequestDTO =
+        PlaceReviewGetRequestDTO(
+            lastLike = lastLike,
+            lastCreatedAt = lastCreatedAt,
+            sort = sort
+        )
+
+    fun PlaceReviewGetRequestDTO.toQueryMap(): Map<String, Any?> {
+        val map = mutableMapOf<String, Any?>()
+
+        lastLike?.let { map["lastLike"] = it }
+        lastCreatedAt?.let { map["lastCreatedAt"] = it }
+        sort?.let { map["sort"] = it }
+
+        return map
+    }
+
+    fun PlaceReviewGetResponseDTO.toEntity(): List<Review> {
+        return reviews.map { review ->
+            Review(
+                reviewId = review.reviewId,
+                content = review.content,
+                rating = review.rating,
+                startDate = LocalDate.parse(review.startDate),
+                images = review.images,
+                isVerified = review.isVerified,
+                createdAt = LocalDateTime.parse(review.createdAt),
+                likeCount = review.likeCount,
+                isLiked = review.isLiked,
+                reviewer = review.reviewer.toEntity()
             )
         }
     }

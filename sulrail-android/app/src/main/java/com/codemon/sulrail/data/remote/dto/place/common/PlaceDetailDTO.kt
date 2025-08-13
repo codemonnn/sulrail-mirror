@@ -1,4 +1,4 @@
-package com.codemon.sulrail.data.remote.dto.place
+package com.codemon.sulrail.data.remote.dto.place.common
 
 import com.google.gson.annotations.SerializedName
 

@@ -13,7 +13,7 @@ import com.codemon.sulrail.member.presentation.response.CheckUsernameUniquenessR
 import com.codemon.sulrail.member.presentation.response.RegisterFcmTokenResponse;
 import com.codemon.sulrail.member.presentation.response.SearchMemberResponse;
 import com.codemon.sulrail.member.presentation.response.SignUpResponse;
-import com.codemon.sulrail.notification.service.NotificationService;
+import com.codemon.sulrail.notification.application.NotificationService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;

@@ -1,6 +1,5 @@
 package com.codemon.sulrail.presentation.ui.screen.mate
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,7 +24,6 @@ class MateRecruitmentCreateViewModel @Inject constructor(
     val uiState: StateFlow<MateRecruitmentCreateUiState> = _uiState.asStateFlow()
 
     init {
-        val scheduleId = savedStateHandle.get<Long>("scheduleId") ?: 0L
         val startPlanId = savedStateHandle.get<Long>("startPlanId") ?: 0L
         val endPlanId = savedStateHandle.get<Long>("endPlanId") ?: 0L
         

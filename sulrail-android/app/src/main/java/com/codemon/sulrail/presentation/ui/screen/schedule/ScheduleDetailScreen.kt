@@ -28,7 +28,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.presentation.theme.primaryLight
-import com.codemon.sulrail.presentation.ui.screen.place.Place
+import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
 import com.codemon.sulrail.presentation.ui.component.map.TravelMapComponent
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarWithTwoActions
 import com.codemon.sulrail.presentation.ui.component.SectionTitle
@@ -87,7 +87,7 @@ fun ScheduleDetailScreen(
     onNavigateToPlaceSearch: (mapState: MapState?, markers: List<TravelMarker>, routes: List<TravelRoute>, currentDay: Int, schedule: Schedule?) -> Unit = { _, _, _, _, _ -> },
     onNavigateToTrainPick: (scheduleId: Long) -> Unit,
     onNavigateToTrainChange: () -> Unit = {},
-    selectedPlace: Place? = null,
+    selectedPlace: PlaceCardDetail? = null,
     selectedPlaceTimestamp: Long = 0L,
     customPlanCreatedTimestamp: Long = 0L,
     returnToDayIndex: Int = -1,

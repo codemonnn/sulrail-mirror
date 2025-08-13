@@ -1,4 +1,4 @@
-package com.codemon.sulrail.data.remote.dto.place
+package com.codemon.sulrail.data.remote.dto.place.common
 
 data class RegionDTO(
     val sdName: String,

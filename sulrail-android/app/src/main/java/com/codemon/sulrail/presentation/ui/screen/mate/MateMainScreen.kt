@@ -71,7 +71,7 @@ fun MateScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 12.dp)
-                        .clickable { navController.navigate("mate_plan_select") },
+                        .clickable { navController.navigate("mate_schedule_select") },
                     colors = CardDefaults.cardColors(
                         containerColor = Color.Transparent
                     ),

@@ -18,7 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
-import com.codemon.sulrail.presentation.ui.screen.place.PlaceCategory
+import com.codemon.sulrail.domain.entity.place.PlaceCategoryType
 import com.google.android.gms.maps.model.LatLng
 
 /**
@@ -27,7 +27,7 @@ import com.google.android.gms.maps.model.LatLng
  * @param imageUrl 장소 이미지 URL (현재는 미사용, 카테고리별 아이콘 표시)
  * @param name 장소명
  * @param address 주소
- * @param category 장소 카테고리
+ * @param category 장소 카테고리 타입
  * @param tags 태그 리스트
  * @param rating 평점 (nullable)
  * @param reviewCount 리뷰 개수 (기본값: 0)
@@ -43,7 +43,7 @@ fun PlaceCard(
     imageUrl: String? = null,
     name: String,
     address: String,
-    category: PlaceCategory,
+    category: PlaceCategoryType,
     tags: List<String> = emptyList(),
     rating: Float? = null,
     reviewCount: Int = 0,
@@ -218,7 +218,7 @@ fun PlaceCardPreview() {
             PlaceCard(
                 name = "부산 해운대 해수욕장",
                 address = "부산광역시 해운대구 해운대해변로 264",
-                category = PlaceCategory.ATTRACTION,
+                category = PlaceCategoryType.ATTRACTION,
                 tags = listOf("해변", "관광명소", "수영"),
                 rating = 4.5f,
                 reviewCount = 1250,
@@ -232,7 +232,7 @@ fun PlaceCardPreview() {
             PlaceCard(
                 name = "밀면의 집",
                 address = "부산광역시 해운대구 중동 1394-65",
-                category = PlaceCategory.RESTAURANT,
+                category = PlaceCategoryType.RESTAURANT,
                 tags = listOf("밀면", "부산맛집", "현지음식"),
                 rating = 4.3f,
                 reviewCount = 420,
