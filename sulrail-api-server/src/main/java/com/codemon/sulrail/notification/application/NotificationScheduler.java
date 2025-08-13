@@ -21,8 +21,8 @@ public class NotificationScheduler {
     private final FirebaseMessageSender firebaseMessageSender;
     private final FcmTokenRepository fcmTokenRepository;
 
-    @Scheduled(cron = "*/10 * * * * *") // 테스트용
-//    @Scheduled(cron = "0 0 21 * * *")
+//    @Scheduled(cron = "*/10 * * * * *") // 테스트용
+    @Scheduled(cron = "0 0 21 * * *")
     public void sendRemindNotification() {
         LocalDate scheduleStartDate = LocalDate.now().plusDays(1);
         List<FcmToken> tokens = fcmTokenRepository.findAllByScheduleStartAtAndIsDeletedFalse(scheduleStartDate);
