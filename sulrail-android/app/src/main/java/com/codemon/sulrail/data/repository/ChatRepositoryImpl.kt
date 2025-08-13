@@ -1,6 +1,7 @@
 package com.codemon.sulrail.data.repository
 
 import com.codemon.sulrail.data.remote.api.ChatApi
+import com.codemon.sulrail.data.remote.dto.chat.request.ApplyMateRecruitmentRequestDTO
 import com.codemon.sulrail.data.remote.dto.chat.ChatMessageListResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomDetailResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomListResponse
@@ -41,6 +42,20 @@ class ChatRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun applyMateRecruitment(mateRecruitmentId: Long): Result<Long> {
+        return try {
+            val request = ApplyMateRecruitmentRequestDTO(mateRecruitmentId)
+            val response = chatApi.applyMateRecruitment(request)
+            if (response.success) {
+                Result.success(response.chatRoomId)
+            } else {
+                Result.failure(Exception("Failed to apply mate recruitment"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     override suspend fun renameChatRoom(
         chatRoomId: Long,
         newTitle: String
@@ -58,5 +73,4 @@ class ChatRepositoryImpl @Inject constructor(
             chatRoomId = chatRoomId
         )
     }
-
 }

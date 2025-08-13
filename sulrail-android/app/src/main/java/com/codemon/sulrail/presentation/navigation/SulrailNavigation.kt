@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.navigation
 
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -490,7 +491,10 @@ fun SulrailNavigation() {
                 arguments = listOf(navArgument("mateRecruitmentId") { type = NavType.LongType })
             ) {
                 MateDetailScreen(
-                    navController = navController
+                    navController = navController,
+                    onCompleteMateJoin = { chatRoomId ->
+                        navController.navigate("chat_room/${chatRoomId}")
+                    }
                 )
             }
 
@@ -511,12 +515,9 @@ fun SulrailNavigation() {
             composable(
                 "chat_room/{chatRoomId}",
                 arguments = listOf(navArgument("chatRoomId") { type = NavType.LongType })
-            ) { backStackEntry ->
-                val chatRoomId =
-                    backStackEntry.arguments?.getLong("chatRoomId") ?: return@composable
+            ) {
                 ChatRoomScreen(
-                    navController = navController,
-                    viewModel = hiltViewModel(backStackEntry)
+                    navController = navController
                 )
             }
 

@@ -22,6 +22,8 @@ interface ChatRepository {
         size: Int = 30
     ): ChatMessageListResponse
 
+    suspend fun applyMateRecruitment(mateRecruitmentId: Long): Result<Long>
+
     suspend fun renameChatRoom(
         chatRoomId: Long,
         title: String

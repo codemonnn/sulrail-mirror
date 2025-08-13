@@ -1,8 +1,14 @@
 package com.codemon.sulrail.data.remote.api
 
+import com.codemon.sulrail.data.remote.dto.chat.request.ApplyMateRecruitmentRequestDTO
 import com.codemon.sulrail.data.remote.dto.chat.ChatMessageListResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomDetailResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomListResponse
+import com.codemon.sulrail.data.remote.dto.chat.response.ApplyMateRecruitmentResponseDTO
+import retrofit2.http.Body
+
+import retrofit2.http.GET
+import retrofit2.http.POST
 import com.codemon.sulrail.data.remote.dto.chat.LeaveChatRoomResponse
 import com.codemon.sulrail.data.remote.dto.chat.RenameChatRoomDto
 import com.codemon.sulrail.data.remote.dto.chat.RenameChatRoomResponse
@@ -33,6 +39,11 @@ interface ChatApi {
     suspend fun getChatRoomList(
         @Query("filter") filter: String = "ALL"
     ): ChatRoomListResponse
+
+    @POST("/mate/application")
+    suspend fun applyMateRecruitment(
+        @Body request: ApplyMateRecruitmentRequestDTO
+    ): ApplyMateRecruitmentResponseDTO
 
     @PATCH("chat/{chatRoomId}")
     suspend fun renameChatRoom(

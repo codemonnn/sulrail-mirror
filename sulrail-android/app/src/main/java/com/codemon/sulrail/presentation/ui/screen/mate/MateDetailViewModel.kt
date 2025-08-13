@@ -4,6 +4,8 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.codemon.sulrail.data.local.UserDataManager
+import com.codemon.sulrail.domain.usecase.chat.ApplyMateRecruitmentUseCase
 import com.codemon.sulrail.domain.usecase.mate.CreateBookmarkUseCase
 import com.codemon.sulrail.domain.usecase.mate.DeleteBookmarkUseCase
 import com.codemon.sulrail.domain.usecase.mate.GetMateRecruitmentDetailUseCase
@@ -19,7 +21,9 @@ class MateDetailViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val getMateRecruitmentDetailUseCase: GetMateRecruitmentDetailUseCase,
     private val createBookmarkUseCase: CreateBookmarkUseCase,
-    private val deleteBookmarkUseCase: DeleteBookmarkUseCase
+    private val deleteBookmarkUseCase: DeleteBookmarkUseCase,
+    private val applyMateRecruitmentUseCase: ApplyMateRecruitmentUseCase,
+    private val userDataManager: UserDataManager
 ) : ViewModel() {
 
     private val mateRecruitmentId: Long = savedStateHandle.get<Long>("mateRecruitmentId") ?: 0L
@@ -39,9 +43,14 @@ class MateDetailViewModel @Inject constructor(
 
             getMateRecruitmentDetailUseCase(mateRecruitmentId)
                 .onSuccess { detail ->
+                    // 현재 로그인된 사용자의 memberId와 호스트의 memberId 비교
+                    val currentMemberId = userDataManager.getMemberId()
+                    val isCurrentUserHost = currentMemberId != null && detail.host.id == currentMemberId
+                    
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        mateDetail = detail
+                        mateDetail = detail,
+                        isHost = isCurrentUserHost
                     )
                 }
                 .onFailure { error ->
@@ -84,6 +93,31 @@ class MateDetailViewModel @Inject constructor(
                     }
             }
         }
+    }
+
+    fun joinMateRecruitment() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isJoining = true, errorMessage = null, isJoinSuccess = false)
+            
+            applyMateRecruitmentUseCase(mateRecruitmentId)
+                .onSuccess {
+                    _uiState.value = _uiState.value.copy(
+                        isJoining = false,
+                        isJoinSuccess = true,
+                        chatRoomId = it
+                    )
+                }
+                .onFailure { error ->
+                    _uiState.value = _uiState.value.copy(
+                        isJoining = false,
+                        errorMessage = error.message ?: "동행 참여 중 오류가 발생했습니다."
+                    )
+                }
+        }
+    }
+    
+    fun clearJoinSuccess() {
+        _uiState.value = _uiState.value.copy(isJoinSuccess = false)
     }
 
     fun clearError() {
