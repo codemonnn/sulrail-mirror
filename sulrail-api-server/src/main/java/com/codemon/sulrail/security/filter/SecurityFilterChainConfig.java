@@ -1,5 +1,6 @@
 package com.codemon.sulrail.security.filter;
 
+import com.codemon.sulrail.auth.persistence.BlackAccessTokenRepository;
 import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.handler.CustomFailureHandler;
 import com.codemon.sulrail.security.handler.CustomSuccessHandler;
@@ -34,8 +35,9 @@ public class SecurityFilterChainConfig {
 
     @Autowired
     public SecurityFilterChainConfig(JwtService jwtService, @Value("${jwt.access.header}") String accessName,
-                                     UserDetailsService userDetailsService, CustomSuccessHandler customSuccessHandler, CustomFailureHandler customFailureHandler) {
-        this.jwtAuthenticationFilter = new JwtAuthenticationFilter(jwtService, accessName);
+                                     UserDetailsService userDetailsService, BlackAccessTokenRepository blackAccessTokenRepository,
+                                     CustomSuccessHandler customSuccessHandler, CustomFailureHandler customFailureHandler) {
+        this.jwtAuthenticationFilter = new JwtAuthenticationFilter(jwtService, accessName, blackAccessTokenRepository);
         this.userDetailsService = userDetailsService;
         this.customSuccessHandler = customSuccessHandler;
         this.customFailureHandler = customFailureHandler;
