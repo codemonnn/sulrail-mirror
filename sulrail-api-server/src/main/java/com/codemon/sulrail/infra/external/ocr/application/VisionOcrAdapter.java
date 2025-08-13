@@ -1,4 +1,4 @@
-package com.codemon.sulrail.infra.external.ocr;
+package com.codemon.sulrail.infra.external.ocr.application;
 
 import com.codemon.sulrail.place.application.OcrPort;
 import com.codemon.sulrail.place.domain.OcrFailReason;
