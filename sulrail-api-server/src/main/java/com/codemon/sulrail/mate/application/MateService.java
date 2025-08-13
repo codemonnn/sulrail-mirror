@@ -18,6 +18,7 @@ import com.codemon.sulrail.mate.application.command.CreateMateReviewCommand;
 import com.codemon.sulrail.mate.application.command.EditMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
+import com.codemon.sulrail.mate.application.result.MateDashboardResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
 import com.codemon.sulrail.mate.domain.Bookmark;
@@ -40,6 +41,8 @@ import com.codemon.sulrail.schedule.persistence.ScheduleQueryRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -275,6 +278,24 @@ public class MateService {
         return chatRoomId;
     }
 
+    @Transactional(readOnly = true)
+    public MateDashboardResult getMateDashboard() {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Member member = memberRepository.findByIdAndIsDeletedFalse(requesterId)
+                .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_MEMBER_ID, requesterId.toString()));
+
+        Integer totalGuest = mateRecruitmentRepository.countGuest(requesterId);
+        Integer totalHost = mateRecruitmentRepository.countHost(requesterId);
+
+        Pageable topNPageable = PageRequest.of(0, 5);
+        List<MateRecruitmentPo> recentPostings = mateRecruitmentRepository.findTopByOrderByCreatedAtDesc(member.getId(), member.getAge(), GenderFilter.valueOf(member.getGender().name()), topNPageable);
+        List<MateRecruitmentPo> soonStartings = mateRecruitmentRepository.findTopByOrderByStartDateDesc(member.getId(), member.getAge(), GenderFilter.valueOf(member.getGender().name()), topNPageable);
+
+        return MateDashboardResult.of(totalGuest, totalHost, recentPostings, soonStartings);
+    }
+
     //Todo: 이미 리뷰를 남긴 적 있는 사용자에게는 다시 리뷰 X 처리
     @Transactional
     public void createReviews(CreateMateReviewCommand command) {
@@ -326,4 +347,3 @@ public class MateService {
         };
     }
 }
-
