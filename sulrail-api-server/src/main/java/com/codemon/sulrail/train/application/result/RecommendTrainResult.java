@@ -22,25 +22,27 @@ public record RecommendTrainResult(
     }
 
     public record DepStationResult(
+            Long stationId,
             String depPlaceName,
             String stationCode,
             Double latitude,
             Double longitude
     ) {
 
-        public static DepStationResult of(String depPlaceName, String stationCode, Double latitude, Double longitude) {
-            return new DepStationResult(depPlaceName, stationCode, latitude, longitude);
+        public static DepStationResult of(Long stationId, String depPlaceName, String stationCode, Double latitude, Double longitude) {
+            return new DepStationResult(stationId, depPlaceName, stationCode, latitude, longitude);
         }
     }
 
     public record ArrStationResult(
+            Long stationId,
             String arrPlaceName,
             String stationCode,
             Double latitude,
             Double longitude
     ) {
-        public static ArrStationResult of(String arrPlaceName, String stationCode, Double latitude, Double longitude) {
-            return new ArrStationResult(arrPlaceName, stationCode, latitude, longitude);
+        public static ArrStationResult of(Long stationId, String arrPlaceName, String stationCode, Double latitude, Double longitude) {
+            return new ArrStationResult(stationId,arrPlaceName, stationCode, latitude, longitude);
         }
 
     }

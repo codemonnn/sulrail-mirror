@@ -14,6 +14,8 @@ public class SearchVPlaceCommand {
     private Float distance;
     private String firstCategory;
     private List<String> secondCategories;
+    private Float threshold;
+    private Boolean isRandom;
 
     @Builder
     public SearchVPlaceCommand(
@@ -23,7 +25,9 @@ public class SearchVPlaceCommand {
             Double longitude,
             Float distance,
             String firstCategory,
-            List<String> secondCategories
+            List<String> secondCategories,
+            Float threshold,
+            Boolean isRandom
     ) {
         this.textVector = textVector;
         this.limit = limit;
@@ -32,6 +36,8 @@ public class SearchVPlaceCommand {
         this.distance = distance;
         this.firstCategory = firstCategory;
         this.secondCategories = secondCategories;
+        this.threshold = threshold;
+        this.isRandom = Boolean.TRUE.equals(isRandom);
     }
 
     public static class SearchVPlaceCommandBuilder {

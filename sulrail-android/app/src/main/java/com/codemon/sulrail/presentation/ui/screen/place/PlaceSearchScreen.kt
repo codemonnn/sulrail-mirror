@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -22,7 +21,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -31,13 +29,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
+import com.codemon.sulrail.domain.entity.place.PlaceCategoryType
+import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
 import com.codemon.sulrail.presentation.ui.component.map.TravelMapComponent
 import com.codemon.sulrail.presentation.ui.component.map.MapState
 import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
 import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.presentation.ui.component.map.MarkerType
-import com.codemon.sulrail.presentation.ui.component.ListFilter
 import com.codemon.sulrail.presentation.ui.component.PlaceCard
+import com.codemon.sulrail.presentation.ui.component.CategoryFilterTabs
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -48,7 +48,7 @@ fun PlaceSearchScreen(
     onNavigateBack: () -> Unit = {},
     onNavigateToPlaceDetail: (String) -> Unit = {},
     onNavigateToPersonalPlace: (Long, String) -> Unit = { _, _ -> },
-    onPlaceSelected: (Place) -> Unit = {},
+    onPlaceSelected: (PlaceCardDetail) -> Unit = {},
     viewModel: PlaceSearchViewModel = hiltViewModel(),
     mapState: MapState? = null,
     markers: List<TravelMarker> = emptyList(),
@@ -76,7 +76,7 @@ fun PlaceSearchScreen(
             onNavigateBack()
         },
         onClearError = viewModel::clearError,
-        onTabSelected = viewModel::selectCategory,
+        onCategorySelected = viewModel::selectCategory,
         onPlaceClick = onNavigateToPlaceDetail,
         onPlaceSelected = onPlaceSelected,
         onNavigateToPersonalPlace = { onNavigateToPersonalPlace(scheduleId, currentDate) },
@@ -187,9 +187,9 @@ internal fun PlaceSearchContent(
     onSearchClick: (String) -> Unit,
     onBackClick: () -> Unit,
     onClearError: () -> Unit,
-    onTabSelected: (PlaceCategory) -> Unit,
+    onCategorySelected: (PlaceCategoryType) -> Unit,
     onPlaceClick: (String) -> Unit,
-    onPlaceSelected: (Place) -> Unit,
+    onPlaceSelected: (PlaceCardDetail) -> Unit,
     onNavigateToPersonalPlace: () -> Unit,
     onMapStateChange: (MapState) -> Unit,
     onFocusedPlaceChange: (Int) -> Unit,
@@ -200,72 +200,52 @@ internal fun PlaceSearchContent(
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
     
+    // 필터링된 장소 목록 (서버에서 이미 필터링되어 옴)
+    val filteredPlacesForScroll = remember(uiState.places) {
+        uiState.places
+    }
+
     // 포커스된 장소가 변경될 때 지도 카메라 이동
     LaunchedEffect(uiState.focusedPlaceIndex) {
         if (uiState.places.isNotEmpty() && uiState.focusedPlaceIndex < uiState.places.size) {
             val focusedPlace = uiState.places[uiState.focusedPlaceIndex]
             focusedPlace.position?.let { position ->
                 cameraPositionState.animate(
-                    CameraUpdateFactory.newLatLngZoom(position, 15f),
+                    CameraUpdateFactory.newLatLngZoom(position, 14f),
                     1000
                 )
             }
         }
     }
     
-    // 필터링된 장소 목록
-    val filteredPlacesForScroll = remember(uiState.places, uiState.selectedCategory) {
-        if (uiState.selectedCategory == PlaceCategory.ALL) {
-            uiState.places
-        } else {
-            uiState.places.filter { place ->
-                place.category == uiState.selectedCategory
-            }
-        }
-    }
-    
-    // 스크롤 위치 감지하여 포커스 변경 - 필터링된 목록 기준
+    // 스크롤 위치 감지하여 포커스 변경 - 가운데 보이는 카드에 포커스
     LaunchedEffect(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset, filteredPlacesForScroll.size) {
         if (filteredPlacesForScroll.isNotEmpty()) {
             val layoutInfo = listState.layoutInfo
-            val totalItemsCount = filteredPlacesForScroll.size
-            val firstVisibleIndex = listState.firstVisibleItemIndex
-            val lastVisibleIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: firstVisibleIndex
-
-            // 스크롤이 끝까지 내려갔는지 확인
-            val isScrolledToEnd = lastVisibleIndex >= totalItemsCount - 1
-
-            val targetFocusIndex = if (isScrolledToEnd) {
-                // 스크롤 끝: 마지막 아이템 포커스
-                totalItemsCount - 1
-            } else {
-                // 일반적인 경우: 첫 번째 보이는 아이템 포커스
-                firstVisibleIndex.coerceIn(0, totalItemsCount - 1)
-            }
-
-            // 필터된 리스트의 인덱스를 원본 리스트의 인덱스로 변환
-            if (targetFocusIndex < filteredPlacesForScroll.size) {
-                val targetPlace = filteredPlacesForScroll[targetFocusIndex]
-                val originalTargetIndex = uiState.places.indexOf(targetPlace)
-                val currentFocusIndex = uiState.focusedPlaceIndex
-
-                // 순차적 포커스 변경 (중간 건너뛰기 방지)
-                when {
-                    originalTargetIndex > currentFocusIndex -> {
-                        // 아래로 스크롤: 하나씩 증가
-                        val nextIndex = (currentFocusIndex + 1).coerceAtMost(originalTargetIndex)
-                        if (nextIndex != currentFocusIndex) {
-                            onFocusedPlaceChange(nextIndex)
+            val visibleItems = layoutInfo.visibleItemsInfo
+            
+            if (visibleItems.isNotEmpty()) {
+                // 화면 중앙 위치 계산
+                val containerCenter = layoutInfo.viewportSize.height / 2
+                
+                // 중앙에 가장 가까운 아이템 찾기
+                val centerItem = visibleItems.minByOrNull { item ->
+                    val itemCenter = item.offset + (item.size / 2)
+                    kotlin.math.abs(itemCenter - containerCenter)
+                }
+                
+                if (centerItem != null) {
+                    val targetFocusIndex = centerItem.index.coerceIn(0, filteredPlacesForScroll.size - 1)
+                    
+                    // 필터된 리스트의 인덱스를 원본 리스트의 인덱스로 변환
+                    if (targetFocusIndex < filteredPlacesForScroll.size) {
+                        val targetPlace = filteredPlacesForScroll[targetFocusIndex]
+                        val originalTargetIndex = uiState.places.indexOf(targetPlace)
+                        
+                        if (originalTargetIndex != -1 && originalTargetIndex != uiState.focusedPlaceIndex) {
+                            onFocusedPlaceChange(originalTargetIndex)
                         }
                     }
-                    originalTargetIndex < currentFocusIndex -> {
-                        // 위로 스크롤: 하나씩 감소
-                        val nextIndex = (currentFocusIndex - 1).coerceAtLeast(originalTargetIndex)
-                        if (nextIndex != currentFocusIndex) {
-                            onFocusedPlaceChange(nextIndex)
-                        }
-                    }
-                    // originalTargetIndex == currentFocusIndex인 경우는 변경하지 않음
                 }
             }
         }
@@ -310,34 +290,22 @@ internal fun PlaceSearchContent(
                 )
             )
             
-            // 필터링된 장소 데이터를 마커로 변환
-            val filteredPlacesForMap = remember(uiState.places, uiState.selectedCategory) {
-                if (uiState.selectedCategory == PlaceCategory.ALL) {
-                    uiState.places
-                } else {
-                    uiState.places.filter { place ->
-                        place.category == uiState.selectedCategory
-                    }
-                }
-            }
-            
-            val placeMarkers = filteredPlacesForMap
-                .filter { place -> place.position != null }
+            // 장소 데이터를 마커로 변환 (서버에서 이미 필터링됨)
+            val placeMarkers = uiState.places
                 .mapIndexed { index, place ->
-                    val originalIndex = uiState.places.indexOf(place)
                     TravelMarker(
-                        id = place.id,
-                        position = place.position!!,
-                        title = place.name,
-                        subtitle = place.address,
-                        type = when (place.category) {
-                            PlaceCategory.RESTAURANT -> MarkerType.RESTAURANT
-                            PlaceCategory.ATTRACTION -> MarkerType.ATTRACTION
-                            PlaceCategory.ACCOMMODATION -> MarkerType.HOTEL
+                        id = place.placeDetail.placeId.toString(),
+                        position = place.position,
+                        title = place.placeDetail.name,
+                        subtitle = place.displayAddress,
+                        type = when (place.categoryType) {
+                            PlaceCategoryType.RESTAURANT -> MarkerType.RESTAURANT
+                            PlaceCategoryType.ATTRACTION -> MarkerType.ATTRACTION
+                            PlaceCategoryType.ACCOMMODATION -> MarkerType.ACCOMMODATION
                             else -> MarkerType.CUSTOM
                         },
                         number = index + 1,
-                        isSelected = originalIndex == uiState.focusedPlaceIndex,
+                        isSelected = index == uiState.focusedPlaceIndex,
                         isPlaceMarker = true
                     )
                 }
@@ -362,44 +330,20 @@ internal fun PlaceSearchContent(
             )
         }
 
-        // 카테고리 탭
-        ListFilter(
-            items = listOf(PlaceCategory.RESTAURANT, PlaceCategory.ATTRACTION, PlaceCategory.ACCOMMODATION),
-            selectedItem = if (uiState.selectedCategory == PlaceCategory.ALL) null else uiState.selectedCategory,
-            onItemSelected = { category ->
-                onTabSelected(category ?: PlaceCategory.ALL)
-            },
-            itemToString = { category ->
-                when (category) {
-                    PlaceCategory.RESTAURANT -> "음식점"
-                    PlaceCategory.ATTRACTION -> "명소"
-                    PlaceCategory.ACCOMMODATION -> "숙소"
-                    PlaceCategory.ALL -> "전체"
-                }
-            },
-            modifier = Modifier.padding(16.dp),
-            allItemLabel = "전체"
-        )
-
-        // AI 추천 장소 텍스트
-        Text(
-            text = "AI 추천 장소",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-        )
-
-        // 장소 목록 (필터링 적용)
-        val filteredPlaces = remember(uiState.places, uiState.selectedCategory) {
-            if (uiState.selectedCategory == PlaceCategory.ALL) {
-                uiState.places
-            } else {
-                uiState.places.filter { place ->
-                    place.category == uiState.selectedCategory
-                }
-            }
+        // 카테고리 필터 탭
+        if (uiState.availableCategories.isNotEmpty()) {
+            CategoryFilterTabs(
+                availableCategories = uiState.availableCategories,
+                selectedCategory = uiState.selectedCategory,
+                onCategorySelected = onCategorySelected,
+                modifier = Modifier.padding(vertical = 16.dp)
+            )
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 장소 목록 (서버에서 이미 필터링되어 옴)
+        val filteredPlaces = uiState.places
         
         if (uiState.isLoading) {
             // 로딩 중일 때 로딩 인디케이터 표시
@@ -419,7 +363,7 @@ internal fun PlaceSearchContent(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(filteredPlaces.size) { index ->
@@ -427,19 +371,19 @@ internal fun PlaceSearchContent(
                     val originalIndex = uiState.places.indexOf(place)
                     
                     PlaceCard(
-                        imageUrl = place.imageUrl,
-                        name = place.name,
-                        address = place.address,
-                        category = place.category,
+                        imageUrl = place.placeDetail.image,
+                        name = place.placeDetail.name,
+                        address = place.displayAddress,
+                        category = place.categoryType,
                         tags = place.tags,
-                        rating = place.rating,
-                        reviewCount = place.reviewCount,
-                        distance = place.distance,
+                        rating = null,
+                        reviewCount = 0,
+                        distance = null,
                         position = place.position,
                         isFocused = originalIndex == uiState.focusedPlaceIndex,
                         onCardClick = { 
                             onFocusedPlaceChange(originalIndex)
-                            onPlaceClick(place.id) 
+                            onPlaceClick(place.placeDetail.placeId.toString()) 
                         },
                         onSelectClick = { 
                             onPlaceSelected(place)
@@ -575,7 +519,7 @@ fun PlaceSearchContentPreview() {
             onSearchClick = {},
             onBackClick = {},
             onClearError = {},
-            onTabSelected = {},
+            onCategorySelected = {},
             onPlaceClick = {},
             onPlaceSelected = {},
             onNavigateToPersonalPlace = {},

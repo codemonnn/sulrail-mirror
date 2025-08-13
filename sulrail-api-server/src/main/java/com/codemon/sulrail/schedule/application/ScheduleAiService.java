@@ -3,6 +3,7 @@ package com.codemon.sulrail.schedule.application;
 
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
+import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.infra.ai.application.AiService;
 import com.codemon.sulrail.infra.ai.application.command.RecommendPlacePlanCommand;
 import com.codemon.sulrail.infra.ai.application.command.RecommendStationCommand;
@@ -14,14 +15,18 @@ import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.region.domain.Region;
+import com.codemon.sulrail.schedule.application.command.ConfirmAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
+import com.codemon.sulrail.schedule.application.command.RecreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.option.ScheduleStyle;
 import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.application.result.CreateAiScheduleResult;
+import com.codemon.sulrail.schedule.domain.AiCreation;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
 import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.domain.Schedule;
 import com.codemon.sulrail.schedule.domain.TrainPlan;
+import com.codemon.sulrail.schedule.persistence.AiCreationRepository;
 import com.codemon.sulrail.schedule.persistence.PlanRepository;
 import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
 import com.codemon.sulrail.schedule.persistence.VPlaceRepository;
@@ -67,12 +72,39 @@ public class ScheduleAiService {
     private final VPlaceRepository vPlaceRepository;
     private final PlaceRepository placeRepository;
     private final PlanRepository planRepository;
+    private final AiCreationRepository aiCreationRepository;
 
     private final TrainApiService trainApiService;
     private final AiService aiService;
 
     private final EmbeddingModel embeddingModel;
 
+    public CreateAiScheduleResult recreateAiSchedule(RecreateAiScheduleCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+        AiCreation aiCreation = aiCreationRepository.findById(command.scheduleId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_AI_CREATION_ID, String.valueOf(command.scheduleId())));
+
+        if (!aiCreation.isOwnedBy(requester.getId())) {
+            throw new SulrailException(ScheduleErrorCode.NOT_FOUND_AI_CREATION_ID, String.valueOf(command.scheduleId()));
+        }
+
+        CreateAiScheduleCommand createCommand = CreateAiScheduleCommand.from(aiCreation);
+
+        return createAiSchedule(createCommand);
+    }
+
+    public void confirmAiSchedule(ConfirmAiScheduleCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member requester = memberRepository.getReferenceById(userId);
+
+        Schedule schedule = scheduleRepository.findById(command.scheduleId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, String.valueOf(command.scheduleId())));
+
+        schedule.restore(requester);
+    }
 
     public CreateAiScheduleResult createAiSchedule(CreateAiScheduleCommand command) {
         Long userId = UserPrincipalUtil.getId()
@@ -129,9 +161,10 @@ public class ScheduleAiService {
                 .title(command.title())
                 .startDate(command.start())
                 .endDate(command.end())
-                .aiCreated(true)
+                .aiCreated(false)
                 .build();
         scheduleRepository.save(schedule);
+        schedule.delete(requester);
 
         TreeSet<Plan> plans = new TreeSet<>(Comparator.comparing(p -> p.getDate().atTime(p.getStartTime())));
 
@@ -149,6 +182,19 @@ public class ScheduleAiService {
             seq += 10000;
         }
         planRepository.saveAll(plans);
+
+        AiCreation aiCreation = AiCreation.builder()
+                .scheduleId(schedule.getId())
+                .requesterId(requester.getId())
+                .title(command.title())
+                .start(command.start())
+                .end(command.end())
+                .codes(command.codes())
+                .travelTheme(command.travelTheme())
+                .companionType(command.companionType())
+                .scheduleStyle(command.scheduleStyle())
+                .build();
+        aiCreationRepository.save(aiCreation);
 
         return CreateAiScheduleResult.of(schedule, plans.stream().toList());
     }
@@ -210,6 +256,8 @@ public class ScheduleAiService {
                         .geoInfo(latitude, longitude, 15000.0f)
                         .firstCategory(category.first())
                         .secondCategories(category.seconds())
+                        .isRandom(true)
+                        .threshold(0.6f)
                         .limit(10)
                         .build();
                 candidates.addAll(vPlaceRepository.search(searchCommand));
@@ -271,7 +319,7 @@ public class ScheduleAiService {
 
             TrainPlan trainPlan = TrainPlan.builder()
                     .schedule(schedule)
-                    .trainType(route.isKtx ? TrainType.KTX : TrainType.GENERAL)
+                    .trainType(TrainType.getByGrade(route.trainGradeName).orElse(TrainType.UNKNOWN))
                     .departureStation(depStation)
                     .arrivalStation(arrStation)
                     .departureTime(route.depPlanTime)
@@ -314,7 +362,7 @@ public class ScheduleAiService {
                         continue;
                     }
                 }
-                if (route.isKtx && ktx == null) {
+                if (isKtx(route.trainGradeName) && ktx == null) {
                     ktx = route;
                 } else if (general == null) {
                     general = route;
@@ -328,6 +376,10 @@ public class ScheduleAiService {
             currTime = currTime.plusMinutes(totalMinute * nextStation.getStayRatio() / 100);
         }
         return candidateRoutes;
+    }
+
+    private boolean isKtx(String trainGradeName) {
+        return trainGradeName.toLowerCase().contains("ktx");
     }
 
     private List<Route> selectOptimalRoutes(List<RoutePair> candidateRoutes) {
@@ -521,7 +573,6 @@ public class ScheduleAiService {
             LocalDateTime arrPlanTime,
             String trainGradeName,
             int adultCharge,
-            boolean isKtx,
             String depStationCode,
             String arrStationCode,
             Long sectionTime
@@ -539,7 +590,6 @@ public class ScheduleAiService {
                     route.arrPlanTime(),
                     route.trainGradeName(),
                     route.adultCharge(),
-                    route.trainGradeName().toLowerCase().contains("ktx"),
                     depStationCode,
                     arrStationCode,
                     Duration.between(route.depPlanTime(), route.arrPlanTime()).toMinutes()

@@ -4,6 +4,8 @@ package com.codemon.sulrail.schedule.application;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
+import com.codemon.sulrail.infra.kakao.application.AddressService;
+import com.codemon.sulrail.infra.kakao.application.dto.TransformCoordinateResult;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.place.domain.Place;
@@ -41,6 +43,7 @@ import java.time.LocalDate;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class PlanService {
+    private final AddressService addressService;
     private final ScheduleRepository scheduleRepository;
     private final MemberRepository memberRepository;
     private final PlanRepository planRepository;
@@ -143,9 +146,11 @@ public class PlanService {
                 .title(command.title())
                 .content(command.content())
                 .address(command.address())
-                .latitude(command.latitude())
-                .longitude(command.longitude())
                 .build();
+
+        if (command.address() != null) {
+            setLatLng(customPlan, requester);
+        }
 
         planRepository.save(customPlan);
         customPlanRepository.save(customPlan);
@@ -229,9 +234,12 @@ public class PlanService {
         customPlan.updateTime(requester, command.startTime());    // TODO: 시간 수정이 가능한지 확인
         customPlan.updateTitle(command.title(), requester);
         customPlan.updateContent(command.content(), requester);
-        customPlan.updateAddress(command.address(), requester);
-        customPlan.updateLatitude(command.latitude(), requester);
-        customPlan.updateLongitude(command.longitude(), requester);
+        if (!customPlan.getAddress().equals(command.address())) {
+            customPlan.updateAddress(command.address(), requester);
+            setLatLng(customPlan, requester);
+        }
+
+        // TODO: 기존 주소 변경 시 위경도 조회 및 수정
     }
 
     @Transactional
@@ -244,5 +252,12 @@ public class PlanService {
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_PLAN_ID, planId.toString()));
 
         plan.delete(requester);
+    }
+
+    private void setLatLng(CustomPlan customPlan, Member requester) {
+        TransformCoordinateResult result = addressService.transformAddressToCoordinate(customPlan.getAddress());
+
+        customPlan.updateLatitude(result.latitude(), requester);
+        customPlan.updateLongitude(result.longitude(), requester);
     }
 }

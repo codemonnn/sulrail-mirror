@@ -26,7 +26,7 @@ import com.codemon.sulrail.exception.code.ChatErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
-import com.codemon.sulrail.mate.persistence.GuestScheduleRepository;
+import com.codemon.sulrail.schedule.persistence.GuestScheduleRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;

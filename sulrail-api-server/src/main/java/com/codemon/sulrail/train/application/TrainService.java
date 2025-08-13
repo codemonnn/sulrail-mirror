@@ -24,7 +24,13 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 
 @Service
 @Transactional(readOnly = true)
@@ -116,12 +122,14 @@ public class TrainService {
             recommends.add(
                     RecommendTrainResult.RecommendResult.of(
                             RecommendTrainResult.DepStationResult.of(
+                                    c.dep().getId(),
                                     c.dep().getName(),
                                     c.dep().getCode(),
                                     c.dep().getLatitude(),
                                     c.dep().getLongitude()
                             ),
                             RecommendTrainResult.ArrStationResult.of(
+                                    c.arr().getId(),
                                     c.arr().getName(),
                                     c.arr().getCode(),
                                     c.arr().getLatitude(),

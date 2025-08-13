@@ -12,11 +12,9 @@ public record UpdateCustomPlanRequest(
         @NotNull(message = "제목은 필수입니다")
         String title,
         String content,
-        String address,
-        Double latitude,
-        Double longitude
+        String address
 ) {
     public UpdateCustomPlanCommand toCommand() {
-        return new UpdateCustomPlanCommand(planId, startTime, title, content, address, latitude, longitude);
+        return new UpdateCustomPlanCommand(planId, startTime, title, content, address);
     }
 }

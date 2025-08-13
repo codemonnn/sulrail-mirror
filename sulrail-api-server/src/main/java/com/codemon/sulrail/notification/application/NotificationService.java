@@ -1,4 +1,4 @@
-package com.codemon.sulrail.notification.service;
+package com.codemon.sulrail.notification.application;
 
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;

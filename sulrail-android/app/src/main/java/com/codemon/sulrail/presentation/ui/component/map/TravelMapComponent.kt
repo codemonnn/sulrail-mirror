@@ -29,11 +29,14 @@ import com.google.maps.android.compose.*
 import kotlinx.coroutines.launch
 
 enum class MarkerType {
-    ATTRACTION,
-    RESTAURANT,
-    TRAIN,
-    HOTEL,
-    CUSTOM
+    ATTRACTION,     // 명소
+    SHOP,          // 가게
+    RESTAURANT,    // 음식점
+    FESTIVAL,      // 축제
+    ACCOMMODATION, // 숙소
+    MARKET,        // 시장
+    TRAIN,         // 기차 (기존)
+    CUSTOM         // 기타 (기존)
 }
 
 data class TravelMarker(
@@ -223,11 +226,14 @@ private fun createCustomPlaceMarker(
 
     // 마커 타입별 색상 설정
     val backgroundColor = when (marker.type) {
-        MarkerType.ATTRACTION -> android.graphics.Color.parseColor("#45CEDB")
-        MarkerType.RESTAURANT -> android.graphics.Color.parseColor("#FF6B6B")
-        MarkerType.TRAIN -> android.graphics.Color.parseColor("#4ECDC4")
-        MarkerType.HOTEL -> android.graphics.Color.parseColor("#9B59B6")
-        MarkerType.CUSTOM -> android.graphics.Color.parseColor("#808080")
+        MarkerType.ATTRACTION -> android.graphics.Color.parseColor("#4285F4")      // 파란색 - 명소
+        MarkerType.SHOP -> android.graphics.Color.parseColor("#FF9800")           // 주황색 - 가게
+        MarkerType.RESTAURANT -> android.graphics.Color.parseColor("#F44336")     // 빨간색 - 음식점
+        MarkerType.FESTIVAL -> android.graphics.Color.parseColor("#E91E63")        // 핑크색 - 축제
+        MarkerType.ACCOMMODATION -> android.graphics.Color.parseColor("#9C27B0")   // 보라색 - 숙소
+        MarkerType.MARKET -> android.graphics.Color.parseColor("#4CAF50")          // 녹색 - 시장
+        MarkerType.TRAIN -> android.graphics.Color.parseColor("#00BCD4")           // 청록색 - 기차
+        MarkerType.CUSTOM -> android.graphics.Color.parseColor("#757575")          // 회색 - 기타
     }
 
     // 선택된 마커는 더 밝은 색상
@@ -299,11 +305,14 @@ private fun createCustomNumberedMarker(
 
     // 마커 타입별 색상 설정
     val backgroundColor = when (marker.type) {
-        MarkerType.ATTRACTION -> android.graphics.Color.parseColor("#45CEDB")
-        MarkerType.RESTAURANT -> android.graphics.Color.parseColor("#FF6B6B")
-        MarkerType.TRAIN -> android.graphics.Color.parseColor("#4ECDC4")
-        MarkerType.HOTEL -> android.graphics.Color.parseColor("#9B59B6")
-        MarkerType.CUSTOM -> android.graphics.Color.parseColor("#808080")
+        MarkerType.ATTRACTION -> android.graphics.Color.parseColor("#4285F4")      // 파란색 - 명소
+        MarkerType.SHOP -> android.graphics.Color.parseColor("#FF9800")           // 주황색 - 가게
+        MarkerType.RESTAURANT -> android.graphics.Color.parseColor("#F44336")     // 빨간색 - 음식점
+        MarkerType.FESTIVAL -> android.graphics.Color.parseColor("#E91E63")        // 핑크색 - 축제
+        MarkerType.ACCOMMODATION -> android.graphics.Color.parseColor("#9C27B0")   // 보라색 - 숙소
+        MarkerType.MARKET -> android.graphics.Color.parseColor("#4CAF50")          // 녹색 - 시장
+        MarkerType.TRAIN -> android.graphics.Color.parseColor("#00BCD4")           // 청록색 - 기차
+        MarkerType.CUSTOM -> android.graphics.Color.parseColor("#757575")          // 회색 - 기타
     }
 
     // 선택된 마커는 더 밝은 색상
@@ -352,7 +361,7 @@ private fun createCustomNumberedMarker(
 
     val text = when (marker.type) {
         MarkerType.TRAIN -> "🚄"
-        MarkerType.HOTEL -> "🏨"
+        MarkerType.ACCOMMODATION -> "🏨"
         else -> marker.number?.toString() ?: "•"
     }
 
@@ -453,7 +462,7 @@ private fun EnhancedMapControlsOverlay(
 }
 
 /**
- * 애니메이션이 적용된 장소 마커 생성 함수
+ * 에어비앤비 스타일 말풍선 마커 생성 함수 (흰색 배경 + 컬러 테두리/텍스트)
  */
 private fun createAnimatedPlaceMarker(
     context: Context,
@@ -461,65 +470,139 @@ private fun createAnimatedPlaceMarker(
     isSelected: Boolean,
     density: Float
 ): BitmapDescriptor {
-    // 기본 마커 크기 설정 (선택된 마커는 더 크게)
-    val baseSize = if (isSelected) (50 * density).toInt() else (32 * density).toInt()
-    
-    // 마커 타입별 색상 설정
-    val backgroundColor = when (marker.type) {
-        MarkerType.ATTRACTION -> android.graphics.Color.parseColor("#45CEDB")
-        MarkerType.RESTAURANT -> android.graphics.Color.parseColor("#FF6B6B")
-        MarkerType.TRAIN -> android.graphics.Color.parseColor("#4ECDC4")
-        MarkerType.HOTEL -> android.graphics.Color.parseColor("#9B59B6")
-        MarkerType.CUSTOM -> android.graphics.Color.parseColor("#808080")
+    // 마커 타입별 색상 및 아이콘 설정
+    val (accentColor, iconEmoji) = when (marker.type) {
+        MarkerType.ATTRACTION -> Pair(android.graphics.Color.parseColor("#4285F4"), "🏛️")      // 파란색 - 명소
+        MarkerType.SHOP -> Pair(android.graphics.Color.parseColor("#FF9800"), "🛍️")           // 주황색 - 가게
+        MarkerType.RESTAURANT -> Pair(android.graphics.Color.parseColor("#F44336"), "🍽️")     // 빨간색 - 음식점
+        MarkerType.FESTIVAL -> Pair(android.graphics.Color.parseColor("#E91E63"), "🎪")        // 핑크색 - 축제
+        MarkerType.ACCOMMODATION -> Pair(android.graphics.Color.parseColor("#9C27B0"), "🏨")   // 보라색 - 숙소
+        MarkerType.MARKET -> Pair(android.graphics.Color.parseColor("#4CAF50"), "🏪")          // 녹색 - 시장
+        MarkerType.TRAIN -> Pair(android.graphics.Color.parseColor("#00BCD4"), "🚄")           // 청록색 - 기차
+        MarkerType.CUSTOM -> Pair(android.graphics.Color.parseColor("#757575"), "📍")          // 회색 - 기타
     }
 
-    // 선택된 마커는 더 강한 색상과 특별한 효과
-    val finalBackgroundColor = if (isSelected) {
-        android.graphics.Color.parseColor("#FF4444") // 강한 빨간색으로 변경
+    // 텍스트 처리 (길면 자르기)
+    val maxTextLength = 8
+    val displayText = if (marker.title.length > maxTextLength) {
+        marker.title.take(maxTextLength - 3) + "..."
     } else {
-        backgroundColor
+        marker.title
     }
 
-    // 비트맵 생성 (선택된 마커는 더 큰 캔버스 사용)
-    val canvasSize = if (isSelected) (baseSize * 1.5f).toInt() else baseSize
-    val bitmap = Bitmap.createBitmap(canvasSize, canvasSize + (8 * density).toInt(), Bitmap.Config.ARGB_8888)
+    // 텍스트 크기 측정을 위한 임시 페인트
+    val tempTextPaint = Paint().apply {
+        isAntiAlias = true
+        textSize = 12 * density
+        typeface = Typeface.DEFAULT_BOLD
+    }
+    
+    val textBounds = Rect()
+    tempTextPaint.getTextBounds(displayText, 0, displayText.length, textBounds)
+    
+    // 마커 크기 계산
+    val iconSize = (16 * density).toInt()
+    val padding = (12 * density).toInt()
+    val textWidth = textBounds.width()
+    val contentWidth = iconSize + textWidth + (padding / 2) // 아이콘과 텍스트 사이 간격
+    val markerWidth = contentWidth + padding * 2 // 양쪽 패딩
+    val markerHeight = (32 * density).toInt()
+    val tailHeight = (8 * density).toInt() // 말풍선 꼬리 높이
+    
+    // 선택된 마커는 크기 증가
+    val finalWidth = if (isSelected) (markerWidth * 1.1f).toInt() else markerWidth
+    val finalHeight = if (isSelected) ((markerHeight + tailHeight) * 1.1f).toInt() else (markerHeight + tailHeight)
+
+    // 비트맵 생성 (그림자 공간 포함)
+    val shadowOffset = (4 * density).toInt()
+    val bitmap = Bitmap.createBitmap(
+        finalWidth + shadowOffset, 
+        finalHeight + shadowOffset, 
+        Bitmap.Config.ARGB_8888
+    )
     val canvas = Canvas(bitmap)
 
     val paint = Paint().apply {
         isAntiAlias = true
     }
 
-    val centerX = canvasSize / 2f
-    val centerY = canvasSize / 2f
+    // 말풍선 메인 사각형 영역
+    val mainRect = RectF(
+        shadowOffset / 2f, 
+        shadowOffset / 2f, 
+        finalWidth - shadowOffset / 2f, 
+        markerHeight - shadowOffset / 2f
+    )
 
-    // 선택된 마커에만 펄스 링 추가
-    if (isSelected) {
-        // 외부 펄스 링 (반투명)
-        paint.color = android.graphics.Color.argb(80, 255, 68, 68)
-        canvas.drawCircle(centerX, centerY, baseSize / 2f + (8 * density), paint)
+    // 말풍선 꼬리를 포함한 전체 패스 생성
+    val bubblePath = android.graphics.Path().apply {
+        // 메인 둥근 사각형
+        addRoundRect(mainRect, 8 * density, 8 * density, android.graphics.Path.Direction.CW)
         
-        // 중간 펄스 링
-        paint.color = android.graphics.Color.argb(120, 255, 68, 68)
-        canvas.drawCircle(centerX, centerY, baseSize / 2f + (4 * density), paint)
+        // 말풍선 꼬리 (밑에 가운데 뾰족한 부분)
+        val centerX = mainRect.centerX()
+        val tailWidth = 12 * density
+        moveTo(centerX - tailWidth / 2, mainRect.bottom)
+        lineTo(centerX, mainRect.bottom + tailHeight)
+        lineTo(centerX + tailWidth / 2, mainRect.bottom)
+        close()
+    }
+
+    // 선택된 마커에만 글로우 효과 추가
+    if (isSelected) {
+        paint.color = android.graphics.Color.argb(60, 
+            android.graphics.Color.red(accentColor), 
+            android.graphics.Color.green(accentColor), 
+            android.graphics.Color.blue(accentColor)
+        )
+        paint.maskFilter = android.graphics.BlurMaskFilter(6 * density, android.graphics.BlurMaskFilter.Blur.OUTER)
+        canvas.drawPath(bubblePath, paint)
+        paint.maskFilter = null
     }
 
     // 그림자 그리기
-    paint.color = android.graphics.Color.argb(100, 0, 0, 0)
-    canvas.drawCircle(centerX, centerY + (2 * density), (baseSize / 2f) - (1 * density), paint)
+    val shadowPath = android.graphics.Path(bubblePath)
+    shadowPath.offset(2 * density, 2 * density)
+    paint.color = android.graphics.Color.argb(80, 0, 0, 0)
+    canvas.drawPath(shadowPath, paint)
 
-    // 외곽선 그리기
+    // 메인 배경 그리기 (흰색)
     paint.color = android.graphics.Color.WHITE
-    paint.strokeWidth = if (isSelected) 6 * density else 4 * density
+    canvas.drawPath(bubblePath, paint)
+
+    // 테두리 그리기 (원래 색상)
+    paint.color = accentColor
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = if (isSelected) 3 * density else 2 * density
+    canvas.drawPath(bubblePath, paint)
     paint.style = Paint.Style.FILL
-    canvas.drawCircle(centerX, centerY, (baseSize / 2f) - (1 * density), paint)
 
-    // 배경 원 그리기
-    paint.color = finalBackgroundColor
-    canvas.drawCircle(centerX, centerY, (baseSize / 2f) - (if (isSelected) 4 * density else 3 * density), paint)
+    // 아이콘과 텍스트를 합친 영역을 가운데 정렬하기 위한 계산
+    val contentStartX = mainRect.centerX() - (contentWidth / 2f)
 
-    // 중앙에 작은 흰색 점 추가
-    paint.color = android.graphics.Color.WHITE
-    canvas.drawCircle(centerX, centerY, if (isSelected) 4 * density else 3 * density, paint)
+    // 아이콘 그리기
+    val iconPaint = Paint().apply {
+        isAntiAlias = true
+        textSize = 14 * density
+        textAlign = Paint.Align.LEFT
+    }
+
+    val iconX = contentStartX
+    val iconY = mainRect.centerY() + (5 * density)
+    canvas.drawText(iconEmoji, iconX, iconY, iconPaint)
+
+    // 텍스트 그리기 (원래 색상)
+    val textPaint = Paint().apply {
+        isAntiAlias = true
+        color = accentColor
+        textSize = 12 * density
+        typeface = Typeface.DEFAULT_BOLD
+        textAlign = Paint.Align.LEFT
+    }
+
+    val textX = contentStartX + iconSize + (padding / 2f)
+    val textY = mainRect.centerY() + (4 * density)
+    canvas.drawText(displayText, textX, textY, textPaint)
 
     return BitmapDescriptorFactory.fromBitmap(bitmap)
 }
