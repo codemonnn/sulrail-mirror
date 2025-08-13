@@ -14,7 +14,7 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
         WITH ranked_reviews AS (
           SELECT
             r.review_id,
-            r.placde_id,          
+            r.place_id,          
             r.created_at,
             COALESCE(r.like_count, 0) AS like_cnt,
             ROW_NUMBER() OVER (
