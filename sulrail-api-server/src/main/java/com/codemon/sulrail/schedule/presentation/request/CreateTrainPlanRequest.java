@@ -12,7 +12,7 @@ public record CreateTrainPlanRequest(
         @NotNull(message = "스케줄 ID는 필수입니다")
         Long scheduleId,
         @NotNull(message = "기차 타입은 필수입니다")
-        TrainType trainType,
+        String grade,
         @NotNull(message = "출발역 ID는 필수입니다")
         Long startStationId,
         @NotNull(message = "도착역 ID는 필수입니다")
@@ -31,7 +31,8 @@ public record CreateTrainPlanRequest(
     public CreateTrainPlanCommand toCommand() {
         return new CreateTrainPlanCommand(
                 scheduleId,
-                trainType,
+                TrainType.getByGrade(grade)
+                        .orElseThrow(() -> new SulrailException(ScheduleErrorCode.BAD_REQUEST_TRAIN_GRADE)),
                 startStationId,
                 endStationId,
                 departTime,
