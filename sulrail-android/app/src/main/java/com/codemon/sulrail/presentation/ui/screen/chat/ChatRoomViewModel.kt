@@ -10,9 +10,12 @@ import com.codemon.sulrail.domain.chat.usecase.GetInitialMessagesUseCase
 import com.codemon.sulrail.domain.chat.usecase.GetOlderMessagesUseCase
 import com.codemon.sulrail.domain.entity.chat.ChatMessage
 import com.codemon.sulrail.domain.repository.ChatRepository
+import com.codemon.sulrail.domain.usecase.chat.RenameChatRoomUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -24,6 +27,7 @@ class ChatRoomViewModel @Inject constructor(
     private val getInitialMessages: GetInitialMessagesUseCase,
     private val getOlderMessages: GetOlderMessagesUseCase,
     private val chatRepository: ChatRepository,
+    private val renameChatRoomTitle: RenameChatRoomUseCase,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -52,6 +56,16 @@ class ChatRoomViewModel @Inject constructor(
         loadRoomDetail(_chatRoomId)
         loadInitialMessages(_chatRoomId)
     }
+
+    // 나가기 이벤트 표시
+    sealed interface UiEvent {
+        data object LeaveSuccess : UiEvent
+        data class ShowToast(val message: String) : UiEvent
+    }
+    private val _event = Channel<UiEvent>(Channel.BUFFERED)
+    val event = _event.receiveAsFlow()
+
+
 
     fun loadInitialMessages(chatRoomId: Long) = viewModelScope.launch {
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
@@ -173,4 +187,51 @@ class ChatRoomViewModel @Inject constructor(
             }
         }
     }
+
+    // 채팅방 이름 변경
+    fun renameTitle(newTitle: String) = viewModelScope.launch {
+        val title = newTitle.trim()
+        if (title.isEmpty()) return@launch
+
+        val prev = uiState.value.title
+        _uiState.update { it.copy(title = title, errorMessage = null) }
+
+        runCatching {
+            val res = renameChatRoomTitle(chatRoomId, title)
+            res.success
+        }.onSuccess { ok ->
+            if (!ok) {
+                _uiState.update { it.copy(title = prev, errorMessage = "채팅방 이름 변경 실패") }
+            }
+        }.onFailure { e ->
+            _uiState.update { it.copy(title = prev, errorMessage = e.message ?: "네트워크 오류") }
+        }
+    }
+
+    // 채팅방 나가기
+    fun leaveChatRoom(id: Long = chatRoomId) = viewModelScope.launch {
+        if (id <= 0) {
+            _event.send(UiEvent.ShowToast("채팅방 정보가 올바르지 않습니다."))
+            return@launch
+        }
+
+        // 진행 상태 on
+        _uiState.update { it.copy(isLeaving = true, errorMessage = null) }
+
+        runCatching {
+            chatRepository.leaveChatRoom(id)
+        }.onSuccess { res ->
+            if (res.success) {
+                _event.send(UiEvent.LeaveSuccess)
+            } else {
+                _uiState.update { it.copy(errorMessage = "채팅방 나가기에 실패했습니다.") }
+            }
+        }.onFailure { e ->
+            _uiState.update { it.copy(errorMessage = e.message ?: "네트워크 오류가 발생했습니다.") }
+        }
+
+        // 진행 상태 off
+        _uiState.update { it.copy(isLeaving = false) }
+    }
+
 }

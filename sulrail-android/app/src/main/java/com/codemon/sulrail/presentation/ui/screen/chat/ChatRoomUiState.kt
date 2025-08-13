@@ -27,5 +27,8 @@ data class ChatRoomUiState(
     // 페이지네이션
     val hasNext: Boolean = true,    // 다음 페이지 존재 여부
 
+    // 나가기
+    val isLeaving: Boolean = false,
+
     val errorMessage: String? = null
 )
