@@ -95,7 +95,6 @@ public class ScheduleAiService {
         return createAiSchedule(createCommand);
     }
 
-
     public void confirmAiSchedule(ConfirmAiScheduleCommand command) {
         Long userId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
@@ -257,6 +256,8 @@ public class ScheduleAiService {
                         .geoInfo(latitude, longitude, 15000.0f)
                         .firstCategory(category.first())
                         .secondCategories(category.seconds())
+                        .isRandom(true)
+                        .threshold(0.6f)
                         .limit(10)
                         .build();
                 candidates.addAll(vPlaceRepository.search(searchCommand));
