@@ -16,7 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -27,29 +27,15 @@ public record SearchScheduleDetailResult(
         LocalDate endDate,
         Boolean aiCreated,
         MemberResult owner,
-        Set<String> regionNames,
+        List<RegionResult> regions,
         List<PlanResult> plans
 ) {
-    // 서울11, 부산26, 대구27, 인천28, 광주29, 대전30, 울산31, 세종36
-    private static final Set<String> metropolitanCities = Set.of("11", "26", "27", "28", "29", "30", "31", "36");
-    private static final Set<String> lengthTreeCities = Set.of("남양주시", "동두천시", "의정부시", "서귀포시");
 
     public static SearchScheduleDetailResult of(Schedule schedule, List<Plan> plans) {
-        Set<String> name = new HashSet<>();
+        Set<RegionResult> regions = new LinkedHashSet<>();
         for (Plan plan : plans) {
             if (plan instanceof PlacePlan placePlan) {
-                Region region = placePlan.getPlace().getRegion();
-                if (metropolitanCities.contains(region.getCode().substring(0, 2))) {
-                    name.add(region.getSdName().substring(0, 2));
-                }
-                else {
-                    if (lengthTreeCities.contains(region.getSggName())) {
-                        name.add(region.getSggName().substring(0, 3));
-                    }
-                    else {
-                        name.add(region.getSggName().substring(0, 2));
-                    }
-                }
+                regions.add(RegionResult.from(placePlan.getPlace().getRegion()));
             }
         }
 
@@ -71,7 +57,7 @@ public record SearchScheduleDetailResult(
                 schedule.getEndDate(),
                 schedule.getAiCreated(),
                 MemberResult.from(schedule.getOwner()),
-                name,
+                regions.stream().toList(),
                 planResults
         );
     }
@@ -82,6 +68,29 @@ public record SearchScheduleDetailResult(
     ) {
         public static MemberResult from(Member member) {
             return new MemberResult(member.getId(),member.getNickname());
+        }
+    }
+
+    public record RegionResult(
+            String	code,
+            String	name
+    ) {
+        // 서울11, 부산26, 대구27, 인천28, 광주29, 대전30, 울산31, 세종36
+        private static final Set<String> metropolitanCities = Set.of("11", "26", "27", "28", "29", "30", "31", "36");
+        private static final Set<String> lengthTreeCities = Set.of("남양주시", "동두천시", "의정부시", "서귀포시");
+
+        public static RegionResult from(Region region) {
+            if (metropolitanCities.contains(region.getCode().substring(0, 2))) {
+                return new RegionResult(region.getCode().substring(0, 2), region.getSdName().substring(0, 2));
+            }
+            else {
+                if (lengthTreeCities.contains(region.getSggName())) {
+                    return new RegionResult(region.getCode().substring(0, 5), region.getSggName().substring(0, 3));
+                }
+                else {
+                    return new RegionResult(region.getCode().substring(0, 5), region.getSggName().substring(0, 2));
+                }
+            }
         }
     }
 

@@ -16,7 +16,7 @@ public record SearchScheduleDetailResponse(
         LocalDate endDate,
         Boolean aiCreated,
         Member owner,
-        List<String> regionNames,
+        List<Region> regions,
         List<Plan> plans
 ) {
     public static SearchScheduleDetailResponse from(SearchScheduleDetailResult result) {
@@ -28,7 +28,7 @@ public record SearchScheduleDetailResponse(
                 result.endDate(),
                 result.aiCreated(),
                 Member.from(result.owner()),
-                List.copyOf(result.regionNames()),
+                result.regions().stream().map(Region::from).toList(),
                 result.plans().stream().map(Plan::from).toList()
         );
     }
@@ -39,6 +39,15 @@ public record SearchScheduleDetailResponse(
     ) {
         static Member from(SearchScheduleDetailResult.MemberResult result) {
             return new Member(result.id(),result.nickname());
+        }
+    }
+
+    record Region (
+            String code,
+            String name
+    ) {
+        static Region from(SearchScheduleDetailResult.RegionResult result) {
+            return new Region(result.code(),result.name());
         }
     }
 
