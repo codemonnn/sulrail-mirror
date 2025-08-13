@@ -5,10 +5,14 @@ import com.codemon.sulrail.data.remote.dto.schedule.request.CustomPlanCreateRequ
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanUpdateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlanSequenceUpdateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiConfirmedRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.TrainPlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.CustomPlanCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.PlacePlanCreateResponseDTO
+import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiCreateResponseDTO
+import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiRecreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleDetailResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleResponseDTO
@@ -83,4 +87,21 @@ interface ScheduleApi {
         @Path("planId") planId: Long
     ): CommonResponse
 
+    // AI 스케줄 생성
+    @POST("/schedule/ai-creation")
+    suspend fun createAiSchedule(
+        @Body request: ScheduleAiCreateRequestDTO
+    ): ScheduleAiCreateResponseDTO
+
+    // AI 스케줄 재생성
+    @POST("/schedule/ai-creation/recreate")
+    suspend fun recreateAiSchedule(
+        @Body request: ScheduleCreateRequestDTO
+    ): ScheduleAiRecreateResponseDTO
+
+    // AI 스케줄 확정
+    @POST("/schedule/ai-creation/confirm")
+    suspend fun confirmAiSchedule(
+        @Body request: ScheduleAiConfirmedRequestDTO
+    ): CommonResponse
 }

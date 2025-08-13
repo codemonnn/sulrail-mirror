@@ -11,6 +11,7 @@ import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
+import com.codemon.sulrail.domain.entity.schedule.ScheduleAiCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.repository.ScheduleRepository
 import javax.inject.Inject
@@ -132,6 +133,16 @@ class ScheduleRepositoryImpl @Inject constructor(
         return try {
             val response = scheduleApi.getScheduleDetail(scheduleId)
             Result.success(response.toEntity())
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun createAiSchedule(scheduleAiCreate: ScheduleAiCreate): Result<Schedule> {
+        return try {
+            val request = scheduleAiCreate.toDTO()
+            val response = scheduleApi.createAiSchedule(request)
+            Result.success(response.toEntity()) // 전체 Schedule 객체 반환
         } catch (e: Exception) {
             Result.failure(e)
         }

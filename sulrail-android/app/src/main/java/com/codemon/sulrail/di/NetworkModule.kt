@@ -19,6 +19,7 @@ import okhttp3.Authenticator
 import okhttp3.CookieJar
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import java.util.concurrent.TimeUnit
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Qualifier
@@ -49,6 +50,9 @@ object NetworkModule {
         return OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
             .cookieJar(cookieJar)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
             .build()
     }
 
@@ -68,6 +72,9 @@ object NetworkModule {
             .addInterceptor(loggingInterceptor)
             .cookieJar(cookieJar)
             .authenticator(authenticator)
+            .connectTimeout(30, TimeUnit.SECONDS)
+            .readTimeout(120, TimeUnit.SECONDS)  // AI 요청은 더 긴 타임아웃 필요
+            .writeTimeout(30, TimeUnit.SECONDS)
             .build()
     }
 

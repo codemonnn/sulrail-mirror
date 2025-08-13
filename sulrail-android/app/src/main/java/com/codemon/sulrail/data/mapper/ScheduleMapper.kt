@@ -8,6 +8,7 @@ import com.codemon.sulrail.data.remote.dto.schedule.common.PlanDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.ScheduleDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleDetailResponseDTO
+import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanUpdateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.TrainPlanCreateRequestDTO
@@ -17,9 +18,11 @@ import com.codemon.sulrail.data.remote.dto.schedule.common.StationDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.TrainDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.TrainPlanDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiCreateRequestDTO
 import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
+import com.codemon.sulrail.domain.entity.schedule.ScheduleAiCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.entity.schedule.place.Place
 import com.codemon.sulrail.domain.entity.schedule.plan.Plan
@@ -79,6 +82,29 @@ object ScheduleMapper {
             aiCreated = aiCreated,
             regionNames = regionNames,
             createdAt = null, // ScheduleDetailResponseDTO에는 createdAt 필드가 없음
+            plans = plans.mapNotNull { 
+                try { it.toEntity() } catch (e: Exception) { null }
+            }
+        )
+
+    fun ScheduleAiCreateResponseDTO.toEntity(): Schedule =
+        Schedule(
+            scheduleId = id,
+            owner = owner.toEntity(),
+            title = title,
+            startDate = try { 
+                java.time.LocalDate.parse(startDate) 
+            } catch (e: Exception) { 
+                java.time.LocalDate.now() 
+            },
+            endDate = try { 
+                java.time.LocalDate.parse(endDate) 
+            } catch (e: Exception) { 
+                java.time.LocalDate.now() 
+            },
+            aiCreated = aiCreated,
+            regionNames = regionNames,
+            createdAt = null, // AI 생성 응답에는 createdAt 필드가 없음
             plans = plans.mapNotNull { 
                 try { it.toEntity() } catch (e: Exception) { null }
             }
@@ -321,5 +347,16 @@ object ScheduleMapper {
             planId = planId,
             anchorPlanId = anchorPlanId,
             direction = direction
+        )
+
+    fun ScheduleAiCreate.toDTO(): ScheduleAiCreateRequestDTO =
+        ScheduleAiCreateRequestDTO(
+            title = title,
+            start = startDate.toString(),
+            end = endDate.toString(),
+            codes = regionCodes,
+            travelTheme = selectedTheme,
+            companionType = companionType,
+            scheduleStyle = scheduleStyle
         )
 }

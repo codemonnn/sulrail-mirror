@@ -2,6 +2,7 @@ package com.codemon.sulrail.domain.repository
 
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
+import com.codemon.sulrail.domain.entity.schedule.ScheduleAiCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
@@ -21,6 +22,7 @@ interface ScheduleRepository {
     suspend fun createCustomPlan(customPlanCreate: CustomPlanCreate): Result<Long>
     suspend fun updatePlanSequence(planSequenceUpdate: PlanSequenceUpdate): Result<Unit>
     suspend fun deletePlan(planId: Long): Result<Unit>
+    suspend fun createAiSchedule(scheduleAiCreate: ScheduleAiCreate): Result<Schedule>
     
     // TODO: 나중에 실제 AI 추천 API 연결 시 구현
     // suspend fun getAiRecommendedCourses(): Result<List<AiRecommendedCourse>>

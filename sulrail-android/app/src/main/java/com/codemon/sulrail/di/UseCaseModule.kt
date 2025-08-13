@@ -5,6 +5,7 @@ import com.codemon.sulrail.domain.repository.ChecklistRepository
 import com.codemon.sulrail.domain.repository.MateRepository
 import com.codemon.sulrail.domain.repository.RegionRepository
 import com.codemon.sulrail.domain.repository.ScheduleRepository
+import com.codemon.sulrail.domain.repository.TrainRepository
 import com.codemon.sulrail.domain.usecase.auth.LoginUseCase
 import com.codemon.sulrail.domain.usecase.auth.ReissueTokenUseCase
 import com.codemon.sulrail.domain.usecase.auth.SignOutUseCase
@@ -13,11 +14,13 @@ import com.codemon.sulrail.domain.usecase.mate.DeleteBookmarkUseCase
 import com.codemon.sulrail.domain.usecase.mate.GetMateRecruitmentListUseCase
 import com.codemon.sulrail.domain.usecase.region.GetRegionsUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
+import com.codemon.sulrail.domain.usecase.schedule.CreateAiScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeleteScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetSchedulesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetTravelChecklistUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdateChecklistItemUseCase
+import com.codemon.sulrail.domain.usecase.train.GetTrainStationsUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -66,6 +69,12 @@ object UseCaseModule {
 
     @Provides
     @Singleton
+    fun provideCreateAiScheduleUseCase(
+        scheduleRepository: ScheduleRepository
+    ): CreateAiScheduleUseCase = CreateAiScheduleUseCase(scheduleRepository)
+
+    @Provides
+    @Singleton
     fun provideGetSchedulesUseCase(
         scheduleRepository: ScheduleRepository
     ): GetSchedulesUseCase = GetSchedulesUseCase(scheduleRepository)
@@ -106,4 +115,5 @@ object UseCaseModule {
     fun provideGetRegionsUseCase(
         regionRepository: RegionRepository
     ): GetRegionsUseCase = GetRegionsUseCase(regionRepository)
+
 }

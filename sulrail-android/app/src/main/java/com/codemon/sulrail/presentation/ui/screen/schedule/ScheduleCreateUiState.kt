@@ -1,6 +1,8 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
 import com.codemon.sulrail.domain.entity.Region
+import com.codemon.sulrail.domain.entity.region.Region as RegionEntity
+import com.codemon.sulrail.domain.entity.schedule.Schedule
 import java.time.LocalDate
 
 data class ScheduleCreateUiState(
@@ -11,7 +13,8 @@ data class ScheduleCreateUiState(
     val departureRegion: Region? = null,
     val arrivalRegion: Region? = null,
     val selectedRegions: List<Region> = emptyList(),
-    val selectedThemes: List<TravelTheme> = emptyList(),
+    val regions: RegionEntity? = null,
+    val selectedTheme: TravelTheme? = null,
     val selectedCompanionType: CompanionType = CompanionType.ALONE,
     val selectedTravelStyle: TravelStyle = TravelStyle.FAST,
     val isStartDatePickerVisible: Boolean = false,
@@ -20,6 +23,7 @@ data class ScheduleCreateUiState(
     val isCreateButtonEnabled: Boolean = false,
     val isScheduleCreated: Boolean = false,
     val createdScheduleId: Long? = null,
+    val createdScheduleData: Schedule? = null, // AI 생성된 전체 일정 데이터
     val isAiRecommendationMode: Boolean = true
 ) {
     // Date validation properties
@@ -50,7 +54,7 @@ data class ScheduleCreateUiState(
         get() = departureRegion != null && arrivalRegion != null
 
     val isThemeSelectionComplete: Boolean
-        get() = selectedThemes.isNotEmpty()
+        get() = selectedTheme != null
 
     val isRegionSelectionComplete: Boolean
         get() = selectedRegions.isNotEmpty()
@@ -103,7 +107,7 @@ data class ScheduleCreateUiState(
 enum class TravelTheme(val displayName: String, val icon: String) {
     CULTURE_HISTORY("문화/역사", "🏛️"),
     NATURE_HEALING("자연/힐링", "🏔️"),
-    FOOD("맛집탐방", "🍜"),
+    ALCOHOL("술과함께", "🍺"),
     PHOTO_SPOT("포토스팟", "📸"),
     FESTIVAL_ACTIVITY("축제/액티비티", "🎪")
 }

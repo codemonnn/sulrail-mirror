@@ -115,7 +115,10 @@ fun RegionBoxWithBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = if (selectedRegions.isEmpty()) "지역 선택" else "${selectedRegions.size}개 선택됨",
+                    text = if (selectedRegions.isEmpty()) "지역 선택" else {
+                        if (selectedRegions.size == 1) selectedRegions.first()
+                        else "${selectedRegions.first()} 외 ${selectedRegions.size - 1}곳"
+                    },
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (selectedRegions.isEmpty()) FontWeight.Normal else FontWeight.Medium,
                     color = if (selectedRegions.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant 
@@ -189,7 +192,7 @@ fun ExpandableSidoSection(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { 
-                                val regionCode = "${sido.sdCode}${sigungu.sggCode}"
+                                val regionCode = sigungu.sggCode
                                 val regionName = "${sido.sdName} ${sigungu.sggName}"
                                 onSigunguSelected(regionCode, regionName)
                             },
