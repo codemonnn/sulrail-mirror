@@ -49,7 +49,7 @@ fun TrainAiRecommendationScreen(
     Scaffold(
         topBar = {
             CenterAlignedAppBar(
-                title = "AI 기차 추천",
+                title = "기차 추천",
                 onNavigationClick = onNavigateBack
             )
         },
@@ -535,7 +535,7 @@ fun TrainAiRecommendationScreenPreview() {
         Scaffold(
             topBar = {
                 CenterAlignedAppBar(
-                    title = "AI 기차 추천",
+                    title = "기차 추천",
                     onNavigationClick = {}
                 )
             },
@@ -567,7 +567,7 @@ fun TrainAiRecommendationScreenLoadingPreview() {
         Scaffold(
             topBar = {
                 CenterAlignedAppBar(
-                    title = "AI 기차 추천",
+                    title = "기차 추천",
                     onNavigationClick = {}
                 )
             },

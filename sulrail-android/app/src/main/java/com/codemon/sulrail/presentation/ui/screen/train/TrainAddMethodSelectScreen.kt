@@ -30,10 +30,10 @@ fun TrainAddMethodSelectScreen(
             .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // 상단 섹션 - AI 기차 일정 추천 받기
+        // 상단 섹션 - 기차 일정 추천 받기
         TrainAddMethodSection(
             modifier = Modifier.weight(1f),
-            title = "AI 기차 일정 추천 받기",
+            title = "기차 일정 추천 받기",
             subtitle = "인공지능이 최적의 기차 일정을 추천해드려요",
             icon = Icons.Default.AutoAwesome,
             backgroundColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
