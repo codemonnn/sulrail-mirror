@@ -9,6 +9,7 @@ import java.util.List;
 
 public record SearchChatDetailResponse(
         Boolean success,
+        Long mateRecruitmentId,
         String	title,
         ChatRoomType type,
         LocalDate startDate,
@@ -22,6 +23,7 @@ public record SearchChatDetailResponse(
     public static SearchChatDetailResponse from(SearchChatDetailResult result) {
         return new SearchChatDetailResponse(
                 true,
+                result.mateRecruitmentId(),
                 result.title(),
                 result.type(),
                 result.startDate(),
