@@ -26,6 +26,7 @@ public record SearchMateRecruitmentDetailResult(
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
         Boolean bookmark,
+        Boolean isApplied,
         MemberResult host,
         List<MemberResult> guests,
         List<String> regionNames
@@ -39,6 +40,7 @@ public record SearchMateRecruitmentDetailResult(
     public static SearchMateRecruitmentDetailResult of(
             MateRecruitment mateRecruitment,
             Boolean isBookmarked,
+            Boolean isApplied,
             Member host,
             List<Member> guests,
             List<String> regionNames) {
@@ -62,6 +64,7 @@ public record SearchMateRecruitmentDetailResult(
                 mateRecruitment.getCreatedAt(),
                 mateRecruitment.getUpdatedAt(),
                 isBookmarked,
+                isApplied,
                 MemberResult.from(host),
                 guestResults,
                 regionNames

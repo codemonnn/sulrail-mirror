@@ -43,6 +43,18 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
     @Query("""
         SELECT p
         FROM Participant p
+        JOIN p.chatRoom ch
+        JOIN ch.mateRecruitment mr
+        WHERE p.member.id = :memberId
+        AND ch.chatRoomType = 'APPLY'
+        AND mr.id = :mateRecruitmentId
+        AND mr.startPlan.schedule.owner.id != :memberId
+        AND p.isLeft = false""")
+    Optional<Participant> findApplicantWithMemberAndMateRecruitment(Long memberId, Long mateRecruitmentId);
+
+    @Query("""
+        SELECT p
+        FROM Participant p
         JOIN FETCH p.chatRoom
         JOIN FETCH p.member
         WHERE p.chatRoom.mateRecruitment = :mateRecruitment

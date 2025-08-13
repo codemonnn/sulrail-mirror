@@ -25,6 +25,7 @@ public record SearchMateRecruitmentDetailResponse(
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
         Boolean bookmark,
+        Boolean isApplied,
         Member host,
         List<Member> guests,
         List<String> regionNames
@@ -47,6 +48,7 @@ public record SearchMateRecruitmentDetailResponse(
                 result.createdAt(),
                 result.updatedAt(),
                 result.bookmark(),
+                result.isApplied(),
                 Member.from(result.host()),
                 result.guests().stream().map(Member::from).toList(),
                 result.regionNames()
