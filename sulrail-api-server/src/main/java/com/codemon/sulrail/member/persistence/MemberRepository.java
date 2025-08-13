@@ -16,6 +16,8 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
 
     Optional<Member> findByNicknameAndIsDeletedIsFalse(String nickname);
 
+    Optional<Member> findByIdAndIsDeletedFalse(Long id);
+
     @Query("SELECT m FROM Member m LEFT JOIN FETCH m.receivedReviews WHERE m.id = :id")
     Optional<Member> findByIdWithReceivedReviews(@Param("id") Long id);
 
