@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">sulrail-android</string>
+    <string name="app_name">설레일</string>
     
     <!-- Bottom Navigation -->
     <string name="bottom_nav_home">홈</string>
