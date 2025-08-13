@@ -7,6 +7,6 @@ data class ApplyMateRecruitmentResponseDTO(
     @SerializedName("success")
     val success: Boolean,
 
-    @SerializedName("chatRoodId")
+    @SerializedName("chatRoomId")
     val chatRoomId: Long
 )

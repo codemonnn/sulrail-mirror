@@ -103,7 +103,8 @@ class MateDetailViewModel @Inject constructor(
                 .onSuccess {
                     _uiState.value = _uiState.value.copy(
                         isJoining = false,
-                        isJoinSuccess = true
+                        isJoinSuccess = true,
+                        chatRoomId = it
                     )
                 }
                 .onFailure { error ->

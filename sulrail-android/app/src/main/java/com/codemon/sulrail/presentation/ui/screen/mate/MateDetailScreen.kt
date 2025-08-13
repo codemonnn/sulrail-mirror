@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.ui.screen.mate
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -77,6 +78,7 @@ import java.util.Locale
 @Composable
 fun MateDetailScreen(
     navController: NavController,
+    onCompleteMateJoin: (Long) -> Unit,
     viewModel: MateDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -88,11 +90,13 @@ fun MateDetailScreen(
             viewModel.clearError()
         }
     }
-    
+
     LaunchedEffect(uiState.isJoinSuccess) {
         if (uiState.isJoinSuccess) {
-            // TODO: 페이지 이동 처리 (사용자가 구현)
-            viewModel.clearJoinSuccess()
+            uiState.chatRoomId?.let { chatRoomId ->
+                viewModel.clearJoinSuccess()
+                onCompleteMateJoin(chatRoomId)
+            }
         }
     }
 
@@ -129,9 +133,9 @@ fun MateDetailScreen(
                     MateDetailContent(
                         detail = detail,
                         onPlanClick = { /* TODO: 계획 상세 보기 */ },
-                        modifier = Modifier.padding(top = paddingValues.calculateTopPadding(),)
+                        modifier = Modifier.padding(top = paddingValues.calculateTopPadding())
                     )
-                    
+
                     // 하단 버튼 (모집이 마감되지 않은 경우에만 표시)
                     if (!detail.isClosed) {
                         BottomActionButton(
@@ -193,18 +197,22 @@ fun MateDetailContent(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    
+
                     Spacer(modifier = Modifier.height(16.dp))
-                    
+
                     // 여행 기간
                     InfoRow(
                         icon = Icons.Default.DateRange,
                         label = "여행 기간",
-                        value = "${detail.startDate.format(DateTimeFormatter.ofPattern("yyyy.MM.dd"))} ~ ${detail.endDate.format(DateTimeFormatter.ofPattern("yyyy.MM.dd"))}"
+                        value = "${detail.startDate.format(DateTimeFormatter.ofPattern("yyyy.MM.dd"))} ~ ${
+                            detail.endDate.format(
+                                DateTimeFormatter.ofPattern("yyyy.MM.dd")
+                            )
+                        }"
                     )
-                    
+
                     Spacer(modifier = Modifier.height(12.dp))
-                    
+
                     // 여행 지역
                     InfoRow(
                         icon = Icons.Default.LocationOn,
@@ -231,9 +239,9 @@ fun MateDetailContent(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    
+
                     Spacer(modifier = Modifier.height(16.dp))
-                    
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -251,7 +259,7 @@ fun MateDetailContent(
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
-                        
+
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "성별",
@@ -259,7 +267,7 @@ fun MateDetailContent(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = when(detail.genderFilter) {
+                                text = when (detail.genderFilter) {
                                     GenderFilter.MALE -> "남성"
                                     GenderFilter.FEMALE -> "여성"
                                     GenderFilter.ANY -> "성별무관"
@@ -269,9 +277,9 @@ fun MateDetailContent(
                             )
                         }
                     }
-                    
+
                     Spacer(modifier = Modifier.height(16.dp))
-                    
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
@@ -292,7 +300,7 @@ fun MateDetailContent(
                                 fontWeight = FontWeight.Medium
                             )
                         }
-                        
+
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "예상 경비",
@@ -300,25 +308,25 @@ fun MateDetailContent(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = detail.budget?.let { 
-                                    NumberFormat.getNumberInstance(Locale.KOREA).format(it) + "원" 
+                                text = detail.budget?.let {
+                                    NumberFormat.getNumberInstance(Locale.KOREA).format(it) + "원"
                                 } ?: "미정",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Medium
                             )
                         }
                     }
-                    
+
                     if (detail.style != null) {
                         Spacer(modifier = Modifier.height(16.dp))
-                        
+
                         Text(
                             text = "여행 스타일",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(8.dp))
-                        
+
                         Box(
                             modifier = Modifier
                                 .background(
@@ -328,7 +336,7 @@ fun MateDetailContent(
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
                         ) {
                             Text(
-                                text = when(detail.style) {
+                                text = when (detail.style) {
                                     TravelStyle.RELAXED -> "휴식"
                                     TravelStyle.ACTIVE -> "활동"
                                     TravelStyle.CULTURAL -> "문화"
@@ -359,9 +367,9 @@ fun MateDetailContent(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    
+
                     Spacer(modifier = Modifier.height(16.dp))
-                    
+
                     Text(
                         text = detail.content,
                         style = MaterialTheme.typography.bodyLarge,
@@ -400,9 +408,9 @@ fun MateDetailContent(
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
-                        
+
                         Spacer(modifier = Modifier.height(16.dp))
-                        
+
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
@@ -447,9 +455,9 @@ fun MateDetailContent(
                                 Text("계획 확인", color = Color.White)
                             }
                         }
-                        
+
                         Spacer(modifier = Modifier.height(16.dp))
-                        
+
                         Text(
                             text = "${detail.plans.size}개의 계획이 있습니다",
                             style = MaterialTheme.typography.bodyMedium,
@@ -479,9 +487,9 @@ fun InfoRow(
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(20.dp)
         )
-        
+
         Spacer(modifier = Modifier.width(12.dp))
-        
+
         Column {
             Text(
                 text = label,
@@ -540,9 +548,9 @@ fun GuestProfile(
                 )
             }
         }
-        
+
         Spacer(modifier = Modifier.height(8.dp))
-        
+
         Text(
             text = guest.nickname,
             style = MaterialTheme.typography.bodySmall,
@@ -635,28 +643,18 @@ fun BottomActionButtonPreview() {
                 isJoining = false,
                 onGuestAction = {}
             )
-            
+
             BottomActionButton(
                 isHost = false,
                 isJoining = false,
                 onGuestAction = {}
             )
-            
+
             BottomActionButton(
                 isHost = false,
                 isJoining = true,
                 onGuestAction = {}
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun MateDetailScreenPreview() {
-    SulrailTheme {
-        MateDetailScreen(
-            navController = rememberNavController(),
-            viewModel = hiltViewModel())
     }
 }

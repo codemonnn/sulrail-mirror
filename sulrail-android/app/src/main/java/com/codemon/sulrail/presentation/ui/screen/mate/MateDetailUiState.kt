@@ -6,6 +6,7 @@ data class MateDetailUiState(
     val mateRecruitmentId: Long,
     val isLoading: Boolean = true,
     val mateDetail: MateRecruitmentDetail? = null,
+    val chatRoomId: Long? = null,
     val errorMessage: String? = null,
     val isHost: Boolean = false,
     val isJoining: Boolean = false,
