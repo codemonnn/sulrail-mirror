@@ -8,6 +8,7 @@ import com.codemon.sulrail.auth.presentation.request.IssueCodeRequest;
 import com.codemon.sulrail.auth.presentation.request.VerifyCodeRequest;
 import com.codemon.sulrail.auth.presentation.response.IssueCodeResponse;
 import com.codemon.sulrail.auth.presentation.response.ReissueTokenResponse;
+import com.codemon.sulrail.auth.presentation.response.SignOutResponse;
 import com.codemon.sulrail.auth.presentation.response.VerifyCodeResponse;
 import com.codemon.sulrail.security.util.CookieManager;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -61,5 +62,14 @@ public class AuthController {
                 .header(HttpHeaders.SET_COOKIE, cookieManager.generate(accessTokenName, result.accessToken()).toString())
                 .header(HttpHeaders.SET_COOKIE, cookieManager.generate(refreshTokenName, result.refreshToken()).toString())
                 .body(new ReissueTokenResponse(true));
+    }
+
+    @PostMapping("/auth/sign-out")
+    public ResponseEntity<SignOutResponse> signOut() {
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, cookieManager.delete(accessTokenName).toString())
+                .header(HttpHeaders.SET_COOKIE, cookieManager.delete(refreshTokenName).toString())
+                .body(new SignOutResponse(true));
     }
 }
