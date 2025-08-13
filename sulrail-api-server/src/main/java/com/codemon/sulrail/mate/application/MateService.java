@@ -271,21 +271,22 @@ public class MateService {
         return chatRoomId;
     }
 
+    //Todo: 이미 리뷰를 남긴 적 있는 사용자에게는 다시 리뷰 X 처리
     @Transactional
     public void createReviews(CreateMateReviewCommand command) {
         Long reviewerId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
         Member reviewer = memberRepository.getReferenceById(reviewerId);
 
-        Set<Long> revieweeIds = command.mate().stream()
-                .map(CreateMateReviewCommand.Mate::revieweeId)
+        Set<Long> revieweeIds = command.mateReview().stream()
+                .map(CreateMateReviewCommand.MateReview::revieweeId)
                 .collect(Collectors.toSet());
 
         Map<Long, Member> revieweeMap = memberRepository.findAllById(revieweeIds).stream()
                 .collect(Collectors.toMap(Member::getId, Function.identity()));
 
-        List<MateReview> entities = new ArrayList<>(command.mate().size());
-        for (CreateMateReviewCommand.Mate m : command.mate()) {
+        List<MateReview> entities = new ArrayList<>(command.mateReview().size());
+        for (CreateMateReviewCommand.MateReview m : command.mateReview()) {
             Member reviewee = Optional.ofNullable(revieweeMap.get(m.revieweeId()))
                     .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_MEMBER_ID));
 
