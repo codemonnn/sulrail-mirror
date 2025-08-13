@@ -11,9 +11,27 @@ import java.util.List;
 @Repository
 public interface RegionRepository extends JpaRepository<Region, Long> {
     @Query("""
-        SELECT new com.codemon.sulrail.region.persistence.po.SggPo(SUBSTRING(r.code, 1, 5), r.sdName, r.sggName)
+        SELECT new com.codemon.sulrail.region.persistence.po.SggPo(
+            CASE
+                WHEN SUBSTRING(r.code, 1, 2) IN ('11', '26', '27', '28', '29', '30', '31', '36') THEN SUBSTRING(r.code, 1, 2)
+                ELSE SUBSTRING(r.code, 1, 5)
+            END,
+            r.sdName,
+            CASE
+                WHEN SUBSTRING(r.code, 1, 2) IN ('11', '26', '27', '28', '29', '30', '31', '36') THEN ''
+                ELSE r.sggName
+            END)
         FROM Region r
-        GROUP BY r.sdName, r.sggName, SUBSTRING(r.code, 1, 5)
+        GROUP BY
+            CASE
+                WHEN SUBSTRING(r.code, 1, 2) IN ('11', '26', '27', '28', '29', '30', '31', '36') THEN SUBSTRING(r.code, 1, 2)
+                ELSE SUBSTRING(r.code, 1, 5)
+            END,
+            r.sdName,
+            CASE
+                WHEN SUBSTRING(r.code, 1, 2) IN ('11', '26', '27', '28', '29', '30', '31', '36') THEN ''
+                ELSE r.sggName
+            END
     """)
     List<SggPo> findAllSgg();
 }
