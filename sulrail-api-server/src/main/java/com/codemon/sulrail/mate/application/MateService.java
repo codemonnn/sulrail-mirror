@@ -213,7 +213,7 @@ public class MateService {
     }
 
     @Transactional
-    public void apply(Long mateRecruitmentId) {
+    public Long apply(Long mateRecruitmentId) {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
@@ -239,7 +239,9 @@ public class MateService {
         }
 
         CreateApplyChatRoomCommand command = new CreateApplyChatRoomCommand(mateRecruitmentId, requesterId);
-        chatService.createApplyChatRoom(command);
+        Long chatRoomId = chatService.createApplyChatRoom(command);
+
+        return chatRoomId;
     }
 
     @Transactional
