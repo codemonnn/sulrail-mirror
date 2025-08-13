@@ -12,6 +12,6 @@ import org.springframework.data.redis.core.RedisHash;
 @AllArgsConstructor
 public class RefreshToken {
     @Id
-    private Long userId;
     private String token;
+    private Long userId;
 }

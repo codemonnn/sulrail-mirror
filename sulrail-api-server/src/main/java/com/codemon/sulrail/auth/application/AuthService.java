@@ -92,7 +92,7 @@ public class AuthService {
 
         String newAccessToken = jwtService.issueAccessToken(customUserDetails);
         String newRefreshToken = jwtService.issueRefreshToken(customUserDetails);
-        refreshTokenRepository.save(new RefreshToken(member.getId(), newRefreshToken));
+        refreshTokenRepository.save(new RefreshToken(newRefreshToken, member.getId()));
 
         return new ReissueTokenResult(newAccessToken, newRefreshToken);
     }
@@ -104,7 +104,7 @@ public class AuthService {
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
         blackAccessTokenRepository.save(new BlackAccessToken(accessToken, requesterId));
-        refreshTokenRepository.deleteById(requesterId);
+        refreshTokenRepository.deleteById(refreshToken);
     }
 
     private Long validateRefreshToken(String refreshToken) {
@@ -119,8 +119,8 @@ public class AuthService {
 
         Long id = jwtService.getIdFromToken(refreshToken, JwtType.REFRESH);
 
-        Optional<RefreshToken> existingRefreshToken = refreshTokenRepository.findById(id);
-        if (existingRefreshToken.isEmpty() || !existingRefreshToken.get().getToken().equals(refreshToken)) {
+        Optional<RefreshToken> existingRefreshToken = refreshTokenRepository.findById(refreshToken);
+        if (existingRefreshToken.isEmpty() || !existingRefreshToken.get().getUserId().equals(id)) {
             throw new SulrailException(AuthErrorCode.BAD_REQUEST_INVALID_REFRESH);
         }
 
