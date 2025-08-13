@@ -133,7 +133,10 @@ fun MateDetailScreen(
                     MateDetailContent(
                         detail = detail,
                         onPlanClick = { /* TODO: 계획 상세 보기 */ },
-                        modifier = Modifier.padding(top = paddingValues.calculateTopPadding())
+                        modifier = Modifier.padding(
+                            top = paddingValues.calculateTopPadding(),
+                            bottom = if (!detail.isClosed) 80.dp else 0.dp
+                        )
                     )
 
                     // 하단 버튼 (모집이 마감되지 않은 경우에만 표시)

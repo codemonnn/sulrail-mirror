@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -150,16 +151,22 @@ private fun CurrentScheduleSection(
                     onClick = onCreateScheduleClick,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("직접 일정 생성하기")
+                    Text(
+                        text = "직접 일정 생성하기",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 
                 Button(
                     onClick = onAiRecommendationClick,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("AI 코스 추천 받기")
+                    Text(
+                        text = "AI 코스 추천 받기",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }

@@ -21,6 +21,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.codemon.sulrail.data.auth.AuthEvent
+import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
 import com.codemon.sulrail.presentation.ui.component.LoadingAi
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
