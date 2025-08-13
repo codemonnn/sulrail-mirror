@@ -127,7 +127,9 @@ public class MateService {
         );
         Boolean existingBookmark = bookmarkRepository.existsById(new BookmarkId(requesterId, id));
 
-        return SearchMateRecruitmentDetailResult.of(mateRecruitment, existingBookmark, host, guests, scheduleToRegions.get(mateRecruitment.getStartPlan().getSchedule().getId()));
+        Boolean isApplied = participantRepository.findApplicantWithMemberAndMateRecruitment(requesterId, mateRecruitment.getId()).isPresent();
+
+        return SearchMateRecruitmentDetailResult.of(mateRecruitment, existingBookmark, isApplied, host, guests, scheduleToRegions.get(mateRecruitment.getStartPlan().getSchedule().getId()));
     }
 
     @Transactional(readOnly = true)
