@@ -161,7 +161,7 @@ public class ScheduleAiService {
                 .title(command.title())
                 .startDate(command.start())
                 .endDate(command.end())
-                .aiCreated(true)
+                .aiCreated(false)
                 .build();
         scheduleRepository.save(schedule);
         schedule.delete(requester);
