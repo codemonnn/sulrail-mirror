@@ -2,7 +2,9 @@ package com.codemon.sulrail.data.mapper
 
 import com.codemon.sulrail.data.remote.dto.train.request.TrainScheduleGetRequestDTO
 import com.codemon.sulrail.data.remote.dto.train.response.TrainGetResponseDTO
+import com.codemon.sulrail.data.remote.dto.train.response.TrainRecommendResponseDTO
 import com.codemon.sulrail.data.remote.dto.train.response.TrainScheduleGetResponseDTO
+import com.codemon.sulrail.domain.entity.train.TrainRecommendation
 import com.codemon.sulrail.domain.entity.train.TrainSchedule
 import com.codemon.sulrail.domain.entity.train.TrainScheduleGet
 import com.codemon.sulrail.domain.entity.train.TrainScheduleInfo
@@ -57,5 +59,21 @@ object TrainMapper {
             pageNo = pageNo,
             numOfRows = numOfRows
         )
+    }
+
+    fun TrainRecommendResponseDTO.toEntity(): List<TrainRecommendation> {
+        return recommends.map {
+            TrainRecommendation(
+                trainNo = it.train.trainNo,
+                depStationId = it.depStation.stationId,
+                arrStationId = it.arrStation.stationId,
+                depPlaceName = it.depStation.depPlaceName,
+                arrPlaceName = it.arrStation.arrPlaceName,
+                depPlanTime = it.train.depPlanTime,
+                arrPlanTime = it.train.arrPlanTime,
+                trainGradeName = it.train.trainGradeName,
+                recommendationReason = it.train.recommendationReason
+            )
+        }
     }
 }

@@ -41,7 +41,9 @@ import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScre
 import com.codemon.sulrail.presentation.ui.screen.mate.MateSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PersonalPlaceScreen
-import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
+import com.codemon.sulrail.presentation.ui.screen.train.TrainAddMethodSelectScreen
+import com.codemon.sulrail.presentation.ui.screen.train.TrainAiRecommendationScreen
+import com.codemon.sulrail.presentation.ui.screen.train.TrainRecommendationResultScreen
 import kotlinx.coroutines.delay
 
 @Composable
@@ -222,17 +224,19 @@ fun SulrailNavigation() {
                 }
             }
 
-            composable("schedule_detail/{scheduleId}?title={title}&isFromAi={isFromAi}&isFromScheduleMain={isFromScheduleMain}") { backStackEntry ->
+            composable("schedule_detail/{scheduleId}?title={title}&isFromAi={isFromAi}&isFromScheduleMain={isFromScheduleMain}&reload={reload}") { backStackEntry ->
                 val scheduleId = backStackEntry.arguments?.getString("scheduleId") ?: ""
                 val title = backStackEntry.arguments?.getString("title") ?: ""
                 val isFromAi = backStackEntry.arguments?.getString("isFromAi")?.toBoolean() ?: false
                 val isFromScheduleMain =
                     backStackEntry.arguments?.getString("isFromScheduleMain")?.toBoolean() ?: false
+                val reloadTimestamp = backStackEntry.arguments?.getString("reload")?.toLongOrNull() ?: 0L
                 ScheduleDetailScreen(
                     scheduleId = scheduleId,
                     scheduleTitle = title,
                     isFromAiRecommendation = isFromAi,
                     isFromScheduleMain = isFromScheduleMain,
+                    reloadTimestamp = reloadTimestamp,
                     selectedPlace = selectedPlaceForSchedule?.first,
                     selectedPlaceTimestamp = selectedPlaceForSchedule?.second ?: 0L,
                     customPlanCreatedTimestamp = customPlanCreated,
@@ -272,7 +276,7 @@ fun SulrailNavigation() {
                         navController.navigate("place_search/${scheduleId}/${currentDate}/${currentDay}")
                     },
                     onNavigateToTrainPick = { scheduleId ->
-                        navController.navigate("train_select/${scheduleId}")
+                        navController.navigate("train_add_method_select/${scheduleId}")
                     },
                     onNavigateToTrainChange = {
 
@@ -354,7 +358,48 @@ fun SulrailNavigation() {
                 )
             }
 
-            // 기차 선택
+            composable("train_add_method_select/{scheduleId}",
+                arguments = listOf(navArgument("scheduleId") { type = NavType.LongType })) {
+                val scheduleId = it.arguments?.getLong("scheduleId") ?: 0L
+                TrainAddMethodSelectScreen(
+                    scheduleId = scheduleId,
+                    onAiRecommendationClick = { scheduleId ->
+                        navController.navigate("train_ai_recommendation/${scheduleId}")
+                    },
+                    onManualAddClick = { scheduleId ->
+                        navController.navigate("train_select/${scheduleId}")
+                    }
+                )
+            }
+
+            composable("train_ai_recommendation/{scheduleId}",
+                arguments = listOf(navArgument("scheduleId") { type = NavType.LongType })
+                ) {
+                TrainAiRecommendationScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToAiRecommendation = { scheduleId, planId ->
+                        navController.navigate("train_ai_recommendation_result?scheduleId=$scheduleId&planId=$planId")
+                    }
+                )
+            }
+
+            composable("train_ai_recommendation_result?scheduleId={scheduleId}&planId={planId}",
+                arguments = listOf(
+                    navArgument("scheduleId") { type = NavType.LongType },
+                    navArgument("planId") { type = NavType.LongType }
+                )
+            ) { backStackEntry ->
+                val scheduleId = backStackEntry.arguments?.getLong("scheduleId") ?: 0L
+                TrainRecommendationResultScreen(
+                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateToScheduleDetail = {
+                        navController.navigate("schedule_detail/${scheduleId}?reload=${System.currentTimeMillis()}") {
+                            popUpTo("train_ai_recommendation_result") { inclusive = true }
+                        }
+                    }
+                )
+            }
+
             composable(
                 "train_pick?scheduleId={scheduleId}&startStationId={startStationId}&endStationId={endStationId}&depPlaceCode={depPlaceCode}&arrPlaceCode={arrPlaceCode}&depPlaceName={depPlaceName}&arrPlaceName={arrPlaceName}&depDate={depDate}&selectedAmPm={selectedAmPm}&selectedHour={selectedHour}",
                 arguments = listOf(
@@ -383,11 +428,8 @@ fun SulrailNavigation() {
                 )
             }
 
-            // 기차 변경
-            composable(
-                "train_select/{scheduleId}",
-                arguments = listOf(navArgument("scheduleId") { type = NavType.LongType })
-            ) {
+            composable("train_select/{scheduleId}",
+                arguments = listOf(navArgument("scheduleId") { type = NavType.LongType})) {
                 TrainSelectScreen(
                     onNavigateBack = {
                         navController.popBackStack()

@@ -81,6 +81,7 @@ fun ScheduleDetailScreen(
     scheduleTitle: String = "",
     isFromAiRecommendation: Boolean = false,
     isFromScheduleMain: Boolean = false,
+    reloadTimestamp: Long = 0L,
     onNavigateBack: () -> Unit = {},
     onNavigateToPlaceDetail: (String) -> Unit = {},
     onNavigateToPlaceSearch: (mapState: MapState?, markers: List<TravelMarker>, routes: List<TravelRoute>, currentDay: Int, schedule: Schedule?) -> Unit = { _, _, _, _, _ -> },
@@ -199,6 +200,13 @@ fun ScheduleDetailScreen(
         if (customPlanCreatedTimestamp > 0L) {
             viewModel.reloadScheduleDetail(scheduleId, returnToDayIndex)
             onCustomPlanAdded()
+        }
+    }
+    
+    // 기차 추가 후 데이터 새로고침 - reloadTimestamp 변경 시마다 실행
+    LaunchedEffect(reloadTimestamp) {
+        if (reloadTimestamp > 0L && scheduleId.isNotEmpty()) {
+            viewModel.reloadScheduleDetail(scheduleId, uiState.currentDayIndex)
         }
     }
 
