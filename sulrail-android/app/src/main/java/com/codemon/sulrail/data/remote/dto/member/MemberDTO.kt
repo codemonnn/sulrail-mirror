@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName
 
 data class MemberDTO(
     @SerializedName("id")
-    val id: Long,
+    val id: Long = 0,
 
     @SerializedName("nickname")
     val nickname: String,
