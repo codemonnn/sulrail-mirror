@@ -111,9 +111,9 @@ public class MateController {
 
     @PostMapping("/application")
     public ResponseEntity<ApplyMateResponse> apply(@RequestBody @Valid ApplyMateRequest request) {
-        mateService.apply(request.mateRecruitmentId());
+        Long chatRoomId = mateService.apply(request.mateRecruitmentId());
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ApplyMateResponse(true));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApplyMateResponse(true, chatRoomId));
     }
 
     @PostMapping("/participant")
