@@ -82,6 +82,7 @@ public class AuthService {
         verifiedMemberRepository.save(verifiedMember);
     }
 
+    @Transactional
     public ReissueTokenResult reissueAccessToken(String refreshToken) {
         Long id = validateRefreshToken(refreshToken);
 
