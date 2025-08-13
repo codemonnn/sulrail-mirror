@@ -11,7 +11,7 @@ import java.util.List;
 public record CreateMateReviewRequest(
         @NotNull(message = "리뷰 목록은 필수입니다.")
         @Size(min = 1, message = "최소 한 명 이상의 평가 대상이 필요합니다.")
-        List<MateReview> mate
+        List<MateReview> mateReview
 ) {
     public static record MateReview(
         @NotNull(message = "리뷰 대상자 ID는 필수입니다.")
@@ -28,8 +28,8 @@ public record CreateMateReviewRequest(
 
     public CreateMateReviewCommand toCommand() {
         return new CreateMateReviewCommand(
-                mate.stream()
-                        .map(m -> new CreateMateReviewCommand.Mate(
+                mateReview.stream()
+                        .map(m -> new CreateMateReviewCommand.MateReview(
                                 m.userId(),
                                 m.rating().shortValue(),
                                 m.comment()
