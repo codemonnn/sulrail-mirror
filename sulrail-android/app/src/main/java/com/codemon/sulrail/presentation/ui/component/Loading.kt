@@ -53,7 +53,7 @@ fun Loading(
 }
 
 @Composable
-fun TravelInfoPage() {
+fun TrainLoading() {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -87,124 +87,19 @@ fun TravelInfoPage() {
 
         // Title
         Text(
-            text = "당신만의 특별한\n" +
-                    "기차 여행 코스 생성 중",
+            text = "일정을 확인하고\n" +
+                    "기차를 추천해드릴게요",
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
-
-        Spacer(modifier = Modifier.height(60.dp))
-
-        AnimatedProgressTexts()
-
-        Spacer(modifier = Modifier.weight(1f))
     }
 }
-
-@Composable
-fun AnimatedProgressTexts() {
-    val progressItems = listOf(
-        ProgressItem(
-            text = "여행지 정보 수집 중..",
-            icon = Icons.Default.LocationOn,
-            color = Color(0xFFE53E3E) // 빨간색 - 위치
-        ),
-        ProgressItem(
-            text = "최적 경로 계산 중..",
-            icon = Icons.Default.Route,
-            color = Color(0xFF38A169) // 초록색 - 경로
-        ),
-        ProgressItem(
-            text = "맞춤 정보 탐색 중...",
-            icon = Icons.Default.Search,
-            color = Color(0xFF3182CE) // 파란색 - 검색
-        ),
-        ProgressItem(
-            text = "개인 맞춤 일정 생성 중..",
-            icon = Icons.Default.Schedule,
-            color = Color(0xFFEA580C)
-        )
-    )
-
-    var currentIndex by remember { mutableIntStateOf(0) }
-    var isVisible by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            // 전체 사이클: 나타나기 -> 유지 -> 사라지기 -> 대기
-            for (i in progressItems.indices) {
-                currentIndex = i
-                isVisible = true
-                delay(1000) // 각 텍스트 표시 시간
-            }
-            isVisible = false
-            delay(1000) // 전체 사라진 후 대기 시간
-        }
-    }
-
-    val alpha by animateFloatAsState(
-        targetValue = if (isVisible) 1f else 0f,
-        animationSpec = tween(300),
-        label = "textAlpha"
-    )
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(200.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            progressItems.forEachIndexed { index, item ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .alpha(
-                            if (index <= currentIndex && isVisible) alpha else 0f
-                        )
-                ) {
-                    // 아이콘 위치를 고정하기 위한 공간
-                    Box(
-                        modifier = Modifier.width(40.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = item.icon,
-                            contentDescription = null,
-                            tint = item.color,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Text(
-                        text = item.text,
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.Normal
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
-        }
-    }
-}
-
-data class ProgressItem(
-    val text: String,
-    val icon: ImageVector,
-    val color: Color
-)
 
 @Preview
 @Composable
 private fun TravelInfoPagePreview() {
     SulrailTheme {
-        TravelInfoPage()
+        TrainLoading()
     }
 }
