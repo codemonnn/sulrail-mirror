@@ -39,6 +39,7 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -54,7 +55,7 @@ public class ChatService {
     private final GuestScheduleRepository guestScheduleRepository;
 
     @Transactional
-    public void createApplyChatRoom(CreateApplyChatRoomCommand command) {
+    public Long createApplyChatRoom(CreateApplyChatRoomCommand command) {
         MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalseWithHost(command.mateRecruitmentId())
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, command.mateRecruitmentId().toString()));
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
@@ -69,6 +70,8 @@ public class ChatService {
         ChatRoom chatRoom = createChatRoom(mateRecruitment, ChatRoomType.APPLY);
         inviteToChatRoom(chatRoom, host);
         inviteToChatRoom(chatRoom, applier);
+
+        return chatRoom.getId();
     }
 
     @Transactional
@@ -228,6 +231,7 @@ public class ChatService {
                 .sender(member)
                 .type(MessageType.JOIN)
                 .content(null)
+                .sentAt(LocalDateTime.now())
                 .build();
         chatMessageRepository.save(joinMessage);
 

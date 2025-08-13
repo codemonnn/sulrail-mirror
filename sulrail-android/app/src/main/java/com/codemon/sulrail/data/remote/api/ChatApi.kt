@@ -9,6 +9,15 @@ import retrofit2.http.Body
 
 import retrofit2.http.GET
 import retrofit2.http.POST
+import com.codemon.sulrail.data.remote.dto.chat.LeaveChatRoomResponse
+import com.codemon.sulrail.data.remote.dto.chat.RenameChatRoomDto
+import com.codemon.sulrail.data.remote.dto.chat.RenameChatRoomResponse
+
+import retrofit2.http.GET
+import retrofit2.http.PATCH
+import retrofit2.http.DELETE
+
+import retrofit2.http.Body
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -35,4 +44,17 @@ interface ChatApi {
     suspend fun applyMateRecruitment(
         @Body request: ApplyMateRecruitmentRequestDTO
     ): ApplyMateRecruitmentResponseDTO
+
+    @PATCH("chat/{chatRoomId}")
+    suspend fun renameChatRoom(
+        @Path("chatRoomId") chatRoomId: Long,
+        @Body body: RenameChatRoomDto
+    ): RenameChatRoomResponse
+
+    @DELETE("chat/{chatRoomId}")
+    suspend fun leaveChatRoom(
+        @Path("chatRoomId") chatRoomId: Long
+    ): LeaveChatRoomResponse
+
+
 }

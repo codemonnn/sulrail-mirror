@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -46,4 +47,17 @@ public class MateReview {
 
     @Column(nullable = false)
     private Boolean isDeleted;
+
+    @Builder
+    public MateReview(Member reviewer, Member reviewee, Short rating, String content, LocalDateTime createdAt, LocalDateTime updatedAt, Boolean isDeleted) {
+        this.reviewer = reviewer;
+        this.reviewee = reviewee;
+        this.rating = rating;
+        this.content = content;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = this.createdAt;
+        this.isDeleted = false;
+
+    }
+
 }

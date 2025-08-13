@@ -5,6 +5,9 @@ import com.codemon.sulrail.data.remote.dto.chat.request.ApplyMateRecruitmentRequ
 import com.codemon.sulrail.data.remote.dto.chat.ChatMessageListResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomDetailResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomListResponse
+import com.codemon.sulrail.data.remote.dto.chat.LeaveChatRoomResponse
+import com.codemon.sulrail.data.remote.dto.chat.RenameChatRoomDto
+import com.codemon.sulrail.data.remote.dto.chat.RenameChatRoomResponse
 import com.codemon.sulrail.domain.repository.ChatRepository
 import java.time.LocalDateTime
 import javax.inject.Inject
@@ -51,5 +54,23 @@ class ChatRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+
+    override suspend fun renameChatRoom(
+        chatRoomId: Long,
+        newTitle: String
+    ): RenameChatRoomResponse {
+        return chatApi.renameChatRoom(
+            chatRoomId = chatRoomId,
+            body = RenameChatRoomDto(newTitle)
+        )
+    }
+
+    override suspend fun leaveChatRoom(
+        chatRoomId: Long
+    ): LeaveChatRoomResponse {
+        return chatApi.leaveChatRoom(
+            chatRoomId = chatRoomId
+        )
     }
 }

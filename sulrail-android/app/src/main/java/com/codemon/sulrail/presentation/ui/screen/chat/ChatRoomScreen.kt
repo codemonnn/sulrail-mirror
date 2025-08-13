@@ -220,7 +220,10 @@ fun ChatRoomScreen(
             onReportClick = { showReportDialog = true },
             onBlockClick = { showBlockDialog = true },
             onMuteClick = { showMuteDialog = true },
-            onLeaveClick = { showLeaveDialog = true }
+            onLeaveClick = {
+                showBottomSheet = false
+                showLeaveDialog = true
+            }
         )
     }
 
@@ -255,9 +258,29 @@ fun ChatRoomScreen(
         NormalModal(
             title = "채팅방 나가기",
             message = "정말로 채팅방을 나가시겠습니까?",
-            onDismiss = { showLeaveDialog = false },
-            onConfirm = { /* TODO: 나가기 구현 */ }
+            onDismiss = { if (!uiState.isLeaving) showLeaveDialog = false },
+            onConfirm = {
+                if (!uiState.isLeaving) {
+//                    viewModel.leaveChatRoom()
+                }
+            }
         )
+    }
+
+    // 나가기
+    LaunchedEffect(Unit) {
+        viewModel.event.collect { event ->
+            when (event) {
+                is ChatRoomViewModel.UiEvent.LeaveSuccess -> {
+                    // 소켓 해제 후 뒤로가기
+                    socketViewModel.disconnectSocket()
+                    navController.popBackStack()
+                }
+                is ChatRoomViewModel.UiEvent.ShowToast -> {
+                    // TODO: Snackbar/Toast 표시
+                }
+            }
+        }
     }
 
     Scaffold(

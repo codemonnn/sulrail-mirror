@@ -7,7 +7,6 @@ import com.codemon.sulrail.place.domain.QPlaceFirstCategory;
 
 import com.codemon.sulrail.place.domain.QReview;
 import com.codemon.sulrail.place.domain.QReviewImage;
-import com.codemon.sulrail.place.domain.QReviewRecomend;
 import com.codemon.sulrail.place.domain.ReviewImage;
 
 import com.querydsl.core.BooleanBuilder;

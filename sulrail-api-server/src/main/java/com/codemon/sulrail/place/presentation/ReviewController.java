@@ -4,6 +4,7 @@ import com.codemon.sulrail.place.application.ReviewService;
 import com.codemon.sulrail.place.application.command.CreatePlaceReviewCommand;
 import com.codemon.sulrail.place.application.command.SearchReviewCommand;
 import com.codemon.sulrail.place.application.option.ReviewSortKey;
+import com.codemon.sulrail.place.application.result.CreatePlaceReviewResult;
 import com.codemon.sulrail.place.application.result.SearchReviewResult;
 import com.codemon.sulrail.place.presentation.request.CreatePlaceReviewRequest;
 import com.codemon.sulrail.place.presentation.response.CreatePlaceReviewResponse;
@@ -12,6 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -29,15 +31,14 @@ public class ReviewController {
     private final ReviewService reviewService;
 
     @PostMapping("/place/{place-id}/review")
-    public ResponseEntity<CreatePlaceReviewResponse> createReview(@PathVariable("place-id") Long placeId, @Valid @ModelAttribute CreatePlaceReviewRequest request) {
+    public ResponseEntity<CreatePlaceReviewResponse> createReview(
+            @PathVariable("place-id") Long placeId,
+            @Valid @ModelAttribute CreatePlaceReviewRequest request
+    ) {
         CreatePlaceReviewCommand command = request.toCommand(placeId);
-
-        reviewService.createPlaceReview(command);
-
-        return ResponseEntity.ok(new CreatePlaceReviewResponse(true));
-
+        CreatePlaceReviewResult result = reviewService.createPlaceReview(command);
+        return ResponseEntity.ok(CreatePlaceReviewResponse.from(result));
     }
-
     @GetMapping("/place/{place-id}/review")
     public ResponseEntity<SearchReviewResponse> searchReviews(
             @PathVariable("place-id") Long placeId,

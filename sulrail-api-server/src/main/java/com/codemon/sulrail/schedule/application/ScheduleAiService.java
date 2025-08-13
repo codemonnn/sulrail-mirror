@@ -164,7 +164,8 @@ public class ScheduleAiService {
                 .aiCreated(false)
                 .build();
         scheduleRepository.save(schedule);
-        schedule.delete(requester);
+        // TODO: 시연용으로 주석처리 되었습니다. 추후에 풀도록 하겠습니다.
+        // schedule.delete(requester);
 
         TreeSet<Plan> plans = new TreeSet<>(Comparator.comparing(p -> p.getDate().atTime(p.getStartTime())));
 

@@ -7,11 +7,13 @@ import com.codemon.sulrail.mate.application.command.CancelBookmarkCommand;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.command.EditMateRecruitmentCommand;
+import com.codemon.sulrail.mate.application.result.CreateMateReviewResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
 import com.codemon.sulrail.mate.presentation.request.AcceptApplicationRequest;
 import com.codemon.sulrail.mate.presentation.request.ApplyMateRequest;
 import com.codemon.sulrail.mate.presentation.request.BookmarkMateRequest;
+import com.codemon.sulrail.mate.presentation.request.CreateMateReviewRequest;
 import com.codemon.sulrail.mate.presentation.request.RecruitMateRequest;
 import com.codemon.sulrail.mate.presentation.request.SearchMateRecruitmentRequest;
 import com.codemon.sulrail.mate.presentation.request.EditMateRecruitmentRequest;
@@ -111,9 +113,9 @@ public class MateController {
 
     @PostMapping("/application")
     public ResponseEntity<ApplyMateResponse> apply(@RequestBody @Valid ApplyMateRequest request) {
-        mateService.apply(request.mateRecruitmentId());
+        Long chatRoomId = mateService.apply(request.mateRecruitmentId());
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(new ApplyMateResponse(true));
+        return ResponseEntity.status(HttpStatus.CREATED).body(new ApplyMateResponse(true, chatRoomId));
     }
 
     @PostMapping("/participant")
@@ -123,5 +125,13 @@ public class MateController {
         Long chatRoomId = mateService.acceptApplication(command);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(new AcceptApplicationResponse(true, chatRoomId));
+    }
+
+    @PostMapping("/mate-review")
+    public ResponseEntity<CreateMateReviewResult> createMateReview(
+            @RequestBody @Valid CreateMateReviewRequest request
+    ) {
+        mateService.createReviews(request.toCommand());
+        return ResponseEntity.ok(new CreateMateReviewResult(true));
     }
 }

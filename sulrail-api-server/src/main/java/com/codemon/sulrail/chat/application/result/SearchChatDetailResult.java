@@ -9,6 +9,7 @@ import java.util.List;
 
 public record SearchChatDetailResult(
         Long id,
+        Long mateRecruitmentId,
         String	title,
         ChatRoomType type,
         LocalDate startDate,
@@ -28,6 +29,7 @@ public record SearchChatDetailResult(
 
         return new SearchChatDetailResult(
                 chatRoom.getId(),
+                chatRoom.getMateRecruitment().getId(),
                 chatRoom.getTitle(),
                 chatRoom.getChatRoomType(),
                 chatRoom.getMateRecruitment().getStartPlan().getDate(),

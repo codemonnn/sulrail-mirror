@@ -24,6 +24,7 @@ public record CreatePlaceReviewRequest(
         }
 
         public CreatePlaceReviewCommand toCommand(Long placeId){
+                List<MultipartFile> safeImages = (images == null) ? List.of() : images;
                 return new CreatePlaceReviewCommand(placeId, scheduleId, receiptImage, images, rating, content);
         }
 }
