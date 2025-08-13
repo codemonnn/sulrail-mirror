@@ -11,10 +11,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddLocation
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,7 +30,7 @@ import com.codemon.sulrail.domain.entity.Region
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 import com.codemon.sulrail.presentation.ui.component.CustomSingleDatePickerModal
 import com.codemon.sulrail.presentation.ui.component.LoadingAi
-import com.codemon.sulrail.presentation.ui.component.RegionSelectionModal
+import com.codemon.sulrail.presentation.ui.component.RegionBoxWithBottomSheet
 import com.codemon.sulrail.presentation.ui.component.schedule.ProgressIndicator
 import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleStep
 import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleTitleInput
@@ -52,9 +50,6 @@ fun ScheduleCreateScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var currentStep by remember { mutableIntStateOf(0) }
     var showStepAnimation by remember { mutableStateOf(false) }
-    var showDepartureRegionModal by remember { mutableStateOf(false) }
-    var showArrivalRegionModal by remember { mutableStateOf(false) }
-    var showTravelRegionModal by remember { mutableStateOf(false) }
 
     // 단계별 정의 (AI 모드에 따라 다름)
     val steps = if (isAiRecommendationMode) {
@@ -89,16 +84,22 @@ fun ScheduleCreateScreen(
     }
 
     // 일정 생성 성공 시 이동
-    LaunchedEffect(uiState.isScheduleCreated) {
+    LaunchedEffect(uiState.isScheduleCreated, uiState.createdScheduleData) {
         if (uiState.isScheduleCreated && uiState.createdScheduleId != null) {
+            // AI 모드인 경우 데이터가 완전히 준비될 때까지 대기
+            if (isAiRecommendationMode && uiState.createdScheduleData == null) {
+                return@LaunchedEffect // 데이터가 아직 준비되지 않았으면 대기
+            }
+            
             onNavigateToScheduleDetail(uiState.createdScheduleId.toString(), uiState.title)
             viewModel.resetScheduleCreatedFlag()
         }
     }
 
     if (uiState.isLoading) {
-        LoadingAi()
-//        LoadingAi2()
+        LoadingAi(
+            estimatedTimeSeconds = if (isAiRecommendationMode) 120 else 30 // AI 모드: 2분, 일반 모드: 30초
+        )
         return
     }
 
@@ -109,7 +110,7 @@ fun ScheduleCreateScreen(
             "dates" -> uiState.startDate != null && uiState.endDate != null && uiState.isValidPeriod
             "stations" -> uiState.departureRegion != null && uiState.arrivalRegion != null
             "regions" -> uiState.selectedRegions.isNotEmpty()
-            "themes" -> uiState.selectedThemes.isNotEmpty()
+            "themes" -> uiState.selectedTheme != null
             "companion" -> true // 기본값이 있으므로 항상 완료
             "style" -> true // 기본값이 있으므로 항상 완료
             else -> false
@@ -308,42 +309,6 @@ fun ScheduleCreateScreen(
     }
 
 
-    // 출발지 선택 모달
-    RegionSelectionModal(
-        isVisible = showDepartureRegionModal,
-        onDismiss = { showDepartureRegionModal = false },
-        onRegionSelected = { region ->
-            viewModel.updateDepartureRegion(region)
-            showDepartureRegionModal = false
-        },
-        availableRegions = viewModel.getAvailableRegions(),
-        title = "출발지 선택",
-        selectedRegion = uiState.departureRegion
-    )
-
-    // 도착지 선택 모달
-    RegionSelectionModal(
-        isVisible = showArrivalRegionModal,
-        onDismiss = { showArrivalRegionModal = false },
-        onRegionSelected = { region ->
-            viewModel.updateArrivalRegion(region)
-            showArrivalRegionModal = false
-        },
-        availableRegions = viewModel.getAvailableRegions(),
-        title = "도착지 선택",
-        selectedRegion = uiState.arrivalRegion
-    )
-
-    // 여행 지역 선택 모달
-    RegionSelectionModal(
-        isVisible = showTravelRegionModal,
-        onDismiss = { showTravelRegionModal = false },
-        onRegionSelected = { region ->
-            viewModel.toggleRegionSelection(region)
-            showTravelRegionModal = false
-        },
-        availableRegions = viewModel.getAvailableRegions(),
-        title = "여행 지역 선택")
 
 }
 
@@ -450,206 +415,41 @@ private fun DatesStepContent(
 }
 
 
-@Composable
-private fun StationsStepContent(
-    uiState: ScheduleCreateUiState,
-    viewModel: ScheduleCreateViewModel
-) {
-    var showDepartureRegionModal by remember { mutableStateOf(false) }
-    var showArrivalRegionModal by remember { mutableStateOf(false) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        // 출발지 선택
-        StationSelectionSection(
-            title = "출발지",
-            selectedRegion = uiState.departureRegion,
-            onRegionClick = { showDepartureRegionModal = true },
-            availableRegions = viewModel.getAvailableRegions().take(4)
-        )
 
-        // 도착지 선택
-        StationSelectionSection(
-            title = "도착지",
-            selectedRegion = uiState.arrivalRegion,
-            onRegionClick = { showArrivalRegionModal = true },
-            availableRegions = viewModel.getAvailableRegions().take(4)
-        )
-    }
-
-    // 출발지 선택 모달
-    RegionSelectionModal(
-        isVisible = showDepartureRegionModal,
-        onDismiss = { showDepartureRegionModal = false },
-        onRegionSelected = { region ->
-            viewModel.updateDepartureRegion(region)
-            showDepartureRegionModal = false
-        },
-        availableRegions = viewModel.getAvailableRegions(),
-        title = "출발지 선택",
-        selectedRegion = uiState.departureRegion
-    )
-
-    // 도착지 선택 모달
-    RegionSelectionModal(
-        isVisible = showArrivalRegionModal,
-        onDismiss = { showArrivalRegionModal = false },
-        onRegionSelected = { region ->
-            viewModel.updateArrivalRegion(region)
-            showArrivalRegionModal = false
-        },
-        availableRegions = viewModel.getAvailableRegions(),
-        title = "도착지 선택",
-        selectedRegion = uiState.arrivalRegion
-    )
-}
-
-@Composable
-private fun StationSelectionSection(
-    title: String,
-    selectedRegion: Region?,
-    onRegionClick: () -> Unit,
-    availableRegions: List<Region>
-) {
-    Column {
-        Text(
-            text = title,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color(0xFF374151),
-            modifier = Modifier.padding(bottom = 12.dp)
-        )
-
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onRegionClick() },
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = if (selectedRegion != null) {
-                    Color(0xFFECFDF5)
-                } else {
-                    Color.White
-                }
-            ),
-            border = BorderStroke(
-                1.dp,
-                if (selectedRegion != null) Color(0xFF10B981) else Color(0xFFE5E7EB)
-            )
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = selectedRegion?.sdName ?: "지역 선택",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (selectedRegion != null) Color(0xFF065F46) else Color(0xFF9CA3AF)
-                    )
-
-                    if (selectedRegion?.sggName?.isNotBlank() == true) {
-                        Text(
-                            text = selectedRegion.sggName,
-                            fontSize = 12.sp,
-                            color = Color(0xFF6B7280)
-                        )
-                    }
-                }
-
-                Icon(
-                    imageVector = Icons.Default.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = Color(0xFF9CA3AF)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RegionChip(
-    region: Region,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier.clickable { onClick() },
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) {
-                Color(0xFFECFDF5)
-            } else {
-                Color.White
-            }
-        ),
-        border = BorderStroke(
-            1.dp,
-            if (isSelected) Color(0xFF10B981) else Color(0xFFE5E7EB)
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "🚂",
-                fontSize = 20.sp
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = region.sdName,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = if (isSelected) Color(0xFF065F46) else Color(0xFF374151)
-            )
-
-            if (region.sggName.isNotBlank()) {
-                Text(
-                    text = region.sggName,
-                    fontSize = 12.sp,
-                    color = Color(0xFF6B7280)
-                )
-            }
-        }
-    }
-}
-
-// 나머지 단계들도 비슷한 패턴으로 구현
 @Composable
 private fun RegionsStepContent(
     uiState: ScheduleCreateUiState,
     viewModel: ScheduleCreateViewModel
 ) {
-    var showTravelRegionModal by remember { mutableStateOf(false) }
-
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        // 추가 버튼
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "여행하고 싶은 지역을 추가해주세요",
-                fontSize = 16.sp,
-                color = Color(0xFF6B7280)
-            )
+        Text(
+            text = "여행하고 싶은 지역을 선택해주세요",
+            fontSize = 16.sp,
+            color = Color(0xFF6B7280)
+        )
 
-            TextButton(
-                onClick = { showTravelRegionModal = true },
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = Color(0xFF06B6D4)
-                )
-            ) {
-                Text("추가")
-            }
-        }
+        // 지역 선택 박스 (BottomSheet 방식)
+        RegionBoxWithBottomSheet(
+            selectedRegions = uiState.selectedRegions.map { region ->
+                if (region.sggName.isNotBlank() && 
+                    !region.sdName.contains("특별시") &&
+                    !region.sdName.contains("광역시") &&
+                    !region.sdName.contains("특별자치시") &&
+                    !region.sdName.contains("특별자치도")) {
+                    "${region.sdName} ${region.sggName}"
+                } else {
+                    region.sdName
+                }
+            },
+            region = uiState.regions,
+            onRegionSelected = { regionCode, regionName ->
+                // regionCode를 사용해서 Region 객체를 찾아 추가
+                val region = findRegionByCode(uiState.regions, regionCode, regionName)
+                region?.let { viewModel.toggleRegionSelection(it) }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
 
         // 선택된 지역들 표시
         if (uiState.selectedRegions.isNotEmpty()) {
@@ -663,56 +463,82 @@ private fun RegionsStepContent(
                     )
                 }
             }
-        } else {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFFF9FAFB)
-                ),
-                border = BorderStroke(1.dp, Color(0xFFE5E7EB))
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AddLocation,
-                        contentDescription = "지도",
-                        modifier = Modifier.size(48.dp)
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "아직 선택된 지역이 없어요",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF374151)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "위의 '추가' 버튼을 눌러 여행지를 선택해주세요",
-                        fontSize = 14.sp,
-                        color = Color(0xFF6B7280),
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
         }
     }
+}
 
-    // 여행 지역 선택 모달
-    RegionSelectionModal(
-        isVisible = showTravelRegionModal,
-        onDismiss = { showTravelRegionModal = false },
-        onRegionSelected = { region ->
-            viewModel.toggleRegionSelection(region)
-            showTravelRegionModal = false
-        },
-        availableRegions = viewModel.getAvailableRegions(),
-        title = "여행 지역 선택"
-    )
+@Composable
+private fun StationsStepContent(
+    uiState: ScheduleCreateUiState,
+    viewModel: ScheduleCreateViewModel
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // 출발지 선택
+        Text(
+            text = "출발지",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Color(0xFF374151)
+        )
+        
+        RegionBoxWithBottomSheet(
+            selectedRegions = uiState.departureRegion?.let { listOf("${it.sdName} ${it.sggName}".trim()) } ?: emptyList(),
+            region = uiState.regions,
+            onRegionSelected = { regionCode, regionName ->
+                val region = findRegionByCode(uiState.regions, regionCode, regionName)
+                region?.let { viewModel.updateDepartureRegion(it) }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // 도착지 선택
+        Text(
+            text = "도착지",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Color(0xFF374151)
+        )
+        
+        RegionBoxWithBottomSheet(
+            selectedRegions = uiState.arrivalRegion?.let { listOf("${it.sdName} ${it.sggName}".trim()) } ?: emptyList(),
+            region = uiState.regions,
+            onRegionSelected = { regionCode, regionName ->
+                val region = findRegionByCode(uiState.regions, regionCode, regionName)
+                region?.let { viewModel.updateArrivalRegion(it) }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+// Helper function to find Region by code
+private fun findRegionByCode(regions: com.codemon.sulrail.domain.entity.region.Region?, code: String, name: String): Region? {
+    regions?.sds?.forEach { sido ->
+        sido.sggs?.forEach { sigungu ->
+            if (sigungu.sggCode == code) {
+                return Region(
+                    regionId = sigungu.sggCode.toLongOrNull() ?: 0L,
+                    sdName = sido.sdName,
+                    sggName = sigungu.sggName,
+                    umdName = "",
+                    code = sigungu.sggCode
+                )
+            }
+        }
+        // 시도 단위 선택인 경우
+        if (sido.sdCode == code) {
+            return Region(
+                regionId = sido.sdCode.toLongOrNull() ?: 0L,
+                sdName = sido.sdName,
+                sggName = "",
+                umdName = "",
+                code = sido.sdCode
+            )
+        }
+    }
+    return null
 }
 
 @Composable
@@ -840,8 +666,8 @@ private fun ThemesStepContent(
                 themePair.forEach { theme ->
                     ThemeCard(
                         theme = theme,
-                        isSelected = uiState.selectedThemes.contains(theme),
-                        onToggle = { viewModel.toggleThemeSelection(theme) },
+                        isSelected = uiState.selectedTheme == theme,
+                        onToggle = { viewModel.selectTheme(theme) },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -864,7 +690,7 @@ private fun ThemeCard(
     val colors = when (theme) {
         TravelTheme.CULTURE_HISTORY -> Pair(Color(0xFFFEE2E2), Color(0xFFDC2626))
         TravelTheme.NATURE_HEALING -> Pair(Color(0xFFECFDF5), Color(0xFF10B981))
-        TravelTheme.FOOD -> Pair(Color(0xFFFEF3C7), Color(0xFFF59E0B))
+        TravelTheme.ALCOHOL -> Pair(Color(0xFFFEF3C7), Color(0xFFF59E0B))
         TravelTheme.PHOTO_SPOT -> Pair(Color(0xFFFED7AA), Color(0xFFEA580C))
         TravelTheme.FESTIVAL_ACTIVITY -> Pair(Color(0xFFDDD6FE), Color(0xFF7C3AED))
     }

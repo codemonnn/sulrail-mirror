@@ -35,7 +35,9 @@ data class LoadingStep(
 )
 
 @Composable
-fun LoadingAi() {
+fun LoadingAi(
+    estimatedTimeSeconds: Int = 60 // 기본 60초 예상
+) {
     val loadingSteps = listOf(
         LoadingStep(
             icon = Icons.Default.LocationOn,
@@ -69,20 +71,30 @@ fun LoadingAi() {
 
     var currentStep by remember { mutableStateOf(0) }
     var progress by remember { mutableStateOf(0) }
+    var elapsedTimeSeconds by remember { mutableStateOf(0) }
 
-    // Step animation
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(2500)
-            currentStep = (currentStep + 1) % loadingSteps.size
+    // 단계별 시간 배분 (총 시간의 비율)
+    val stepDurations = listOf(0.3f, 0.3f, 0.25f, 0.15f) // 30%, 30%, 25%, 15%
+    val stepTimeSeconds = estimatedTimeSeconds * stepDurations[currentStep]
+
+    // Step animation - 실제 예상 시간 기반
+    LaunchedEffect(estimatedTimeSeconds) {
+        val stepIntervals = stepDurations.map { (estimatedTimeSeconds * it * 1000).toLong() }
+        
+        for (i in loadingSteps.indices) {
+            currentStep = i
+            delay(stepIntervals[i])
         }
+        // 마지막 단계에서 대기
+        currentStep = loadingSteps.size - 1
     }
 
-    // Progress animation
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(100)
-            progress = (progress + 1) % 101
+    // Progress animation - 실제 시간 기반
+    LaunchedEffect(estimatedTimeSeconds) {
+        while (elapsedTimeSeconds < estimatedTimeSeconds) {
+            delay(1000) // 1초마다 업데이트
+            elapsedTimeSeconds++
+            progress = ((elapsedTimeSeconds.toFloat() / estimatedTimeSeconds) * 100).toInt().coerceAtMost(95)
         }
     }
 
@@ -160,7 +172,7 @@ fun LoadingAi() {
 
             // Subtitle
             Text(
-                text = "잠시만 기다려주세요, 완벽한 여행을 준비하고 있습니다",
+                text = "AI가 분석 중입니다. 최대 ${estimatedTimeSeconds / 60}분 정도 소요될 수 있습니다",
                 fontSize = 16.sp,
                 color = Color(0xFF6B7280),
                 textAlign = TextAlign.Center,
