@@ -1,10 +1,14 @@
 package com.codemon.sulrail.data.remote.api
 
+import com.codemon.sulrail.data.remote.dto.CommonResponse
+import com.codemon.sulrail.data.remote.dto.chat.ApplyMateRecruitmentRequestDTO
 import com.codemon.sulrail.data.remote.dto.chat.ChatMessageListResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomDetailResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomListResponse
+import retrofit2.http.Body
 
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -27,4 +31,8 @@ interface ChatApi {
         @Query("filter") filter: String = "ALL"
     ): ChatRoomListResponse
 
+    @POST("/mate/application")
+    suspend fun applyMateRecruitment(
+        @Body request: ApplyMateRecruitmentRequestDTO
+    ): CommonResponse
 }

@@ -1,6 +1,8 @@
 package com.codemon.sulrail.data.repository
 
+import com.codemon.sulrail.data.mapper.MateMapper.toMateRecruitmentCreateDTO
 import com.codemon.sulrail.data.remote.api.ChatApi
+import com.codemon.sulrail.data.remote.dto.chat.ApplyMateRecruitmentRequestDTO
 import com.codemon.sulrail.data.remote.dto.chat.ChatMessageListResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomDetailResponse
 import com.codemon.sulrail.data.remote.dto.chat.ChatRoomListResponse
@@ -36,5 +38,19 @@ class ChatRepositoryImpl @Inject constructor(
             lastSentAt = lastSentAt?.toString(),
             size = size
         )
+    }
+
+    override suspend fun applyMateRecruitment(mateRecruitmentId: Long): Result<Unit> {
+        return try {
+            val request = ApplyMateRecruitmentRequestDTO(mateRecruitmentId)
+            val response = chatApi.applyMateRecruitment(request)
+            if (response.success) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("Failed to apply mate recruitment"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 }

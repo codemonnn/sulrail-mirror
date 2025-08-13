@@ -19,4 +19,6 @@ interface ChatRepository {
         lastSentAt: LocalDateTime?,
         size: Int = 30
     ): ChatMessageListResponse
+
+    suspend fun applyMateRecruitment(mateRecruitmentId: Long): Result<Unit>
 }

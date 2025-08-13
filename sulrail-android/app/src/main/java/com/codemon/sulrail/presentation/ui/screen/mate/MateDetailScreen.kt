@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LocationOn
@@ -40,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +52,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -89,6 +88,13 @@ fun MateDetailScreen(
             viewModel.clearError()
         }
     }
+    
+    LaunchedEffect(uiState.isJoinSuccess) {
+        if (uiState.isJoinSuccess) {
+            // TODO: 페이지 이동 처리 (사용자가 구현)
+            viewModel.clearJoinSuccess()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -119,11 +125,23 @@ fun MateDetailScreen(
             }
         } else {
             uiState.mateDetail?.let { detail ->
-                MateDetailContent(
-                    detail = detail,
-                    onPlanClick = { /* TODO: 계획 상세 보기 */ },
-                    modifier = Modifier.padding(top = paddingValues.calculateTopPadding())
-                )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    MateDetailContent(
+                        detail = detail,
+                        onPlanClick = { /* TODO: 계획 상세 보기 */ },
+                        modifier = Modifier.padding(top = paddingValues.calculateTopPadding(),)
+                    )
+                    
+                    // 하단 버튼 (모집이 마감되지 않은 경우에만 표시)
+                    if (!detail.isClosed) {
+                        BottomActionButton(
+                            isHost = uiState.isHost,
+                            isJoining = uiState.isJoining,
+                            onGuestAction = { viewModel.joinMateRecruitment() },
+                            modifier = Modifier.align(Alignment.BottomCenter)
+                        )
+                    }
+                }
             }
         }
     }
@@ -532,6 +550,104 @@ fun GuestProfile(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+    }
+}
+
+@Composable
+fun BottomActionButton(
+    isHost: Boolean,
+    isJoining: Boolean,
+    onGuestAction: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 8.dp
+    ) {
+        if (isHost) {
+            // 호스트인 경우 "모집 중" 표시
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "모집 중",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        } else {
+            // 게스트인 경우 "참여하기" 버튼
+            Button(
+                onClick = onGuestAction,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                enabled = !isJoining,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                if (isJoining) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            strokeWidth = 2.dp
+                        )
+                        Text(
+                            text = "참여 중...",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                } else {
+                    Text(
+                        text = "동행 참여하기",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BottomActionButtonPreview() {
+    SulrailTheme {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.padding(16.dp)
+        ) {
+            BottomActionButton(
+                isHost = true,
+                isJoining = false,
+                onGuestAction = {}
+            )
+            
+            BottomActionButton(
+                isHost = false,
+                isJoining = false,
+                onGuestAction = {}
+            )
+            
+            BottomActionButton(
+                isHost = false,
+                isJoining = true,
+                onGuestAction = {}
+            )
+        }
     }
 }
 
