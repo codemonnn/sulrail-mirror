@@ -1,4 +1,4 @@
-package com.codemon.sulrail.schedule.persistence.po;
+package com.codemon.sulrail.place.persistence.po;
 
 import lombok.Builder;
 import lombok.Getter;

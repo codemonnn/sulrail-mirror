@@ -1,4 +1,4 @@
-package com.codemon.sulrail.schedule.persistence.po;
+package com.codemon.sulrail.infra.qdrant.domain;
 
 import io.qdrant.client.grpc.JsonWithInt.Value;
 import lombok.AccessLevel;

@@ -1,5 +1,6 @@
-package com.codemon.sulrail.schedule.persistence.po;
+package com.codemon.sulrail.place.persistence.po;
 
+import com.codemon.sulrail.infra.qdrant.domain.VData;
 import io.qdrant.client.grpc.JsonWithInt.Value;
 import lombok.Builder;
 import lombok.Getter;

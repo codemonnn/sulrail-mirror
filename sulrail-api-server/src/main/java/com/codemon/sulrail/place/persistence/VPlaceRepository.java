@@ -1,7 +1,7 @@
-package com.codemon.sulrail.schedule.persistence;
+package com.codemon.sulrail.place.persistence;
 
-import com.codemon.sulrail.schedule.persistence.po.VPlace;
-import com.codemon.sulrail.schedule.persistence.po.SearchVPlaceCommand;
+import com.codemon.sulrail.place.persistence.po.VPlace;
+import com.codemon.sulrail.place.persistence.po.SearchVPlaceCommand;
 import io.qdrant.client.PointIdFactory;
 import io.qdrant.client.QdrantClient;
 import io.qdrant.client.WithVectorsSelectorFactory;
