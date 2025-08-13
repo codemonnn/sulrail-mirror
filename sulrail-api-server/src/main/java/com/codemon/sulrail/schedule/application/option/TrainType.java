@@ -22,7 +22,7 @@ public enum TrainType {
 
     public static Optional<TrainType> getByGrade(String grade) {
         for (TrainType value : TrainType.values()) {
-            if (value.getGrade().equals(grade)) {
+            if (value.getGrade() != null && value.getGrade().equals(grade)) {
                 return Optional.of(value);
             }
         }
