@@ -38,7 +38,7 @@ fun ScheduleCard(
     Box(modifier = modifier) {
         Card(
             modifier = Modifier
-                .width(280.dp)
+                .width(240.dp)
                 .clickable { onClick() },
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
@@ -49,7 +49,7 @@ fun ScheduleCard(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(160.dp)
+                        .height(120.dp)
                         .background(
                             brush = Brush.linearGradient(
                                 colors = listOf(
@@ -82,7 +82,7 @@ fun ScheduleCard(
                 }
 
                 Column(
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(12.dp)
                 ) {
                     Text(
                         text = scheduleWithDetails.schedule.title,
