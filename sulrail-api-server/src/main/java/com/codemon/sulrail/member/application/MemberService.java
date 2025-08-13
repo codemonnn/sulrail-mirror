@@ -4,11 +4,13 @@ import com.codemon.sulrail.auth.domain.VerifiedMember;
 import com.codemon.sulrail.auth.persistence.VerifiedMemberRepository;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
+import com.codemon.sulrail.exception.code.FileErrorCode;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.infra.file.application.FileStore;
 import com.codemon.sulrail.infra.file.application.command.UploadFileCommand;
 import com.codemon.sulrail.infra.file.domain.FileType;
 import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
+import com.codemon.sulrail.member.application.command.EditMemberCommand;
 import com.codemon.sulrail.member.application.command.SignUpCommand;
 import com.codemon.sulrail.member.application.result.CheckNicknameUniquenessResult;
 import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
@@ -146,5 +148,39 @@ public class MemberService {
         List<String> fileNames = fileStore.store(command);
 
         return Optional.of(fileNames.getFirst());
+    }
+
+    @Transactional
+    public void editMember(EditMemberCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(()-> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Member member = memberRepository.getReferenceById(userId);
+
+        if (!command.nickname().equals(member.getNickname())
+                && memberRepository.existsByNickname(command.nickname())) {
+            throw new SulrailException(MemberErrorCode.ALREADY_EXISTS_NICKNAME);
+        }
+
+        String profilePath = member.getProfile();
+
+        MultipartFile file = command.profile();
+        if (file != null && !file.isEmpty()) {
+            String newPath = saveProfileImage(file)
+                    .orElseThrow(() -> new SulrailException(FileErrorCode.STORE_FAILURE));
+            safeDelete(profilePath);
+            profilePath = newPath;
+        }
+        member.editMember(
+                command.nickname(),
+                command.introduction(),
+                command.mbti(),
+                profilePath
+        );
+
+    }
+    private void safeDelete(String path) {
+        if (path == null || path.isBlank()) return;
+        try { fileStore.delete(path); } catch (Exception ignore) {}
     }
 }
