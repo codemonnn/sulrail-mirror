@@ -11,6 +11,7 @@ import com.codemon.sulrail.infra.file.application.command.UploadFileCommand;
 import com.codemon.sulrail.infra.file.domain.FileType;
 import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
 import com.codemon.sulrail.member.application.command.EditMemberCommand;
+import com.codemon.sulrail.member.application.command.EditProfileImageCommand;
 import com.codemon.sulrail.member.application.command.SignUpCommand;
 import com.codemon.sulrail.member.application.result.CheckNicknameUniquenessResult;
 import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
@@ -170,4 +171,26 @@ public class MemberService {
         if (path == null || path.isBlank()) return;
         try { fileStore.delete(path); } catch (Exception ignore) {}
     }
+
+    @Transactional
+    public boolean editProfileImage(EditProfileImageCommand command) {
+        MultipartFile file = command.profileImage();
+        if (file == null || file.isEmpty()){
+            return false;
+        }
+
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(()-> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member member = memberRepository.getReferenceById(userId);
+
+        String oldPath = member.getProfile();
+        String newPath = saveProfileImage(file)
+                .orElseThrow(() -> new SulrailException(FileErrorCode.STORE_FAILURE));
+        if(!DEFAULT_PROFILE_PATH.equals(oldPath)){
+            safeDelete(oldPath);
+        }
+        member.editProfileImage(newPath);
+        return true;
+    }
+
 }

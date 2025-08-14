@@ -3,16 +3,19 @@ package com.codemon.sulrail.member.presentation;
 import com.codemon.sulrail.member.application.MemberService;
 import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
 import com.codemon.sulrail.member.application.command.EditMemberCommand;
+import com.codemon.sulrail.member.application.command.EditProfileImageCommand;
 import com.codemon.sulrail.member.application.command.SignUpCommand;
 import com.codemon.sulrail.member.application.result.CheckNicknameUniquenessResult;
 import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
 import com.codemon.sulrail.member.application.result.SearchMemberResult;
 import com.codemon.sulrail.member.presentation.request.EditMemberRequest;
+import com.codemon.sulrail.member.presentation.request.EditProfileImageRequest;
 import com.codemon.sulrail.member.presentation.request.RegisterFcmTokenRequest;
 import com.codemon.sulrail.member.presentation.request.SignUpRequest;
 import com.codemon.sulrail.member.presentation.response.CheckNicknameUniquenessResponse;
 import com.codemon.sulrail.member.presentation.response.CheckUsernameUniquenessResponse;
 import com.codemon.sulrail.member.presentation.response.EditMemberResponse;
+import com.codemon.sulrail.member.presentation.response.EditProfileImageResponse;
 import com.codemon.sulrail.member.presentation.response.RegisterFcmTokenResponse;
 import com.codemon.sulrail.member.presentation.response.SearchMemberResponse;
 import com.codemon.sulrail.member.presentation.response.SignUpResponse;
@@ -85,5 +88,13 @@ public class MemberController {
 
         memberService.editMember(command);
         return ResponseEntity.ok(new EditMemberResponse(true));
+    }
+
+    @PatchMapping("/image")
+    public ResponseEntity<EditProfileImageResponse> editProfileImage(@Valid @ModelAttribute EditProfileImageRequest request) {
+        EditProfileImageCommand command = request.toCommand();
+        memberService.editProfileImage(command);
+        return ResponseEntity.ok(new EditProfileImageResponse(true));
+
     }
 }
