@@ -28,7 +28,9 @@ public record SearchMateRecruitmentResponse(
             GenderFilter genderFilter,
             Boolean bookmark,
             Boolean isClosed,
+            Short maxPeople,
             Short leftSeat,
+            String image,
             LocalDateTime createdAt,
             List<String> regionNames
     ) {
@@ -41,7 +43,9 @@ public record SearchMateRecruitmentResponse(
                     result.genderFilter(),
                     result.bookmark(),
                     result.isClosed(),
+                    result.maxPeople(),
                     result.leftSeat(),
+                    result.image(),
                     result.createdAt(),
                     result.regionNames());
         }
