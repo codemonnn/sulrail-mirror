@@ -34,7 +34,7 @@ public class ChatRoom {
     @Column(nullable = false)
     private ChatRoomType chatRoomType;
 
-    @Column(nullable = false)
+    @Column
     private String title;
 
     @Column(nullable = false, updatable = false)
