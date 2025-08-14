@@ -137,7 +137,7 @@ public class ChatService {
                 .orElseThrow(() -> new SulrailException(CommonErrorCode.INTERNAL_SERVER_ERROR));
         Member other = requester.getId().equals(applier.getId()) ? host : applier.getMember();
 
-        Boolean isAccept = participantRepository.existsByApplierInMate(applier);
+        Boolean isAccept = participantRepository.existsMateByMemberAndMateRecruitment(applier.getMember().getId(), chatRoom.getMateRecruitment().getId());
 
         return SearchChatDetailResult.applyChatOf(chatRoom, participants, requester, other.getNickname(), isAccept);
     }
@@ -228,9 +228,15 @@ public class ChatService {
     private Boolean inviteToChatRoom(ChatRoom chatRoom, Member member) {
         Optional<Participant> existingParticipant = participantRepository.findByMemberAndChatRoom(member, chatRoom);
         if (existingParticipant.isPresent()) {
-            existingParticipant.get().joinToChatRoomAgain();
-            return true;
+            if (existingParticipant.get().getIsLeft()) {
+                existingParticipant.get().joinToChatRoomAgain();
+                return true;
+            }
+            else {
+                return false;
+            }
         }
+
         else {
             Participant participant = new Participant(chatRoom, member);
             participantRepository.save(participant);

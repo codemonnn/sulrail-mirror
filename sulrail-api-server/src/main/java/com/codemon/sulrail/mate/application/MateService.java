@@ -41,6 +41,7 @@ import com.codemon.sulrail.schedule.persistence.ScheduleQueryRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -57,6 +58,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+@Slf4j
 public class MateService {
     private final ChatService chatService;
     private final MateRecruitmentRepository mateRecruitmentRepository;
@@ -262,15 +264,15 @@ public class MateService {
             throw new SulrailException(MateErrorCode.FORBIDDEN_RECRUITMENT_NOT_MINE);
         }
 
-        // TODO: 나간 채팅방 처리
         Member guest = memberRepository.getReferenceById(command.mateId());
         chatRoomRepository.findApplyChatRoomByRecruitmentAndParticipants(mateRecruitment, List.of(host, guest))
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_APPLICATION));
 
-        participantRepository.findMateByMemberAndMateRecruitment(guest, mateRecruitment)
-                .ifPresent((participant) -> {
-                    throw new SulrailException(MateErrorCode.FORBIDDEN_ALREADY_ACCEPT);
-                });
+
+        Boolean isAccept = participantRepository.existsMateByMemberAndMateRecruitment(command.mateId(), command.mateRecruitmentId());
+        if (isAccept) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_ALREADY_ACCEPT);
+        }
 
         mateRecruitment.fillSeat();
         Long chatRoomId = chatService.inviteToMateRoom(new InviteMateRoomCommand(mateRecruitment.getId(), guest.getId()));

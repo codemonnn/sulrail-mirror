@@ -14,11 +14,14 @@ import java.util.Optional;
 @Repository
 public interface ParticipantRepository extends JpaRepository<Participant, Long> {
     @Query("""
-        SELECT (p IS NOT NULL)
+        SELECT (count(*) > 0)
         FROM Participant p
-        JOIN ChatRoom mate_chat ON (p.chatRoom.mateRecruitment = mate_chat.mateRecruitment AND mate_chat.chatRoomType = 'MATE')
+        JOIN ChatRoom mateChat ON p.chatRoom = mateChat
+        WHERE p.member.id = :applierMemberId
+        AND mateChat.mateRecruitment.id = :mateRecruitmentId AND mateChat.chatRoomType = 'MATE'
+        AND p.isLeft = false
     """)
-    Boolean existsByApplierInMate(Participant applier);
+    Boolean existsMateByMemberAndMateRecruitment(Long applierMemberId, Long mateRecruitmentId);
 
     Optional<Participant> findByMemberIdAndChatRoomId(Long memberId, Long chatRoomId);
 
@@ -36,16 +39,6 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
     Optional<Participant> findGuestWithMateByMemberIdAndMateRecruitmentId(Long memberId, Long mateRecruitmentId);
 
     Optional<Participant> findByMemberAndChatRoom(Member member, ChatRoom chatRoom);
-
-    @Query("""
-        SELECT p
-        FROM Participant p
-        JOIN p.chatRoom ch
-        JOIN ch.mateRecruitment mr
-        WHERE p.member = :member
-        AND ch.chatRoomType = 'MATE'
-        AND mr = :mateRecruitment""")
-    Optional<Participant> findMateByMemberAndMateRecruitment(Member member, MateRecruitment mateRecruitment);
 
     @Query("""
         SELECT p
