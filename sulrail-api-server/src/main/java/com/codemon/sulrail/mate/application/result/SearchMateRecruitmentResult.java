@@ -33,6 +33,7 @@ public record SearchMateRecruitmentResult(
             GenderFilter genderFilter,
             Boolean bookmark,
             Boolean isClosed,
+            Short maxPeople,
             Short leftSeat,
             LocalDateTime createdAt,
             List<String> regionNames
@@ -46,6 +47,7 @@ public record SearchMateRecruitmentResult(
                     po.mateRecruitment().getGenderFilter(),
                     po.isBookmarked(),
                     po.mateRecruitment().getIsClosed(),
+                    po.mateRecruitment().getMaximumPeople(),
                     po.mateRecruitment().getLeftSeat(),
                     po.mateRecruitment().getCreatedAt(),
                     regionNames
