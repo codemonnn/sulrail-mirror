@@ -504,7 +504,6 @@ private fun ScheduleItemListSection(
         state = lazyListState,
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(16.dp),
-//        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // SectionTitle을 LazyColumn 최상단에 추가
         item {
@@ -557,6 +556,10 @@ private fun ScheduleItemListSection(
                 )
             }
 
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(100.dp))
         }
     }
 }
