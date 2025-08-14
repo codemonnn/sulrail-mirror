@@ -8,6 +8,7 @@ import com.codemon.sulrail.data.remote.dto.mate.response.MateRecruitmentListResp
 import com.codemon.sulrail.data.remote.dto.mate.request.MateReviewCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.request.MateUpdateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.response.MateDashBoardResponseDTO
+import com.codemon.sulrail.data.remote.dto.mate.response.MateRecruitmentPlansResponseDTO
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -60,6 +61,11 @@ interface MateApi {
     suspend fun getMateRecruitmentDetail(
         @Path("mateRecruitmentId") mateRecruitmentId: Long
     ): MateRecruitmentDetailResponse
+
+    @GET("/mate/{mateRecruitmentId}/plan")
+    suspend fun getMateRecruitmentPlans(
+        @Path("mateRecruitmentId") mateRecruitmentId: Long
+    ): MateRecruitmentPlansResponseDTO
 
     // 동행 메이트 평가
     @POST("/user/{userId}/mate-review")
