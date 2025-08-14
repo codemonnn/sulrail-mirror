@@ -15,14 +15,32 @@ object MapUtils {
     ) {
         if (markers.isEmpty()) return
 
-        val boundsBuilder = LatLngBounds.Builder()
-        markers.forEach { marker ->
-            boundsBuilder.include(marker.position)
-        }
+        try {
+            val boundsBuilder = LatLngBounds.Builder()
+            markers.forEach { marker ->
+                boundsBuilder.include(marker.position)
+            }
 
-        val bounds = boundsBuilder.build()
-        val update = CameraUpdateFactory.newLatLngBounds(bounds, padding)
-        cameraPositionState.animate(update)
+            val bounds = boundsBuilder.build()
+            
+            // 마커가 하나만 있을 때는 특정 줌 레벨로 이동
+            if (markers.size == 1) {
+                val update = CameraUpdateFactory.newLatLngZoom(markers[0].position, 15f)
+                cameraPositionState.animate(update)
+                return
+            }
+            
+            // 패딩 값을 작게 조정하여 뷰 크기 문제 방지
+            val safePadding = minOf(padding, 50)
+            val update = CameraUpdateFactory.newLatLngBounds(bounds, safePadding)
+            cameraPositionState.animate(update)
+        } catch (e: Exception) {
+            // 오류 발생 시 첫 번째 마커 위치로 이동
+            if (markers.isNotEmpty()) {
+                val update = CameraUpdateFactory.newLatLngZoom(markers[0].position, 12f)
+                cameraPositionState.animate(update)
+            }
+        }
     }
 
     // 특정 위치로 카메라 이동

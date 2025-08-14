@@ -44,7 +44,7 @@ object ScheduleDetailUiMapper {
 
         Log.d(TAG, "mapPlacePlan: PlacePlan ID매핑 - 서버 plan.id: ${plan.id} → UI item.id: ${plan.id}")
         return ScheduleDetailItem(
-            id = "${plan.id}",
+            id = plan.id,
             type = placeType,
             title = plan.place.name,
             subtitle = "${plan.place.firstCategory} · ${plan.place.secondCategory}",
@@ -62,7 +62,7 @@ object ScheduleDetailUiMapper {
         Log.d(TAG, "mapTrainPlan: 기차 플랜 -> $plan")
         Log.d(TAG, "mapTrainPlan: TrainPlan ID매핑 - 서버 plan.id: ${plan.id} → UI item.id: ${plan.id}")
         return ScheduleDetailItem(
-            id = "${plan.id}",
+            id = plan.id,
             type = ScheduleItemType.TRAIN,
             title = "${plan.departureStation.name}-${plan.arrivalStation.name}",
             subtitle = plan.trainType,
@@ -100,7 +100,7 @@ object ScheduleDetailUiMapper {
         Log.d(TAG, "mapCustomPlan: 커스텀 플랜 -> $plan")
         Log.d(TAG, "mapCustomPlan: CustomPlan ID매핑 - 서버 plan.id: ${plan.id} → UI item.id: ${plan.id}")
         return ScheduleDetailItem(
-            id = "${plan.id}",
+            id = plan.id,
             type = ScheduleItemType.CUSTOM,
             title = plan.title,
             subtitle = "나만의 장소",

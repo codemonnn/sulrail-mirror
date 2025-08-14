@@ -294,7 +294,7 @@ internal fun PlaceSearchContent(
             val placeMarkers = uiState.places
                 .mapIndexed { index, place ->
                     TravelMarker(
-                        id = place.placeDetail.placeId.toString(),
+                        id = place.placeDetail.placeId,
                         position = place.position,
                         title = place.placeDetail.name,
                         subtitle = place.displayAddress,

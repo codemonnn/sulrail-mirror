@@ -40,7 +40,7 @@ enum class MarkerType {
 }
 
 data class TravelMarker(
-    val id: String,
+    val id: Long,
     val position: LatLng,
     val title: String,
     val subtitle: String? = null,
@@ -61,7 +61,7 @@ data class TravelRoute(
 data class MapState(
     val showMarkers: Boolean = true,
     val showRoutes: Boolean = true,
-    val selectedMarkerId: String? = null,
+    val selectedMarkerId: Long? = null,
     val markerTypeFilter: MarkerType? = null,
     val cameraPosition: CameraPosition
 )
@@ -89,8 +89,12 @@ fun TravelMapComponent(
     // 자동 지도 범위 조정 (zoom 유지 모드가 아닐 때만)
     LaunchedEffect(markers, shouldMaintainZoom) {
         if (markers.isNotEmpty() && !shouldMaintainZoom) {
-            kotlinx.coroutines.delay(500)
-            MapUtils.fitBounds(cameraPositionState, markers, padding = 150)
+            kotlinx.coroutines.delay(800) // 지도 초기화 시간을 좀 더 줌
+            try {
+                MapUtils.fitBounds(cameraPositionState, markers, padding = 80) // 패딩 값 감소
+            } catch (e: Exception) {
+                // 오류 발생 시 무시
+            }
         }
     }
 

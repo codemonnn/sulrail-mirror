@@ -212,7 +212,7 @@ fun ScheduleCardPreview() {
                 startDate = LocalDate.now(),
                 endDate = LocalDate.now(),
                 createdAt = LocalDateTime.now(),
-                regionNames = emptyList(),
+                regions = emptyList(),
                 plans = emptyList()
             ),
             owner = BasicMember(
@@ -249,7 +249,7 @@ fun ScheduleCardLongTitlePreview() {
                 startDate = LocalDate.now(),
                 endDate = LocalDate.now(),
                 createdAt = LocalDateTime.now(),
-                regionNames = emptyList(),
+                regions = emptyList(),
                 plans = emptyList()
             ),
             owner = BasicMember(

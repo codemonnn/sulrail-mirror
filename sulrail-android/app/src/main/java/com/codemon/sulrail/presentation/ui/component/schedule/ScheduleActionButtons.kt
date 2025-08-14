@@ -23,7 +23,7 @@ fun BottomActionButtons(
     onSelectClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onEditCompleteClick: () -> Unit,
-    onToggleItemSelection: (String) -> Unit,
+    onToggleItemSelection: (Long) -> Unit,
     onAddScheduleClick: () -> Unit = {},
     onScheduleAdjustClick: () -> Unit = {},
     onMoveDayEarlier: () -> Unit = {},

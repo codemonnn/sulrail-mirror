@@ -19,7 +19,9 @@ import com.codemon.sulrail.data.remote.dto.schedule.common.TrainDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.TrainPlanDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.response.RegionDTO
 import com.codemon.sulrail.domain.entity.member.BasicMember
+import com.codemon.sulrail.domain.entity.schedule.BasicRegion
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleAiCreate
@@ -55,13 +57,19 @@ object ScheduleMapper {
                 java.time.LocalDate.now() 
             },
             aiCreated = aiCreated ?: false,
-            regionNames = regionNames ?: emptyList(),
+            regions = regionNames.map { BasicRegion(regionName = it)},
             createdAt = createdAt?.let { 
                 try { java.time.LocalDateTime.parse(it) } catch (e: Exception) { null }
             },
             plans = plans?.mapNotNull { 
                 try { it.toEntity() } catch (e: Exception) { null }
             } ?: emptyList()
+        )
+
+    fun RegionDTO.toEntity(): BasicRegion =
+        BasicRegion(
+            regionCode = code,
+            regionName = name
         )
 
     fun ScheduleDetailResponseDTO.toEntity(): Schedule =
@@ -80,7 +88,7 @@ object ScheduleMapper {
                 java.time.LocalDate.now() 
             },
             aiCreated = aiCreated,
-            regionNames = regionNames,
+            regions = regions.map { it.toEntity() },
             createdAt = null, // ScheduleDetailResponseDTO에는 createdAt 필드가 없음
             plans = plans.mapNotNull { 
                 try { it.toEntity() } catch (e: Exception) { null }
@@ -103,7 +111,7 @@ object ScheduleMapper {
                 java.time.LocalDate.now() 
             },
             aiCreated = aiCreated,
-            regionNames = regionNames,
+            regions = regions.map {it.toEntity()},
             createdAt = null, // AI 생성 응답에는 createdAt 필드가 없음
             plans = plans.mapNotNull { 
                 try { it.toEntity() } catch (e: Exception) { null }

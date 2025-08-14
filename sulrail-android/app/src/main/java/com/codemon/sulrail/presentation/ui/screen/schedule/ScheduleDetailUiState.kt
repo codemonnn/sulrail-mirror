@@ -34,15 +34,15 @@ data class ScheduleDetailUiState(
     val isFromAiRecommendation: Boolean = false, // AI 추천으로 생성된 일정인지
     val isAiSelectionMode: Boolean = false, // AI 추천 후 "선택" 버튼을 아직 누르지 않은 상태
     val isEditMode: Boolean = false, // 편집 모드 여부
-    val selectedItemsForEdit: Set<String> = emptySet(), // 편집 모드에서 선택된 아이템들
+    val selectedItemsForEdit: Set<Long> = emptySet(), // 편집 모드에서 선택된 아이템들
     val isFromScheduleMain: Boolean = false, // ScheduleMain에서 온 일정인지
     val isScheduleAdjustMode: Boolean = false, // 일정 조정 모드 여부
     val showAddScheduleMenu: Boolean = false, // 일정 추가 context menu 표시 여부
-    val selectedItemForAdjust: String? = null // 일정 조정 모드에서 선택된 단일 아이템
+    val selectedItemForAdjust: Long? = null // 일정 조정 모드에서 선택된 단일 아이템
 )
 
 data class ScheduleDetailItem(
-    val id: String,
+    val id: Long,
     val title: String,
     val subtitle: String? = null,
     val type: ScheduleItemType,

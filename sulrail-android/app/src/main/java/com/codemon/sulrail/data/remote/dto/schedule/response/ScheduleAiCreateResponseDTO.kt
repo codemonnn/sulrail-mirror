@@ -26,8 +26,8 @@ data class ScheduleAiCreateResponseDTO(
     @SerializedName("owner")
     val owner: MemberDTO,
 
-    @SerializedName("regionNames")
-    val regionNames: List<String>,
+    @SerializedName("regions")
+    val regions: List<RegionDTO>,
 
     @SerializedName("plans")
     val plans: List<PlanDTO>

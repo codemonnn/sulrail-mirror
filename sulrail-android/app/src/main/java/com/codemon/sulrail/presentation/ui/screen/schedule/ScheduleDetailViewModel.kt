@@ -282,7 +282,7 @@ class ScheduleDetailViewModel @Inject constructor(
      * @param markerId 선택할 마커의 ID
      * @param cameraPositionState 카메라 위치 상태 (옵션)
      */
-    fun selectMarker(markerId: String, cameraPositionState: CameraPositionState? = null) {
+    fun selectMarker(markerId: Long, cameraPositionState: CameraPositionState? = null) {
         val marker = _uiState.value.markers.find { it.id == markerId }
         if (marker != null) {
             val updatedMarkers = _uiState.value.markers.map {
@@ -454,7 +454,7 @@ class ScheduleDetailViewModel @Inject constructor(
      * 스케줄 아이템의 완료 상태를 토글
      * @param itemId 상태를 변경할 아이템 ID
      */
-    fun toggleItemCompletion(itemId: String) {
+    fun toggleItemCompletion(itemId: Long) {
         val currentState = _uiState.value
 
         Log.d(TAG, "toggleItemCompletion: toggleItemCompletion - itemId: $itemId")
@@ -558,7 +558,7 @@ class ScheduleDetailViewModel @Inject constructor(
      * @param planId 업데이트할 계획 ID
      * @param newTimeString 새로운 시간 문자열 (HH:mm 형식)
      */
-    fun updatePlacePlanTime(planId: String, newTimeString: String) {
+    fun updatePlacePlanTime(planId: Long, newTimeString: String) {
         viewModelScope.launch {
             val currentState = _uiState.value
             
@@ -680,7 +680,7 @@ class ScheduleDetailViewModel @Inject constructor(
                 Log.d(TAG, "updatePlacePlanTime: 변환된 시간: $newDateTime")
 
                 val placePlanUpdate = PlacePlanUpdate(
-                    planId = planId.toLongOrNull() ?: 0L,
+                    planId = planId,
                     startTime = newDateTime
                 )
 
@@ -810,7 +810,7 @@ class ScheduleDetailViewModel @Inject constructor(
      * 편집 모드에서 아이템 선택/선택해제 토글
      * @param itemId 선택할 아이템 ID
      */
-    fun toggleItemSelection(itemId: String) {
+    fun toggleItemSelection(itemId: Long) {
         val currentState = _uiState.value
         val updatedSelection = if (currentState.selectedItemsForEdit.contains(itemId)) {
             currentState.selectedItemsForEdit - itemId
@@ -864,7 +864,7 @@ class ScheduleDetailViewModel @Inject constructor(
      * 단일 아이템 삭제
      * @param itemId 삭제할 아이템 ID
      */
-    fun deleteSingleItem(itemId: String) {
+    fun deleteSingleItem(itemId: Long) {
         viewModelScope.launch {
             val currentState = _uiState.value
 
@@ -873,7 +873,7 @@ class ScheduleDetailViewModel @Inject constructor(
 
             try {
                 // 서버에서 플랜 삭제 API 호출
-                val planId = itemId.toLongOrNull()
+                val planId = itemId
                 if (planId != null) {
                     Log.d(TAG, "deleteSingleItem: 서버 API 호출 - planId: $planId")
                     val result = deletePlanUseCase(planId)
@@ -883,41 +883,46 @@ class ScheduleDetailViewModel @Inject constructor(
                             Log.d(TAG, "deleteSingleItem: 서버에서 플랜 삭제 성공")
 
                             // UI에서 아이템 제거
-                            val updatedAllItems = currentState.allScheduleItems.filterNot { it.id == itemId }
+                            val updatedAllItems =
+                                currentState.allScheduleItems.filterNot { it.id == itemId }
 
                             // 각 day별로 sequence 재정렬
-                            val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
-                                items.mapIndexed { index, item ->
-                                    item.copy(sequence = index + 1)
+                            val resequencedAllItems =
+                                updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
+                                    items.mapIndexed { index, item ->
+                                        item.copy(sequence = index + 1)
+                                    }
                                 }
-                            }
 
                             // 파생 데이터 생성
-                            val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
-                            val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
+                            val updatedScheduleItemsByDay =
+                                resequencedAllItems.groupBy { it.dayIndex }
+                            val updatedCurrentDayItems =
+                                updatedScheduleItemsByDay[currentState.currentDayIndex]
+                                    ?: emptyList()
 
                             // 마커와 경로도 업데이트
-                            val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
+                            val updatedMarkers =
+                                createMarkersFromScheduleItems(updatedCurrentDayItems)
                             val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
 
-                            _uiState.update { it.copy(
-                                allScheduleItems = resequencedAllItems, // 단일 소스 업데이트
-                                scheduleItems = updatedCurrentDayItems, // 파생 데이터
-                                scheduleItemsByDay = updatedScheduleItemsByDay, // 파생 데이터
-                                markers = updatedMarkers,
-                                routes = updatedRoutes,
-                                selectedMarker = null, // 선택된 마커도 초기화
-                                shouldMaintainZoom = false
-                            ) }
+                            _uiState.update {
+                                it.copy(
+                                    allScheduleItems = resequencedAllItems, // 단일 소스 업데이트
+                                    scheduleItems = updatedCurrentDayItems, // 파생 데이터
+                                    scheduleItemsByDay = updatedScheduleItemsByDay, // 파생 데이터
+                                    markers = updatedMarkers,
+                                    routes = updatedRoutes,
+                                    selectedMarker = null, // 선택된 마커도 초기화
+                                    shouldMaintainZoom = false
+                                )
+                            }
                         },
                         onFailure = { error ->
                             Log.e(TAG, "deleteSingleItem: 서버에서 플랜 삭제 실패: ${error.message}")
                             _uiState.update { it.copy(errorMessage = "플랜 삭제에 실패했습니다: ${error.message}") }
                         }
                     )
-                } else {
-                    Log.e(TAG, "deleteSingleItem: 잘못된 플랜 ID: $itemId")
-                    _uiState.update { it.copy(errorMessage = "잘못된 플랜 ID입니다") }
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "deleteSingleItem: 플랜 삭제 중 예외 발생: ${e.message}")
@@ -1003,8 +1008,8 @@ class ScheduleDetailViewModel @Inject constructor(
 
                     if (anchorItem != null) {
                         val planSequenceUpdate = PlanSequenceUpdate(
-                            planId = movedItem.id.toLongOrNull() ?: 0L,
-                            anchorPlanId = anchorItem.id.toLongOrNull() ?: 0L,
+                            planId = movedItem.id,
+                            anchorPlanId = anchorItem.id,
                             direction = direction
                         )
 
@@ -1043,7 +1048,7 @@ class ScheduleDetailViewModel @Inject constructor(
      * 스케줄 조정 모드에서 이동할 아이템 선택
      * @param itemId 선택할 아이템 ID
      */
-    fun selectItemForAdjust(itemId: String) {
+    fun selectItemForAdjust(itemId: Long) {
         _uiState.update { it.copy(
             selectedItemForAdjust = if (it.selectedItemForAdjust == itemId) null else itemId
         ) }
@@ -1092,7 +1097,7 @@ class ScheduleDetailViewModel @Inject constructor(
      * @param itemId 이동할 아이템 ID
      * @param targetDayIndex 목표 날짜 인덱스
      */
-    private fun moveItemToDay(itemId: String, targetDayIndex: Int) {
+    private fun moveItemToDay(itemId: Long, targetDayIndex: Int) {
         val currentState = _uiState.value
         val item = currentState.allScheduleItems.find { it.id == itemId } ?: return
 

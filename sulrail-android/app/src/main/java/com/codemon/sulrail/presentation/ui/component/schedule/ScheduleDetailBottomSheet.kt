@@ -34,11 +34,11 @@ fun PlaceDetailBottomSheet(
     placeAddress: String,
     visitTime: String? = null,
     description: String? = null,
-    planId: String? = null,
+    planId: Long? = null,
     onDismiss: () -> Unit,
     onLocationClick: () -> Unit = {},
     onDeleteClick: () -> Unit = {},
-    onTimeUpdate: ((String, String?) -> Unit)? = null
+    onTimeUpdate: ((Long, String?) -> Unit)? = null
 ) {
     val bottomSheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
