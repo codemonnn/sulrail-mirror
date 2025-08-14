@@ -2,7 +2,6 @@ package com.codemon.sulrail.presentation.ui.screen.chat
 
 import com.bumptech.glide.integration.compose.GlideImage
 import android.util.Log
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -42,15 +41,11 @@ import java.time.format.DateTimeFormatter
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import com.bumptech.glide.integration.compose.placeholder
 import com.codemon.sulrail.presentation.theme.*
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collectLatest
-import kotlin.collections.associateBy
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalGlideComposeApi::class)
@@ -62,10 +57,6 @@ fun ChatRoomScreen(
     socketViewModel: ChatSocketViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
-
-    val profileMap = remember(uiState.participants) {
-        uiState.participants.mapValues { entry -> entry.value.profile }
-    }
 
     var showBottomSheet by remember { mutableStateOf(false) }
     var showReportDialog by remember { mutableStateOf(false) }
