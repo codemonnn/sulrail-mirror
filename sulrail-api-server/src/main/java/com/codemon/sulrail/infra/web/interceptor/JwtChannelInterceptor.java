@@ -1,5 +1,6 @@
 package com.codemon.sulrail.infra.web.interceptor;
 
+import com.codemon.sulrail.auth.persistence.BlackAccessTokenRepository;
 import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
 import com.codemon.sulrail.security.application.dto.JwtType;
@@ -26,6 +27,7 @@ import java.util.List;
 @Slf4j
 public class JwtChannelInterceptor implements ChannelInterceptor {
     private final JwtService jwtService;
+    private final BlackAccessTokenRepository blackAccessTokenRepository;
 
     @Value("${jwt.access.header}")
     private String HEADER;
@@ -41,7 +43,7 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
 
         String accessToken = accessor.getFirstNativeHeader(HEADER);
         JwtStatus jwtStatus = jwtService.checkToken(accessToken, JwtType.ACCESS);
-        if (jwtStatus != JwtStatus.VALID) {
+        if (jwtStatus != JwtStatus.VALID || existInBlackList(accessToken)) {
             throw new RuntimeException();
         }
 
@@ -59,5 +61,9 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
         Authentication authentication = new CustomAuthenticationToken(id, role);
 
         accessor.setUser(authentication);
+    }
+
+    private boolean existInBlackList(String accessToken) {
+        return blackAccessTokenRepository.existsById(accessToken);
     }
 }

@@ -3,9 +3,11 @@ package com.codemon.sulrail.auth.application;
 import com.codemon.sulrail.auth.application.command.VerifyCodeCommand;
 import com.codemon.sulrail.auth.application.result.IssueCodeResult;
 import com.codemon.sulrail.auth.application.result.ReissueTokenResult;
+import com.codemon.sulrail.auth.domain.BlackAccessToken;
 import com.codemon.sulrail.auth.domain.RefreshToken;
 import com.codemon.sulrail.auth.domain.VerificationCode;
 import com.codemon.sulrail.auth.domain.VerifiedMember;
+import com.codemon.sulrail.auth.persistence.BlackAccessTokenRepository;
 import com.codemon.sulrail.auth.persistence.RefreshTokenRepository;
 import com.codemon.sulrail.auth.persistence.VerificationCodeRepository;
 import com.codemon.sulrail.auth.persistence.VerifiedMemberRepository;
@@ -20,6 +22,7 @@ import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.application.dto.CustomUserDetails;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
 import com.codemon.sulrail.security.application.dto.JwtType;
+import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +42,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final MemberRepository memberRepository;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final BlackAccessTokenRepository blackAccessTokenRepository;
 
     @Transactional
     public IssueCodeResult issueVerificationCode(String receiverPhone) {
@@ -78,6 +82,7 @@ public class AuthService {
         verifiedMemberRepository.save(verifiedMember);
     }
 
+    @Transactional
     public ReissueTokenResult reissueAccessToken(String refreshToken) {
         Long id = validateRefreshToken(refreshToken);
 
@@ -87,9 +92,19 @@ public class AuthService {
 
         String newAccessToken = jwtService.issueAccessToken(customUserDetails);
         String newRefreshToken = jwtService.issueRefreshToken(customUserDetails);
-        refreshTokenRepository.save(new RefreshToken(member.getId(), newRefreshToken));
+        refreshTokenRepository.save(new RefreshToken(newRefreshToken, member.getId()));
 
         return new ReissueTokenResult(newAccessToken, newRefreshToken);
+    }
+
+
+    @Transactional
+    public void signOut(String accessToken, String refreshToken) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        blackAccessTokenRepository.save(new BlackAccessToken(accessToken, requesterId));
+        refreshTokenRepository.deleteById(refreshToken);
     }
 
     private Long validateRefreshToken(String refreshToken) {
@@ -104,8 +119,8 @@ public class AuthService {
 
         Long id = jwtService.getIdFromToken(refreshToken, JwtType.REFRESH);
 
-        Optional<RefreshToken> existingRefreshToken = refreshTokenRepository.findById(id);
-        if (existingRefreshToken.isEmpty() || !existingRefreshToken.get().getToken().equals(refreshToken)) {
+        Optional<RefreshToken> existingRefreshToken = refreshTokenRepository.findById(refreshToken);
+        if (existingRefreshToken.isEmpty() || !existingRefreshToken.get().getUserId().equals(id)) {
             throw new SulrailException(AuthErrorCode.BAD_REQUEST_INVALID_REFRESH);
         }
 

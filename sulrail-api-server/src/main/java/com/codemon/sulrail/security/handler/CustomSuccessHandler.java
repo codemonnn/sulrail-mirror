@@ -37,7 +37,7 @@ public class CustomSuccessHandler implements AuthenticationSuccessHandler {
 
         String accessToken = jwtService.issueAccessToken(userDetails);
         String refreshToken = jwtService.issueRefreshToken(userDetails);
-        refreshTokenRepository.save(new RefreshToken(userDetails.getId(), refreshToken));
+        refreshTokenRepository.save(new RefreshToken(refreshToken, userDetails.getId()));
 
         response.setStatus(HttpServletResponse.SC_OK);
         response.addHeader(HttpHeaders.SET_COOKIE, cookieManager.generate(accessHeader, accessToken).toString());

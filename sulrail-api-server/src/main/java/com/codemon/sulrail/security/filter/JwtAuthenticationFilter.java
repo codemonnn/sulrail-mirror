@@ -1,5 +1,6 @@
 package com.codemon.sulrail.security.filter;
 
+import com.codemon.sulrail.auth.persistence.BlackAccessTokenRepository;
 import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
 import com.codemon.sulrail.security.application.dto.JwtType;
@@ -21,10 +22,12 @@ import java.util.List;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final String accessName;
+    private final BlackAccessTokenRepository blackAccessTokenRepository;
 
-    public JwtAuthenticationFilter(JwtService jwtService, String accessName) {
+    public JwtAuthenticationFilter(JwtService jwtService, String accessName, BlackAccessTokenRepository blackAccessTokenRepository) {
         this.accessName = accessName;
         this.jwtService = jwtService;
+        this.blackAccessTokenRepository = blackAccessTokenRepository;
     }
 
     @Override
@@ -39,6 +42,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         JwtStatus jwtStatus = jwtService.checkToken(accessToken, JwtType.ACCESS);
         if (jwtStatus != JwtStatus.VALID) {
             setErrorResponse(response, jwtStatus);
+            return;
+        }
+
+        if (existInBlackList(accessToken)) {
+            setErrorResponse(response, JwtStatus.INVALID);
             return;
         }
 
@@ -68,5 +76,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         Authentication authentication = new CustomAuthenticationToken(id, role);
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
+    }
+
+    private boolean existInBlackList(String accessToken) {
+        return blackAccessTokenRepository.findById(accessToken).isPresent();
     }
 }
