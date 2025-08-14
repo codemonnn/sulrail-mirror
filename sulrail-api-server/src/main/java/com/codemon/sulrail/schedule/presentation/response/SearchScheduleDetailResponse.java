@@ -114,7 +114,7 @@ public record SearchScheduleDetailResponse(
             LocalDateTime arrivalTime,
             Station departureStation,
             Station arrivalStation,
-            TrainType trainType
+            String trainType
     ) {
         static TrainPlan from(SearchScheduleDetailResult.TrainPlanResult result) {
             return result == null

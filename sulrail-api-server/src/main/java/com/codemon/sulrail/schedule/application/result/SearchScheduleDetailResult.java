@@ -260,7 +260,7 @@ public record SearchScheduleDetailResult(
             LocalDateTime arrivalTime,
             StationResult departureStation,
             StationResult arrivalStation,
-            TrainType trainType
+            String trainType
     ) {
         public static TrainPlanResult from(TrainPlan plan) {
             return new TrainPlanResult(
@@ -269,7 +269,7 @@ public record SearchScheduleDetailResult(
                     plan.getArrivalTime(),
                     StationResult.from(plan.getDepartureStation()),
                     StationResult.from(plan.getArrivalStation()),
-                    plan.getTrainType()
+                    plan.getTrainType().getGrade()
             );
         }
     }
