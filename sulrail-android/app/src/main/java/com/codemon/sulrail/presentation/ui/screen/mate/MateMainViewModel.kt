@@ -2,10 +2,9 @@ package com.codemon.sulrail.presentation.ui.screen.mate
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.usecase.mate.CreateBookmarkUseCase
 import com.codemon.sulrail.domain.usecase.mate.DeleteBookmarkUseCase
-import com.codemon.sulrail.domain.usecase.mate.GetMateRecruitmentListUseCase
+import com.codemon.sulrail.domain.usecase.mate.GetMateDashBoardUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MateViewModel @Inject constructor(
-    private val getMateRecruitmentListUseCase: GetMateRecruitmentListUseCase,
+    private val getMateDashBoardUseCase: GetMateDashBoardUseCase,
     private val createBookmarkUseCase: CreateBookmarkUseCase,
     private val deleteBookmarkUseCase: DeleteBookmarkUseCase
 ) : ViewModel() {
@@ -24,7 +23,7 @@ class MateViewModel @Inject constructor(
     val uiState: StateFlow<MateMainUiState> = _uiState.asStateFlow()
 
     init {
-        loadMateRecruitments()
+        loadMateDashBoard()
     }
 
     // 에러 메시지 초기화
@@ -32,39 +31,23 @@ class MateViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(errorMessage = null)
     }
 
-    // 동행목록 조회
-    fun loadMateRecruitments() {
-        val filterEntity = MateRecruitmentSearchFilter(
-            start = null,
-            end = null,
-            regionCodes = null,
-            gender = null,
-            minAge = null,
-            maxAge = null,
-            minBudget = null,
-            maxBudget = null,
-            styles = null,
-            isBookmark = false,
-            lastCreatedAt = null,
-            lastDeadline = null,
-            lastLeftSeat = null,
-            size = 5
-        )
-
+    // 대시보드 로드
+    fun loadMateDashBoard() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
 
-            getMateRecruitmentListUseCase(filterEntity)
-                .onSuccess { response ->
+            getMateDashBoardUseCase()
+                .onSuccess { dashBoard ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        recruitments = response
+                        dashBoard = dashBoard,
+                        recruitments = dashBoard.closestPostedMates
                     )
                 }
                 .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        errorMessage = error.message ?: "동행 목록을 불러오는 중 오류가 발생했습니다."
+                        errorMessage = error.message ?: "대시보드를 불러오는 중 오류가 발생했습니다."
                     )
                 }
         }

@@ -8,6 +8,6 @@ class SubmitMateReviewUseCase @Inject constructor(
     private val mateRepository: MateRepository
 ) {
     suspend operator fun invoke(review: MateReview): Result<Unit> {
-        return mateRepository.postMateReview(review)
+        return mateRepository.createMateReview(review)
     }
 }

@@ -9,11 +9,13 @@ import com.codemon.sulrail.data.remote.dto.mate.response.MateRecruitmentDetailRe
 import com.codemon.sulrail.data.remote.dto.mate.common.MateRecruitmentFilterDTO
 import com.codemon.sulrail.data.remote.dto.mate.request.MateReviewCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.request.MateUpdateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.response.MateDashBoardResponseDTO
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
+import com.codemon.sulrail.domain.entity.mate.MateDashBoard
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentCreate
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
+import com.codemon.sulrail.domain.entity.mate.MateRecruitment
 import com.codemon.sulrail.domain.entity.mate.MateReview
 import com.codemon.sulrail.domain.entity.mate.TravelStyle
 import java.time.LocalDate
@@ -49,27 +51,30 @@ object MateMapper {
             content = content,
             startPlanId = sId,
             endPlanId = eId,
-            maximumPeople = maximumPeople,
+            maximumPeople = maxPeople,
             budget = budget,
             genderFilter = genderFilter.name,
             minimumAgeFilter = minimumAgeFilter,
             maximumAgeFilter = maximumAgeFilter,
-            style = style?.name
+            style = travelStyle?.name
         )
     }
 
     // DTO (API Response) MateRecruitment (목록용 DTO) → 도메인 MateRecruitmentSummary 변환
-    fun MateRecruitmentDTO.toEntity(): MateRecruitmentSummary =
-        MateRecruitmentSummary(
-            mateRecruitmentId = id,
+    fun MateRecruitmentDTO.toEntity(): MateRecruitment =
+        MateRecruitment(
+            mateRecruitmentId = mateRecruitmentId,
             title = title,
-            startDate = LocalDateTime.parse(startDate),
-            endDate = LocalDateTime.parse(endDate),
+            image = image,
+            startDate = LocalDate.parse(startDate),
+            endDate = LocalDate.parse(endDate),
             genderFilter = GenderFilter.valueOf(genderFilter),
             isClosed = isClosed,
             bookmark = bookmark,
-            createdAt = LocalDateTime.parse(createdAt),
-            leftSeat = leftSeat
+            createdAt = createdAt?.let { LocalDateTime.parse(it) } ?: null,
+            maxPeople = maxPeople,
+            leftSeat = leftSeat,
+            regionNames = regionNames
         )
 
     // MateRecruitmentListFilterEntity → DTO(MateRecruitmentListRequest) 변환
@@ -126,17 +131,18 @@ object MateMapper {
     // 상세 응답 DTO → 도메인 MateRecruitmentDetail 변환
     fun MateRecruitmentDetailResponse.toEntity(): MateRecruitmentDetail =
         MateRecruitmentDetail(
-            mateRecruitmentId = id,
+            mateRecruitmentId = mateRecruitmentId,
             title = title,
             content = content,
+            image = image,
             startDate = LocalDate.parse(startDate.substring(0, 10)),
             endDate = LocalDate.parse(endDate.substring(0, 10)),
-            maximumPeople = maximumPeople,
+            maxPeople = maxPeople,
             genderFilter = GenderFilter.valueOf(genderFilter),
             minimumAgeFilter = minimumAgeFilter,
             maximumAgeFilter = maximumAgeFilter,
             budget = budget,
-            style = style?.let { TravelStyle.valueOf(it) },
+            travelStyle = trvelStyle?.let { TravelStyle.valueOf(it) },
             isClosed = isClosed,
             isApplied = isApplied,
             createdAt = LocalDateTime.parse(createdAt),
@@ -144,7 +150,6 @@ object MateMapper {
             bookmark = bookmark,
             host = host.toEntity(),
             guests = guests.map { it.toEntity() },
-            plans = plans?.map { it.toEntity() } ?: emptyList(),
             regionNames = regionNames
         )
 
@@ -152,5 +157,13 @@ object MateMapper {
         MateReviewCreateRequestDTO(
             rating = rating,
             comment = comment
+        )
+
+    fun MateDashBoardResponseDTO.toEntity(): MateDashBoard =
+        MateDashBoard(
+            totalHostCount = totalHostCount,
+            totalGuestCount = totalGuestCount,
+            closestDeadlineMates = closestDeadlineMates.map { it.toEntity() },
+            closestPostedMates = closestPostedMates.map { it.toEntity() }
         )
 }

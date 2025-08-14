@@ -1,6 +1,5 @@
 package com.codemon.sulrail.presentation.ui.screen.mate
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +59,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
 import com.codemon.sulrail.R
@@ -258,7 +256,7 @@ fun MateDetailContent(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = "${detail.guests.size + 1}/${detail.maximumPeople ?: "제한없음"}",
+                                text = "${detail.guests.size + 1}/${detail.maxPeople ?: "제한없음"}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Medium,
                                 color = MaterialTheme.colorScheme.primary
@@ -322,7 +320,7 @@ fun MateDetailContent(
                         }
                     }
 
-                    if (detail.style != null) {
+                    if (detail.travelStyle != null) {
                         Spacer(modifier = Modifier.height(16.dp))
 
                         Text(
@@ -341,7 +339,7 @@ fun MateDetailContent(
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
                         ) {
                             Text(
-                                text = when (detail.style) {
+                                text = when (detail.travelStyle) {
                                     TravelStyle.RELAXED -> "휴식"
                                     TravelStyle.ACTIVE -> "활동"
                                     TravelStyle.CULTURAL -> "문화"
@@ -423,51 +421,6 @@ fun MateDetailContent(
                                 GuestProfile(guest = guest)
                             }
                         }
-                    }
-                }
-            }
-        }
-
-        if (detail.plans.isNotEmpty()) {
-            item {
-                // 여행 계획 카드
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "여행 계획",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Button(
-                                onClick = onPlanClick,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary
-                                ),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Text("계획 확인", color = Color.White)
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Text(
-                            text = "${detail.plans.size}개의 계획이 있습니다",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
                     }
                 }
             }
