@@ -9,6 +9,8 @@ data class MateDetailUiState(
     val chatRoomId: Long? = null,
     val errorMessage: String? = null,
     val isHost: Boolean = false,
+    val isGuest: Boolean = false,
+    val isApplied: Boolean = false,
     val isJoining: Boolean = false,
     val isJoinSuccess: Boolean = false
 )
