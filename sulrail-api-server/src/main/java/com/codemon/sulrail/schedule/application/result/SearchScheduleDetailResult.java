@@ -277,8 +277,8 @@ public record SearchScheduleDetailResult(
     public record StationResult(
         Long id,
         String name,
-        Double longitude,
-        Double latitude
+        Double latitude,
+        Double longitude
     ){
         public static StationResult from(Station station) {
             return new StationResult(station.getId(), station.getName(), station.getLatitude(), station.getLongitude());
