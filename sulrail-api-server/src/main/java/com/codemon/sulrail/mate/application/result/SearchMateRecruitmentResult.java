@@ -35,6 +35,7 @@ public record SearchMateRecruitmentResult(
             Boolean isClosed,
             Short maxPeople,
             Short leftSeat,
+            String image,
             LocalDateTime createdAt,
             List<String> regionNames
     ) {
@@ -49,6 +50,7 @@ public record SearchMateRecruitmentResult(
                     po.mateRecruitment().getIsClosed(),
                     po.mateRecruitment().getMaximumPeople(),
                     po.mateRecruitment().getLeftSeat(),
+                    po.mateRecruitment().getImage(),
                     po.mateRecruitment().getCreatedAt(),
                     regionNames
             );
