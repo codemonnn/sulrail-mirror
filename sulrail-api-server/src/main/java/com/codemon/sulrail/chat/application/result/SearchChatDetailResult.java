@@ -17,14 +17,20 @@ public record SearchChatDetailResult(
         Boolean isHost,
         Boolean isScheduled,
         Boolean isReviewed,
+        Boolean isAccept,
         String image,
         List<MemberResult> participants
 ) {
-    public static SearchChatDetailResult of(ChatRoom chatRoom, List<Participant> participants, Participant requester) {
-        return SearchChatDetailResult.of(chatRoom, participants, requester, false);
+    public static SearchChatDetailResult applyChatOf(ChatRoom chatRoom, List<Participant> participants, Participant requester, Boolean isAccept) {
+        return SearchChatDetailResult.of(chatRoom, participants, requester, null, null, isAccept);
     }
 
-    public static SearchChatDetailResult of(ChatRoom chatRoom, List<Participant> participants, Participant requester, Boolean isScheduled) {
+    public static SearchChatDetailResult mateChatOf(ChatRoom chatRoom, List<Participant> participants, Participant requester, Boolean isScheduled) {
+        return SearchChatDetailResult.of(chatRoom, participants, requester, isScheduled, requester.getDoneReview(), null);
+    }
+
+    public static SearchChatDetailResult of(ChatRoom chatRoom, List<Participant> participants, Participant requester,
+                                            Boolean isScheduled, Boolean isReviewed, Boolean isAccept) {
         boolean isHost = chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner().equals(requester.getMember());
 
         return new SearchChatDetailResult(
@@ -35,8 +41,9 @@ public record SearchChatDetailResult(
                 chatRoom.getMateRecruitment().getStartPlan().getDate(),
                 chatRoom.getMateRecruitment().getEndPlan().getDate(),
                 isHost,
-                isHost || isScheduled,  // 동행의 주인인 경우 isScheduled가 항상 참
-                 requester.getDoneReview(),
+                isScheduled == null ? null : (isHost || isScheduled),  // 동행의 주인인 경우 isScheduled가 항상 참
+                isReviewed,
+                isAccept,
                 chatRoom.getMateRecruitment().getImage(),
                 participants.stream().map(MemberResult::from).toList()
         );
