@@ -50,6 +50,7 @@ import com.bumptech.glide.integration.compose.placeholder
 import com.codemon.sulrail.presentation.theme.*
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collectLatest
+import kotlin.collections.associateBy
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalGlideComposeApi::class)
@@ -61,6 +62,10 @@ fun ChatRoomScreen(
     socketViewModel: ChatSocketViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    val profileMap = remember(uiState.participants) {
+        uiState.participants.mapValues { entry -> entry.value.profile }
+    }
 
     var showBottomSheet by remember { mutableStateOf(false) }
     var showReportDialog by remember { mutableStateOf(false) }
@@ -463,22 +468,26 @@ fun ChatRoomScreen(
                         val prev = allItems.getOrNull(index - 1)
                         val next = allItems.getOrNull(index + 1)
 
+                        val prevChat = (prev as? ChatMessage)?.takeIf { it.messageType == "CHAT" }
+                        val nextChat = (next as? ChatMessage)?.takeIf { it.messageType == "CHAT" }
+
                         // 프로필: 직전 메시지가 같은 사람이고 같은 HH:mm이면 숨김
-                        val showProfile = !(prev is ChatMessage
-                                && prev.senderId == item.senderId
-                                && minuteTextOf(prev) == minuteTextOf(item))
+                        val showProfile = !(prevChat is ChatMessage
+                                && prevChat.senderId == item.senderId
+                                && minuteTextOf(prevChat) == minuteTextOf(item))
 
                         // 시간: 다음 메시지가 같은 사람이고 같은 HH:mm이면 숨김
-                        val showTime = !(next is ChatMessage
-                                && next.senderId == item.senderId
-                                && minuteTextOf(next) == minuteTextOf(item))
+                        val showTime = !(nextChat is ChatMessage
+                                && nextChat.senderId == item.senderId
+                                && minuteTextOf(nextChat) == minuteTextOf(nextChat))
 
                         when (item.messageType) {
                             "CHAT" -> ChatBubble(
                                 text = item.content.orEmpty(),
                                 isMe = isMe,
                                 showProfile = showProfile,
-                                timeText = if (showTime) minuteTextOf(item) else null
+                                timeText = if (showTime) minuteTextOf(item) else null,
+                                profileUrl = if (isMe) null else uiState.participants[item.senderId]?.profile
                             )
                             "JOIN" -> SystemMessage("${item.senderId}님이 입장하셨습니다")
                             "LEAVE" -> SystemMessage("${item.senderId}님이 퇴장하셨습니다")
@@ -600,12 +609,14 @@ fun SheetItem(
     }
 }
 
+@OptIn(ExperimentalGlideComposeApi::class)
 @Composable
 fun ChatBubble(
     text: String,
     isMe: Boolean,
     showProfile: Boolean = true,
-    timeText: String? = null
+    timeText: String? = null,
+    profileUrl: String?
 ) {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
 
@@ -621,14 +632,13 @@ fun ChatBubble(
                     .clip(CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = rememberVectorPainter(Icons.Default.AccountCircle),
-                    contentDescription = "프로필",
+                GlideImage(
+                    model = profileUrl,
+                    contentDescription = "채팅방 사진",
                     contentScale = ContentScale.Crop,
-                    colorFilter = ColorFilter.tint(Color.Gray),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { scaleX = 1.15f; scaleY = 1.15f }
+                    modifier = Modifier.fillMaxSize(),
+                    loading = placeholder(R.drawable.logo),
+                    failure = placeholder(R.drawable.logo)
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
