@@ -12,7 +12,7 @@ data class Schedule(
     val startDate: LocalDate,
     val endDate: LocalDate,
     val aiCreated: Boolean = false,
-    val regionNames: List<String>,
+    val regions: List<BasicRegion>,
     val createdAt: LocalDateTime? = null,
     val plans: List<Plan>?
 )
