@@ -41,6 +41,7 @@ import com.codemon.sulrail.schedule.persistence.ScheduleQueryRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -57,6 +58,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+@Slf4j
 public class MateService {
     private final ChatService chatService;
     private final MateRecruitmentRepository mateRecruitmentRepository;
@@ -266,8 +268,9 @@ public class MateService {
         chatRoomRepository.findApplyChatRoomByRecruitmentAndParticipants(mateRecruitment, List.of(host, guest))
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_APPLICATION));
 
-        Boolean existingInMate = participantRepository.existsByApplierIdInMate(command.mateId());
-        if (existingInMate) {
+
+        Boolean isAccept = participantRepository.existsByMemberAndMate(command.mateId(), command.mateRecruitmentId());
+        if (isAccept) {
             throw new SulrailException(MateErrorCode.FORBIDDEN_ALREADY_ACCEPT);
         }
 
