@@ -34,7 +34,7 @@ public class ChatRoom {
     @Column(nullable = false)
     private ChatRoomType chatRoomType;
 
-    @Column(nullable = false)
+    @Column
     private String title;
 
     @Column(nullable = false, updatable = false)
@@ -43,10 +43,10 @@ public class ChatRoom {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    public ChatRoom(MateRecruitment mateRecruitment, ChatRoomType chatRoomType, String title) {
+    public ChatRoom(MateRecruitment mateRecruitment, ChatRoomType chatRoomType) {
         this.mateRecruitment = mateRecruitment;
         this.chatRoomType = chatRoomType;
-        this.title = title;
+        this.title = chatRoomType == ChatRoomType.APPLY ? null : mateRecruitment.getTitle();
         this.createdAt = LocalDateTime.now();
         this.updatedAt = this.createdAt;
     }

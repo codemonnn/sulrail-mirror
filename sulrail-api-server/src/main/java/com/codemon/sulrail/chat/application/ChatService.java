@@ -23,6 +23,7 @@ import com.codemon.sulrail.chat.persistencce.po.ChatRoomPo;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.ChatErrorCode;
+import com.codemon.sulrail.exception.code.CommonErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
@@ -126,10 +127,19 @@ public class ChatService {
 
         if (chatRoom.getChatRoomType() == ChatRoomType.MATE) {
             Boolean isScheduled = guestScheduleRepository.existsByMateRecruitmentAndScheduleOwner(chatRoom.getMateRecruitment(), requester.getMember());
-            return SearchChatDetailResult.of(chatRoom, participants, requester, isScheduled);
+            return SearchChatDetailResult.mateChatOf(chatRoom, participants, requester, isScheduled);
         }
 
-        return SearchChatDetailResult.of(chatRoom, participants, requester);
+        Member host = chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner();
+        Participant applier = participants.stream()
+                .filter(p -> p.getMember().getId().equals(host.getId()))
+                .findFirst()
+                .orElseThrow(() -> new SulrailException(CommonErrorCode.INTERNAL_SERVER_ERROR));
+        Member other = requester.getId().equals(applier.getId()) ? host : applier.getMember();
+
+        Boolean isAccept = participantRepository.existsByApplierInMate(applier);
+
+        return SearchChatDetailResult.applyChatOf(chatRoom, participants, requester, other.getNickname(), isAccept);
     }
 
     @Transactional
@@ -208,7 +218,7 @@ public class ChatService {
     }
 
     private ChatRoom createChatRoom(MateRecruitment mateRecruitment, ChatRoomType chatRoomType) {
-        ChatRoom chatRoom = new ChatRoom(mateRecruitment, chatRoomType, mateRecruitment.getTitle());
+        ChatRoom chatRoom = new ChatRoom(mateRecruitment, chatRoomType);
 
         chatRoomRepository.save(chatRoom);
 

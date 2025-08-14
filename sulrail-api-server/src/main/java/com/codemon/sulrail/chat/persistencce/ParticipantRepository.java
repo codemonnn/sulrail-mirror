@@ -13,6 +13,13 @@ import java.util.Optional;
 
 @Repository
 public interface ParticipantRepository extends JpaRepository<Participant, Long> {
+    @Query("""
+        SELECT (p IS NOT NULL)
+        FROM Participant p
+        JOIN ChatRoom mate_chat ON (p.chatRoom.mateRecruitment = mate_chat.mateRecruitment AND mate_chat.chatRoomType = 'MATE')
+    """)
+    Boolean existsByApplierInMate(Participant applier);
+
     Optional<Participant> findByMemberIdAndChatRoomId(Long memberId, Long chatRoomId);
 
     @Query("""
