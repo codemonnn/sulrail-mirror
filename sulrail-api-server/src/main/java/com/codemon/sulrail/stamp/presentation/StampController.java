@@ -24,12 +24,9 @@ public class StampController {
 
     @PostMapping
     public ResponseEntity<CreateStampResponse> createStamp(@Valid @RequestBody CreateStampRequest request){
-        CreateStampCommand command = new CreateStampCommand(
-                request.latitude(),
-                request.longitude()
-        );
+        CreateStampCommand command = request.toCommand();
         CreateStampResult result = stampService.createStamp(command);
 
-        return ResponseEntity.ok(new CreateStampResponse(result.success()));
+        return ResponseEntity.ok(CreateStampResponse.from(result));
     }
 }

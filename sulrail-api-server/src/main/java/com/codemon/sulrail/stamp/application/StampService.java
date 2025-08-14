@@ -7,7 +7,7 @@ import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import com.codemon.sulrail.stamp.application.command.CreateStampCommand;
 import com.codemon.sulrail.stamp.application.result.CreateStampResult;
-import com.codemon.sulrail.stamp.domain.GeoBounds;
+import com.codemon.sulrail.stamp.util.GeoBounds;
 import com.codemon.sulrail.stamp.domain.Stamp;
 import com.codemon.sulrail.stamp.persistence.StampRepository;
 import com.codemon.sulrail.train.domain.Station;
@@ -28,8 +28,7 @@ public class StampService {
     private final StampRepository stampRepository;
     private final MemberRepository memberRepository;
 
-    @Value("${stamp.radius-meters:500}")
-    private double radiusMeters;
+    private final double radiusMeters = 500;
 
     @Transactional
     public CreateStampResult createStamp(CreateStampCommand command) {
@@ -48,7 +47,7 @@ public class StampService {
                 radiusMeters
         );
         if (stationId == null) {
-            return new CreateStampResult(false);
+            return CreateStampResult.of(false,null);
         }
 
         Member owner = memberRepository.getReferenceById(memberId);
@@ -60,7 +59,7 @@ public class StampService {
                 .build();
         stampRepository.save(stamp);
 
-        return new CreateStampResult(true);
+        return CreateStampResult.of(true,station);
     }
 
 }
