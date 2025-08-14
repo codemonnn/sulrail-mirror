@@ -19,7 +19,7 @@ public record SearchMateRecruitmentPlanResponse(
         );
     }
 
-    record Plan(
+    public record Plan(
         String planType,
         Double distance,
         PlacePlan placePlan,
@@ -37,7 +37,7 @@ public record SearchMateRecruitmentPlanResponse(
         }
     }
 
-    record PlacePlan(
+    public record PlacePlan(
             Long id,
             LocalDate date,
             LocalTime startTime,
@@ -50,7 +50,7 @@ public record SearchMateRecruitmentPlanResponse(
         }
     }
 
-    record Place(
+    public record Place(
             Long id,
             String name,
             String firstCategoryName,
@@ -74,7 +74,7 @@ public record SearchMateRecruitmentPlanResponse(
         }
     }
 
-    record TrainPlan(
+    public record TrainPlan(
             Long id,
             LocalDateTime departureTime,
             LocalDateTime arrivalTime,
@@ -95,7 +95,7 @@ public record SearchMateRecruitmentPlanResponse(
         }
     }
 
-    record Station(
+    public record Station(
             Long id,
             String name,
             Double longitude,
@@ -106,7 +106,7 @@ public record SearchMateRecruitmentPlanResponse(
         }
     }
 
-    record CustomPlan(
+    public record CustomPlan(
             Long id,
             LocalDate date,
             LocalTime startTime,
