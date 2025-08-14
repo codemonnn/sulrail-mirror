@@ -38,8 +38,7 @@ public class Stamp {
     private LocalDateTime createdAt;
 
     @Builder
-    public Stamp(Long id, Member member, Station station, LocalDateTime createdAt) {
-        this.id = id;
+    public Stamp(Member member, Station station) {
         this.member = member;
         this.station = station;
         this.createdAt = LocalDateTime.now();
