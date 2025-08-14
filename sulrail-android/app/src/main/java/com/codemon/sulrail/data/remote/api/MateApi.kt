@@ -7,6 +7,7 @@ import com.codemon.sulrail.data.remote.dto.mate.response.MateRecruitmentDetailRe
 import com.codemon.sulrail.data.remote.dto.mate.response.MateRecruitmentListResponseDTO
 import com.codemon.sulrail.data.remote.dto.mate.request.MateReviewCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.request.MateUpdateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.response.MateDashBoardResponseDTO
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -66,4 +67,8 @@ interface MateApi {
         @Path("userId") userId: Long,
         @Body request: MateReviewCreateRequestDTO
     ): CommonResponse
+
+    // 동행 메인 페이지 대시보드
+    @GET("/mate/dashboard")
+    suspend fun getMateDashBoard(): MateDashBoardResponseDTO
 }
