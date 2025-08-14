@@ -27,17 +27,19 @@ public interface StationRepository extends JpaRepository<Station, Long> {
     Optional<Station> findByCode(String code);
 
     @Query(value = """
-        SELECT t.station_id
-           FROM (
-               SELECT st.station_id,
-                      ST_Distance_Sphere(point(:lon, :lat), point(st.longitude, st.latitude)) AS dist
-               FROM station st
-               WHERE st.latitude  BETWEEN :minLat AND :maxLat
-                 AND st.longitude BETWEEN :minLon AND :maxLon
-           ) t
-           WHERE t.dist <= :radius
-           ORDER BY t.dist ASC
-           LIMIT 1
+        SELECT t.station_id   AS stationId,
+                             t.station_name AS stationName
+                      FROM (
+                          SELECT st.station_id,
+                                 st.name AS station_name,
+                                 ST_Distance_Sphere(point(:lon, :lat), point(st.longitude, st.latitude)) AS dist
+                          FROM station st
+                          WHERE st.latitude  BETWEEN :minLat AND :maxLat
+                            AND st.longitude BETWEEN :minLon AND :maxLon
+                      ) t
+                      WHERE t.dist <= :radius
+                      ORDER BY t.dist ASC
+                      LIMIT 1
         """, nativeQuery = true)
     Long findNearestIdWithinRadiusInBox(
             @Param("lat") double lat,
