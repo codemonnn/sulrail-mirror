@@ -82,8 +82,6 @@ public class ChatRoomQueryRepository {
                 .orderBy(qMessage.sentAt.max().desc().nullsLast())
                 .fetch();
 
-        log.info(chatRoomQueryPos.toString());
-
         List<Long> targetChatRoomIds = chatRoomQueryPos.stream().map(ChatRoomQueryPo::id).toList();
         Map<Long, LocalDateTime> idToLastSentAt = chatRoomQueryPos.stream()
                 .filter(po -> po.sentAt != null)
@@ -129,8 +127,6 @@ public class ChatRoomQueryRepository {
                         tuple -> tuple.get(qMessage.chatRoom.id),
                         tuple -> tuple.get(qMessage.content)
                 ));
-
-        log.info(idToLastMessages.toString());
 
         return chatRoomQueryPos.stream()
                 .map(cr -> new ChatRoomPo(
