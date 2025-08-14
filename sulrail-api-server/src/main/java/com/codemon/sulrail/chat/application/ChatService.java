@@ -94,9 +94,9 @@ public class ChatService {
     public SearchChatRoomResult searchChatRoom(SearchChatRoomCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
-        Member member = memberRepository.getReferenceById(requesterId);
+        Member requester = memberRepository.getReferenceById(requesterId);
 
-        List<ChatRoomPo> chatRoomPos = chatRoomQueryRepository.findAllChatRooms(member, command.chatRoomType());
+        List<ChatRoomPo> chatRoomPos = chatRoomQueryRepository.findAllChatRooms(requester, command.chatRoomType());
 
         return SearchChatRoomResult.of(chatRoomPos);
     }

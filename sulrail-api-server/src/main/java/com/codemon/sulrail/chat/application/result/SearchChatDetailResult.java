@@ -3,22 +3,20 @@ package com.codemon.sulrail.chat.application.result;
 import com.codemon.sulrail.chat.domain.ChatRoom;
 import com.codemon.sulrail.chat.domain.ChatRoomType;
 import com.codemon.sulrail.chat.domain.Participant;
+import com.codemon.sulrail.mate.domain.MateRecruitment;
 
 import java.time.LocalDate;
 import java.util.List;
 
 public record SearchChatDetailResult(
         Long id,
-        Long mateRecruitmentId,
         String	title,
         ChatRoomType type,
-        LocalDate startDate,
-        LocalDate endDate,
         Boolean isHost,
         Boolean isScheduled,
         Boolean isReviewed,
         Boolean isAccept,
-        String image,
+        MateRecruitmentResult mateRecruitment,
         List<MemberResult> participants
 ) {
     public static SearchChatDetailResult applyChatOf(ChatRoom chatRoom, List<Participant> participants, Participant requester, String title, Boolean isAccept) {
@@ -35,18 +33,33 @@ public record SearchChatDetailResult(
 
         return new SearchChatDetailResult(
                 chatRoom.getId(),
-                chatRoom.getMateRecruitment().getId(),
                 title,
                 chatRoom.getChatRoomType(),
-                chatRoom.getMateRecruitment().getStartPlan().getDate(),
-                chatRoom.getMateRecruitment().getEndPlan().getDate(),
                 isHost,
                 isScheduled == null ? null : (isHost || isScheduled),  // 동행의 주인인 경우 isScheduled가 항상 참
                 isReviewed,
                 isAccept,
-                chatRoom.getMateRecruitment().getImage(),
+                MateRecruitmentResult.from(chatRoom.getMateRecruitment()),
                 participants.stream().map(MemberResult::from).toList()
         );
+    }
+
+    public record MateRecruitmentResult(
+            Long id,
+            String title,
+            LocalDate startDate,
+            LocalDate endDate,
+            String image
+    ) {
+        public static MateRecruitmentResult from(MateRecruitment mateRecruitment) {
+            return new MateRecruitmentResult(
+                    mateRecruitment.getId(),
+                    mateRecruitment.getTitle(),
+                    mateRecruitment.getStartPlan().getDate(),
+                    mateRecruitment.getEndPlan().getDate(),
+                    mateRecruitment.getImage()
+            );
+        }
     }
 
     public record MemberResult(
