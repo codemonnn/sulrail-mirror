@@ -15,7 +15,7 @@ public record SearchMateRecruitmentDetailResponse(
         String content,
         LocalDateTime startDate,
         LocalDateTime endDate,
-        Short maximumPeople,
+        Short maxPeople,
         GenderFilter genderFilter,
         Short minimumAgeFilter,
         Short maximumAgeFilter,
