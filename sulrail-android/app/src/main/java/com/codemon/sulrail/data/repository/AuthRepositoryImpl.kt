@@ -4,11 +4,14 @@ import android.util.Log
 import com.codemon.sulrail.data.local.UserDataManager
 import com.codemon.sulrail.data.remote.api.AuthApi
 import com.codemon.sulrail.domain.repository.AuthRepository
+import com.franmontiel.persistentcookiejar.PersistentCookieJar
+import okhttp3.CookieJar
 import javax.inject.Inject
 
 class AuthRepositoryImpl @Inject constructor(
     private val authApi: AuthApi,
     private val userDataManager: UserDataManager,
+    private val cookieJar: CookieJar,
 ) : AuthRepository {
 
     override suspend fun basicLogin(username: String, password: String): Result<Long> {
@@ -83,15 +86,26 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun signOut(): Result<Unit> {
         return try {
-            // 서버 로그아웃 구현 전, 무조건 성공 로직
+            val response = authApi.signOut()
 
-            userDataManager.clearKey()
-            userDataManager.clearMemberId()
-
-            Log.d(TAG, "signOut - 로그아웃 성공")
-            Log.d(TAG, "signOut - Cookie는 서버에서 만료, 로컬 정보 삭제 완료")
-
-            Result.success(Unit)
+            if(response.body()?.success == true){
+                Log.d(TAG, "signOut - 로그아웃 성공")
+                
+                // 로컬 데이터 정리
+                userDataManager.clearKey()
+                userDataManager.clearMemberId()
+                
+                // 쿠키 정리 (access_token, refresh_token 등)
+                if (cookieJar is PersistentCookieJar) {
+                    cookieJar.clear()
+                    Log.d(TAG, "signOut - 쿠키 정리 완료")
+                }
+                
+                Result.success(Unit)
+            } else {
+                Log.w(TAG, "signOut - 로그아웃 실패")
+                Result.failure(Exception("로그아웃 실패"))
+            }
         } catch (e: Exception) {
             Result.failure(e)
         }
