@@ -5,6 +5,14 @@ import com.codemon.sulrail.data.remote.dto.schedule.common.PlanDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.ScheduleDTO
 import com.google.gson.annotations.SerializedName
 
+data class RegionDTO(
+    @SerializedName("code")
+    val code: String,
+    
+    @SerializedName("name")
+    val name: String
+)
+
 data class ScheduleDetailResponseDTO(
     @SerializedName("success")
     val success: Boolean,
@@ -27,8 +35,8 @@ data class ScheduleDetailResponseDTO(
     @SerializedName("owner")
     val owner: MemberDTO,
 
-    @SerializedName("regionNames")
-    val regionNames: List<String>,
+    @SerializedName("regions")
+    val regions: List<RegionDTO>,
 
     @SerializedName("plans")
     val plans: List<PlanDTO>

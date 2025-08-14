@@ -16,10 +16,10 @@ data class MatePlanSelectUiState(
     val errorMessage: String? = null,
     
     // Plan 선택 관련 - FIFO 기반 선택 로직
-    val selectedPlanIds: List<String> = emptyList(), // 선택된 플랜 ID들 (최대 2개, FIFO 순서)
+    val selectedPlanIds: List<Long> = emptyList(), // 선택된 플랜 ID들 (최대 2개, FIFO 순서)
     val selectedStartPlan: ScheduleDetailItem? = null, // 계산된 시작 플랜 (위쪽)
     val selectedEndPlan: ScheduleDetailItem? = null, // 계산된 종료 플랜 (아래쪽)
-    val rangePlanIds: Set<String> = emptySet(), // 시작~종료 사이의 모든 플랜 ID들
+    val rangePlanIds: Set<Long> = emptySet(), // 시작~종료 사이의 모든 플랜 ID들
 )
 
 data class DaySectionItem(

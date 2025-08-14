@@ -58,7 +58,7 @@ fun ScheduleDetailItemCard(
     isDraggedItem: Boolean = false,
     dragOffset: Offset = Offset.Zero,
     isScheduleAdjustMode: Boolean = false,
-    selectedItemForAdjust: String? = null,
+    selectedItemForAdjust: Long? = null,
     onClick: () -> Unit,
     onToggleCompletion: () -> Unit,
     onToggleEditSelection: () -> Unit = {},

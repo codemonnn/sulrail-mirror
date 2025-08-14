@@ -112,7 +112,7 @@ class MatePlanSelectViewModel @Inject constructor(
     /**
      * 선택 상태 업데이트 및 시작/종료 플랜 계산
      */
-    private fun updateSelectionState(selectedIds: List<String>) {
+    private fun updateSelectionState(selectedIds: List<Long>) {
         val currentState = _uiState.value
         val allItems = currentState.allScheduleItems
         
@@ -165,7 +165,7 @@ class MatePlanSelectViewModel @Inject constructor(
         startPlan: ScheduleDetailItem, 
         endPlan: ScheduleDetailItem, 
         allItems: List<ScheduleDetailItem>
-    ): Set<String> {
+    ): Set<Long> {
         return allItems.filter { item ->
             // 시작 플랜의 위치부터 종료 플랜의 위치까지의 모든 플랜
             val itemPosition = item.dayIndex * 1000 + item.sequence // 위치 계산을 위한 가중치

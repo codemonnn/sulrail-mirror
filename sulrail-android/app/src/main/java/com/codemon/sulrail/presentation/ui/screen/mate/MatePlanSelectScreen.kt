@@ -303,7 +303,7 @@ private fun PlanItemCard(
 private fun createSampleScheduleItems(): List<ScheduleDetailItem> {
     return listOf(
         ScheduleDetailItem(
-            id = "1",
+            id = 1,
             title = "부산역",
             subtitle = "기차역",
             type = ScheduleItemType.TRAIN,
@@ -312,7 +312,7 @@ private fun createSampleScheduleItems(): List<ScheduleDetailItem> {
             sequence = 0
         ),
         ScheduleDetailItem(
-            id = "2", 
+            id = 2,
             title = "해운대 해수욕장",
             subtitle = "명소",
             type = ScheduleItemType.ATTRACTION,
@@ -322,7 +322,7 @@ private fun createSampleScheduleItems(): List<ScheduleDetailItem> {
             sequence = 1
         ),
         ScheduleDetailItem(
-            id = "3",
+            id = 3,
             title = "더베이101", 
             subtitle = "쇼핑몰",
             type = ScheduleItemType.SHOP,
@@ -332,7 +332,7 @@ private fun createSampleScheduleItems(): List<ScheduleDetailItem> {
             sequence = 2
         ),
         ScheduleDetailItem(
-            id = "4",
+            id = 4,
             title = "광안대교",
             subtitle = "명소", 
             type = ScheduleItemType.ATTRACTION,
@@ -342,7 +342,7 @@ private fun createSampleScheduleItems(): List<ScheduleDetailItem> {
             sequence = 0
         ),
         ScheduleDetailItem(
-            id = "5",
+            id = 5,
             title = "부산 국제시장",
             subtitle = "시장",
             type = ScheduleItemType.MARKET,
@@ -352,7 +352,7 @@ private fun createSampleScheduleItems(): List<ScheduleDetailItem> {
             sequence = 1
         ),
         ScheduleDetailItem(
-            id = "6",
+            id = 6,
             title = "부산역 호텔",
             subtitle = "숙박",
             type = ScheduleItemType.ACCOMMODATION,
@@ -388,10 +388,10 @@ fun MatePlanSelectScreenPreview() {
         endDate = "2024.12.25", 
         totalDays = 3,
         allScheduleItems = createSampleScheduleItems(),
-        selectedPlanIds = listOf("2", "5"),
+        selectedPlanIds = listOf(2, 5),
         selectedStartPlan = createSampleScheduleItems()[1],
         selectedEndPlan = createSampleScheduleItems()[4],
-        rangePlanIds = setOf("2", "3", "4", "5")
+        rangePlanIds = setOf(2, 3, 4, 5)
     )
     
     val sampleDayItems = createSampleDaySectionItems()
@@ -457,7 +457,7 @@ fun DaySectionCardPreview() {
     val sampleDaySection = createSampleDaySectionItems()[0]
     val sampleUiState = MatePlanSelectUiState(
         scheduleId = 1L,
-        selectedPlanIds = listOf("2"),
+        selectedPlanIds = listOf(2),
         selectedStartPlan = null,
         selectedEndPlan = null,
         rangePlanIds = emptySet()

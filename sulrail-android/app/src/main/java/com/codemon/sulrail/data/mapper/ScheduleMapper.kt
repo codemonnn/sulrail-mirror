@@ -80,7 +80,7 @@ object ScheduleMapper {
                 java.time.LocalDate.now() 
             },
             aiCreated = aiCreated,
-            regionNames = regionNames,
+            regionNames = regions.map { it.name },
             createdAt = null, // ScheduleDetailResponseDTO에는 createdAt 필드가 없음
             plans = plans.mapNotNull { 
                 try { it.toEntity() } catch (e: Exception) { null }
