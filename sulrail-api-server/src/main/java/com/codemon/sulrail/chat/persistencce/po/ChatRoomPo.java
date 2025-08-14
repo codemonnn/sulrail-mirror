@@ -15,7 +15,7 @@ public record ChatRoomPo(
             ChatRoomType chatRoomType,
             Boolean isHost,
             Boolean isMuted,
-            Integer unreadCount,
+            Long unreadCount,
             String lastMessageContent,
             LocalDateTime lastMessageTime
     ) {}

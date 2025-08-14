@@ -32,7 +32,7 @@ public record SearchChatRoomResult(
                     po.chatRoom().chatRoomType(),
                     po.chatRoom().isHost(),
                     po.chatRoom().isMuted(),
-                    Math.min(po.chatRoom().unreadCount(), 99),
+                    (int) Math.min(po.chatRoom().unreadCount(), 99L),
                     po.chatRoom().lastMessageContent(),
                     po.chatRoom().lastMessageTime(),
                     po.images().size() + 1,
