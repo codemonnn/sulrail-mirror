@@ -16,7 +16,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -109,11 +108,16 @@ public class Member {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public void editMember(String nickname, String introduction, String mbti, String profilePath){
+    public void editNickname(String nickname){
         this.nickname = nickname;
+        this.updatedAt = LocalDateTime.now();
+    }
+    public void editIntroduction(String introduction){
         this.introduction = introduction;
+        this.updatedAt = LocalDateTime.now();
+    }
+    public void editMbti(String mbti){
         this.mbti = mbti;
-        this.profile = profilePath;
         this.updatedAt = LocalDateTime.now();
     }
 }

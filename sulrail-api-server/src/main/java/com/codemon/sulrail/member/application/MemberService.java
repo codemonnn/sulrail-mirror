@@ -159,24 +159,11 @@ public class MemberService {
 
         if (!command.nickname().equals(member.getNickname())
                 && memberRepository.existsByNickname(command.nickname())) {
-            throw new SulrailException(MemberErrorCode.ALREADY_EXISTS_NICKNAME);
+            throw new SulrailException(MemberErrorCode.ALREADY_EXISTS_NICKNAME, member.getNickname());
         }
-
-        String profilePath = member.getProfile();
-
-        MultipartFile file = command.profile();
-        if (file != null && !file.isEmpty()) {
-            String newPath = saveProfileImage(file)
-                    .orElseThrow(() -> new SulrailException(FileErrorCode.STORE_FAILURE));
-            safeDelete(profilePath);
-            profilePath = newPath;
-        }
-        member.editMember(
-                command.nickname(),
-                command.introduction(),
-                command.mbti(),
-                profilePath
-        );
+        member.editNickname(command.nickname());
+        member.editIntroduction(command.introduction());
+        member.editMbti(command.mbti());
 
     }
     private void safeDelete(String path) {
