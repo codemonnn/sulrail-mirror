@@ -18,7 +18,11 @@ public record SearchRegionResponse(
             List<Sgg> sggs
     ) {
         public static Sd from(SearchRegionResult.SdResult result) {
-            return new Sd(result.sdCode(), result.sdName(), result.sggs().stream().map(Sgg::from).toList());
+            return new Sd(
+                    result.sdCode(),
+                    result.sdName(),
+                    result.sggs() == null ? List.of() : result.sggs().stream().map(Sgg::from).toList()
+            );
         }
     }
 
