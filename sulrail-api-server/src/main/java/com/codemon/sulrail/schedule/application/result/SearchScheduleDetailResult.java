@@ -1,5 +1,6 @@
 package com.codemon.sulrail.schedule.application.result;
 
+import com.codemon.sulrail.common.util.DistanceCalculator;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.region.domain.Region;
@@ -104,19 +105,6 @@ public record SearchScheduleDetailResult(
             TrainPlanResult trainPlan,
             CustomPlanResult customPlan
     ) {
-        private static Integer calculateDistanceByMeter(double lat1, double lon1, double lat2, double lon2) {
-            double dLat = Math.toRadians(lat2 - lat1);
-            double dLon = Math.toRadians(lon2 - lon1);
-
-            double a = Math.pow(Math.sin(dLat / 2), 2)
-                    + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
-                    * Math.pow(Math.sin(dLon / 2), 2);
-
-            double c = 2 * Math.asin(Math.sqrt(a));
-
-            return (int) (6371.0 * c * 100);
-        }
-
         private static List<Double> getLatLng(PlanResult plan) {
             if (plan == null) {
                 return null;
@@ -175,7 +163,7 @@ public record SearchScheduleDetailResult(
 
             return new PlanResult(
                     curr.planType(),
-                    calculateDistanceByMeter(prevLetLng.getFirst(), prevLetLng.getLast(), currLetLng.getFirst(), currLetLng.getLast()),
+                    DistanceCalculator.calculateDistanceByMeter(prevLetLng.getFirst(), prevLetLng.getLast(), currLetLng.getFirst(), currLetLng.getLast()),
                     thisIndex,
                     curr.placePlan,
                     curr.trainPlan,
