@@ -8,33 +8,45 @@ import java.util.List;
 
 public record SearchChatDetailResponse(
         Boolean success,
-        Long mateRecruitmentId,
-        String	title,
+        String title,
         ChatRoomType type,
-        LocalDate startDate,
-        LocalDate endDate,
         Boolean isHost,
         Boolean isScheduled,
         Boolean isReviewed,
         Boolean isAccept,
-        String image,
+        MateRecruitment mateRecruitment,
         List<Member> participants
 ) {
     public static SearchChatDetailResponse from(SearchChatDetailResult result) {
         return new SearchChatDetailResponse(
                 true,
-                result.mateRecruitmentId(),
                 result.title(),
                 result.type(),
-                result.startDate(),
-                result.endDate(),
                 result.isHost(),
                 result.isScheduled(),
                 result.isReviewed(),
                 result.isAccept(),
-                result.image(),
+                MateRecruitment.from(result.mateRecruitment()),
                 result.participants().stream().map(Member::from).toList()
         );
+    }
+
+    public record MateRecruitment(
+            Long id,
+            String title,
+            LocalDate startDate,
+            LocalDate endDate,
+            String image
+    ) {
+        public static MateRecruitment from(SearchChatDetailResult.MateRecruitmentResult result) {
+            return new MateRecruitment(
+                    result.id(),
+                    result.title(),
+                    result.startDate(),
+                    result.endDate(),
+                    result.image()
+            );
+        }
     }
 
     public record Member(
