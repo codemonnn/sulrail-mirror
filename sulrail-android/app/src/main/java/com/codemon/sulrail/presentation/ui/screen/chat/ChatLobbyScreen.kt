@@ -1,23 +1,31 @@
 package com.codemon.sulrail.presentation.ui.screen.chat
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
+import com.bumptech.glide.integration.compose.GlideImage
+import com.bumptech.glide.integration.compose.placeholder
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.crown
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarNoButtons
@@ -111,7 +119,7 @@ fun ChatListItem(
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ChatProfileBox(chatItem.images, chatItem.isHost)
+        ChatProfileBox(chatItem.images, chatItem.participantSize, chatItem.isHost)
 
         Spacer(modifier = Modifier.width(12.dp))
 
@@ -160,9 +168,21 @@ fun ChatListItem(
     }
 }
 
+@OptIn(ExperimentalGlideComposeApi::class)
 @Composable
-fun ChatProfileBox(images: List<String>, isHost: Boolean) {
-    val size = when (images.size) {
+fun ChatProfileBox(images: List<String>, participantSize: Int, isHost: Boolean) {
+    // 참가 인원수 기준 최대 표출 개수(본인 제외 룰)
+    val maxImages = when {
+        participantSize <= 2 -> 1
+        participantSize == 3 -> 2
+        participantSize == 4 -> 3
+        else -> 4
+    }
+
+    // 빈 문자열/중복 제거 후 개수 제한
+    val displayImages = images.filter { it.isNotBlank() }.take(maxImages)
+
+    val size = when (displayImages.size) {
         1 -> 56.dp
         2 -> 40.dp
         3 -> 30.dp
@@ -170,65 +190,41 @@ fun ChatProfileBox(images: List<String>, isHost: Boolean) {
     }
 
     Box(modifier = Modifier.size(56.dp)) {
-        images.getOrNull(0)?.let {
-            Icon(
-                imageVector = Icons.Default.AccountCircle,
-                contentDescription = null,
-                tint = getTintColor(it),
-                modifier = Modifier
-                    .size(size)
-                    .align(
-                        when (images.size) {
-                            1 -> Alignment.Center
-                            else -> Alignment.TopStart
-                        }
-                    )
+        displayImages.getOrNull(0)?.let {
+            Avatar(
+                url = it,
+                size = size,
+                modifier = Modifier.align(if (displayImages.size == 1) Alignment.Center else Alignment.TopStart)
+            )
+        }
+        displayImages.getOrNull(1)?.let {
+            Avatar(
+                url = it,
+                size = size,
+                modifier = Modifier.align(
+                    when (displayImages.size) {
+                        2 -> Alignment.BottomEnd
+                        else -> Alignment.TopEnd
+                    }
+                )
+            )
+        }
+        displayImages.getOrNull(2)?.let {
+            Avatar(
+                url = it,
+                size = size,
+                modifier = Modifier.align(if (displayImages.size == 3) Alignment.BottomCenter else Alignment.BottomStart)
+            )
+        }
+        displayImages.getOrNull(3)?.let {
+            Avatar(
+                url = it,
+                size = size,
+                modifier = Modifier.align(Alignment.BottomEnd)
             )
         }
 
-        images.getOrNull(1)?.let {
-            Icon(
-                imageVector = Icons.Default.AccountCircle,
-                contentDescription = null,
-                tint = getTintColor(it),
-                modifier = Modifier
-                    .size(size)
-                    .align(
-                        when (images.size) {
-                            2 -> Alignment.BottomEnd
-                            3 -> Alignment.TopEnd
-                            else -> Alignment.TopEnd
-                        }
-                    )
-            )
-        }
-
-        images.getOrNull(2)?.let {
-            Icon(
-                imageVector = Icons.Default.AccountCircle,
-                contentDescription = null,
-                tint = getTintColor(it),
-                modifier = Modifier
-                    .size(size)
-                    .align(
-                        if (images.size == 3) Alignment.BottomCenter else Alignment.BottomStart
-                    )
-            )
-        }
-
-        images.getOrNull(3)?.let {
-            Icon(
-                imageVector = Icons.Default.AccountCircle,
-                contentDescription = null,
-                tint = getTintColor(it),
-                modifier = Modifier
-                    .size(size)
-                    .align(Alignment.BottomEnd)
-            )
-        }
-
-        if (isHost) {
-            Icon(
+        if (isHost) {Icon(
                 painter = painterResource(id = R.drawable.ic_crown_fill),
                 contentDescription = "Group Leader",
                 tint = crown,
@@ -241,13 +237,42 @@ fun ChatProfileBox(images: List<String>, isHost: Boolean) {
     }
 }
 
+@OptIn(ExperimentalGlideComposeApi::class)
 @Composable
-private fun getTintColor(imageKey: String): Color {
-    return when (imageKey) {
-        "icon_red" -> Color.Red
-        "icon_blue" -> Color.Blue
-        "icon_green" -> Color.Green
-        "icon_yellow" -> Color.Yellow
-        else -> Color.Gray
+private fun Avatar(
+    url: String?,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    @DrawableRes placeholderRes: Int = R.drawable.logo // 실제 존재하는 리소스 ID 사용
+) {
+    // http/https만 네트워크 로딩, 그 외는 로컬 리소스로 대체
+    val model: Any = if (!url.isNullOrBlank() && (url.startsWith("http://") || url.startsWith("https://"))) {
+        url
+    } else {
+        placeholderRes
+    }
+
+    val sizePx = with(LocalDensity.current) { size.roundToPx() }
+
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(Color(0xFFF2F2F2))
+    ) {
+        GlideImage(
+            model = model,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize(),
+            loading = placeholder(placeholderRes),
+            failure = placeholder(placeholderRes),
+            requestBuilderTransform = { rb ->
+                rb
+                    .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                    .override(sizePx, sizePx) // 썸네일 크기로 디코딩 → 메모리/CPU 절약
+                    .dontAnimate()            // 작은 썸네일 애니메이션 비용 제거
+            }
+        )
     }
 }
