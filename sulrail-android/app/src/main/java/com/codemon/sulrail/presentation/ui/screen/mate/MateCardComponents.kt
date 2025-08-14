@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
+import com.bumptech.glide.integration.compose.GlideImage
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -35,6 +37,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.bumptech.glide.integration.compose.placeholder
 import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitment
@@ -89,6 +92,7 @@ fun MateCardHorizontalList(
 /**
  * 동행 카드 컴포넌트
  */
+@OptIn(ExperimentalGlideComposeApi::class)
 @Composable
 fun MateCard(
     recruitment: MateRecruitment,
@@ -110,10 +114,12 @@ fun MateCard(
     ) {
         Box {
             // 배경 이미지
-            Image(
-                painter = painterResource(id = R.drawable.logo),
+            GlideImage(
+                model = recruitment.image,
                 contentDescription = "동행 이미지",
-                contentScale = ContentScale.Fit,
+                contentScale = ContentScale.Crop,
+                loading = placeholder(R.drawable.logo),
+                failure = placeholder(R.drawable.logo),
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
