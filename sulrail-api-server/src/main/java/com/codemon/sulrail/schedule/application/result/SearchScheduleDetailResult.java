@@ -3,7 +3,6 @@ package com.codemon.sulrail.schedule.application.result;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.region.domain.Region;
-import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.constant.PlanTypeConstant;
 import com.codemon.sulrail.schedule.domain.CustomPlan;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
@@ -99,13 +98,13 @@ public record SearchScheduleDetailResult(
 
     public record PlanResult(
             String planType,
-            Double distance,
+            Integer distance,
             Integer	index,
             PlacePlanResult placePlan,
             TrainPlanResult trainPlan,
             CustomPlanResult customPlan
     ) {
-        private static double haversine(double lat1, double lon1, double lat2, double lon2) {
+        private static Integer calculateDistanceByMeter(double lat1, double lon1, double lat2, double lon2) {
             double dLat = Math.toRadians(lat2 - lat1);
             double dLon = Math.toRadians(lon2 - lon1);
 
@@ -114,7 +113,8 @@ public record SearchScheduleDetailResult(
                     * Math.pow(Math.sin(dLon / 2), 2);
 
             double c = 2 * Math.asin(Math.sqrt(a));
-            return 6371.0 * c;
+
+            return (int) (6371.0 * c * 100);
         }
 
         private static List<Double> getLatLng(PlanResult plan) {
@@ -175,7 +175,7 @@ public record SearchScheduleDetailResult(
 
             return new PlanResult(
                     curr.planType(),
-                    haversine(prevLetLng.getFirst(), prevLetLng.getLast(), currLetLng.getFirst(), currLetLng.getLast()),
+                    calculateDistanceByMeter(prevLetLng.getFirst(), prevLetLng.getLast(), currLetLng.getFirst(), currLetLng.getLast()),
                     thisIndex,
                     curr.placePlan,
                     curr.trainPlan,

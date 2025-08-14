@@ -53,7 +53,7 @@ public record SearchScheduleDetailResponse(
 
     record Plan(
             String planType,
-            Double distance,
+            Integer distance,
             Integer	index,
             PlacePlan placePlan,
             TrainPlan trainPlan,
