@@ -3,12 +3,12 @@ package com.codemon.sulrail.data.mapper
 
 import com.codemon.sulrail.data.mapper.MemberMapper.toEntity
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
-import com.codemon.sulrail.data.remote.dto.mate.MateCreateRequestDTO
-import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentDTO
-import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentDetailResponse
-import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentFilterDTO
-import com.codemon.sulrail.data.remote.dto.mate.MateReviewCreateRequestDTO
-import com.codemon.sulrail.data.remote.dto.mate.MateUpdateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.request.MateCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.common.MateRecruitmentDTO
+import com.codemon.sulrail.data.remote.dto.mate.response.MateRecruitmentDetailResponse
+import com.codemon.sulrail.data.remote.dto.mate.common.MateRecruitmentFilterDTO
+import com.codemon.sulrail.data.remote.dto.mate.request.MateReviewCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.request.MateUpdateRequestDTO
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentCreate
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
@@ -16,10 +16,8 @@ import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
 import com.codemon.sulrail.domain.entity.mate.MateReview
 import com.codemon.sulrail.domain.entity.mate.TravelStyle
-import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.util.Locale
 
 object MateMapper {
 
@@ -140,6 +138,7 @@ object MateMapper {
             budget = budget,
             style = style?.let { TravelStyle.valueOf(it) },
             isClosed = isClosed,
+            isApplied = isApplied,
             createdAt = LocalDateTime.parse(createdAt),
             updatedAt = LocalDateTime.parse(updatedAt),
             bookmark = bookmark,

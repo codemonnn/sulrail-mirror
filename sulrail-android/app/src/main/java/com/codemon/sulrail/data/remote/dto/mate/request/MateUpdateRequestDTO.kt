@@ -1,8 +1,8 @@
-package com.codemon.sulrail.data.remote.dto.mate
+package com.codemon.sulrail.data.remote.dto.mate.request
 
 import com.google.gson.annotations.SerializedName
 
-data class MateCreateRequestDTO(
+data class MateUpdateRequestDTO(
     @SerializedName("title")
     val title: String,
 
@@ -22,7 +22,7 @@ data class MateCreateRequestDTO(
     val budget: Int? = null,
 
     @SerializedName("genderFilter")
-    val genderFilter: String, // "MALE", "FEMALE", "ANY"
+    val genderFilter: String, // "MALE", "FEMALE", "ALL"
 
     @SerializedName("minimumAgeFilter")
     val minimumAgeFilter: Short? = null,

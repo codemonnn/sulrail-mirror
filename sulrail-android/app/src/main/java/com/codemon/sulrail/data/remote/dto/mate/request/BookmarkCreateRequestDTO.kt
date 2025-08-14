@@ -1,4 +1,4 @@
-package com.codemon.sulrail.data.remote.dto.mate
+package com.codemon.sulrail.data.remote.dto.mate.request
 
 import com.google.gson.annotations.SerializedName
 

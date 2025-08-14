@@ -1,12 +1,13 @@
 package com.codemon.sulrail.data.remote.api
 
 import com.codemon.sulrail.data.remote.dto.CommonResponse
-import com.codemon.sulrail.data.remote.dto.mate.BookmarkCreateRequestDTO
-import com.codemon.sulrail.data.remote.dto.mate.MateCreateRequestDTO
-import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentDetailResponse
-import com.codemon.sulrail.data.remote.dto.mate.MateRecruitmentListResponseDTO
-import com.codemon.sulrail.data.remote.dto.mate.MateReviewCreateRequestDTO
-import com.codemon.sulrail.data.remote.dto.mate.MateUpdateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.request.BookmarkCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.request.MateCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.response.MateRecruitmentDetailResponse
+import com.codemon.sulrail.data.remote.dto.mate.response.MateRecruitmentListResponseDTO
+import com.codemon.sulrail.data.remote.dto.mate.request.MateReviewCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.request.MateUpdateRequestDTO
+import com.codemon.sulrail.data.remote.dto.mate.response.MateDashBoardResponseDTO
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -62,8 +63,12 @@ interface MateApi {
 
     // 동행 메이트 평가
     @POST("/user/{userId}/mate-review")
-    suspend fun postMateReview(
+    suspend fun createMateReview(
         @Path("userId") userId: Long,
         @Body request: MateReviewCreateRequestDTO
     ): CommonResponse
+
+    // 동행 대시보드 조회
+    @GET("/mate/dashboard")
+    suspend fun getMateDashBoard(): MateDashBoardResponseDTO
 }

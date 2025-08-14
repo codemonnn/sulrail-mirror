@@ -1,5 +1,6 @@
-package com.codemon.sulrail.data.remote.dto.mate
+package com.codemon.sulrail.data.remote.dto.mate.response
 
+import com.codemon.sulrail.data.remote.dto.mate.common.MateRecruitmentDTO
 import com.google.gson.annotations.SerializedName
 
 data class MateRecruitmentListResponseDTO(
