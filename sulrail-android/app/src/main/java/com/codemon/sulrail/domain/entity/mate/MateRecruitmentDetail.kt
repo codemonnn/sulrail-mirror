@@ -20,6 +20,7 @@ data class MateRecruitmentDetail(
     val budget: Int?,
     val style: TravelStyle?,
     val isClosed: Boolean,
+    val isApplied: Boolean,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
     val bookmark: Boolean,

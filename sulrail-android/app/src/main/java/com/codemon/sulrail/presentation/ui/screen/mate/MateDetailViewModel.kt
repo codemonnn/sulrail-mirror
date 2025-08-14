@@ -43,14 +43,22 @@ class MateDetailViewModel @Inject constructor(
 
             getMateRecruitmentDetailUseCase(mateRecruitmentId)
                 .onSuccess { detail ->
-                    // 현재 로그인된 사용자의 memberId와 호스트의 memberId 비교
+                    // 현재 로그인된 사용자의 memberId 가져오기
                     val currentMemberId = userDataManager.getMemberId()
+                    
+                    // 호스트 여부 확인
                     val isCurrentUserHost = currentMemberId != null && detail.host.id == currentMemberId
+                    
+                    // 게스트 여부 확인 (게스트 목록에 포함되어 있는지)
+                    val isCurrentUserGuest = currentMemberId != null && 
+                        detail.guests.any { it.id == currentMemberId }
                     
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
                         mateDetail = detail,
-                        isHost = isCurrentUserHost
+                        isHost = isCurrentUserHost,
+                        isGuest = isCurrentUserGuest,
+                        isApplied = detail.isApplied
                     )
                 }
                 .onFailure { error ->

@@ -143,6 +143,8 @@ fun MateDetailScreen(
                     if (!detail.isClosed) {
                         BottomActionButton(
                             isHost = uiState.isHost,
+                            isGuest = uiState.isGuest,
+                            isApplied = uiState.isApplied,
                             isJoining = uiState.isJoining,
                             onGuestAction = { viewModel.joinMateRecruitment() },
                             modifier = Modifier.align(Alignment.BottomCenter)
@@ -567,6 +569,8 @@ fun GuestProfile(
 @Composable
 fun BottomActionButton(
     isHost: Boolean,
+    isGuest: Boolean,
+    isApplied: Boolean,
     isJoining: Boolean,
     onGuestAction: () -> Unit,
     modifier: Modifier = Modifier
@@ -576,57 +580,92 @@ fun BottomActionButton(
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 8.dp
     ) {
-        if (isHost) {
-            // 호스트인 경우 "모집 중" 표시
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "모집 중",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium
-                )
+        when {
+            isHost -> {
+                // 호스트인 경우 "모집 중" 표시
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "모집 중",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
-        } else {
-            // 게스트인 경우 "참여하기" 버튼
-            Button(
-                onClick = onGuestAction,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                enabled = !isJoining,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                ),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                if (isJoining) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.dp
-                        )
+            isGuest -> {
+                // 이미 게스트인 경우 "참여 완료" 표시
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "참여 완료",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+            isApplied -> {
+                // 신청했지만 아직 수락되지 않은 경우 "신청 중" 표시
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "신청 중",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.outline,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+            else -> {
+                // 신청하지 않은 경우 "참여하기" 버튼
+                Button(
+                    onClick = onGuestAction,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    enabled = !isJoining,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                    ),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    if (isJoining) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                color = MaterialTheme.colorScheme.onPrimary,
+                                strokeWidth = 2.dp
+                            )
+                            Text(
+                                text = "참여 중...",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+                    } else {
                         Text(
-                            text = "참여 중...",
+                            text = "동행 참여하기",
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                     }
-                } else {
-                    Text(
-                        text = "동행 참여하기",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
                 }
             }
         }
@@ -641,20 +680,47 @@ fun BottomActionButtonPreview() {
             verticalArrangement = Arrangement.spacedBy(16.dp),
             modifier = Modifier.padding(16.dp)
         ) {
+            // 호스트
             BottomActionButton(
                 isHost = true,
+                isGuest = false,
+                isApplied = false,
                 isJoining = false,
                 onGuestAction = {}
             )
-
+            
+            // 게스트 (이미 참여 중)
             BottomActionButton(
                 isHost = false,
+                isGuest = true,
+                isApplied = true,
                 isJoining = false,
                 onGuestAction = {}
             )
-
+            
+            // 신청 중 (호스트 수락 대기)
             BottomActionButton(
                 isHost = false,
+                isGuest = false,
+                isApplied = true,
+                isJoining = false,
+                onGuestAction = {}
+            )
+            
+            // 참여하기 버튼
+            BottomActionButton(
+                isHost = false,
+                isGuest = false,
+                isApplied = false,
+                isJoining = false,
+                onGuestAction = {}
+            )
+            
+            // 참여 중 (로딩)
+            BottomActionButton(
+                isHost = false,
+                isGuest = false,
+                isApplied = false,
                 isJoining = true,
                 onGuestAction = {}
             )

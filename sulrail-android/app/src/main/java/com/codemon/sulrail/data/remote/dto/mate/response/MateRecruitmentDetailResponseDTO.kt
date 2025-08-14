@@ -1,9 +1,8 @@
-package com.codemon.sulrail.data.remote.dto.mate
+package com.codemon.sulrail.data.remote.dto.mate.response
 
 import com.codemon.sulrail.data.remote.dto.member.MemberDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.PlanDTO
 import com.google.gson.annotations.SerializedName
-import java.time.LocalDateTime
 
 data class MateRecruitmentDetailResponse(
     @SerializedName("success")
@@ -44,6 +43,9 @@ data class MateRecruitmentDetailResponse(
 
     @SerializedName("isClosed")
     val isClosed: Boolean,
+
+    @SerializedName("isApplied")
+    val isApplied: Boolean,
 
     @SerializedName("createdAt")
     val createdAt: String,
