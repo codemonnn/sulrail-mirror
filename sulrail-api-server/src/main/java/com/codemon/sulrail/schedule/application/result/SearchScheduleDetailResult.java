@@ -11,6 +11,7 @@ import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.domain.Schedule;
 import com.codemon.sulrail.schedule.domain.TrainPlan;
 import com.codemon.sulrail.train.domain.Station;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -20,6 +21,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+@Slf4j
 public record SearchScheduleDetailResult(
         Long id,
         String title,
@@ -30,6 +32,7 @@ public record SearchScheduleDetailResult(
         List<RegionResult> regions,
         List<PlanResult> plans
 ) {
+    private static final Integer firstIndex = 1;
 
     public static SearchScheduleDetailResult of(Schedule schedule, List<Plan> plans) {
         Set<RegionResult> regions = new LinkedHashSet<>();
@@ -97,6 +100,7 @@ public record SearchScheduleDetailResult(
     public record PlanResult(
             String planType,
             Double distance,
+            Integer	index,
             PlacePlanResult placePlan,
             TrainPlanResult trainPlan,
             CustomPlanResult customPlan
@@ -142,16 +146,37 @@ public record SearchScheduleDetailResult(
         public static PlanResult of(Plan plan, PlanResult prevPlan) {
             PlanResult curr = PlanResult.from(plan);
 
+            LocalDate prevDate = null;
+            if (prevPlan.placePlan != null) {
+                prevDate = prevPlan.placePlan.date;
+            }
+            else if (prevPlan.trainPlan != null) {
+                prevDate = prevPlan.trainPlan.departureTime.toLocalDate();
+            }
+            else if (prevPlan.customPlan != null) {
+                prevDate = prevPlan.customPlan.date;
+            }
+
+            Integer thisIndex = plan.getDate().equals(prevDate) ? prevPlan.index + 1 : firstIndex;
+
             List<Double> prevLetLng = getLatLng(prevPlan);
             List<Double> currLetLng = getLatLng(curr);
 
             if (prevLetLng == null || currLetLng == null) {
-                return curr;
+                return new PlanResult(
+                        curr.planType(),
+                        null,
+                        thisIndex,
+                        curr.placePlan,
+                        curr.trainPlan,
+                        curr.customPlan
+                );
             }
 
             return new PlanResult(
                     curr.planType(),
                     haversine(prevLetLng.getFirst(), prevLetLng.getLast(), currLetLng.getFirst(), currLetLng.getLast()),
+                    thisIndex,
                     curr.placePlan,
                     curr.trainPlan,
                     curr.customPlan
@@ -163,6 +188,7 @@ public record SearchScheduleDetailResult(
                 return new PlanResult(
                         PlanTypeConstant.PLACE,
                         null,
+                        firstIndex,
                         PlacePlanResult.from(placePlan),
                         null,
                         null
@@ -172,6 +198,7 @@ public record SearchScheduleDetailResult(
                 return new PlanResult(
                         PlanTypeConstant.TRAIN,
                         null,
+                        firstIndex,
                         null,
                         TrainPlanResult.from(trainPlan),
                         null
@@ -181,6 +208,7 @@ public record SearchScheduleDetailResult(
                 return new PlanResult(
                         PlanTypeConstant.CUSTOM,
                         null,
+                        firstIndex,
                         null,
                         null,
                         CustomPlanResult.from(customPlan)

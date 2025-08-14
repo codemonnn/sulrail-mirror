@@ -54,6 +54,7 @@ public record SearchScheduleDetailResponse(
     record Plan(
             String planType,
             Double distance,
+            Integer	index,
             PlacePlan placePlan,
             TrainPlan trainPlan,
             CustomPlan customPlan
@@ -62,6 +63,7 @@ public record SearchScheduleDetailResponse(
             return new Plan(
                     result.planType(),
                     result.distance(),
+                    result.index(),
                     PlacePlan.from(result.placePlan()),
                     TrainPlan.from(result.trainPlan()),
                     CustomPlan.from(result.customPlan())
