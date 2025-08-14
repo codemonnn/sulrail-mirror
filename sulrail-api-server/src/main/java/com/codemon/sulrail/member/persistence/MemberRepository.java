@@ -23,4 +23,6 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
 
     @Query("SELECT o from GuestSchedule gs join gs.schedule s join s.owner o where gs.mateRecruitment = :mateRecruitment")
     List<Member> findAllGuestByMateRecruitment(MateRecruitment mateRecruitment);
+
+    boolean existsByNickname(String nickname);
 }

@@ -4,11 +4,14 @@ import com.codemon.sulrail.auth.domain.VerifiedMember;
 import com.codemon.sulrail.auth.persistence.VerifiedMemberRepository;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
+import com.codemon.sulrail.exception.code.FileErrorCode;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.infra.file.application.FileStore;
 import com.codemon.sulrail.infra.file.application.command.UploadFileCommand;
 import com.codemon.sulrail.infra.file.domain.FileType;
 import com.codemon.sulrail.member.application.command.CheckUsernameUniquenessCommand;
+import com.codemon.sulrail.member.application.command.EditMemberCommand;
+import com.codemon.sulrail.member.application.command.EditProfileImageCommand;
 import com.codemon.sulrail.member.application.command.SignUpCommand;
 import com.codemon.sulrail.member.application.result.CheckNicknameUniquenessResult;
 import com.codemon.sulrail.member.application.result.CheckUsernameUniquenessResult;
@@ -120,6 +123,64 @@ public class MemberService {
         return SearchMemberResult.from(member, !member.getId().equals(requesterId));
     }
 
+    @Transactional
+    public void editMember(EditMemberCommand command) {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(()-> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Member member = memberRepository.getReferenceById(userId);
+
+        if (!command.nickname().equals(member.getNickname())
+                && memberRepository.existsByNickname(command.nickname())) {
+            throw new SulrailException(MemberErrorCode.ALREADY_EXISTS_NICKNAME, member.getNickname());
+        }
+        member.editNickname(command.nickname());
+        member.editIntroduction(command.introduction());
+        member.editMbti(command.mbti());
+
+    }
+
+    @Value("${file.path.default-profile}")
+    private String defaultProfilePath;
+
+    @Transactional
+    public boolean editProfileImage(EditProfileImageCommand command) {
+        MultipartFile file = command.profileImage();
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(()-> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member member = memberRepository.getReferenceById(userId);
+
+        if (file == null || file.isEmpty()) {
+            if (member.getProfile() == null || member.getProfile().isBlank()) {
+                member.editProfileImage(defaultProfilePath);
+                return true;
+            }
+            return false;
+        }
+
+        String oldPath = member.getProfile();
+        String newPath = saveProfileImage(file)
+                .orElseThrow(() -> new SulrailException(FileErrorCode.STORE_FAILURE));
+
+        if(oldPath != null && !oldPath.isBlank() && !oldPath.equals(defaultProfilePath)) {
+            safeDelete(oldPath);
+        }
+
+        member.editProfileImage(newPath);
+        return true;
+    }
+
+    private void safeDelete(String path) {
+        if (path == null || path.isBlank()) {
+            return;
+        }
+        try {
+            fileStore.delete(path);
+        } catch (Exception e) {
+            log.warn("Failed to delete file. path={}", path, e);
+        }
+    }
+
     private Boolean isAlreadyRequest(String key, String username) {
         Optional<UsernameIdempotentKey> usernameIdempotentKey = usernameIdempotentKeyRepository.findById(key);
 
@@ -147,4 +208,6 @@ public class MemberService {
 
         return Optional.of(fileNames.getFirst());
     }
+
+
 }
