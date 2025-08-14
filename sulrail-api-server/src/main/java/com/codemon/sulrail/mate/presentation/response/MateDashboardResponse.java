@@ -23,7 +23,7 @@ public record MateDashboardResponse(
         );
     }
 
-    record MateRecruitment(
+    public record MateRecruitment(
             Long id,
             String title,
             LocalDate startDate,

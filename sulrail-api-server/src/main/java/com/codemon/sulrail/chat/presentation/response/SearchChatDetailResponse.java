@@ -36,7 +36,7 @@ public record SearchChatDetailResponse(
         );
     }
 
-    record Member(
+    public record Member(
             Long id,
             String nickname,
             String profile
