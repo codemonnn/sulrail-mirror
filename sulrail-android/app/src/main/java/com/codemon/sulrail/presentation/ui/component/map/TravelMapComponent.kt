@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -150,6 +151,7 @@ fun TravelMapComponent(
                         state = MarkerState(position = marker.position),
                         title = marker.title,
                         snippet = marker.subtitle,
+                        anchor = Offset(0.5f, 0.5f), // 마커의 중앙을 앵커로 설정
                         icon = if (marker.isPlaceMarker) {
                             createAnimatedPlaceMarker(
                                 context = context,

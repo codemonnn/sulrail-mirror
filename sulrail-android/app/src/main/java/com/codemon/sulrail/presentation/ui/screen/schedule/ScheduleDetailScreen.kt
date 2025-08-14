@@ -105,9 +105,10 @@ fun ScheduleDetailScreen(
     }
     
     // 드래그 상태
-    var draggedIndex by remember { mutableIntStateOf(-1) }
+    var draggedIndex by remember { mutableIntStateOf(-1) } // 드래그 시작한 원본 인덱스 (변경되지 않음)
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
-    var targetIndex by remember { mutableIntStateOf(-1) }
+    var targetIndex by remember { mutableIntStateOf(-1) } // 현재 드롭할 위치
+    var originalItemsOrder by remember { mutableStateOf(emptyList<ScheduleDetailItem>()) } // 드래그 시작 시점의 원본 순서
     
     // Bottom Sheet 상태
     var showBottomSheet by remember { mutableStateOf(false) }
@@ -152,9 +153,9 @@ fun ScheduleDetailScreen(
         }
     }
     
-    // 데이터 변경 시 상위로 보존
-    LaunchedEffect(uiState.allScheduleItems) {
-        if (uiState.allScheduleItems.isNotEmpty()) {
+    // 데이터 변경 시 상위로 보존 (편집 모드가 아닐 때만)
+    LaunchedEffect(uiState.allScheduleItems, uiState.isEditMode) {
+        if (uiState.allScheduleItems.isNotEmpty() && !uiState.isEditMode) {
             onDataPreserved(uiState.allScheduleItems)
         }
     }
@@ -226,28 +227,59 @@ fun ScheduleDetailScreen(
         onToggleCompletion = { itemId -> viewModel.toggleItemCompletion(itemId) },
         onToggleEditSelection = { itemId -> viewModel.toggleItemSelection(itemId) },
         onDragStart = { startIndex ->
+            // 드래그 시작 시점의 상태 저장
             draggedIndex = startIndex
             targetIndex = startIndex
+            dragOffset = Offset.Zero
+            originalItemsOrder = uiState.scheduleItems.toList() // 원본 순서 보존
         },
         onDragEnd = { fromIndex, _ ->
-            if (fromIndex != targetIndex && fromIndex != -1 && targetIndex != -1) {
+            // 실제로 이동이 발생한 경우에만 moveItem 호출
+            val shouldMove = fromIndex != targetIndex && 
+                           fromIndex != -1 && 
+                           targetIndex != -1 && 
+                           fromIndex in 0 until originalItemsOrder.size && 
+                           targetIndex in 0 until originalItemsOrder.size
+            
+            if (shouldMove) {
+                // 원본 리스트 기준으로 최종 이동 처리
                 viewModel.moveItem(fromIndex, targetIndex)
             }
+            
+            // 드래그 상태 초기화
             draggedIndex = -1
             dragOffset = Offset.Zero
             targetIndex = -1
+            originalItemsOrder = emptyList()
         },
         onDrag = { dragAmount ->
-            dragOffset = dragOffset + dragAmount
-            with(density) {
-                val itemHeight = 100.dp.toPx()
-                val newTargetIndex = draggedIndex + (dragOffset.y / itemHeight).toInt()
-                val clampedTargetIndex = newTargetIndex.coerceIn(0, uiState.scheduleItems.size - 1)
+            if (draggedIndex != -1) {
+                dragOffset = dragOffset + dragAmount
                 
-                // targetIndex가 변경될 때마다 실시간으로 리스트 순서 업데이트
-                if (targetIndex != clampedTargetIndex && draggedIndex != -1) {
-                    targetIndex = clampedTargetIndex
-                    viewModel.previewMoveItem(draggedIndex, targetIndex)
+                with(density) {
+                    val itemHeight = 120.dp.toPx()
+                    
+                    // 드래그 중에는 UI 업데이트만 하고 실제 순서 변경은 하지 않음
+                    val totalOffset = dragOffset.y
+                    val positionChangeCount = (totalOffset / itemHeight).toInt()
+                    
+                    // targetIndex는 원본 리스트 기준으로 계산 (드래그된 아이템 제거 고려)
+                    var newTargetIndex = draggedIndex + positionChangeCount
+                    
+                    // 아래로 드래그할 때는 드래그된 아이템이 제거되므로 인덱스 조정 필요
+                    if (newTargetIndex > draggedIndex) {
+                        newTargetIndex = kotlin.math.min(newTargetIndex, originalItemsOrder.size - 1)
+                    } else {
+                        newTargetIndex = kotlin.math.max(newTargetIndex, 0)
+                    }
+                    
+                    val clampedTargetIndex = newTargetIndex.coerceIn(0, originalItemsOrder.size - 1)
+                    
+                    // targetIndex가 변경될 때만 UI 업데이트
+                    if (targetIndex != clampedTargetIndex) {
+                        targetIndex = clampedTargetIndex
+                        // 드래그 중에는 실제 데이터 변경 없이 드롭존만 표시
+                    }
                 }
             }
         },
