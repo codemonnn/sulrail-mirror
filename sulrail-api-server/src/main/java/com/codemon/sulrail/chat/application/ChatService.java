@@ -130,12 +130,14 @@ public class ChatService {
             return SearchChatDetailResult.mateChatOf(chatRoom, participants, requester, isScheduled);
         }
 
+        Member host = chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner();
         Participant applier = participants.stream()
-                .filter(p -> p.getMember().getId().equals(chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner().getId()))
+                .filter(p -> p.getMember().getId().equals(host.getId()))
                 .findFirst()
                 .orElseThrow(() -> new SulrailException(CommonErrorCode.INTERNAL_SERVER_ERROR));
+        Member other = requester.getId().equals(applier.getId()) ? host : applier.getMember();
+
         Boolean isAccept = participantRepository.existsByApplierInMate(applier);
-        Member other = requester.getId().equals(applier.getId()) ? chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner() : applier.getMember();
 
         return SearchChatDetailResult.applyChatOf(chatRoom, participants, requester, other.getNickname(), isAccept);
     }
