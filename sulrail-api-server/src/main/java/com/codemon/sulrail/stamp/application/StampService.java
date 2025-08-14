@@ -8,6 +8,8 @@ import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import com.codemon.sulrail.stamp.application.command.CreateStampCommand;
 import com.codemon.sulrail.stamp.application.result.CreateStampResult;
 import com.codemon.sulrail.stamp.util.GeoBounds;
+import com.codemon.sulrail.stamp.application.result.StampResult;
+import com.codemon.sulrail.stamp.util.GeoBounds;
 import com.codemon.sulrail.stamp.domain.Stamp;
 import com.codemon.sulrail.stamp.persistence.StampRepository;
 import com.codemon.sulrail.train.domain.Station;
@@ -18,6 +20,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -33,7 +38,7 @@ public class StampService {
     @Transactional
     public CreateStampResult createStamp(CreateStampCommand command) {
         Long memberId = UserPrincipalUtil.getId()
-                .orElseThrow(()-> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
         double lat = command.latitude();
         double lon = command.longitude();
@@ -60,6 +65,25 @@ public class StampService {
         stampRepository.save(stamp);
 
         return CreateStampResult.of(true,station);
+    }
+
+    public StampResult readMyStamps() {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        List<StampRepository.StationStampSummary> rows =
+                stampRepository.findMyStationStampSummaries(userId);
+
+        List<StampResult.StampReadResult> items = rows.stream()
+                .map(r -> new StampResult.StampReadResult(
+                        r.getStationId(),
+                        r.getStationName(),
+                        r.getImage(),
+                        Math.toIntExact(r.getCount())
+                ))
+                .collect(Collectors.toList());
+
+        return new StampResult(items);
     }
 
 }
