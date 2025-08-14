@@ -113,10 +113,12 @@ public class Member {
         this.nickname = nickname;
         this.updatedAt = LocalDateTime.now();
     }
+
     public void editIntroduction(String introduction){
         this.introduction = introduction;
         this.updatedAt = LocalDateTime.now();
     }
+
     public void editMbti(String mbti){
         this.mbti = mbti;
         this.updatedAt = LocalDateTime.now();
