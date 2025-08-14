@@ -3,6 +3,7 @@ package com.codemon.sulrail.train.persistence;
 import com.codemon.sulrail.train.domain.Station;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -24,4 +25,32 @@ public interface StationRepository extends JpaRepository<Station, Long> {
     List<Station> findAllByRegionCode(String regionCode);
     List<Station> findByCodeIn(Collection<String> codes);
     Optional<Station> findByCode(String code);
+
+    @Query(value = """
+        SELECT t.station_id   AS stationId,
+                             t.station_name AS stationName
+                      FROM (
+                          SELECT st.station_id,
+                                 st.name AS station_name,
+                                 ST_Distance_Sphere(point(:lon, :lat), point(st.longitude, st.latitude)) AS dist
+                          FROM station st
+                          WHERE st.latitude  BETWEEN :minLat AND :maxLat
+                            AND st.longitude BETWEEN :minLon AND :maxLon
+                      ) t
+                      WHERE t.dist <= :radius
+                      ORDER BY t.dist ASC
+                      LIMIT 1
+        """, nativeQuery = true)
+    Long findNearestIdWithinRadiusInBox(
+            @Param("lat") double lat,
+            @Param("lon") double lon,
+            @Param("minLat") double minLat,
+            @Param("maxLat") double maxLat,
+            @Param("minLon") double minLon,
+            @Param("maxLon") double maxLon,
+            @Param("radius") double radiusMeters
+    );
 }
+
+
+
