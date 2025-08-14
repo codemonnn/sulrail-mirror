@@ -228,9 +228,15 @@ public class ChatService {
     private Boolean inviteToChatRoom(ChatRoom chatRoom, Member member) {
         Optional<Participant> existingParticipant = participantRepository.findByMemberAndChatRoom(member, chatRoom);
         if (existingParticipant.isPresent()) {
-            existingParticipant.get().joinToChatRoomAgain();
-            return true;
+            if (existingParticipant.get().getIsLeft()) {
+                existingParticipant.get().joinToChatRoomAgain();
+                return true;
+            }
+            else {
+                return false;
+            }
         }
+
         else {
             Participant participant = new Participant(chatRoom, member);
             participantRepository.save(participant);
