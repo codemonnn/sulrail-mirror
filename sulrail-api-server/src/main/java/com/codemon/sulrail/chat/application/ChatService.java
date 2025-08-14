@@ -134,10 +134,10 @@ public class ChatService {
                 .filter(p -> p.getMember().getId().equals(chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner().getId()))
                 .findFirst()
                 .orElseThrow(() -> new SulrailException(CommonErrorCode.INTERNAL_SERVER_ERROR));
-
         Boolean isAccept = participantRepository.existsByApplierInMate(applier);
+        Member other = requester.getId().equals(applier.getId()) ? chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner() : applier.getMember();
 
-        return SearchChatDetailResult.applyChatOf(chatRoom, participants, requester, isAccept);
+        return SearchChatDetailResult.applyChatOf(chatRoom, participants, requester, other.getNickname(), isAccept);
     }
 
     @Transactional

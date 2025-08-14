@@ -21,22 +21,22 @@ public record SearchChatDetailResult(
         String image,
         List<MemberResult> participants
 ) {
-    public static SearchChatDetailResult applyChatOf(ChatRoom chatRoom, List<Participant> participants, Participant requester, Boolean isAccept) {
-        return SearchChatDetailResult.of(chatRoom, participants, requester, null, null, isAccept);
+    public static SearchChatDetailResult applyChatOf(ChatRoom chatRoom, List<Participant> participants, Participant requester, String title, Boolean isAccept) {
+        return SearchChatDetailResult.of(chatRoom, participants, requester, title, null, null, isAccept);
     }
 
     public static SearchChatDetailResult mateChatOf(ChatRoom chatRoom, List<Participant> participants, Participant requester, Boolean isScheduled) {
-        return SearchChatDetailResult.of(chatRoom, participants, requester, isScheduled, requester.getDoneReview(), null);
+        return SearchChatDetailResult.of(chatRoom, participants, requester, chatRoom.getTitle(), isScheduled, requester.getDoneReview(), null);
     }
 
-    public static SearchChatDetailResult of(ChatRoom chatRoom, List<Participant> participants, Participant requester,
+    public static SearchChatDetailResult of(ChatRoom chatRoom, List<Participant> participants, Participant requester, String title,
                                             Boolean isScheduled, Boolean isReviewed, Boolean isAccept) {
         boolean isHost = chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner().equals(requester.getMember());
 
         return new SearchChatDetailResult(
                 chatRoom.getId(),
                 chatRoom.getMateRecruitment().getId(),
-                chatRoom.getTitle(),
+                title,
                 chatRoom.getChatRoomType(),
                 chatRoom.getMateRecruitment().getStartPlan().getDate(),
                 chatRoom.getMateRecruitment().getEndPlan().getDate(),
