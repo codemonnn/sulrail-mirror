@@ -32,7 +32,15 @@ object MapUtils {
             
             // 패딩 값을 작게 조정하여 뷰 크기 문제 방지
             val safePadding = minOf(padding, 50)
-            val update = CameraUpdateFactory.newLatLngBounds(bounds, safePadding)
+            
+            // DateSelectorHeader가 지도 위에 오버레이되므로 상단에 더 많은 여백 필요
+            val latDelta = (bounds.northeast.latitude - bounds.southwest.latitude) * 0.15
+            val adjustedBounds = LatLngBounds.Builder()
+                .include(LatLng(bounds.southwest.latitude - latDelta * 0.3, bounds.southwest.longitude))
+                .include(LatLng(bounds.northeast.latitude + latDelta * 2.0, bounds.northeast.longitude))
+                .build()
+            
+            val update = CameraUpdateFactory.newLatLngBounds(adjustedBounds, safePadding)
             cameraPositionState.animate(update)
         } catch (e: Exception) {
             // 오류 발생 시 첫 번째 마커 위치로 이동
@@ -59,8 +67,6 @@ object MapUtils {
         end: LatLng,
         waypoints: List<LatLng> = emptyList()
     ): List<LatLng> {
-        // 실제 구현에서는 Google Directions API 호출
-        // 여기서는 단순한 직선 경로 반환
         val points = mutableListOf<LatLng>()
         points.add(start)
         points.addAll(waypoints)

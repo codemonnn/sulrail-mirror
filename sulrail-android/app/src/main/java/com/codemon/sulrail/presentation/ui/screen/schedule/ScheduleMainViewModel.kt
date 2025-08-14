@@ -70,7 +70,7 @@ class ScheduleMainViewModel @Inject constructor(
                         planCount = schedule.plans?.size ?: 0,
                         trainCount = schedule.plans?.count { it.javaClass.simpleName.contains("Train") }
                             ?: 0,
-                        route = schedule.regions.joinToString(" → ")
+                        route = schedule.regions.joinToString(" → ") { it.regionName }
                     )
                 } ?: emptyList()
 

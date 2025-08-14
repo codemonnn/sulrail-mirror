@@ -265,7 +265,7 @@ class ScheduleDetailViewModel @Inject constructor(
                         else -> primaryLight
                     },
                     isDashed = nextMarker.type == MarkerType.TRAIN,
-                    width = if (nextMarker.type == MarkerType.TRAIN) 6f else 5f
+                    width = if (nextMarker.type == MarkerType.TRAIN) 8f else 7f
                 )
             )
         }
@@ -1037,6 +1037,26 @@ class ScheduleDetailViewModel @Inject constructor(
                 scheduleItemsByDay = updatedScheduleItemsByDay, // 파생 데이터
                 markers = updatedMarkers,
                 routes = updatedRoutes
+            ) }
+        }
+    }
+
+    /**
+     * 드래그 중 실시간으로 아이템 순서 미리보기
+     * @param fromIndex 원래 위치 인덱스
+     * @param toIndex 이동할 위치 인덱스
+     */
+    fun previewMoveItem(fromIndex: Int, toIndex: Int) {
+        val currentState = _uiState.value
+        val currentDayItems = currentState.scheduleItems.toMutableList()
+
+        if (fromIndex in currentDayItems.indices && toIndex in currentDayItems.indices && fromIndex != toIndex) {
+            val item = currentDayItems.removeAt(fromIndex)
+            currentDayItems.add(toIndex, item)
+
+            // UI만 임시로 업데이트 (서버 호출 없음)
+            _uiState.update { it.copy(
+                scheduleItems = currentDayItems
             ) }
         }
     }
