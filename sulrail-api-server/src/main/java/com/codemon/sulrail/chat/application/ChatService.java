@@ -216,7 +216,7 @@ public class ChatService {
     }
 
     private ChatRoom createChatRoom(MateRecruitment mateRecruitment, ChatRoomType chatRoomType) {
-        ChatRoom chatRoom = new ChatRoom(mateRecruitment, chatRoomType, mateRecruitment.getTitle());
+        ChatRoom chatRoom = new ChatRoom(mateRecruitment, chatRoomType);
 
         chatRoomRepository.save(chatRoom);
 
