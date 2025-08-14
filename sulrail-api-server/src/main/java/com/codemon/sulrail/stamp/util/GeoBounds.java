@@ -1,4 +1,4 @@
-package com.codemon.sulrail.stamp.domain;
+package com.codemon.sulrail.stamp.util;
 
 public final class GeoBounds {
     private static final double EARTH_M_PER_DEG = 111_320.0;
