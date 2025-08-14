@@ -269,7 +269,7 @@ public class MateService {
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_APPLICATION));
 
 
-        Boolean isAccept = participantRepository.existsByMemberAndMate(command.mateId(), command.mateRecruitmentId());
+        Boolean isAccept = participantRepository.existsMateByMemberAndMateRecruitment(command.mateId(), command.mateRecruitmentId());
         if (isAccept) {
             throw new SulrailException(MateErrorCode.FORBIDDEN_ALREADY_ACCEPT);
         }
