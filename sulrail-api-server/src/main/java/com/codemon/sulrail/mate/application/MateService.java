@@ -262,15 +262,14 @@ public class MateService {
             throw new SulrailException(MateErrorCode.FORBIDDEN_RECRUITMENT_NOT_MINE);
         }
 
-        // TODO: 나간 채팅방 처리
         Member guest = memberRepository.getReferenceById(command.mateId());
         chatRoomRepository.findApplyChatRoomByRecruitmentAndParticipants(mateRecruitment, List.of(host, guest))
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_APPLICATION));
 
-        participantRepository.findMateByMemberAndMateRecruitment(guest, mateRecruitment)
-                .ifPresent((participant) -> {
-                    throw new SulrailException(MateErrorCode.FORBIDDEN_ALREADY_ACCEPT);
-                });
+        Boolean existingInMate = participantRepository.existsByApplierIdInMate(command.mateId());
+        if (existingInMate) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_ALREADY_ACCEPT);
+        }
 
         mateRecruitment.fillSeat();
         Long chatRoomId = chatService.inviteToMateRoom(new InviteMateRoomCommand(mateRecruitment.getId(), guest.getId()));

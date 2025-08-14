@@ -17,8 +17,19 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
         SELECT (p IS NOT NULL)
         FROM Participant p
         JOIN ChatRoom mate_chat ON (p.chatRoom.mateRecruitment = mate_chat.mateRecruitment AND mate_chat.chatRoomType = 'MATE')
+        WHERE p = :applier
+        AND p.isLeft = false
     """)
     Boolean existsByApplierInMate(Participant applier);
+
+    @Query("""
+        SELECT (p IS NOT NULL)
+        FROM Participant p
+        JOIN ChatRoom mate_chat ON (p.chatRoom.mateRecruitment = mate_chat.mateRecruitment AND mate_chat.chatRoomType = 'MATE')
+        WHERE p.id = :applierId
+        AND p.isLeft = false
+    """)
+    Boolean existsByApplierIdInMate(Long applierId);
 
     Optional<Participant> findByMemberIdAndChatRoomId(Long memberId, Long chatRoomId);
 
@@ -36,16 +47,6 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
     Optional<Participant> findGuestWithMateByMemberIdAndMateRecruitmentId(Long memberId, Long mateRecruitmentId);
 
     Optional<Participant> findByMemberAndChatRoom(Member member, ChatRoom chatRoom);
-
-    @Query("""
-        SELECT p
-        FROM Participant p
-        JOIN p.chatRoom ch
-        JOIN ch.mateRecruitment mr
-        WHERE p.member = :member
-        AND ch.chatRoomType = 'MATE'
-        AND mr = :mateRecruitment""")
-    Optional<Participant> findMateByMemberAndMateRecruitment(Member member, MateRecruitment mateRecruitment);
 
     @Query("""
         SELECT p
