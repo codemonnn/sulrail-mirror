@@ -1,10 +1,12 @@
 package com.codemon.sulrail.presentation.ui.screen.mate
 
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
+import com.codemon.sulrail.domain.entity.mate.MateDashBoard
+import com.codemon.sulrail.domain.entity.mate.MateRecruitment
 
 data class MateMainUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val recruitments: List<MateRecruitmentSummary> = emptyList(),
+    val dashBoard: MateDashBoard? = null,
+    val recruitments: List<MateRecruitment> = emptyList(),
     val hasNext: Boolean = false
 )

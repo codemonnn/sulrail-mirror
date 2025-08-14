@@ -7,10 +7,11 @@ import com.codemon.sulrail.data.mapper.MateMapper.toMateRecruitmentUpdateDTO
 import com.codemon.sulrail.data.mapper.MateMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.MateApi
 import com.codemon.sulrail.data.remote.dto.mate.request.BookmarkCreateRequestDTO
+import com.codemon.sulrail.domain.entity.mate.MateDashBoard
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentCreate
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
+import com.codemon.sulrail.domain.entity.mate.MateRecruitment
 import com.codemon.sulrail.domain.entity.mate.MateReview
 import com.codemon.sulrail.domain.repository.MateRepository
 import javax.inject.Inject
@@ -89,7 +90,7 @@ class MateRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getMateRecruitmentList(filter: MateRecruitmentSearchFilter): Result<List<MateRecruitmentSummary>> {
+    override suspend fun getMateRecruitmentList(filter: MateRecruitmentSearchFilter): Result<List<MateRecruitment>> {
         return try {
             val dto = filter.toDto()
             val queryMap = dto.toQueryMap()
@@ -118,7 +119,7 @@ class MateRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun postMateReview(review: MateReview): Result<Unit> {
+    override suspend fun createMateReview(review: MateReview): Result<Unit> {
         return try {
             val dto = review.toDto()
             val response = mateApi.createMateReview(review.userId, dto)
@@ -129,6 +130,25 @@ class MateRepositoryImpl @Inject constructor(
             }
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    override suspend fun getMateDashBoard(): Result<MateDashBoard> {
+        return try {
+            val response = mateApi.getMateDashBoard()
+            if (response.success) {
+                Result.success(response.toEntity())
+            } else {
+                Result.failure(Exception("대시보드 데이터를 불러올 수 없습니다"))
+            }
+        } catch (e: retrofit2.HttpException) {
+            when (e.code()) {
+                404 -> Result.failure(Exception("대시보드 API를 찾을 수 없습니다"))
+                500 -> Result.failure(Exception("서버 오류가 발생했습니다"))
+                else -> Result.failure(Exception("네트워크 오류: ${e.message}"))
+            }
+        } catch (e: Exception) {
+            Result.failure(Exception("대시보드를 불러오는 중 오류가 발생했습니다: ${e.message}"))
         }
     }
 }

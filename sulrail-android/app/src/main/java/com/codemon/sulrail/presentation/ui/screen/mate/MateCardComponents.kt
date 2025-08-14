@@ -37,7 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
+import com.codemon.sulrail.domain.entity.mate.MateRecruitment
 import java.time.format.DateTimeFormatter
 
 /**
@@ -45,8 +45,8 @@ import java.time.format.DateTimeFormatter
  */
 @Composable
 fun MateCardList(
-    recruitments: List<MateRecruitmentSummary>,
-    onMateClick: (MateRecruitmentSummary) -> Unit,
+    recruitments: List<MateRecruitment>,
+    onMateClick: (MateRecruitment) -> Unit,
     onBookmarkClick: (Long) -> Unit
 ) {
     LazyColumn(
@@ -68,8 +68,8 @@ fun MateCardList(
  */
 @Composable
 fun MateCardHorizontalList(
-    recruitments: List<MateRecruitmentSummary>,
-    onMateClick: (MateRecruitmentSummary) -> Unit,
+    recruitments: List<MateRecruitment>,
+    onMateClick: (MateRecruitment) -> Unit,
     onBookmarkClick: (Long) -> Unit
 ) {
     LazyRow(
@@ -91,7 +91,7 @@ fun MateCardHorizontalList(
  */
 @Composable
 fun MateCard(
-    recruitment: MateRecruitmentSummary,
+    recruitment: MateRecruitment,
     onClick: () -> Unit,
     onBookmarkClick: () -> Unit,
     modifier: Modifier = Modifier

@@ -1,6 +1,5 @@
 package com.codemon.sulrail.domain.usecase.mate
 
-import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSummary
 import com.codemon.sulrail.domain.repository.MateRepository
 import javax.inject.Inject
 

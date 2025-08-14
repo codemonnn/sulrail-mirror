@@ -1,7 +1,6 @@
 package com.codemon.sulrail.data.remote.dto.mate.response
 
 import com.codemon.sulrail.data.remote.dto.member.MemberDTO
-import com.codemon.sulrail.data.remote.dto.schedule.common.PlanDTO
 import com.google.gson.annotations.SerializedName
 
 data class MateRecruitmentDetailResponse(
@@ -9,13 +8,16 @@ data class MateRecruitmentDetailResponse(
     val success: Boolean,
 
     @SerializedName("id")
-    val id: Long,
+    val mateRecruitmentId: Long,
 
     @SerializedName("title")
     val title: String,
 
     @SerializedName("content")
     val content: String,
+
+    @SerializedName("image")
+    val image: String,
 
     @SerializedName("startDate")
     val startDate: String,
@@ -24,22 +26,22 @@ data class MateRecruitmentDetailResponse(
     val endDate: String,
 
     @SerializedName("maximumPeople")
-    val maximumPeople: Short? = null,
+    val maxPeople: Short? = null,
 
     @SerializedName("genderFilter")
-    val genderFilter: String, // "MALE", "FEMALE", "ANY"
+    val genderFilter: String,
 
     @SerializedName("minimumAgeFilter")
-    val minimumAgeFilter: Short, // 20 이상
+    val minimumAgeFilter: Short,
 
     @SerializedName("maximumAgeFilter")
-    val maximumAgeFilter: Short, // 60 이하
+    val maximumAgeFilter: Short,
 
     @SerializedName("budget")
     val budget: Int? = null,
 
     @SerializedName("mateStyle")
-    val style: String? = null, // 여행 스타일
+    val trvelStyle: String? = null, // 여행 스타일
 
     @SerializedName("isClosed")
     val isClosed: Boolean,
@@ -60,11 +62,8 @@ data class MateRecruitmentDetailResponse(
     val host: MemberDTO,
 
     @SerializedName("guests")
-    val guests: List<MemberDTO> = emptyList(),
-
-    @SerializedName("plans")
-    val plans: List<PlanDTO>? = null,
+    val guests: List<MemberDTO>,
 
     @SerializedName("regionNames")
-    val regionNames: List<String> = emptyList()
+    val regionNames: List<String>
 )
