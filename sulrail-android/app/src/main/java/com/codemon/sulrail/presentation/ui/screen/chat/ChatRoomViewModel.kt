@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.data.remote.dto.chat.toDomain
+import com.codemon.sulrail.data.mapper.ChatMapper.toDomain as toDetailDomain
 import com.codemon.sulrail.data.remote.websocket.StompManager
 import com.codemon.sulrail.domain.chat.usecase.GetInitialMessagesUseCase
 import com.codemon.sulrail.domain.chat.usecase.GetOlderMessagesUseCase
@@ -129,21 +130,22 @@ class ChatRoomViewModel @Inject constructor(
 
     fun loadRoomDetail(chatRoomId: Long) = viewModelScope.launch {
         runCatching {
-            chatRepository.getChatRoomDetail(chatRoomId)
-        }.onSuccess { res ->
+            chatRepository.getChatRoomDetail(chatRoomId).toDetailDomain()
+        }.onSuccess { detail  ->
             _uiState.update { prev ->
                 prev.copy(
-                    title = res.title,
-                    imageUrl = res.image,
-                    type = res.type,
-                    planStartDate = LocalDate.parse(res.startDate),
-                    planEndDate = LocalDate.parse(res.endDate),
-                    hasAddedToPlan = res.isScheduled,
-                    hasReviewedCompanion = res.isReviewed,
-                    isHost = res.isHost,
-                    mateRecruitmentId = res.mateRecruitmentId,
-                    participants = res.participants
-                        .map { it.toChatParticipant() }
+                    title = detail.roomTitle,
+                    recruitTitle =  detail.mateRecruitment.title,
+                    imageUrl = detail.mateRecruitment.image,
+                    type = detail.type,
+                    planStartDate = detail.mateRecruitment.startDate,
+                    planEndDate = detail.mateRecruitment.endDate,
+                    hasScheduled = detail.isScheduled,
+                    hasReviewed = detail.isReviewed,
+                    hasAccepted = detail.isAccept,
+                    isHost = detail.isHost,
+                    mateRecruitmentId = detail.mateRecruitment.id,
+                    participants = detail.participants
                         .associateBy { it.id }
                 )
             }
@@ -152,25 +154,39 @@ class ChatRoomViewModel @Inject constructor(
         }
     }
 
-    // TODO
     // 동행 수락
-    fun acceptCompanion() {
+    fun acceptCompanion(mateId: Long) {
         viewModelScope.launch {
-            try {
-                // chatRepository.acceptCompanion(chatRoomId)
-                _uiState.update { it.copy(hasAcceptedCompanion = true) }
-            } catch (e: Exception) {
-                Log.e("ChatRoomViewModel", "동행 수락 실패: ${e.message}", e)
+            val mateRecruitmentId = uiState.value.mateRecruitmentId ?: run {
+                _event.send(UiEvent.ShowToast("동행 정보가 없습니다."))
+                return@launch
+            }
+            runCatching {
+                chatRepository.addMateParticipant(mateRecruitmentId, mateId)
+            }.onSuccess { result ->
+                result.onSuccess { mateChatRoomId ->
+
+                    _uiState.update { it.copy(hasAccepted = true) }
+
+                    loadRoomDetail(chatRoomId)
+                    _event.send(UiEvent.ShowToast("요청을 수락했어요."))
+                    Log.d("ChatRoomViewModel", "mateChatRoomId=$mateChatRoomId")
+                }.onFailure { err ->
+                    _event.send(UiEvent.ShowToast("수락에 실패했어요: ${err.message}"))
+                }
+            }.onFailure { e ->
+                _event.send(UiEvent.ShowToast("수락 중 오류: ${e.message}"))
             }
         }
     }
 
+    // TODO
     // 내 계획에 추가
     fun addRoomPlanToMyPlan() {
         viewModelScope.launch {
             try {
                 // chatRepository.addRoomPlanToMyPlan(chatRoomId)
-                _uiState.update { it.copy(hasAddedToPlan = true) }
+                _uiState.update { it.copy(hasScheduled = true) }
             } catch (e: Exception) {
                 Log.e("ChatRoomViewModel", "계획 추가 실패: ${e.message}", e)
             }
@@ -182,7 +198,7 @@ class ChatRoomViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 // chatRepository.markReviewedCompanion(chatRoomId)
-                _uiState.update { it.copy(hasReviewedCompanion = true) }
+                _uiState.update { it.copy(hasReviewed = true) }
             } catch (e: Exception) {
                 Log.e("ChatRoomViewModel", "리뷰 처리 실패: ${e.message}", e)
             }

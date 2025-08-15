@@ -129,7 +129,7 @@ fun ChatListItem(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = chatItem.title,
+                    text = chatItem.title?.ifBlank {null} ?: "채팅방",
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
