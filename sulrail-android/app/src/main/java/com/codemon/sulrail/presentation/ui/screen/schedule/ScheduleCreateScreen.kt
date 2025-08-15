@@ -56,7 +56,7 @@ fun ScheduleCreateScreen(
         listOf(
             ScheduleStep("title", "여행 제목", "✏️", "멋진 여행의 시작이에요!"),
             ScheduleStep("dates", "여행 기간", "📅", "언제 떠나시나요?"),
-            ScheduleStep("stations", "출발지/도착지", "🚂", "어디서 출발하시나요?"),
+            ScheduleStep("stations", "출발지/최종 도착지", "🚂", "어디서 출발하시나요?"),
             ScheduleStep("regions", "여행 지역", "🗺️", "어떤 지역을 여행하시나요?"),
             ScheduleStep("themes", "선호 테마", "🎨", "어떤 테마를 좋아하시나요?"),
             ScheduleStep("companion", "동행자", "👥", "누구와 함께하시나요?"),
@@ -84,14 +84,15 @@ fun ScheduleCreateScreen(
     }
 
     // 일정 생성 성공 시 이동
-    LaunchedEffect(uiState.isScheduleCreated, uiState.createdScheduleData) {
-        if (uiState.isScheduleCreated && uiState.createdScheduleId != null) {
-            // AI 모드인 경우 데이터가 완전히 준비될 때까지 대기
-            if (isAiRecommendationMode && uiState.createdScheduleData == null) {
-                return@LaunchedEffect // 데이터가 아직 준비되지 않았으면 대기
+    LaunchedEffect(uiState.isScheduleCreated, uiState.createdScheduleId, uiState.createdAiScheduleId) {
+        if (uiState.isScheduleCreated) {
+            if (isAiRecommendationMode && uiState.createdAiScheduleId != null) {
+                // AI 모드 - aiCreatedId 전달
+                onNavigateToScheduleDetail(uiState.createdAiScheduleId, uiState.title)
+            } else if (!isAiRecommendationMode && uiState.createdScheduleId != null) {
+                // 일반 모드 - scheduleId 전달
+                onNavigateToScheduleDetail(uiState.createdScheduleId.toString(), uiState.title)
             }
-            
-            onNavigateToScheduleDetail(uiState.createdScheduleId.toString(), uiState.title)
             viewModel.resetScheduleCreatedFlag()
         }
     }
@@ -382,7 +383,7 @@ private fun DatesStepContent(
         )
 
         DateCard(
-            label = "도착일",
+            label = "최종 도착일",
             date = uiState.endDate,
             onClick = { viewModel.showEndDatePicker() },
             modifier = Modifier.weight(1f)
@@ -482,7 +483,9 @@ private fun StationsStepContent(
         )
         
         RegionBoxWithBottomSheet(
-            selectedRegions = uiState.departureRegion?.let { listOf("${it.sdName} ${it.sggName}".trim()) } ?: emptyList(),
+            selectedRegions = uiState.departureRegion?.let { 
+                listOf(if (it.sggName.isNotBlank()) "${it.sdName} ${it.sggName}".trim() else it.sdName)
+            } ?: emptyList(),
             region = uiState.regions,
             onRegionSelected = { regionCode, regionName ->
                 val region = findRegionByCode(uiState.regions, regionCode, regionName)
@@ -493,16 +496,18 @@ private fun StationsStepContent(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // 도착지 선택
+        // 최종 도착지 선택
         Text(
-            text = "도착지",
+            text = "최종 도착지",
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
             color = Color(0xFF374151)
         )
         
         RegionBoxWithBottomSheet(
-            selectedRegions = uiState.arrivalRegion?.let { listOf("${it.sdName} ${it.sggName}".trim()) } ?: emptyList(),
+            selectedRegions = uiState.arrivalRegion?.let { 
+                listOf(if (it.sggName.isNotBlank()) "${it.sdName} ${it.sggName}".trim() else it.sdName)
+            } ?: emptyList(),
             region = uiState.regions,
             onRegionSelected = { regionCode, regionName ->
                 val region = findRegionByCode(uiState.regions, regionCode, regionName)

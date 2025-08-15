@@ -138,10 +138,19 @@ class ScheduleRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun createAiSchedule(scheduleAiCreate: ScheduleAiCreate): Result<Schedule> {
+    override suspend fun createAiSchedule(scheduleAiCreate: ScheduleAiCreate): Result<String> {
         return try {
             val request = scheduleAiCreate.toDTO()
             val response = scheduleApi.createAiSchedule(request)
+            Result.success(response.aiCreatedId) // aiCreatedId 문자열 반환
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getAiScheduleDetail(aiCreatedId: String): Result<Schedule> {
+        return try {
+            val response = scheduleApi.getAiScheduleDetail(aiCreatedId)
             Result.success(response.toEntity()) // 전체 Schedule 객체 반환
         } catch (e: Exception) {
             Result.failure(e)

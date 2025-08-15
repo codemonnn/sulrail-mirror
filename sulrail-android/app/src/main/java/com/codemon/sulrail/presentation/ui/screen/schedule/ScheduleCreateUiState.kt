@@ -23,7 +23,7 @@ data class ScheduleCreateUiState(
     val isCreateButtonEnabled: Boolean = false,
     val isScheduleCreated: Boolean = false,
     val createdScheduleId: Long? = null,
-    val createdScheduleData: Schedule? = null, // AI 생성된 전체 일정 데이터
+    val createdAiScheduleId: String? = null, // AI 생성된 스케줄 ID
     val isAiRecommendationMode: Boolean = true
 ) {
     // Date validation properties

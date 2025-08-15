@@ -91,7 +91,13 @@ interface ScheduleApi {
     @POST("/schedule/ai-creation")
     suspend fun createAiSchedule(
         @Body request: ScheduleAiCreateRequestDTO
-    ): ScheduleAiCreateResponseDTO
+    ): ScheduleAiRecreateResponseDTO
+
+    // 캐시된 AI 스케줄 조회
+    @GET("/schedule/ai-creation/{aiCreatedId}")
+    suspend fun getAiScheduleDetail(
+        @Path("aiCreatedId") aiCreatedId: String
+    ): ScheduleDetailResponseDTO
 
     // AI 스케줄 재생성
     @POST("/schedule/ai-creation/recreate")

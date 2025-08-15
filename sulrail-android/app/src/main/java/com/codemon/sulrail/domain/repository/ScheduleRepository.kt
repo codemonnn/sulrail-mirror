@@ -22,7 +22,8 @@ interface ScheduleRepository {
     suspend fun createCustomPlan(customPlanCreate: CustomPlanCreate): Result<Long>
     suspend fun updatePlanSequence(planSequenceUpdate: PlanSequenceUpdate): Result<Unit>
     suspend fun deletePlan(planId: Long): Result<Unit>
-    suspend fun createAiSchedule(scheduleAiCreate: ScheduleAiCreate): Result<Schedule>
+    suspend fun createAiSchedule(scheduleAiCreate: ScheduleAiCreate): Result<String>
+    suspend fun getAiScheduleDetail(aiCreatedId: String): Result<Schedule>
     
     // TODO: 나중에 실제 AI 추천 API 연결 시 구현
     // suspend fun getAiRecommendedCourses(): Result<List<AiRecommendedCourse>>

@@ -198,10 +198,12 @@ fun SulrailNavigation() {
                     onNavigateToScheduleDetail = { scheduleId, title ->
                         if (isAiMode) {
                             // AI 모드일 때는 Loading 화면을 먼저 표시
-                            navController.navigate("ai_loading/$scheduleId?title=${title}")
+                            val encodedTitle = java.net.URLEncoder.encode(title, "UTF-8")
+                            navController.navigate("ai_loading/$scheduleId?title=${encodedTitle}")
                         } else {
                             // 일반 모드일 때는 바로 ScheduleDetail로 이동
-                            navController.navigate("schedule_detail/$scheduleId?title=${title}&isFromAi=false&isFromScheduleMain=false")
+                            val encodedTitle = java.net.URLEncoder.encode(title, "UTF-8")
+                            navController.navigate("schedule_detail/$scheduleId?title=${encodedTitle}&isFromAi=false&isFromScheduleMain=false")
                         }
                     },
                     isAiRecommendationMode = isAiMode
@@ -217,10 +219,10 @@ fun SulrailNavigation() {
                 LoadingAi()
 //                LoadingAi2()
 
-                // 10초 후 ScheduleDetailScreen으로 이동
+                // AI 일정 생성이 완료되었으므로 바로 ScheduleDetailScreen으로 이동
                 LaunchedEffect(Unit) {
-                    delay(10000)
-                    navController.navigate("schedule_detail/$scheduleId?title=${title}&isFromAi=true&isFromScheduleMain=false") {
+                    val encodedTitle = java.net.URLEncoder.encode(title, "UTF-8")
+                    navController.navigate("schedule_detail/$scheduleId?title=${encodedTitle}&isFromAi=true&isFromScheduleMain=false") {
                         popUpTo("ai_loading/{scheduleId}") { inclusive = true }
                     }
                 }
