@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -23,28 +24,33 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush.Companion.verticalGradient
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.codemon.sulrail.R
+import com.codemon.sulrail.domain.entity.member.BasicMember
+import com.codemon.sulrail.domain.entity.schedule.BasicRegion
 import com.codemon.sulrail.domain.entity.schedule.Schedule
-import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
+import com.codemon.sulrail.presentation.theme.SulrailTheme
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MateScheduleSelectScreen(
     navController: NavController,
@@ -52,30 +58,106 @@ fun MateScheduleSelectScreen(
     viewModel: MateScheduleSelectViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    Scaffold(
-        topBar = {
-            CenterAlignedAppBar(
-                title = "어떤 계획을 불러올까요?",
-                onNavigationClick = { navController.popBackStack() }
+    
+    MateScheduleSelectScreenContent(
+        uiState = uiState,
+        onBackClick = { navController.popBackStack() },
+        onScheduleSelected = onScheduleSelected
+    )
+}
+
+@Composable
+private fun MateScheduleSelectScreenContent(
+    uiState: MateScheduleSelectUiState,
+    onBackClick: () -> Unit,
+    onScheduleSelected: (Schedule) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        MateScheduleSelectHeader(onBackClick = onBackClick)
+        
+        MateScheduleSelectContentArea(
+            uiState = uiState,
+            onScheduleSelected = onScheduleSelected
+        )
+    }
+}
+
+@Composable
+private fun MateScheduleSelectHeader(
+    onBackClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                brush = verticalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primary,
+                        Color(0xFFB2CCFF)
+                    )
+                ),
+                shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
             )
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(onClick = onBackClick) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_arrow_left_fill),
+                        contentDescription = "뒤로가기",
+                    )
+                }
+            }
+            
+            // 타이틀/서브타이틀
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Text(
+                    text = "어떤 계획을 불러올까요?",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "불러올 여행 계획을 선택해 주세요",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f)
+                )
+            }
         }
-    ) { paddingValues ->
+    }
+}
+
+@Composable
+private fun MateScheduleSelectContentArea(
+    uiState: MateScheduleSelectUiState,
+    onScheduleSelected: (Schedule) -> Unit
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
         when {
             uiState.isLoading -> {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 }
             }
             uiState.error != null -> {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -85,14 +167,23 @@ fun MateScheduleSelectScreen(
                     )
                 }
             }
+            uiState.schedules.isEmpty() -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "생성된 여행 계획이 없습니다",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             else -> {
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(top = paddingValues.calculateTopPadding())
-                        .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 16.dp)
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     items(uiState.schedules) { schedule ->
                         SchedulePlanCard(
@@ -107,7 +198,7 @@ fun MateScheduleSelectScreen(
 }
 
 @Composable
-fun SchedulePlanCard(
+private fun SchedulePlanCard(
     schedule: Schedule,
     onClick: () -> Unit
 ) {
@@ -118,7 +209,7 @@ fun SchedulePlanCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         shape = RoundedCornerShape(16.dp)
     ) {
         Column(
@@ -161,7 +252,7 @@ fun SchedulePlanCard(
 }
 
 @Composable
-fun TrainRouteDisplay(
+private fun TrainRouteDisplay(
     destinations: List<String>
 ) {
     val screenWidth = 320.dp
@@ -213,5 +304,125 @@ fun TrainRouteDisplay(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun MateScheduleSelectScreenPreview() {
+    SulrailTheme {
+        MateScheduleSelectScreenContent(
+            uiState = MateScheduleSelectUiState(
+                schedules = listOf(
+                    Schedule(
+                        scheduleId = 1L,
+                        title = "제주도 2박 3일 여행",
+                        startDate = LocalDate.now(),
+                        endDate = LocalDate.now().plusDays(2),
+                        regions = listOf(
+                            BasicRegion(regionCode = "", regionName = "제주시"),
+                            BasicRegion(regionCode = "", regionName = "서귀포시")
+                        ),
+                        owner = BasicMember(
+                            id = 1L,
+                            nickname = "",
+                            profile =  ""
+                        ),
+                        aiCreated = false,
+                        createdAt = LocalDateTime.now(),
+                        plans = emptyList()
+                    ),
+                    Schedule(
+                        scheduleId = 2L,
+                        title = "부산 경주 3박 4일 여행",
+                        startDate = LocalDate.now().plusDays(7),
+                        endDate = LocalDate.now().plusDays(10),
+                        regions = listOf(
+                            BasicRegion(regionCode = "", regionName = "부산"),
+                            BasicRegion(regionCode = "", regionName = "경주"),
+                            BasicRegion(regionCode = "", regionName = "울산")
+                        ),
+                        owner = BasicMember(
+                            id = 1L,
+                            nickname = "",
+                            profile =  ""
+                        ),
+                        aiCreated = false,
+                        createdAt = LocalDateTime.now(),
+                        plans = emptyList()
+                    ),
+                    Schedule(
+                        scheduleId = 3L,
+                        title = "강릉 속초 당일치기",
+                        startDate = LocalDate.now().plusDays(14),
+                        endDate = LocalDate.now().plusDays(14),
+                        regions = listOf(
+                            BasicRegion(regionCode = "", regionName = "강릉"),
+                            BasicRegion(regionCode = "", regionName = "속초")
+                        ),
+                        owner = BasicMember(
+                            id = 1L,
+                            nickname = "",
+                            profile =  ""
+                        ),
+                        aiCreated = false,
+                        createdAt = LocalDateTime.now(),
+                        plans = emptyList()
+                    )
+                ),
+                isLoading = false,
+                error = null
+            ),
+            onBackClick = {},
+            onScheduleSelected = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun MateScheduleSelectScreenEmptyPreview() {
+    SulrailTheme {
+        MateScheduleSelectScreenContent(
+            uiState = MateScheduleSelectUiState(
+                schedules = emptyList(),
+                isLoading = false,
+                error = null
+            ),
+            onBackClick = {},
+            onScheduleSelected = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun MateScheduleSelectScreenLoadingPreview() {
+    SulrailTheme {
+        MateScheduleSelectScreenContent(
+            uiState = MateScheduleSelectUiState(
+                schedules = emptyList(),
+                isLoading = true,
+                error = null
+            ),
+            onBackClick = {},
+            onScheduleSelected = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun MateScheduleSelectScreenErrorPreview() {
+    SulrailTheme {
+        MateScheduleSelectScreenContent(
+            uiState = MateScheduleSelectUiState(
+                schedules = emptyList(),
+                isLoading = false,
+                error = "네트워크 연결을 확인해주세요"
+            ),
+            onBackClick = {},
+            onScheduleSelected = {}
+        )
     }
 }
