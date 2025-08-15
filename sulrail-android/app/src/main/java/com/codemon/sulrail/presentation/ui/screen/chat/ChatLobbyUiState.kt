@@ -19,7 +19,8 @@ data class ChatLobbyUiState(
     val chatList: List<ChatItem> = emptyList(),
     val selectedFilter: ChatFilter = ChatFilter.ALL,
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val totalUnreadCount: Int = 0
 )
 
 enum class ChatFilter {

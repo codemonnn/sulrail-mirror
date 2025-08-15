@@ -88,25 +88,22 @@ fun ChatRoomScreen(
         .getKey()
         .collectAsState(initial = null)
 
-    LaunchedEffect(accessToken, viewModel.chatRoomId) {
+    LaunchedEffect(accessToken) {
         val token = accessToken ?: return@LaunchedEffect
-
         socketViewModel.connectSocket(
             token = token,
-            onConnected = {
-                // 방 구독 후, 수신된 메시지를 ViewModel 상태에 반영
-                socketViewModel.subscribeToChatRoom(viewModel.chatRoomId) { msg ->
-                    viewModel.addSocketMessage(msg)
-                }
-            },
-            onError = { e ->
-                Log.e("STOMP", "connect error: ${e.message}", e)
-            }
+            onConnected = { /* Log */ },
+            onError = { e -> Log.e("STOMP", "connect error: ${e.message}", e) }
         )
     }
 
-    DisposableEffect(Unit) {
-        onDispose { socketViewModel.disconnectSocket() }
+    DisposableEffect(viewModel.chatRoomId) {
+        socketViewModel.subscribeToChatRoom(viewModel.chatRoomId) { msg ->
+            viewModel.addSocketMessage(msg)
+        }
+        onDispose {
+            socketViewModel.unsubscribe(viewModel.chatRoomId)
+        }
     }
 
     var isPrepending by remember { mutableStateOf(false) }
@@ -282,7 +279,6 @@ fun ChatRoomScreen(
             when (event) {
                 is ChatRoomViewModel.UiEvent.LeaveSuccess -> {
                     // 소켓 해제 후 뒤로가기
-                    socketViewModel.disconnectSocket()
                     navController.popBackStack()
                 }
                 is ChatRoomViewModel.UiEvent.ShowToast -> {

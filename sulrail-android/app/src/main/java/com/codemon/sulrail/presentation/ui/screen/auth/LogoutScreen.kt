@@ -12,17 +12,20 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemon.sulrail.presentation.theme.SulrailTheme
+import com.codemon.sulrail.presentation.ui.screen.chat.ChatSocketViewModel
 
 @Composable
 fun LogoutScreen(
     onNavigateToLogin: () -> Unit = {},
-    viewModel: LogoutViewModel = hiltViewModel()
+    viewModel: LogoutViewModel = hiltViewModel(),
+    chatSocketViewModel: ChatSocketViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     
     // 로그아웃 성공 시 로그인 화면으로 이동
     LaunchedEffect(uiState.isLoggedOut) {
         if (uiState.isLoggedOut) {
+            chatSocketViewModel.disconnectSocket()
             onNavigateToLogin()
         }
     }

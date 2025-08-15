@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.ui.component
 
+import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
@@ -11,11 +12,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
+import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyViewModel
 
 // 네비게이션 아이템 데이터 클래스
 data class BottomNavItem(
@@ -59,22 +63,19 @@ val bottomNavItems = listOf(
 
 @Composable
 fun SulrailBottomNavigation(
+    modifier: Modifier = Modifier,
     navController: NavController,
     chatUnreadCount:  Int = 0,
-    modifier: Modifier = Modifier
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
     val navItems = bottomNavItems.map {
-        if (it.route == "chat") {
-            it.copy(
-                hasNotification = chatUnreadCount > 0,
-                notificationCount = chatUnreadCount
-            )
-        } else {
-            it
-        }
+        if (it.route == "chat") it.copy(notificationCount = chatUnreadCount) else it
+    }
+
+    LaunchedEffect(chatUnreadCount) {
+        Log.d("BottomNav", "BottomNavigation - chatUnreadCount=$chatUnreadCount")
     }
 
     Column(modifier = modifier) {
@@ -120,7 +121,7 @@ fun SulrailBottomNavigation(
                                         modifier = Modifier.fillMaxSize()
                                     ) {
                                         Text(
-                                            text = if (item.notificationCount > 9) "9+" else item.notificationCount.toString(),
+                                            text = if (item.notificationCount > 99) "99+" else item.notificationCount.toString(),
                                             color = MaterialTheme.colorScheme.onError,
                                             style = MaterialTheme.typography.bodySmall
                                         )
@@ -289,9 +290,19 @@ fun SulrailBottomNavigationPreview5() {
 fun MainScreen(
     navController: NavController
 ) {
+    val chatLobbyVM: ChatLobbyViewModel = hiltViewModel()
+    val lobbyState by chatLobbyVM.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(lobbyState.totalUnreadCount) {
+        Log.d("MainScreen", "MainScreen - totalUnreadCount=${lobbyState.totalUnreadCount}")
+    }
+
     Scaffold(
         bottomBar = {
-            SulrailBottomNavigation(navController = navController)
+            SulrailBottomNavigation(
+                navController = navController,
+                chatUnreadCount = lobbyState.totalUnreadCount
+            )
         }
     ) { paddingValues ->
         // 메인 컨텐츠 영역

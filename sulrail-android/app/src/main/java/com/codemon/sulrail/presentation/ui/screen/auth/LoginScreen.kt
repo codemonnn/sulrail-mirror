@@ -25,6 +25,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
+import com.codemon.sulrail.presentation.viewmodel.TokenManagerViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,7 +33,7 @@ fun LoginScreen(
     onNavigateToHome: () -> Unit = {},
     onNavigateToSignup: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
-    viewModel: LoginViewModel = hiltViewModel() // Hilt로 ViewModel 주입!
+    viewModel: LoginViewModel = hiltViewModel()
 ) {
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -42,9 +43,12 @@ fun LoginScreen(
     // ViewModel의 상태 관찰
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val tokenVM: TokenManagerViewModel = hiltViewModel()
+
     // 로그인 성공 시 홈으로 이동
     LaunchedEffect(uiState.isLoginSuccess) {
         if (uiState.isLoginSuccess) {
+            tokenVM.loadKey()
             viewModel.clearLoginSuccess()
             onNavigateToHome()
         }

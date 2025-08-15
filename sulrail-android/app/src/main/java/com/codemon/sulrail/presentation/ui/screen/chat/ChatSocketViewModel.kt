@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
 
 @HiltViewModel
-class ChatSocketViewModel @Inject constructor() : ViewModel() {
-
-    private val stompManager = StompManager()
+class ChatSocketViewModel @Inject constructor(
+    private val stompManager: StompManager
+) : ViewModel() {
 
     private val _messages = MutableStateFlow<List<ChatSocketResponse>>(emptyList())
 
@@ -39,6 +39,9 @@ class ChatSocketViewModel @Inject constructor() : ViewModel() {
             onMessageReceived(socketMessage)
         }
     }
+
+    // 채팅방 나올 시 구독 해제
+    fun unsubscribe(roomId: Long) = stompManager.unsubscribe(roomId)
 
     // 채팅 메시지 전송
     fun sendMessage(roomId: Long, content: String) {

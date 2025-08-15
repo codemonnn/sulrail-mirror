@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -29,6 +30,7 @@ import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatRoomScreen
 import com.codemon.sulrail.presentation.ui.screen.auth.LogoutScreen
+import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyViewModel
 import com.codemon.sulrail.presentation.ui.screen.mate.MateScheduleSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateReviewScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
@@ -46,6 +48,7 @@ import com.codemon.sulrail.presentation.ui.screen.place.PersonalPlaceScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainAddMethodSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainAiRecommendationScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainRecommendationResultScreen
+import com.codemon.sulrail.presentation.viewmodel.UserDataViewModel
 import kotlinx.coroutines.delay
 
 @Composable
@@ -107,6 +110,23 @@ fun SulrailNavigation() {
         )
     }
 
+    // 안 읽은 메시지 갯수 정보
+    val chatLobbyVM: ChatLobbyViewModel = hiltViewModel()
+    val lobbyState by chatLobbyVM.uiState.collectAsStateWithLifecycle()
+
+    // UserData 관찰
+    val userDataVM: UserDataViewModel = hiltViewModel()
+    val accessToken by userDataVM.userDataManager
+        .getKey()
+        .collectAsState(initial = null)
+
+    // UserData 토큰이 준비될 때 호출
+    LaunchedEffect(accessToken) {
+        if (accessToken != null) {
+            chatLobbyVM.loadUnreadCount()
+        }
+    }
+
     val tabScreens = listOf(
         Screen.Home.route, Screen.Schedule.route, Screen.Mate.route,
         Screen.Chat.route, Screen.Profile.route
@@ -123,7 +143,10 @@ fun SulrailNavigation() {
     Scaffold(
         bottomBar = {
             if (shouldShowBottomBar) {
-                SulrailBottomNavigation(navController = navController)
+                SulrailBottomNavigation(
+                    navController = navController,
+                    chatUnreadCount = lobbyState.totalUnreadCount
+                )
             }
         }
     ) { innerPadding ->

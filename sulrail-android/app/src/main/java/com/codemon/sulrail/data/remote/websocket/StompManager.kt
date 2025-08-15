@@ -85,6 +85,13 @@ class StompManager @Inject constructor() {
     fun disconnect() {
         topicDisposables.values.forEach { it.dispose() }
         topicDisposables.clear()
+
+        sendDisposable?.dispose()
+        sendDisposable = null
+
+        lifecycleDisposable?.dispose()
+        lifecycleDisposable = null
+
         stompClient?.disconnect()
         stompClient = null
         Log.d("STOMP", "WebSocket 연결 해제됨")
@@ -132,6 +139,12 @@ class StompManager @Inject constructor() {
         }
 
         trySubscribe(0)
+    }
+
+    fun unsubscribe(roomId: Long) {
+        val topic = "/subscriber/chat.$roomId"
+        topicDisposables.remove(topic)?.dispose()
+        Log.d("STOMP", "구독 해제: $topic")
     }
 
     fun sendMessage(roomId: Long, content: String) {
