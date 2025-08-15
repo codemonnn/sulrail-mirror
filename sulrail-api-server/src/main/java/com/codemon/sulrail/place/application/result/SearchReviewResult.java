@@ -12,8 +12,8 @@ public record SearchReviewResult(
     List<ReviewResult> reviews,
     Boolean hasNext
 ) {
-    public static SearchReviewResult from(Slice<Review> reviews) {
-        return new SearchReviewResult(reviews.getContent().stream().map(ReviewResult::from).toList(), reviews.hasNext());
+    public static SearchReviewResult of(List<ReviewResult> reviews, boolean hasNext) {
+        return new SearchReviewResult(reviews, hasNext);
     }
 
     public record ReviewResult(
@@ -28,18 +28,18 @@ public record SearchReviewResult(
             Boolean isLiked,
             MemberResult reviewer
     ) {
-        // TODO: 이미지 목록 & 좋아요 여부 반환
-        public static ReviewResult from(Review review) {
+
+        public static ReviewResult of(Review review, List<String> images, boolean isLiked) {
             return new ReviewResult(
                     review.getId(),
                     review.getContent(),
                     review.getRating(),
-                    List.of(),
+                    images,
                     review.getSchedule().getStartDate().withDayOfMonth(1),
                     review.getIsVerified(),
                     review.getCreatedAt(),
                     review.getLikeCount(),
-                    false,
+                    isLiked,
                     MemberResult.from(review.getSchedule().getOwner())
             );
         }
