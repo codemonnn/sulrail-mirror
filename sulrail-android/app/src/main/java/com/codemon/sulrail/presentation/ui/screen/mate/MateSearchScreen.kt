@@ -196,7 +196,6 @@ private fun MateSearchContentArea(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 0.dp, vertical = 4.dp)
     ) {
         if (uiState.isLoading) {
             Box(
