@@ -95,29 +95,6 @@ object ScheduleMapper {
             }
         )
 
-    fun ScheduleAiCreateResponseDTO.toEntity(): Schedule =
-        Schedule(
-            scheduleId = id,
-            owner = owner.toEntity(),
-            title = title,
-            startDate = try { 
-                java.time.LocalDate.parse(startDate) 
-            } catch (e: Exception) { 
-                java.time.LocalDate.now() 
-            },
-            endDate = try { 
-                java.time.LocalDate.parse(endDate) 
-            } catch (e: Exception) { 
-                java.time.LocalDate.now() 
-            },
-            aiCreated = aiCreated,
-            regions = regions.map {it.toEntity()},
-            createdAt = null, // AI 생성 응답에는 createdAt 필드가 없음
-            plans = plans.mapNotNull { 
-                try { it.toEntity() } catch (e: Exception) { null }
-            }
-        )
-
     fun ScheduleSearchFilter.toDTO(): ScheduleRequestDTO =
         ScheduleRequestDTO(
             start = start,

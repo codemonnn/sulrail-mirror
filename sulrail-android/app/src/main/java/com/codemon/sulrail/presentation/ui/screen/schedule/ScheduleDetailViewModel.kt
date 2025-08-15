@@ -26,6 +26,7 @@ import com.codemon.sulrail.domain.usecase.schedule.DeletePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreatePlacePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdatePlacePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.RecreateAiScheduleUseCase
+import com.codemon.sulrail.domain.usecase.schedule.ConfirmAiScheduleUseCase
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
@@ -41,7 +42,8 @@ class ScheduleDetailViewModel @Inject constructor(
     private val deletePlanUseCase: DeletePlanUseCase,
     private val createPlacePlanUseCase: CreatePlacePlanUseCase,
     private val updatePlacePlanUseCase: UpdatePlacePlanUseCase,
-    private val recreateAiScheduleUseCase: RecreateAiScheduleUseCase
+    private val recreateAiScheduleUseCase: RecreateAiScheduleUseCase,
+    private val confirmAiScheduleUseCase: ConfirmAiScheduleUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleDetailUiState())
@@ -58,6 +60,14 @@ class ScheduleDetailViewModel @Inject constructor(
      */
     fun loadScheduleDetail(scheduleId: String, isFromAi: Boolean = false) {
         viewModelScope.launch {
+            val currentState = _uiState.value
+            
+            // 이미 로딩 중이면 중복 요청 방지
+            if (currentState.isLoading) {
+                Log.d(TAG, "loadScheduleDetail: 이미 로딩 중이므로 중복 요청 방지")
+                return@launch
+            }
+            
             _uiState.update { it.copy(isLoading = true) }
 
             try {
@@ -106,33 +116,38 @@ class ScheduleDetailViewModel @Inject constructor(
 
     /**
      * AI 스케줄 재생성 요청
-     * 현재 스케줄 ID를 바탕으로 AI 재생성 API를 호출하고 새로운 aiCreatedId를 받아 화면 갱신
+     * 현재 aiCreatedId를 바탕으로 AI 재생성 API를 호출하고 새로운 aiCreatedId를 받아 화면 갱신
      */
-    fun recreateAiSchedule() {
+    fun recreateAiSchedule(currentAiCreatedId: String) {
         viewModelScope.launch {
-            val currentState = _uiState.value
-            val schedule = currentState.schedule
-            
-            if (schedule == null || schedule.scheduleId == null) {
-                Log.e(TAG, "recreateAiSchedule: 스케줄 정보가 없습니다")
-                _uiState.update { it.copy(errorMessage = "스케줄 정보가 없습니다") }
-                return@launch
-            }
-
             try {
                 Log.d(TAG, "recreateAiSchedule: AI 스케줄 재생성 시작")
                 _uiState.update { it.copy(isLoading = true) }
 
-                Log.d(TAG, "recreateAiSchedule: API 호출 - scheduleId: ${schedule.scheduleId}")
+                Log.d(TAG, "recreateAiSchedule: API 호출 - aiCreatedId: $currentAiCreatedId")
 
-                val result = recreateAiScheduleUseCase(schedule.scheduleId)
+                val result = recreateAiScheduleUseCase(currentAiCreatedId)
                 
                 result.fold(
-                    onSuccess = { aiCreatedId ->
-                        Log.d(TAG, "recreateAiSchedule: 재생성 성공 - aiCreatedId: $aiCreatedId")
+                    onSuccess = { newAiCreatedId ->
+                        Log.d(TAG, "recreateAiSchedule: 재생성 성공 - newAiCreatedId: $newAiCreatedId")
+                        
+                        // 이전 데이터 완전 초기화 및 로딩 상태 초기화
+                        _uiState.update { it.copy(
+                            isLoading = false,
+                            schedule = null,
+                            scheduleItems = emptyList(),
+                            allScheduleItems = emptyList(),
+                            scheduleItemsByDay = emptyMap(),
+                            markers = emptyList(),
+                            routes = emptyList(),
+                            selectedMarker = null,
+                            currentDayIndex = 0,
+                            errorMessage = null
+                        ) }
                         
                         // 새로운 AI 스케줄 데이터 로드
-                        loadScheduleDetail(aiCreatedId, isFromAi = true)
+                        loadScheduleDetail(newAiCreatedId, isFromAi = true)
                     },
                     onFailure = { error ->
                         Log.e(TAG, "recreateAiSchedule: 재생성 실패: ${error.message}")
@@ -212,25 +227,58 @@ class ScheduleDetailViewModel @Inject constructor(
             return
         }
         
+        // 로딩 중일 때는 데이터 복원하지 않음 (재생성 중인 경우)
+        if (currentState.isLoading) {
+            Log.d(TAG, "restoreScheduleData: 로딩 중이므로 데이터 복원 생략")
+            return
+        }
+        
+        // AI 모드일 때는 preserved data 보다 새로운 데이터 우선
+        if (currentState.isFromAiRecommendation) {
+            Log.d(TAG, "restoreScheduleData: AI 모드 중이므로 데이터 복원 생략")
+            return
+        }
+        
         Log.d(TAG, "restoreScheduleData: Restoring ${preservedItems.size} preserved items")
-        val scheduleItemsByDay = preservedItems.groupBy { it.dayIndex }
-        val currentDayItems = scheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
-        val markers = createMarkersFromScheduleItems(currentDayItems)
-        val routes = createRoutesFromMarkers(markers)
-
+        
+        // 일관된 데이터 업데이트 메서드 사용
+        updateScheduleItemsConsistently { preservedItems }
+        
         _uiState.update { it.copy(
             isLoading = false,
-            allScheduleItems = preservedItems,
-            scheduleItems = currentDayItems,
-            scheduleItemsByDay = scheduleItemsByDay,
-            markers = markers,
-            routes = routes
+            errorMessage = null
         ) }
     }
 
     // ===================================================================================================
     // 2. 데이터 변환 및 매핑 관련 함수들
     // ===================================================================================================
+    
+    /**
+     * 모든 스케줄 아이템 데이터를 일관성 있게 업데이트
+     * 단일 소스를 기준으로 모든 파생 데이터 생성
+     * @param updater allScheduleItems를 변경하는 함수
+     */
+    private fun updateScheduleItemsConsistently(updater: (List<ScheduleDetailItem>) -> List<ScheduleDetailItem>) {
+        val currentState = _uiState.value
+        val updatedAllItems = updater(currentState.allScheduleItems)
+        
+        // 단일 소스에서 모든 파생 데이터 생성
+        val updatedScheduleItemsByDay = updatedAllItems.groupBy { it.dayIndex }
+        val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
+        val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
+        val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
+        
+        _uiState.update { 
+            it.copy(
+                allScheduleItems = updatedAllItems,
+                scheduleItemsByDay = updatedScheduleItemsByDay,
+                scheduleItems = updatedCurrentDayItems,
+                markers = updatedMarkers,
+                routes = updatedRoutes
+            )
+        }
+    }
     
     /**
      * Schedule 엔티티를 UI용 ScheduleDetailItem 리스트로 변환하고 UI 상태 업데이트
@@ -523,26 +571,15 @@ class ScheduleDetailViewModel @Inject constructor(
      * @param itemId 상태를 변경할 아이템 ID
      */
     fun toggleItemCompletion(itemId: Long) {
-        val currentState = _uiState.value
-
         Log.d(TAG, "toggleItemCompletion: toggleItemCompletion - itemId: $itemId")
-
-        // allScheduleItems를 단일 소스로 업데이트 (가장 중요!)
-        val updatedAllItems = currentState.allScheduleItems.map { item ->
-            if (item.id == itemId) {
-                item.copy(isCompleted = !item.isCompleted)
-            } else item
+        
+        updateScheduleItemsConsistently { items ->
+            items.map { item ->
+                if (item.id == itemId) {
+                    item.copy(isCompleted = !item.isCompleted)
+                } else item
+            }
         }
-
-        // allScheduleItems에서 파생 데이터 생성
-        val updatedScheduleItemsByDay = updatedAllItems.groupBy { it.dayIndex }
-        val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
-
-        _uiState.update { it.copy(
-            allScheduleItems = updatedAllItems, // 단일 소스 업데이트
-            scheduleItems = updatedCurrentDayItems, // 파생 데이터
-            scheduleItemsByDay = updatedScheduleItemsByDay // 파생 데이터
-        ) }
     }
 
     /**
@@ -804,10 +841,19 @@ class ScheduleDetailViewModel @Inject constructor(
      * @param isFromAi AI 추천 여부
      */
     fun setFromAiRecommendation(isFromAi: Boolean) {
-        _uiState.update { it.copy(
-            isFromAiRecommendation = isFromAi,
-            isAiSelectionMode = isFromAi
-        ) }
+        _uiState.update { currentState ->
+            // 모드 변경 시 충돌하는 상태 초기화
+            currentState.copy(
+                isFromAiRecommendation = isFromAi,
+                isAiSelectionMode = isFromAi,
+                // AI 모드로 변경 시 편집 상태 초기화
+                isEditMode = if (isFromAi) false else currentState.isEditMode,
+                selectedItemsForEdit = if (isFromAi) emptySet() else currentState.selectedItemsForEdit,
+                isScheduleAdjustMode = if (isFromAi) false else currentState.isScheduleAdjustMode,
+                selectedItemForAdjust = if (isFromAi) null else currentState.selectedItemForAdjust,
+                showAddScheduleMenu = if (isFromAi) false else currentState.showAddScheduleMenu
+            )
+        }
     }
 
     /**
@@ -822,9 +868,50 @@ class ScheduleDetailViewModel @Inject constructor(
 
     /**
      * AI 추천 선택 확정 처리
+     * confirmAiSchedule API를 호출하여 AI 생성 스케줄을 확정하고 일반 모드로 전환
+     * @param aiCreatedId 확정할 AI 생성 스케줄의 ID
      */
-    fun onAiSelectionConfirmed() {
-        _uiState.update { it.copy(isAiSelectionMode = false) }
+    fun onAiSelectionConfirmed(aiCreatedId: String) {
+        viewModelScope.launch {
+            try {
+                Log.d(TAG, "onAiSelectionConfirmed: AI 스케줄 확정 시작")
+                _uiState.update { it.copy(isLoading = true) }
+
+                Log.d(TAG, "onAiSelectionConfirmed: API 호출 - aiCreatedId: $aiCreatedId")
+
+                val result = confirmAiScheduleUseCase(aiCreatedId)
+                
+                result.fold(
+                    onSuccess = { scheduleId ->
+                        Log.d(TAG, "onAiSelectionConfirmed: AI 스케줄 확정 성공 - scheduleId: $scheduleId")
+                        
+                        // 로딩 상태 초기화 후 새로운 스케줄 로딩
+                        _uiState.update { it.copy(
+                            isLoading = false,
+                            isAiSelectionMode = false,
+                            isFromAiRecommendation = false // 이제 확정된 일반 스케줄
+                        ) }
+                        
+                        // 확정된 일반 스케줄로 리로딩
+                        loadScheduleDetail(scheduleId.toString(), isFromAi = false)
+                    },
+                    onFailure = { error ->
+                        Log.e(TAG, "onAiSelectionConfirmed: AI 스케줄 확정 실패: ${error.message}")
+                        _uiState.update { it.copy(
+                            isLoading = false,
+                            errorMessage = "AI 스케줄 확정에 실패했습니다: ${error.message}"
+                        ) }
+                    }
+                )
+
+            } catch (e: Exception) {
+                Log.e(TAG, "onAiSelectionConfirmed: 예외 발생: ${e.message}")
+                _uiState.update { it.copy(
+                    isLoading = false,
+                    errorMessage = "AI 스케줄 확정 중 오류가 발생했습니다: ${e.message}"
+                ) }
+            }
+        }
     }
 
     /**

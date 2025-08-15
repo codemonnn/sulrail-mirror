@@ -70,6 +70,9 @@ fun SulrailNavigation() {
         }
     }
 
+    // 현재 스케줄 ID 추적
+    var currentScheduleId by remember { mutableStateOf("") }
+    
     // PlaceSearchScreen으로 전달할 지도 데이터를 저장하는 상태
     var placeSearchMapState by remember {
         mutableStateOf<com.codemon.sulrail.presentation.ui.component.map.MapState?>(
@@ -230,11 +233,21 @@ fun SulrailNavigation() {
 
             composable("schedule_detail/{scheduleId}?title={title}&isFromAi={isFromAi}&isFromScheduleMain={isFromScheduleMain}&reload={reload}") { backStackEntry ->
                 val scheduleId = backStackEntry.arguments?.getString("scheduleId") ?: ""
-                val title = backStackEntry.arguments?.getString("title") ?: ""
+                val title = backStackEntry.arguments?.getString("title")?.let {
+                    java.net.URLDecoder.decode(it, "UTF-8")
+                } ?: ""
                 val isFromAi = backStackEntry.arguments?.getString("isFromAi")?.toBoolean() ?: false
                 val isFromScheduleMain =
                     backStackEntry.arguments?.getString("isFromScheduleMain")?.toBoolean() ?: false
                 val reloadTimestamp = backStackEntry.arguments?.getString("reload")?.toLongOrNull() ?: 0L
+                
+                // 스케줄 ID 변경 시 preserved data 초기화
+                LaunchedEffect(scheduleId) {
+                    if (currentScheduleId != scheduleId) {
+                        preservedScheduleData = null
+                        currentScheduleId = scheduleId
+                    }
+                }
                 ScheduleDetailScreen(
                     scheduleId = scheduleId,
                     scheduleTitle = title,
@@ -247,7 +260,10 @@ fun SulrailNavigation() {
                     returnToDayIndex = returnToDayIndex,
                     preservedScheduleData = preservedScheduleData,
                     onDataPreserved = { scheduleData ->
-                        preservedScheduleData = scheduleData
+                        // AI 모드가 아닐 때만 데이터 보존
+                        if (!isFromAi && scheduleData.isNotEmpty()) {
+                            preservedScheduleData = scheduleData
+                        }
                     },
                     onPlaceAdded = {
                         // 상태를 초기화하지 않음 - 누적 추가를 위해
@@ -257,13 +273,20 @@ fun SulrailNavigation() {
                         customPlanCreated = 0L // 타임스탬프 초기화
                     },
                     onNavigateBack = {
-                        selectedPlaceForSchedule = null // 뒤로가기 시에만 상태 초기화
-                        customPlanCreated = 0L // 커스텀 플랜 타임스탬프 초기화
-                        preservedScheduleData = null // 데이터도 초기화
+                        // 전체 상태 초기화
+                        selectedPlaceForSchedule = null
+                        customPlanCreated = 0L
+                        preservedScheduleData = null
                         returnToDayIndex = 0
+                        placeSearchMapState = null
+                        placeSearchMarkers = emptyList()
+                        placeSearchRoutes = emptyList()
+                        currentScheduleId = ""
+                        
                         // ScheduleMain으로 이동
                         navController.navigate("schedule") {
                             popUpTo("schedule_detail/{scheduleId}") { inclusive = true }
+                            launchSingleTop = true
                         }
                     },
                     onNavigateToPlaceSearch = { mapState, markers, routes, currentDay, schedule ->

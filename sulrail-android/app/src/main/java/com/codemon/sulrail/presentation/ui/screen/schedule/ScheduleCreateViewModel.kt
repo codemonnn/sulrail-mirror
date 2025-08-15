@@ -338,7 +338,10 @@ class ScheduleCreateViewModel @Inject constructor(
     }
 
     fun resetScheduleCreatedFlag() {
-        _uiState.update { it.copy(isScheduleCreated = false) }
+        _uiState.update { it.copy(
+            isScheduleCreated = false,
+            isLoading = false
+        ) }
     }
 
     private fun loadRegions() {

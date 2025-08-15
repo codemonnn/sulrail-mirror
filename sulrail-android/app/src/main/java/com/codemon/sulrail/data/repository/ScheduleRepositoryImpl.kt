@@ -5,6 +5,7 @@ import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.ScheduleApi
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiRecreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiConfirmedRequestDTO
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
@@ -143,7 +144,7 @@ class ScheduleRepositoryImpl @Inject constructor(
         return try {
             val request = scheduleAiCreate.toDTO()
             val response = scheduleApi.createAiSchedule(request)
-            Result.success(response.aiCreatedId) // aiCreatedId 문자열 반환
+            Result.success(response.aiCreationId) // aiCreationId 문자열 반환
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -158,11 +159,25 @@ class ScheduleRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun recreateAiSchedule(scheduleId: Long): Result<String> {
+    override suspend fun recreateAiSchedule(aiCreatedId: String): Result<String> {
         return try {
-            val request = ScheduleAiRecreateRequestDTO(scheduleId = scheduleId)
+            val request = ScheduleAiRecreateRequestDTO(aiCreationId = aiCreatedId)
             val response = scheduleApi.recreateAiSchedule(request)
-            Result.success(response.aiCreatedId) // aiCreatedId 문자열 반환
+            Result.success(response.aiCreationId) // aiCreationId 문자열 반환
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun confirmAiSchedule(aiCreatedId: String): Result<Long> {
+        return try {
+            val request = ScheduleAiConfirmedRequestDTO(aiCreationId = aiCreatedId)
+            val response = scheduleApi.confirmAiSchedule(request)
+            if (response.success) {
+                Result.success(response.scheduleId)
+            } else {
+                Result.failure(Exception("AI 스케줄 확정에 실패했습니다"))
+            }
         } catch (e: Exception) {
             Result.failure(e)
         }
