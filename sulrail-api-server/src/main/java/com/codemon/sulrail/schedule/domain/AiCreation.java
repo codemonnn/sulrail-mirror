@@ -1,5 +1,7 @@
 package com.codemon.sulrail.schedule.domain;
 
+import com.codemon.sulrail.member.domain.Member;
+import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.option.CompanionType;
 import com.codemon.sulrail.schedule.application.option.ScheduleStyle;
 import com.codemon.sulrail.schedule.application.option.TravelTheme;
@@ -20,7 +22,7 @@ import java.util.List;
 @Setter
 public class AiCreation {
     @Id
-    private Long scheduleId;
+    private String aiCreationId;
     private Long requesterId;
     private String title;
     private LocalDate start;
@@ -32,7 +34,7 @@ public class AiCreation {
 
     @Builder
     public AiCreation(
-            Long scheduleId,
+            String aiCreationId,
             Long requesterId,
             String title,
             LocalDate start,
@@ -42,7 +44,7 @@ public class AiCreation {
             CompanionType companionType,
             ScheduleStyle scheduleStyle
     ) {
-        this.scheduleId = scheduleId;
+        this.aiCreationId = aiCreationId;
         this.requesterId = requesterId;
         this.title = title;
         this.start = start;
@@ -53,7 +55,33 @@ public class AiCreation {
         this.scheduleStyle = scheduleStyle;
     }
 
-    public boolean isOwnedBy(Long requesterId) {
-        return this.requesterId.equals(requesterId);
+    public boolean isOwnedBy(Member requester) {
+        return this.requesterId.equals(requester.getId());
+    }
+
+    public static AiCreation from(String aiCreationId, Member requester, CreateAiScheduleCommand command) {
+        return AiCreation.builder()
+                .aiCreationId(aiCreationId)
+                .requesterId(requester.getId())
+                .title(command.title())
+                .start(command.start())
+                .end(command.end())
+                .codes(command.codes())
+                .travelTheme(command.travelTheme())
+                .companionType(command.companionType())
+                .scheduleStyle(command.scheduleStyle())
+                .build();
+    }
+
+    public CreateAiScheduleCommand toCreateAiScheduleCommand() {
+        return new CreateAiScheduleCommand(
+                this.getTitle(),
+                this.getStart(),
+                this.getEnd(),
+                this.getCodes(),
+                this.getTravelTheme(),
+                this.getCompanionType(),
+                this.getScheduleStyle()
+        );
     }
 }
