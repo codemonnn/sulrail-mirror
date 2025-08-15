@@ -27,7 +27,8 @@ fun BottomActionButtons(
     onAddScheduleClick: () -> Unit = {},
     onScheduleAdjustClick: () -> Unit = {},
     onMoveDayEarlier: () -> Unit = {},
-    onMoveDayLater: () -> Unit = {}
+    onMoveDayLater: () -> Unit = {},
+    onRecreateClick: () -> Unit = {}
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -36,8 +37,12 @@ fun BottomActionButtons(
     ) {
         when {
             uiState.isAiSelectionMode -> {
-                // AI 추천 후 "선택" 버튼만 표시
-                AiSelectionButton(onSelectClick = onSelectClick)
+                // AI 추천 후 "선택", "재요청" 버튼 표시
+                AiSelectionButtons(
+                    onSelectClick = onSelectClick,
+                    onRecreateClick = onRecreateClick,
+                    isLoading = uiState.isLoading
+                )
             }
             uiState.isEditMode -> {
                 // 편집 모드: "삭제하기", "수정완료" 버튼
@@ -79,25 +84,54 @@ fun BottomActionButtons(
 }
 
 @Composable
-private fun AiSelectionButton(
-    onSelectClick: () -> Unit
+private fun AiSelectionButtons(
+    onSelectClick: () -> Unit,
+    onRecreateClick: () -> Unit,
+    isLoading: Boolean
 ) {
-    Button(
-        onClick = onSelectClick,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(16.dp)
-            .height(52.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = primaryLight
-        )
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = "선택",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Button(
+            onClick = onSelectClick,
+            enabled = !isLoading,
+            modifier = Modifier
+                .weight(1f)
+                .height(52.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = primaryLight,
+                disabledContainerColor = primaryLight.copy(alpha = 0.3f)
+            )
+        ) {
+            Text(
+                text = "선택",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        
+        Button(
+            onClick = onRecreateClick,
+            enabled = !isLoading,
+            modifier = Modifier
+                .weight(1f)
+                .height(52.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.secondary,
+                disabledContainerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)
+            )
+        ) {
+            Text(
+                text = "재요청",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
     }
 }
 

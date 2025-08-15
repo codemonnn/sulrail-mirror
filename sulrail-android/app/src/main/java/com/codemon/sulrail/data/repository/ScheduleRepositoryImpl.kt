@@ -4,6 +4,7 @@ import com.codemon.sulrail.data.mapper.ScheduleMapper.toDTO
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.ScheduleApi
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiRecreateRequestDTO
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
@@ -152,6 +153,16 @@ class ScheduleRepositoryImpl @Inject constructor(
         return try {
             val response = scheduleApi.getAiScheduleDetail(aiCreatedId)
             Result.success(response.toEntity()) // 전체 Schedule 객체 반환
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun recreateAiSchedule(scheduleId: Long): Result<String> {
+        return try {
+            val request = ScheduleAiRecreateRequestDTO(scheduleId = scheduleId)
+            val response = scheduleApi.recreateAiSchedule(request)
+            Result.success(response.aiCreatedId) // aiCreatedId 문자열 반환
         } catch (e: Exception) {
             Result.failure(e)
         }

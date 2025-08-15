@@ -25,6 +25,7 @@ import com.codemon.sulrail.domain.usecase.schedule.UpdatePlanSequenceUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeletePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreatePlacePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdatePlacePlanUseCase
+import com.codemon.sulrail.domain.usecase.schedule.RecreateAiScheduleUseCase
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
@@ -39,7 +40,8 @@ class ScheduleDetailViewModel @Inject constructor(
     private val updatePlanSequenceUseCase: UpdatePlanSequenceUseCase,
     private val deletePlanUseCase: DeletePlanUseCase,
     private val createPlacePlanUseCase: CreatePlacePlanUseCase,
-    private val updatePlacePlanUseCase: UpdatePlacePlanUseCase
+    private val updatePlacePlanUseCase: UpdatePlacePlanUseCase,
+    private val recreateAiScheduleUseCase: RecreateAiScheduleUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleDetailUiState())
@@ -97,6 +99,55 @@ class ScheduleDetailViewModel @Inject constructor(
                 _uiState.update { it.copy(
                     isLoading = false,
                     errorMessage = e.message
+                ) }
+            }
+        }
+    }
+
+    /**
+     * AI 스케줄 재생성 요청
+     * 현재 스케줄 ID를 바탕으로 AI 재생성 API를 호출하고 새로운 aiCreatedId를 받아 화면 갱신
+     */
+    fun recreateAiSchedule() {
+        viewModelScope.launch {
+            val currentState = _uiState.value
+            val schedule = currentState.schedule
+            
+            if (schedule == null || schedule.scheduleId == null) {
+                Log.e(TAG, "recreateAiSchedule: 스케줄 정보가 없습니다")
+                _uiState.update { it.copy(errorMessage = "스케줄 정보가 없습니다") }
+                return@launch
+            }
+
+            try {
+                Log.d(TAG, "recreateAiSchedule: AI 스케줄 재생성 시작")
+                _uiState.update { it.copy(isLoading = true) }
+
+                Log.d(TAG, "recreateAiSchedule: API 호출 - scheduleId: ${schedule.scheduleId}")
+
+                val result = recreateAiScheduleUseCase(schedule.scheduleId)
+                
+                result.fold(
+                    onSuccess = { aiCreatedId ->
+                        Log.d(TAG, "recreateAiSchedule: 재생성 성공 - aiCreatedId: $aiCreatedId")
+                        
+                        // 새로운 AI 스케줄 데이터 로드
+                        loadScheduleDetail(aiCreatedId, isFromAi = true)
+                    },
+                    onFailure = { error ->
+                        Log.e(TAG, "recreateAiSchedule: 재생성 실패: ${error.message}")
+                        _uiState.update { it.copy(
+                            isLoading = false,
+                            errorMessage = "AI 스케줄 재생성에 실패했습니다: ${error.message}"
+                        ) }
+                    }
+                )
+
+            } catch (e: Exception) {
+                Log.e(TAG, "recreateAiSchedule: 예외 발생: ${e.message}")
+                _uiState.update { it.copy(
+                    isLoading = false,
+                    errorMessage = "AI 스케줄 재생성 중 오류가 발생했습니다: ${e.message}"
                 ) }
             }
         }

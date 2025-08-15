@@ -30,6 +30,7 @@ import com.codemon.sulrail.presentation.ui.component.map.TravelMapComponent
 import com.codemon.sulrail.presentation.ui.component.SectionTitle
 import com.codemon.sulrail.presentation.ui.component.LoadingIndicator
 import com.codemon.sulrail.presentation.ui.component.ErrorMessage
+import com.codemon.sulrail.presentation.ui.component.LoadingAi
 import com.codemon.sulrail.presentation.ui.component.map.MapState
 import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
 import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
@@ -98,6 +99,12 @@ fun ScheduleDetailScreen(
     val lazyListState = rememberLazyListState()
     val density = androidx.compose.ui.platform.LocalDensity.current
     val context = LocalContext.current
+
+    // AI 재생성 로딩 시 LoadingAi 화면 표시
+    if (uiState.isFromAiRecommendation && uiState.isLoading) {
+        LoadingAi(estimatedTimeSeconds = 45) // AI 재생성은 약 45초 예상
+        return
+    }
     
     // 시스템 뒤로가기 버튼 처리
     BackHandler {
@@ -356,7 +363,8 @@ fun ScheduleDetailScreen(
         onScheduleAdjustClick = { viewModel.toggleScheduleAdjustMode() },
         onMoveDayEarlier = { viewModel.moveDayEarlier() },
         onMoveDayLater = { viewModel.moveDayLater() },
-        onHideAddScheduleMenu = { viewModel.hideAddScheduleMenu() }
+        onHideAddScheduleMenu = { viewModel.hideAddScheduleMenu() },
+        onRecreateClick = { viewModel.recreateAiSchedule() }
     )
 }
 
@@ -685,7 +693,8 @@ private fun ScheduleDetailOverlay(
     onScheduleAdjustClick: () -> Unit,
     onMoveDayEarlier: () -> Unit,
     onMoveDayLater: () -> Unit,
-    onHideAddScheduleMenu: () -> Unit
+    onHideAddScheduleMenu: () -> Unit,
+    onRecreateClick: () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         // 하단 고정 버튼들
@@ -702,7 +711,8 @@ private fun ScheduleDetailOverlay(
             onAddScheduleClick = onAddScheduleClick,
             onScheduleAdjustClick = onScheduleAdjustClick,
             onMoveDayEarlier = onMoveDayEarlier,
-            onMoveDayLater = onMoveDayLater
+            onMoveDayLater = onMoveDayLater,
+            onRecreateClick = onRecreateClick
         )
         
         // 일정 추가 Context Menu

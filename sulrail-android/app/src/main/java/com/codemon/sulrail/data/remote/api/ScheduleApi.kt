@@ -7,11 +7,11 @@ import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanUpdateReque
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlanSequenceUpdateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiConfirmedRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiRecreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.TrainPlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.CustomPlanCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.PlacePlanCreateResponseDTO
-import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiRecreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleDetailResponseDTO
@@ -102,7 +102,7 @@ interface ScheduleApi {
     // AI 스케줄 재생성
     @POST("/schedule/ai-creation/recreate")
     suspend fun recreateAiSchedule(
-        @Body request: ScheduleCreateRequestDTO
+        @Body request: ScheduleAiRecreateRequestDTO
     ): ScheduleAiRecreateResponseDTO
 
     // AI 스케줄 확정
