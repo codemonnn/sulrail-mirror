@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
-public class ReviewRecomend {
+public class ReviewRecommend {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "review_recommend_id")
@@ -40,7 +40,7 @@ public class ReviewRecomend {
     private Boolean isDeleted;
 
     @Builder
-    public ReviewRecomend(Member member, Review review, LocalDateTime createdAt, Boolean isDeleted) {
+    public ReviewRecommend(Member member, Review review) {
         this.member = member;
         this.review = review;
         this.createdAt = LocalDateTime.now();
