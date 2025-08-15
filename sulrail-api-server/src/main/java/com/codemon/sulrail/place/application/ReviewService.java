@@ -22,6 +22,7 @@ import com.codemon.sulrail.place.domain.ReviewImage;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.place.persistence.ReviewImageRepository;
 import com.codemon.sulrail.place.persistence.ReviewQueryRepository;
+import com.codemon.sulrail.place.persistence.ReviewRecommendRepository;
 import com.codemon.sulrail.place.persistence.ReviewRepository;
 import com.codemon.sulrail.place.util.AddressMatcher;
 import com.codemon.sulrail.schedule.domain.Schedule;
@@ -36,7 +37,11 @@ import org.springframework.web.multipart.MultipartFile;
 import org.threeten.bp.Duration;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -51,6 +56,7 @@ public class ReviewService {
     private final FileStore fileStore;
     private final AddressMatcher addressMatcher;
     private final MenuService menuService;
+    private final ReviewRecommendRepository reviewRecommendRepository;
 
     public CreatePlaceReviewResult createPlaceReview(CreatePlaceReviewCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
@@ -63,7 +69,6 @@ public class ReviewService {
                 .orElseThrow(() -> new SulrailException(
                         ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, command.scheduleId().toString()));
 
-        // 스케줄 작성자만 가능
         if (!schedule.getOwner().equals(requester)) {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN_NOT_OWNER);
         }
@@ -72,22 +77,19 @@ public class ReviewService {
                 .orElseThrow(() -> new SulrailException(
                         PlaceErrorCode.NOT_FOUND_PLACE_ID, command.placeId().toString()));
 
-        // ===== OCR 인증(실패해도 리뷰는 저장) =====
         MultipartFile receipt = command.receiptImage();
 
-        AddressMatcher.Verification ver = addressMatcher.verify( // AddressMatcher 쓰면 타입만 변경
+        AddressMatcher.Verification ver = addressMatcher.verify(
                 receipt,
                 place.getName(),
-                place.getStreetAddress(), // 도로명
-                place.getLotAddress(),    // 지번
+                place.getStreetAddress(),
+                place.getLotAddress(),
                 Duration.ofSeconds(10)
         );
 
         boolean isVerified = ver.verified();
-        String ocrText = ver.ocrText();         // 성공일 때만 값 있음
-        OcrFailReason reason = ver.reason();    // 실패 사유(enum) — 성공이면 null
-
-        // ===== 리뷰 저장 =====
+        String ocrText = ver.ocrText();
+        OcrFailReason reason = ver.reason();
         Review review = Review.builder()
                 .schedule(schedule)
                 .place(place)
@@ -98,19 +100,16 @@ public class ReviewService {
 
         reviewRepository.save(review);
 
-        // ===== 리뷰 이미지 저장 =====
         List<String> imageUrls = saveReviewImages(command.images(), review.getId());
         for (int i = 0; i < imageUrls.size(); i++) {
             ReviewImage reviewImage = new ReviewImage(review, imageUrls.get(i), (short) (i + 1));
             reviewImageRepository.save(reviewImage);
         }
-
-        // ===== 메뉴 동기화: 음식 카테고리 + 인증 성공 + OCR 텍스트 존재 =====
         if (isVerified && isFoodPlace(place) && ocrText != null && !ocrText.isBlank()) {
             try {
                 menuService.addNewMenusFromReceipt(place, ocrText);
             } catch (Exception ignore) {
-                // 메뉴 동기화 실패는 사용자 플로우에 영향 주지 않음
+
             }
         }
 
@@ -119,15 +118,41 @@ public class ReviewService {
 
     @Transactional(readOnly = true)
     public SearchReviewResult searchReviews(SearchReviewCommand command) {
-        Slice<Review> reviews = reviewQueryRepository.findAllByLikeCountAndCreatedAtOrderBy(
+        Slice<Review> slice = reviewQueryRepository.findAllByLikeCountAndCreatedAtOrderBy(
                 command.placeId(),
                 command.lastLikeCount(),
                 command.lastCreatedAt(),
                 command.size(),
                 command.sortKey()
         );
-        return SearchReviewResult.from(reviews);
+        List<Review> reviews = slice.getContent();
+        if (reviews.isEmpty()) {
+            return SearchReviewResult.of(List.of(), slice.hasNext());
+        }
+
+        List<Long> reviewIds = reviews.stream().map(Review::getId).toList();
+
+        List<ReviewImage> allImages = reviewImageRepository.findAllByReviewIdsOrderBySequence(reviewIds);
+
+        Map<Long, List<String>> imageMap = allImages.stream()
+                .collect(Collectors.groupingBy(ri -> ri.getReview().getId(), Collectors.mapping(ReviewImage::getUrl, Collectors.toList())));
+
+        Long userId = UserPrincipalUtil.getId().orElse(null);
+        Set<Long> likedIds = (userId == null)
+                ? Collections.emptySet()
+                : reviewRecommendRepository.findLikedReviewIds(userId, reviewIds);
+
+        List<SearchReviewResult.ReviewResult> dto = reviews.stream()
+                .map(review -> {
+                    List<String> urls = imageMap.getOrDefault(review.getId(), List.of());
+                    boolean isLiked = likedIds.contains(review.getId());
+                    return SearchReviewResult.ReviewResult.of(review,urls, isLiked);
+                })
+                .toList();
+
+        return SearchReviewResult.of(dto, slice.hasNext());
     }
+
 
     private List<String> saveReviewImages(List<MultipartFile> images, Long reviewId) {
         List<UploadFileCommand.File> files = new ArrayList<>();
