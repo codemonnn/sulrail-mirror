@@ -846,37 +846,86 @@ class ScheduleDetailViewModel @Inject constructor(
      * 선택된 아이템들을 일괄 삭제
      */
     fun deleteSelectedItems() {
-        val currentState = _uiState.value
-        val selectedIds = currentState.selectedItemsForEdit
+        viewModelScope.launch {
+            val currentState = _uiState.value
+            val selectedIds = currentState.selectedItemsForEdit
 
-        Log.d(TAG, "deleteSelectedItems: deleteSelectedItems - selectedIds: $selectedIds")
+            Log.d(TAG, "deleteSelectedItems: 일괄 삭제 시작 - selectedIds: $selectedIds")
 
-        // allScheduleItems에서 선택된 아이템들 제거 (단일 소스 업데이트)
-        val updatedAllItems = currentState.allScheduleItems.filterNot { selectedIds.contains(it.id) }
+            if (selectedIds.isEmpty()) {
+                Log.d(TAG, "deleteSelectedItems: 선택된 아이템이 없음")
+                return@launch
+            }
 
-        // 각 day별로 sequence 재정렬
-        val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
-            items.mapIndexed { index, item ->
-                item.copy(sequence = index + 1)
+            try {
+                // 로딩 상태 시작
+                _uiState.update { it.copy(isLoading = true) }
+
+                // 선택된 각 아이템을 개별적으로 삭제
+                for (itemId in selectedIds) {
+                    Log.d(TAG, "deleteSelectedItems: 아이템 삭제 중 - itemId: $itemId")
+                    
+                    val result = deletePlanUseCase(itemId)
+                    
+                    result.fold(
+                        onSuccess = {
+                            Log.d(TAG, "deleteSelectedItems: 아이템 삭제 성공 - itemId: $itemId")
+                        },
+                        onFailure = { error ->
+                            Log.e(TAG, "deleteSelectedItems: 아이템 삭제 실패 - itemId: $itemId, error: ${error.message}")
+                            _uiState.update { 
+                                it.copy(
+                                    isLoading = false,
+                                    errorMessage = "아이템 삭제에 실패했습니다: ${error.message}"
+                                )
+                            }
+                            return@launch
+                        }
+                    )
+                }
+
+                Log.d(TAG, "deleteSelectedItems: 모든 아이템 삭제 완료")
+
+                // UI에서 선택된 아이템들 제거
+                val updatedAllItems = currentState.allScheduleItems.filterNot { selectedIds.contains(it.id) }
+
+                // 각 day별로 sequence 재정렬
+                val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
+                    items.mapIndexed { index, item ->
+                        item.copy(sequence = index + 1)
+                    }
+                }
+
+                // 파생 데이터 생성
+                val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
+                val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
+
+                // 마커와 경로도 업데이트
+                val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
+                val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
+
+                _uiState.update { it.copy(
+                    isLoading = false,
+                    allScheduleItems = resequencedAllItems,
+                    scheduleItems = updatedCurrentDayItems,
+                    scheduleItemsByDay = updatedScheduleItemsByDay,
+                    markers = updatedMarkers,
+                    routes = updatedRoutes,
+                    selectedItemsForEdit = emptySet()
+                ) }
+
+                Log.d(TAG, "deleteSelectedItems: UI 업데이트 완료")
+
+            } catch (e: Exception) {
+                Log.e(TAG, "deleteSelectedItems: 예외 발생: ${e.message}")
+                _uiState.update { 
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = "아이템 삭제 중 오류가 발생했습니다: ${e.message}"
+                    )
+                }
             }
         }
-
-        // 파생 데이터 생성
-        val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
-        val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
-
-        // 마커와 경로도 업데이트
-        val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
-        val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
-
-        _uiState.update { it.copy(
-            allScheduleItems = resequencedAllItems, // 단일 소스 업데이트
-            scheduleItems = updatedCurrentDayItems, // 파생 데이터
-            scheduleItemsByDay = updatedScheduleItemsByDay, // 파생 데이터
-            markers = updatedMarkers,
-            routes = updatedRoutes,
-            selectedItemsForEdit = emptySet()
-        ) }
     }
 
     /**
