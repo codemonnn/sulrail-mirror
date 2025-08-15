@@ -34,6 +34,7 @@ import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
@@ -46,6 +47,7 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
+@Slf4j
 public class ChatService {
     private final ChatRoomRepository chatRoomRepository;
     private final ChatRoomQueryRepository chatRoomQueryRepository;
@@ -132,12 +134,13 @@ public class ChatService {
 
         Member host = chatRoom.getMateRecruitment().getStartPlan().getSchedule().getOwner();
         Participant applier = participants.stream()
-                .filter(p -> p.getMember().getId().equals(host.getId()))
+                .filter(p -> !p.getMember().getId().equals(host.getId()))
                 .findFirst()
                 .orElseThrow(() -> new SulrailException(CommonErrorCode.INTERNAL_SERVER_ERROR));
-        Member other = requester.getId().equals(applier.getId()) ? host : applier.getMember();
 
         Boolean isAccept = participantRepository.existsMateByMemberAndMateRecruitment(applier.getMember().getId(), chatRoom.getMateRecruitment().getId());
+
+        Member other = requester.getId().equals(applier.getId()) ? host : applier.getMember();
 
         return SearchChatDetailResult.applyChatOf(chatRoom, participants, requester, other.getNickname(), isAccept);
     }
