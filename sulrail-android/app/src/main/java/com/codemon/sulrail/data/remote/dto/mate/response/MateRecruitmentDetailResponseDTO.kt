@@ -25,8 +25,8 @@ data class MateRecruitmentDetailResponse(
     @SerializedName("endDate")
     val endDate: String,
 
-    @SerializedName("maximumPeople")
-    val maxPeople: Short? = null,
+    @SerializedName("maxPeople")
+    val maxPeople: Short,
 
     @SerializedName("genderFilter")
     val genderFilter: String,
@@ -41,7 +41,7 @@ data class MateRecruitmentDetailResponse(
     val budget: Int? = null,
 
     @SerializedName("mateStyle")
-    val trvelStyle: String? = null, // 여행 스타일
+    val travelStyle: String? = null, // 여행 스타일
 
     @SerializedName("isClosed")
     val isClosed: Boolean,

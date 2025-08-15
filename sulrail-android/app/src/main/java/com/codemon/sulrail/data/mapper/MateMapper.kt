@@ -137,7 +137,7 @@ object MateMapper {
             minimumAgeFilter = minimumAgeFilter,
             maximumAgeFilter = maximumAgeFilter,
             budget = budget,
-            travelStyle = trvelStyle?.let { TravelStyle.valueOf(it) },
+            travelStyle = travelStyle?.let { TravelStyle.valueOf(it) },
             isClosed = isClosed,
             isApplied = isApplied,
             createdAt = LocalDateTime.parse(createdAt),
