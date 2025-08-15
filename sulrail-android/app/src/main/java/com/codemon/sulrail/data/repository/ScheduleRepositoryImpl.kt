@@ -5,6 +5,7 @@ import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.ScheduleApi
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiRecreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiConfirmedRequestDTO
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
@@ -163,6 +164,20 @@ class ScheduleRepositoryImpl @Inject constructor(
             val request = ScheduleAiRecreateRequestDTO(scheduleId = scheduleId)
             val response = scheduleApi.recreateAiSchedule(request)
             Result.success(response.aiCreatedId) // aiCreatedId 문자열 반환
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun confirmAiSchedule(scheduleId: Long): Result<Unit> {
+        return try {
+            val request = ScheduleAiConfirmedRequestDTO(scheduleId = scheduleId)
+            val response = scheduleApi.confirmAiSchedule(request)
+            if (response.success) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("AI 스케줄 확정에 실패했습니다"))
+            }
         } catch (e: Exception) {
             Result.failure(e)
         }

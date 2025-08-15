@@ -26,6 +26,7 @@ import com.codemon.sulrail.domain.usecase.schedule.DeletePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreatePlacePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdatePlacePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.RecreateAiScheduleUseCase
+import com.codemon.sulrail.domain.usecase.schedule.ConfirmAiScheduleUseCase
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
@@ -41,7 +42,8 @@ class ScheduleDetailViewModel @Inject constructor(
     private val deletePlanUseCase: DeletePlanUseCase,
     private val createPlacePlanUseCase: CreatePlacePlanUseCase,
     private val updatePlacePlanUseCase: UpdatePlacePlanUseCase,
-    private val recreateAiScheduleUseCase: RecreateAiScheduleUseCase
+    private val recreateAiScheduleUseCase: RecreateAiScheduleUseCase,
+    private val confirmAiScheduleUseCase: ConfirmAiScheduleUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleDetailUiState())
@@ -822,9 +824,55 @@ class ScheduleDetailViewModel @Inject constructor(
 
     /**
      * AI 추천 선택 확정 처리
+     * confirmAiSchedule API를 호출하여 AI 생성 스케줄을 확정하고 일반 모드로 전환
      */
     fun onAiSelectionConfirmed() {
-        _uiState.update { it.copy(isAiSelectionMode = false) }
+        viewModelScope.launch {
+            val currentState = _uiState.value
+            val schedule = currentState.schedule
+            
+            if (schedule == null || schedule.scheduleId == null) {
+                Log.e(TAG, "onAiSelectionConfirmed: 스케줄 정보가 없습니다")
+                _uiState.update { it.copy(errorMessage = "스케줄 정보가 없습니다") }
+                return@launch
+            }
+
+            try {
+                Log.d(TAG, "onAiSelectionConfirmed: AI 스케줄 확정 시작")
+                _uiState.update { it.copy(isLoading = true) }
+
+                Log.d(TAG, "onAiSelectionConfirmed: API 호출 - scheduleId: ${schedule.scheduleId}")
+
+                val result = confirmAiScheduleUseCase(schedule.scheduleId)
+                
+                result.fold(
+                    onSuccess = {
+                        Log.d(TAG, "onAiSelectionConfirmed: AI 스케줄 확정 성공")
+                        
+                        // AI 선택 모드 해제하고 일반 모드로 전환
+                        _uiState.update { it.copy(
+                            isLoading = false,
+                            isAiSelectionMode = false,
+                            isFromAiRecommendation = false // AI에서 나온 것이지만 이제 확정된 일반 스케줄
+                        ) }
+                    },
+                    onFailure = { error ->
+                        Log.e(TAG, "onAiSelectionConfirmed: AI 스케줄 확정 실패: ${error.message}")
+                        _uiState.update { it.copy(
+                            isLoading = false,
+                            errorMessage = "AI 스케줄 확정에 실패했습니다: ${error.message}"
+                        ) }
+                    }
+                )
+
+            } catch (e: Exception) {
+                Log.e(TAG, "onAiSelectionConfirmed: 예외 발생: ${e.message}")
+                _uiState.update { it.copy(
+                    isLoading = false,
+                    errorMessage = "AI 스케줄 확정 중 오류가 발생했습니다: ${e.message}"
+                ) }
+            }
+        }
     }
 
     /**

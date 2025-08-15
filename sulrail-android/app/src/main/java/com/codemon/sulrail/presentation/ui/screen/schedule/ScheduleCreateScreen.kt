@@ -86,12 +86,15 @@ fun ScheduleCreateScreen(
     // 일정 생성 성공 시 이동
     LaunchedEffect(uiState.isScheduleCreated, uiState.createdScheduleId, uiState.createdAiScheduleId) {
         if (uiState.isScheduleCreated) {
-            if (isAiRecommendationMode && uiState.createdAiScheduleId != null) {
+            val aiScheduleId = uiState.createdAiScheduleId
+            val scheduleId = uiState.createdScheduleId
+            
+            if (isAiRecommendationMode && aiScheduleId != null) {
                 // AI 모드 - aiCreatedId 전달
-                onNavigateToScheduleDetail(uiState.createdAiScheduleId, uiState.title)
-            } else if (!isAiRecommendationMode && uiState.createdScheduleId != null) {
+                onNavigateToScheduleDetail(aiScheduleId, uiState.title)
+            } else if (!isAiRecommendationMode && scheduleId != null) {
                 // 일반 모드 - scheduleId 전달
-                onNavigateToScheduleDetail(uiState.createdScheduleId.toString(), uiState.title)
+                onNavigateToScheduleDetail(scheduleId.toString(), uiState.title)
             }
             viewModel.resetScheduleCreatedFlag()
         }
