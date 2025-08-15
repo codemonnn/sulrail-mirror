@@ -6,11 +6,14 @@ import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.ScheduleErrorCode;
+import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
+import com.codemon.sulrail.schedule.application.command.SearchGuestScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
+import com.codemon.sulrail.schedule.application.result.SearchGuestScheduleResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleDetailResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
 import com.codemon.sulrail.schedule.domain.GuestSchedule;
@@ -28,6 +31,8 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -113,7 +118,7 @@ public class ScheduleService {
 
         Schedule schedule = scheduleRepository.findWithOwnerByIdAndIsDeletedFalse(scheduleId)
                 .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, scheduleId.toString()));
-        if (schedule.getOwner().getId().equals(requesterId)) {
+        if (!schedule.getOwner().getId().equals(requesterId)) {
             throw new SulrailException(ScheduleErrorCode.FORBIDDEN_NOT_OWNER);
         }
 
@@ -125,5 +130,37 @@ public class ScheduleService {
         GuestSchedule guestSchedule = new GuestSchedule(schedule, participant.getChatRoom().getMateRecruitment());
 
         guestScheduleRepository.save(guestSchedule);
+    }
+
+    @Transactional(readOnly = true)
+    public SearchGuestScheduleResult searchGuestSchedule(SearchGuestScheduleCommand command) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Schedule schedule = scheduleRepository.findWithOwnerByIdAndIsDeletedFalse(command.scheduleId())
+                .orElseThrow(() -> new SulrailException(ScheduleErrorCode.NOT_FOUND_SCHEDULE_ID, command.scheduleId().toString()));
+
+        if (!schedule.getOwner().getId().equals(requesterId)) {
+            throw new SulrailException(ScheduleErrorCode.FORBIDDEN_NOT_OWNER);
+        }
+
+        List<GuestSchedule> guestSchedules = guestScheduleRepository.findAllByScheduleAndDate(schedule, command.date());
+        Map<MateRecruitment, List<Plan>> mateToPlans = findAllPlans(guestSchedules, command.date());
+
+        return SearchGuestScheduleResult.from(mateToPlans);
+    }
+
+    private Map<MateRecruitment, List<Plan>> findAllPlans(List<GuestSchedule> guestSchedules, LocalDate date) {
+        Map<MateRecruitment, List<Plan>> mateToPlans = new HashMap<>();
+        for (GuestSchedule guestSchedule : guestSchedules) {
+            MateRecruitment mate = guestSchedule.getMateRecruitment();
+
+            List<Plan> plans = planRepository.findAllByMateRecruitmentAndIsDeletedFalseAndDateOrderBySequenceAsc(
+                    mate.getStartPlan().getSchedule(), date, mate.getEndPlan().getSequence());
+
+            mateToPlans.put(mate, plans);
+        }
+
+        return mateToPlans;
     }
 }
