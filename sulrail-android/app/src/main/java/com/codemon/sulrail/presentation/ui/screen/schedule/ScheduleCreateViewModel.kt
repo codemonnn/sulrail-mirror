@@ -291,14 +291,13 @@ class ScheduleCreateViewModel @Inject constructor(
         result.fold(
             onSuccess = { data ->
                 when (data) {
-                    is Schedule -> {
-                        // AI 일정 생성 성공 - 전체 데이터 저장
+                    is String -> {
+                        // AI 일정 생성 성공 - aiCreatedId 저장
                         _uiState.update { 
                             it.copy(
                                 isLoading = false, 
                                 isScheduleCreated = true,
-                                createdScheduleId = data.scheduleId,
-                                createdScheduleData = data
+                                createdAiScheduleId = data
                             ) 
                         }
                     }

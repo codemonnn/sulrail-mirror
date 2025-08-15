@@ -149,7 +149,7 @@ fun ScheduleDetailScreen(
             Log.d(TAG, "ScheduleDetailScreen: Restoring preserved data with ${preservedScheduleData.size} items")
             viewModel.restoreScheduleData(preservedScheduleData)
         } else if (scheduleId.isNotEmpty()) {
-            viewModel.loadScheduleDetail(scheduleId)
+            viewModel.loadScheduleDetail(scheduleId, isFromAiRecommendation)
         }
     }
     
@@ -181,7 +181,7 @@ fun ScheduleDetailScreen(
     // 커스텀 플랜이 생성되면 스케줄 새로고침 - 타임스탬프 변경 시마다 실행
     LaunchedEffect(customPlanCreatedTimestamp) {
         if (customPlanCreatedTimestamp > 0L) {
-            viewModel.reloadScheduleDetail(scheduleId, returnToDayIndex)
+            viewModel.loadScheduleDetail(scheduleId, isFromAiRecommendation)
             onCustomPlanAdded()
         }
     }
@@ -189,7 +189,7 @@ fun ScheduleDetailScreen(
     // 기차 추가 후 데이터 새로고침 - reloadTimestamp 변경 시마다 실행
     LaunchedEffect(reloadTimestamp) {
         if (reloadTimestamp > 0L && scheduleId.isNotEmpty()) {
-            viewModel.reloadScheduleDetail(scheduleId, uiState.currentDayIndex)
+            viewModel.loadScheduleDetail(scheduleId, isFromAiRecommendation)
         }
     }
 

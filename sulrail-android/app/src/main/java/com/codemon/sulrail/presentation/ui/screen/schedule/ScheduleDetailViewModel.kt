@@ -20,6 +20,7 @@ import java.util.*
 import javax.inject.Inject
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
+import com.codemon.sulrail.domain.usecase.schedule.GetAiScheduleDetailUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdatePlanSequenceUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeletePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreatePlacePlanUseCase
@@ -34,6 +35,7 @@ private const val TAG = "ScheduleDetailViewModel"
 @HiltViewModel
 class ScheduleDetailViewModel @Inject constructor(
     private val getScheduleDetailUseCase: GetScheduleDetailUseCase,
+    private val getAiScheduleDetailUseCase: GetAiScheduleDetailUseCase,
     private val updatePlanSequenceUseCase: UpdatePlanSequenceUseCase,
     private val deletePlanUseCase: DeletePlanUseCase,
     private val createPlacePlanUseCase: CreatePlacePlanUseCase,
@@ -49,14 +51,21 @@ class ScheduleDetailViewModel @Inject constructor(
     
     /**
      * 스케줄 상세 정보를 로딩하여 UI 상태 업데이트
-     * @param scheduleId 로딩할 스케줄 ID
+     * @param scheduleId 로딩할 스케줄 ID (AI 모드에서는 aiCreatedId)
+     * @param isFromAi AI 생성 스케줄인지 여부
      */
-    fun loadScheduleDetail(scheduleId: String) {
+    fun loadScheduleDetail(scheduleId: String, isFromAi: Boolean = false) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
             try {
-                val result = getScheduleDetailUseCase(scheduleId.toLongOrNull() ?: 0L)
+                val result = if (isFromAi) {
+                    // AI 생성 스케줄 조회
+                    getAiScheduleDetailUseCase(scheduleId)
+                } else {
+                    // 일반 스케줄 조회
+                    getScheduleDetailUseCase(scheduleId.toLongOrNull() ?: 0L)
+                }
                 result.fold(
                     onSuccess = { schedule ->
                         Log.d(TAG, "loadScheduleDetail: Successfully loaded schedule: ${schedule.title}")

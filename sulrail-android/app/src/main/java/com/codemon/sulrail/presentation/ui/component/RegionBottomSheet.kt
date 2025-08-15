@@ -147,6 +147,9 @@ fun ExpandableSidoSection(
         label = "rotation"
     )
 
+    val isSpecialCity = sido.sggs.isEmpty() || sido.sdName.contains("특별시") || 
+                       sido.sdName.contains("광역시") || sido.sdName.contains("특별자치시")
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -155,11 +158,19 @@ fun ExpandableSidoSection(
         ),
     ) {
         Column {
-            // 섹션 헤더 (시/도명) - 토글 버튼
+            // 섹션 헤더 (시/도명)
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onToggle() },
+                    .clickable { 
+                        if (isSpecialCity) {
+                            // 특별시/광역시인 경우 바로 선택
+                            onSigunguSelected(sido.sdCode, sido.sdName)
+                        } else {
+                            // 도 단위인 경우 토글
+                            onToggle()
+                        }
+                    },
                 color = MaterialTheme.colorScheme.surface
             ) {
                 Row(
@@ -170,23 +181,25 @@ fun ExpandableSidoSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${sido.sdName} (${sido.sggs.size}개)",
+                        text = if (isSpecialCity) sido.sdName else "${sido.sdName} (${sido.sggs.size}개)",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.secondary
                     )
                     
-                    Icon(
-                        imageVector = Icons.Default.ArrowDropDown,
-                        contentDescription = if (isExpanded) "접기" else "펼치기",
-                        modifier = Modifier.rotate(rotationAngle),
-                        tint = MaterialTheme.colorScheme.secondary
-                    )
+                    if (!isSpecialCity) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowDropDown,
+                            contentDescription = if (isExpanded) "접기" else "펼치기",
+                            modifier = Modifier.rotate(rotationAngle),
+                            tint = MaterialTheme.colorScheme.secondary
+                        )
+                    }
                 }
             }
             
-            // 확장 가능한 시/군/구 목록
-            if (isExpanded) {
+            // 확장 가능한 시/군/구 목록 (도 단위만)
+            if (!isSpecialCity && isExpanded) {
                 sido.sggs.forEach { sigungu ->
                     Surface(
                         modifier = Modifier
