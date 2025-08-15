@@ -9,12 +9,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush.Companion.verticalGradient
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.ui.component.LoadingIndicator
@@ -87,24 +87,52 @@ fun MatePlanSelectScreenContent(
 private fun MatePlanSelectHeader(
     onNavigateBack: () -> Unit
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        IconButton(
-            onClick = onNavigateBack,
-            modifier = Modifier.align(Alignment.Start)
-        ) {
-            Icon(
-                painter = painterResource(id = com.codemon.sulrail.R.drawable.ic_arrow_left_fill),
-                contentDescription = "뒤로가기"
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                brush = verticalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primary,
+                        Color(0xFFB2CCFF)
+                    )
+                ),
+                shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
             )
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(onClick = onNavigateBack) {
+                    Icon(
+                        painter = painterResource(id = com.codemon.sulrail.R.drawable.ic_arrow_left_fill),
+                        contentDescription = "뒤로가기",
+                    )
+                }
+            }
+            
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Text(
+                    text = "동행 계획 범위 선택",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "공유할 계획의 시작과 끝을 선택해주세요",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f)
+                )
+            }
         }
-        Text(
-            text = "공유할 계획의 시작과 끝을 선택해주세요",
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, bottom = 12.dp)
-        )
     }
 }
 
@@ -150,8 +178,8 @@ private fun MatePlanSelectPlanList(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(vertical = 16.dp),
+            .padding(horizontal = 12.dp),
+        contentPadding = PaddingValues(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(daySectionItems) { daySection ->

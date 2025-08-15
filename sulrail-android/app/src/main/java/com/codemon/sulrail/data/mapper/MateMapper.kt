@@ -30,7 +30,7 @@ object MateMapper {
             endPlanId = endPlanId,
             maximumPeople = maximumPeople,
             budget = budget,
-            genderFilter = genderFilter.name,
+            genderFilter = genderFilter?.name ?: GenderFilter.ANY.name,
             minimumAgeFilter = minimumAgeFilter,
             maximumAgeFilter = maximumAgeFilter,
             style = style?.name

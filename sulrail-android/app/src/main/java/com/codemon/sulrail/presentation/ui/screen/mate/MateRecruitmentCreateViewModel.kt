@@ -60,7 +60,7 @@ class MateRecruitmentCreateViewModel @Inject constructor(
             it.copy(
                 budgetText = budget,
                 mateRecruitment = it.mateRecruitment.copy(
-                    budget = budget.toIntOrNull()
+                    budget = budget.replace(",", "").toIntOrNull()
                 )
             ) 
         }
