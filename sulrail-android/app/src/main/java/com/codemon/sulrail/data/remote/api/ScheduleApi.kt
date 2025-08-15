@@ -12,6 +12,7 @@ import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateReques
 import com.codemon.sulrail.data.remote.dto.schedule.request.TrainPlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.CustomPlanCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.PlacePlanCreateResponseDTO
+import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiConfirmedResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiRecreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleDetailResponseDTO
@@ -109,5 +110,5 @@ interface ScheduleApi {
     @POST("/schedule/ai-creation/confirm")
     suspend fun confirmAiSchedule(
         @Body request: ScheduleAiConfirmedRequestDTO
-    ): CommonResponse
+    ): ScheduleAiConfirmedResponseDTO
 }

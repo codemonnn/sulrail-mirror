@@ -100,8 +100,8 @@ fun ScheduleDetailScreen(
     val density = androidx.compose.ui.platform.LocalDensity.current
     val context = LocalContext.current
 
-    // AI 재생성 로딩 시 LoadingAi 화면 표시
-    if (uiState.isFromAiRecommendation && uiState.isLoading) {
+    // AI 모드에서 로딩 중이고 데이터가 없을 때만 LoadingAi 표시
+    if (uiState.isFromAiRecommendation && uiState.isLoading && uiState.allScheduleItems.isEmpty()) {
         LoadingAi(estimatedTimeSeconds = 45) // AI 재생성은 약 45초 예상
         return
     }
@@ -116,6 +116,16 @@ fun ScheduleDetailScreen(
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
     var targetIndex by remember { mutableIntStateOf(-1) } // 현재 드롭할 위치
     var originalItemsOrder by remember { mutableStateOf(emptyList<ScheduleDetailItem>()) } // 드래그 시작 시점의 원본 순서
+    
+    // 데이터 변경 시 드래그 상태 초기화
+    LaunchedEffect(uiState.allScheduleItems) {
+        if (draggedIndex != -1) {
+            draggedIndex = -1
+            dragOffset = Offset.Zero
+            targetIndex = -1
+            originalItemsOrder = emptyList()
+        }
+    }
     
     // Bottom Sheet 상태
     var showBottomSheet by remember { mutableStateOf(false) }
@@ -150,31 +160,27 @@ fun ScheduleDetailScreen(
         }
     }
 
-    // 보존된 데이터가 있으면 복원, 없으면 스케줄 로드
-    LaunchedEffect(scheduleId, preservedScheduleData) {
-        if (preservedScheduleData != null) {
+    // 초기 설정 - 한 번만 실행
+    LaunchedEffect(scheduleId, isFromAiRecommendation, isFromScheduleMain) {
+        // 모드 설정
+        viewModel.setFromAiRecommendation(isFromAiRecommendation)
+        viewModel.setFromScheduleMain(isFromScheduleMain)
+        
+        // 데이터 로딩 - preserved data 우선
+        if (preservedScheduleData != null && !isFromAiRecommendation) {
             Log.d(TAG, "ScheduleDetailScreen: Restoring preserved data with ${preservedScheduleData.size} items")
             viewModel.restoreScheduleData(preservedScheduleData)
         } else if (scheduleId.isNotEmpty()) {
+            Log.d(TAG, "ScheduleDetailScreen: Loading schedule detail - scheduleId: $scheduleId, isFromAi: $isFromAiRecommendation")
             viewModel.loadScheduleDetail(scheduleId, isFromAiRecommendation)
         }
     }
     
-    // 데이터 변경 시 상위로 보존 (편집 모드가 아닐 때만)
+    // 데이터 변경 시 상위로 보존 (AI 모드가 아니고 편집 모드가 아닐 때만)
     LaunchedEffect(uiState.allScheduleItems, uiState.isEditMode) {
-        if (uiState.allScheduleItems.isNotEmpty() && !uiState.isEditMode) {
+        if (uiState.allScheduleItems.isNotEmpty() && !uiState.isEditMode && !isFromAiRecommendation) {
             onDataPreserved(uiState.allScheduleItems)
         }
-    }
-
-    // AI 추천 모드 설정
-    LaunchedEffect(isFromAiRecommendation) {
-        viewModel.setFromAiRecommendation(isFromAiRecommendation)
-    }
-
-    // ScheduleMain에서 온 모드 설정
-    LaunchedEffect(isFromScheduleMain) {
-        viewModel.setFromScheduleMain(isFromScheduleMain)
     }
     
     // 선택된 장소가 있으면 일정에 추가 - 타임스탬프 변경 시마다 실행
@@ -355,7 +361,7 @@ fun ScheduleDetailScreen(
         onItemDelete = { item -> viewModel.deleteSingleItem(item.id) },
         onTimeUpdate = { planId, newTime -> viewModel.updatePlacePlanTime(planId, newTime.toString()) },
         onEditClick = { viewModel.toggleEditMode() },
-        onSelectClick = { viewModel.onAiSelectionConfirmed() },
+        onSelectClick = { viewModel.onAiSelectionConfirmed(scheduleId) },
         onDeleteClick = { viewModel.deleteSelectedItems() },
         onEditCompleteClick = { viewModel.completeEditMode(scheduleId) },
         onToggleItemSelection = { itemId -> viewModel.toggleItemSelection(itemId) },
@@ -364,7 +370,7 @@ fun ScheduleDetailScreen(
         onMoveDayEarlier = { viewModel.moveDayEarlier() },
         onMoveDayLater = { viewModel.moveDayLater() },
         onHideAddScheduleMenu = { viewModel.hideAddScheduleMenu() },
-        onRecreateClick = { viewModel.recreateAiSchedule() }
+        onRecreateClick = { viewModel.recreateAiSchedule(scheduleId) }
     )
 }
 

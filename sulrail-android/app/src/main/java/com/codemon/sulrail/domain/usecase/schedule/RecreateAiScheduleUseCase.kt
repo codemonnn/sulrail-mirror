@@ -6,7 +6,7 @@ import javax.inject.Inject
 class RecreateAiScheduleUseCase @Inject constructor(
     private val scheduleRepository: ScheduleRepository
 ) {
-    suspend operator fun invoke(scheduleId: Long): Result<String> {
-        return scheduleRepository.recreateAiSchedule(scheduleId)
+    suspend operator fun invoke(aiCreatedId: String): Result<String> {
+        return scheduleRepository.recreateAiSchedule(aiCreatedId)
     }
 }

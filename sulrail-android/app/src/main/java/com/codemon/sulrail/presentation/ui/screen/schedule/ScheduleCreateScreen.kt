@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
+import android.util.Log
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
@@ -84,23 +85,29 @@ fun ScheduleCreateScreen(
     }
 
     // 일정 생성 성공 시 이동
-    LaunchedEffect(uiState.isScheduleCreated, uiState.createdScheduleId, uiState.createdAiScheduleId) {
-        if (uiState.isScheduleCreated) {
+    LaunchedEffect(uiState.isScheduleCreated) {
+        if (uiState.isScheduleCreated && !uiState.isLoading) {
+            // 상태 플래그를 먼저 리셋하여 재진입 방지
+            viewModel.resetScheduleCreatedFlag()
+            
             val aiScheduleId = uiState.createdAiScheduleId
             val scheduleId = uiState.createdScheduleId
             
-            if (isAiRecommendationMode && aiScheduleId != null) {
+            if (isAiRecommendationMode && !aiScheduleId.isNullOrEmpty()) {
                 // AI 모드 - aiCreatedId 전달
+                Log.d("ScheduleCreate", "Navigating to AI schedule detail: $aiScheduleId")
                 onNavigateToScheduleDetail(aiScheduleId, uiState.title)
             } else if (!isAiRecommendationMode && scheduleId != null) {
                 // 일반 모드 - scheduleId 전달
+                Log.d("ScheduleCreate", "Navigating to regular schedule detail: $scheduleId")
                 onNavigateToScheduleDetail(scheduleId.toString(), uiState.title)
+            } else {
+                Log.e("ScheduleCreate", "Navigation failed - invalid state: AI=$isAiRecommendationMode, aiId=$aiScheduleId, scheduleId=$scheduleId")
             }
-            viewModel.resetScheduleCreatedFlag()
         }
     }
 
-    if (uiState.isLoading) {
+    if (uiState.isLoading && !uiState.isScheduleCreated) {
         LoadingAi(
             estimatedTimeSeconds = if (isAiRecommendationMode) 120 else 30 // AI 모드: 2분, 일반 모드: 30초
         )

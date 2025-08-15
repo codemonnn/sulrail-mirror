@@ -6,6 +6,6 @@ data class ScheduleAiRecreateResponseDTO(
     @SerializedName("success")
     val success: Boolean,
 
-    @SerializedName("aiCreatedId")
-    val aiCreatedId: String
+    @SerializedName("aiCreationId")
+    val aiCreationId: String
 )

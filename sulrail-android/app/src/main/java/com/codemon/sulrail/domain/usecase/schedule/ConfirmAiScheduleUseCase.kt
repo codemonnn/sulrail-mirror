@@ -6,7 +6,7 @@ import javax.inject.Inject
 class ConfirmAiScheduleUseCase @Inject constructor(
     private val scheduleRepository: ScheduleRepository
 ) {
-    suspend operator fun invoke(scheduleId: Long): Result<Unit> {
-        return scheduleRepository.confirmAiSchedule(scheduleId)
+    suspend operator fun invoke(aiCreatedId: String): Result<Long> {
+        return scheduleRepository.confirmAiSchedule(aiCreatedId)
     }
 }

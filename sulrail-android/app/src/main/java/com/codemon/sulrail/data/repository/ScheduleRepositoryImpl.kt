@@ -144,7 +144,7 @@ class ScheduleRepositoryImpl @Inject constructor(
         return try {
             val request = scheduleAiCreate.toDTO()
             val response = scheduleApi.createAiSchedule(request)
-            Result.success(response.aiCreatedId) // aiCreatedId 문자열 반환
+            Result.success(response.aiCreationId) // aiCreationId 문자열 반환
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -159,22 +159,22 @@ class ScheduleRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun recreateAiSchedule(scheduleId: Long): Result<String> {
+    override suspend fun recreateAiSchedule(aiCreatedId: String): Result<String> {
         return try {
-            val request = ScheduleAiRecreateRequestDTO(scheduleId = scheduleId)
+            val request = ScheduleAiRecreateRequestDTO(aiCreationId = aiCreatedId)
             val response = scheduleApi.recreateAiSchedule(request)
-            Result.success(response.aiCreatedId) // aiCreatedId 문자열 반환
+            Result.success(response.aiCreationId) // aiCreationId 문자열 반환
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
-    override suspend fun confirmAiSchedule(scheduleId: Long): Result<Unit> {
+    override suspend fun confirmAiSchedule(aiCreatedId: String): Result<Long> {
         return try {
-            val request = ScheduleAiConfirmedRequestDTO(scheduleId = scheduleId)
+            val request = ScheduleAiConfirmedRequestDTO(aiCreationId = aiCreatedId)
             val response = scheduleApi.confirmAiSchedule(request)
             if (response.success) {
-                Result.success(Unit)
+                Result.success(response.scheduleId)
             } else {
                 Result.failure(Exception("AI 스케줄 확정에 실패했습니다"))
             }
