@@ -61,6 +61,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
+import com.bumptech.glide.integration.compose.placeholder
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
@@ -154,7 +155,7 @@ fun MateDetailScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalGlideComposeApi::class)
 @Composable
 fun MateDetailContent(
     detail: MateRecruitmentDetail,
@@ -173,10 +174,12 @@ fun MateDetailContent(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.logo),
-                    contentDescription = "여행 이미지",
+                GlideImage(
+                    model = detail.image,
+                    contentDescription = "동행 이미지",
                     contentScale = ContentScale.Crop,
+                    loading = placeholder(R.drawable.logo),
+                    failure = placeholder(R.drawable.logo),
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(16f / 9f)
