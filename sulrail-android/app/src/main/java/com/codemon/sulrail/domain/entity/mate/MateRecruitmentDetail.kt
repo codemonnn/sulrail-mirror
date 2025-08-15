@@ -13,7 +13,7 @@ data class MateRecruitmentDetail(
     val endPlanId: Long? = null,
     val startDate: LocalDate,
     val endDate: LocalDate,
-    val maxPeople: Short?,
+    val maxPeople: Short,
     val genderFilter: GenderFilter,
     val minimumAgeFilter: Short?,
     val maximumAgeFilter: Short?,

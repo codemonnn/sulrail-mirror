@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -37,10 +38,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import com.bumptech.glide.integration.compose.placeholder
 import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitment
+import com.codemon.sulrail.presentation.theme.SulrailTheme
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
@@ -141,26 +145,27 @@ fun MateCard(
             )
             
             // 성별 표시 (좌상단)
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(12.dp)
-                    .background(
-                        Color.Black.copy(alpha = 0.6f),
-                        RoundedCornerShape(12.dp)
-                    )
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    text = when(recruitment.genderFilter){
-                        GenderFilter.MALE -> "♂"
-                        GenderFilter.FEMALE -> "♀"
-                        GenderFilter.ANY -> "혼성"
-                    },
-                    color = Color.White,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
+//            Row(
+//                modifier = Modifier
+//                    .align(Alignment.TopStart)
+//                    .padding(12.dp)
+//            ) {
+//                Text(
+//                    text = when(recruitment.genderFilter){
+//                        GenderFilter.MALE -> "남성"
+//                        GenderFilter.FEMALE -> "여성"
+//                        GenderFilter.ANY -> "혼성"
+//                    },
+//                    color = Color.White,
+//                    style = MaterialTheme.typography.bodySmall,
+//                    modifier = Modifier
+//                        .background(
+//                            MaterialTheme.colorScheme.secondary,
+//                            RoundedCornerShape(8.dp)
+//                        )
+//                        .padding(horizontal = 8.dp, vertical = 4.dp)
+//                )
+//            }
             
             // 북마크 버튼 (우상단)
             Box(
@@ -170,9 +175,9 @@ fun MateCard(
                     .clickable { onBookmarkClick() }
             ) {
                 Icon(
-                    imageVector = if (recruitment.bookmark) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                    painter = if (recruitment.bookmark) painterResource(R.drawable.ic_bookmark_fill) else painterResource(R.drawable.ic_bookmark_unfill),
                     contentDescription = "북마크",
-                    tint = if (recruitment.bookmark) Color.Red else Color.White,
+                    tint = if (recruitment.bookmark) MaterialTheme.colorScheme.primary else Color.White,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -195,6 +200,7 @@ fun MateCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    // 날짜 정보
                     Image(
                         painter = painterResource(id = R.drawable.calendar),
                         contentDescription = "날짜",
@@ -206,7 +212,90 @@ fun MateCard(
                         color = Color.White
                     )
                 }
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    // 인원수 정보
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = "인원수",
+                        tint = Color.White,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = "${recruitment.leftSeat}/${recruitment.maxPeople}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White
+                    )
+                }
             }
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun MateCardPreview() {
+    SulrailTheme {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            // 남성 카드
+            MateCard(
+                recruitment = MateRecruitment(
+                    mateRecruitmentId = 1L,
+                    title = "제주도 3박 4일 힐링 여행",
+                    image = "",
+                    startDate = LocalDateTime.now(),
+                    endDate = LocalDateTime.now().plusDays(3),
+                    regionNames = listOf("제주도"),
+                    genderFilter = GenderFilter.MALE,
+                    leftSeat = 2,
+                    maxPeople = 4,
+                    bookmark = false
+                ),
+                onClick = {},
+                onBookmarkClick = {}
+            )
+            
+            // 여성 카드
+            MateCard(
+                recruitment = MateRecruitment(
+                    mateRecruitmentId = 2L,
+                    title = "부산 감천문화마을 투어",
+                    image = "",
+                    startDate = LocalDateTime.now().plusDays(7),
+                    endDate = LocalDateTime.now().plusDays(9),
+                    regionNames = listOf("부산"),
+                    genderFilter = GenderFilter.FEMALE,
+                    leftSeat = 3,
+                    maxPeople = 6,
+                    bookmark = true
+                ),
+                onClick = {},
+                onBookmarkClick = {}
+            )
+            
+            // 혼성 카드 (maxPeople null)
+            MateCard(
+                recruitment = MateRecruitment(
+                    mateRecruitmentId = 3L,
+                    title = "강릉 바다와 커피 한 잔",
+                    image = "",
+                    startDate = LocalDateTime.now().plusDays(14),
+                    endDate = LocalDateTime.now().plusDays(16),
+                    regionNames = listOf("강릉"),
+                    genderFilter = GenderFilter.ANY,
+                    leftSeat = 7,
+                    maxPeople = 10,
+                    bookmark = false
+                ),
+                onClick = {},
+                onBookmarkClick = {}
+            )
         }
     }
 }

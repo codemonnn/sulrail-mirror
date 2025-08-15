@@ -505,7 +505,10 @@ fun SulrailNavigation() {
                     navArgument("startPlanId") { type = NavType.LongType },
                     navArgument("endPlanId") { type = NavType.LongType })
             ) {
-                MateRecruitmentCreateScreen(navController)
+                MateRecruitmentCreateScreen(
+                    navController = navController,
+                    onCreateComplete = { navController.popBackStack("mate", inclusive = false) }
+                )
             }
 
             composable("mate_search") {

@@ -5,212 +5,146 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush.Companion.verticalGradient
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarNoButtons
 
-/**
- * 동행 메인 화면
- */
 @Composable
 fun MateScreen(
     navController: NavController,
     viewModel: MateViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
-    
-    // 에러 메시지 표시
-    LaunchedEffect(uiState.errorMessage) {
-        uiState.errorMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
-            viewModel.clearError()
-        }
-    }
-    
-        Scaffold(
-            topBar = {
-                CenterAlignedAppBarNoButtons(title = "동행")
-            },
-            snackbarHost = { SnackbarHost(snackbarHostState) }
-        ) { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(top = paddingValues.calculateTopPadding())
-                    .verticalScroll(rememberScrollState())
-            ) {
-                NewMateRecruitmentCard(
-                    onCardClick = { navController.navigate("mate_schedule_select") }
-                )
 
-                MyMateStatusCard(
-                    guestCount = uiState.dashBoard?.totalGuestCount ?: 0,
-                    hostCount = uiState.dashBoard?.totalHostCount ?: 0
-                )
-                
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                RecentMateRecruitmentCard(
-                    recruitments = uiState.recruitments,
-                    isLoading = uiState.isLoading,
-                    onViewAllClick = { navController.navigate("mate_search") },
-                    onMateClick = { recruitment ->
-                        navController.navigate("mate_detail/${recruitment.mateRecruitmentId}")
-                    },
-                    onBookmarkClick = viewModel::toggleBookmark
-                )
-                
-                Spacer(modifier = Modifier.height(12.dp))
-                
-                ClosingDeadlineMateCard(
-                    recruitments = uiState.dashBoard?.closestDeadlineMates ?: emptyList(),
-                    isLoading = uiState.isLoading,
-                    onViewAllClick = { navController.navigate("mate_search") },
-                    onMateClick = { recruitment ->
-                        navController.navigate("mate_detail/${recruitment.mateRecruitmentId}")
-                    },
-                    onBookmarkClick = viewModel::toggleBookmark
-                )
-            }
-        }
-}
-
-@Composable
-private fun NewMateRecruitmentCard(
-    onCardClick: () -> Unit
-) {
-    Card(
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 12.dp)
-            .clickable { onCardClick() },
-        colors = CardDefaults.cardColors(
-            containerColor = Color.Transparent
-        ),
-        shape = RoundedCornerShape(16.dp)
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp)
-                .background(
-                    brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.secondary
-                        )
-                    ),
-                    shape = RoundedCornerShape(16.dp)
-                )
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "+",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "새 동행 모집하기",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
-            }
-        }
+        MateMainGreetingSection(navController)
+        Spacer(modifier = Modifier.height(16.dp))
+        MateMainStatSection(uiState)
+        Spacer(modifier = Modifier.height(16.dp))
+        MateMainDeadlineSection(uiState, navController, viewModel)
+        Spacer(modifier = Modifier.height(16.dp))
+        MateMainInterestSection(uiState, navController, viewModel)
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 
 @Composable
-private fun MyMateStatusCard(
-    guestCount: Int,
-    hostCount: Int
-) {
-    Card(
+private fun MateMainGreetingSection(navController: NavController) {
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp)
+            .background(
+                brush = verticalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primary,
+                        Color(0xFFB2CCFF)
+                    )
+                ),
+                shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
+            )
+            .padding(horizontal = 20.dp, vertical = 28.dp)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = "내 동행 현황",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                text = "안녕하세요! 👋",
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onPrimary
             )
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "오늘도 새로운 여행 친구를 만나보세요",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
+            )
+            Spacer(modifier = Modifier.height(20.dp))
             Row(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Column(
-                    modifier = Modifier.weight(1f)
+                Button(
+                    onClick = { navController.navigate("mate_search") },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(80.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    contentPadding = PaddingValues(0.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFE6F0FB),
+                        contentColor = Color(0xFF3A8DFF)
+                    )
                 ) {
-                    Text(
-                        text = "신청한 동행",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "${guestCount}개",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "🚄",
+                            fontSize = 32.sp,
+                            modifier = Modifier.padding(bottom = 2.dp)
+                        )
+                        Text(
+                            text = "동행 참여",
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
-                
-                Column(
-                    modifier = Modifier.weight(1f).padding(start = 20.dp)
+                Button(
+                    onClick = { navController.navigate("mate_schedule_select") },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(80.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    contentPadding = PaddingValues(0.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFE6F0FB),
+                        contentColor = Color(0xFF3A8DFF)
+                    )
                 ) {
-                    Text(
-                        text = "모집한 동행",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "${hostCount}개",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "📢",
+                            fontSize = 32.sp,
+                            modifier = Modifier.padding(bottom = 2.dp)
+                        )
+                        Text(
+                            text = "동행 모집",
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 1,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             }
         }
@@ -218,58 +152,96 @@ private fun MyMateStatusCard(
 }
 
 @Composable
-private fun RecentMateRecruitmentCard(
-    recruitments: List<com.codemon.sulrail.domain.entity.mate.MateRecruitment>,
-    isLoading: Boolean,
-    onViewAllClick: () -> Unit,
-    onMateClick: (com.codemon.sulrail.domain.entity.mate.MateRecruitment) -> Unit,
-    onBookmarkClick: (Long) -> Unit
-) {
-    Card(
+private fun MateMainStatSection(uiState: MateMainUiState) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp)
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        StatCard(title = "참여한 동행", value = uiState.dashBoard?.totalGuestCount ?: 0, bgColor = Color(0xFFF7F8FA))
+        StatCard(title = "모집한 동행", value = uiState.dashBoard?.totalHostCount ?: 0, bgColor = Color(0xFFF7F8FA))
+        StatCard(title = "채팅 중", value = 3, bgColor = Color(0xFFF7F8FA)) // TODO: API 필요
+    }
+}
+
+@Composable
+private fun RowScope.StatCard(title: String, value: Int, bgColor: Color) {
+    Card(
+        modifier = Modifier.weight(1f),
+        colors = CardDefaults.cardColors(containerColor = bgColor),
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp)
+                .padding(vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Text(
+                text = value.toString(),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun MateMainDeadlineSection(
+    uiState: MateMainUiState,
+    navController: NavController,
+    viewModel: MateViewModel
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3CD)),
+            shape = RoundedCornerShape(18.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp)
             ) {
-                Text(
-                    text = "최근 올라온 동행",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                
-                Text(
-                    text = "전체 보기",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable { onViewAllClick() }
-                )
-            }
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            if (isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "🔥", fontSize = 20.sp, modifier = Modifier.padding(end = 4.dp))
+                        Text(
+                            text = "지금 바로 떠날 수 있어요!",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color(0xFFB85C00),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
-            } else {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "마감 임박 동행을 찾고 있다면!",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFB85C00)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
                 MateCardHorizontalList(
-                    recruitments = recruitments,
-                    onMateClick = onMateClick,
-                    onBookmarkClick = onBookmarkClick
+                    recruitments = uiState.dashBoard?.closestDeadlineMates ?: emptyList(),
+                    onMateClick = { recruitment ->
+                        navController.navigate("mate_detail/${recruitment.mateRecruitmentId}")
+                    },
+                    onBookmarkClick = { id -> viewModel.toggleBookmark(id) }
                 )
             }
         }
@@ -277,59 +249,61 @@ private fun RecentMateRecruitmentCard(
 }
 
 @Composable
-private fun ClosingDeadlineMateCard(
-    recruitments: List<com.codemon.sulrail.domain.entity.mate.MateRecruitment>,
-    isLoading: Boolean,
-    onViewAllClick: () -> Unit,
-    onMateClick: (com.codemon.sulrail.domain.entity.mate.MateRecruitment) -> Unit,
-    onBookmarkClick: (Long) -> Unit
+private fun MateMainInterestSection(
+    uiState: MateMainUiState,
+    navController: NavController,
+    viewModel: MateViewModel
 ) {
-    Card(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        shape = RoundedCornerShape(16.dp)
+            .padding(horizontal = 16.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            shape = RoundedCornerShape(18.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier.padding(18.dp)
             ) {
-                Text(
-                    text = "마감이 임박한 동행",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                
-                Text(
-                    text = "전체 보기",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable { onViewAllClick() }
-                )
-            }
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            if (isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "⭐", fontSize = 20.sp, modifier = Modifier.padding(end = 4.dp))
+                        Text(
+                            text = "많은 관심을 받고 있는 동행",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                    Text(
+                        text = "더보기",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.clickable { navController.navigate("mate_search") }
+                    )
                 }
-            } else {
-                MateCardHorizontalList(
-                    recruitments = recruitments,
-                    onMateClick = onMateClick,
-                    onBookmarkClick = onBookmarkClick
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "다른 분들이 많이 보고 있어요",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(modifier = Modifier.height(12.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    uiState.recruitments.forEach { recruitment ->
+                        MateCard(
+                            recruitment = recruitment,
+                            onClick = { navController.navigate("mate_detail/${recruitment.mateRecruitmentId}") },
+                            onBookmarkClick = { viewModel.toggleBookmark(recruitment.mateRecruitmentId) }
+                        )
+                    }
+                }
             }
         }
     }

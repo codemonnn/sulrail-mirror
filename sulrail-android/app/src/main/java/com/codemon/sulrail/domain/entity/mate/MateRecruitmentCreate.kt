@@ -7,7 +7,7 @@ data class MateRecruitmentCreate(
     val endPlanId: Long = 0L,
     val maximumPeople: Short? = null,
     val budget: Int? = null,
-    val genderFilter: GenderFilter = GenderFilter.ANY,
+    val genderFilter: GenderFilter? = null,
     val minimumAgeFilter: Short? = 20,
     val maximumAgeFilter: Short? = 35,
     val style: TravelStyle? = null

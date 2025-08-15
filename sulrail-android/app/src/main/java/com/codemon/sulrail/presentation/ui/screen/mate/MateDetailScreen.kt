@@ -4,11 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,7 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -163,7 +160,7 @@ fun MateDetailScreenContent(
                                 onClick = { viewModel?.toggleBookmark() ?: Unit },
                             ) {
                                 Icon(
-                                    imageVector = if (detail.bookmark) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    painter = if (detail.bookmark) painterResource(R.drawable.ic_bookmark_fill) else painterResource(R.drawable.ic_bookmark_unfill),
                                     contentDescription = "북마크",
                                     tint = if (detail.bookmark) MaterialTheme.colorScheme.primary else Color.White
                                 )
@@ -274,7 +271,7 @@ fun MateDetailScreenContent(
                                     ) {
                                         RecruitmentInfoItem(
                                             title = "현재 인원",
-                                            value = "${detail.guests.size + 1}/${detail.maxPeople ?: "10"}",
+                                            value = "${detail.guests.size + 1}/${detail.maxPeople}",
                                             modifier = Modifier.weight(1f)
                                         )
                                         RecruitmentInfoItem(
@@ -557,282 +554,6 @@ fun MateDetailScreenContent(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class, ExperimentalGlideComposeApi::class)
-@Composable
-fun MateDetailContent(
-    detail: MateRecruitmentDetail,
-    onPlanClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            // 이미지 카드
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                GlideImage(
-                    model = detail.image,
-                    contentDescription = "동행 이미지",
-                    contentScale = ContentScale.Crop,
-                    loading = placeholder(R.drawable.logo),
-                    failure = placeholder(R.drawable.logo),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(16f / 9f)
-                )
-            }
-        }
-
-        item {
-            // 제목 및 기본 정보 카드
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp)
-                ) {
-                    Text(
-                        text = detail.title,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // 여행 기간
-                    InfoRow(
-                        icon = Icons.Default.DateRange,
-                        label = "여행 기간",
-                        value = "${detail.startDate.format(DateTimeFormatter.ofPattern("yyyy.MM.dd"))} ~ ${
-                            detail.endDate.format(
-                                DateTimeFormatter.ofPattern("yyyy.MM.dd")
-                            )
-                        }"
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    // 여행 지역
-                    InfoRow(
-                        icon = Icons.Default.LocationOn,
-                        label = "여행 지역",
-                        value = detail.regionNames.joinToString(", ")
-                    )
-                }
-            }
-        }
-
-        item {
-            // 모집 조건 카드
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp)
-                ) {
-                    Text(
-                        text = "모집 조건",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "모집 인원",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = "${detail.guests.size + 1}/${detail.maxPeople ?: "제한없음"}",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "성별",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = when (detail.genderFilter) {
-                                    GenderFilter.MALE -> "남성"
-                                    GenderFilter.FEMALE -> "여성"
-                                    GenderFilter.ANY -> "성별무관"
-                                },
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "나이 제한",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = if (detail.minimumAgeFilter != null || detail.maximumAgeFilter != null) {
-                                    "${detail.minimumAgeFilter ?: "제한없음"} ~ ${detail.maximumAgeFilter ?: "제한없음"}세"
-                                } else {
-                                    "나이 제한없음"
-                                },
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "예상 경비",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = detail.budget?.let {
-                                    NumberFormat.getNumberInstance(Locale.KOREA).format(it) + "원"
-                                } ?: "미정",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-
-                    if (detail.travelStyle != null) {
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Text(
-                            text = "여행 스타일",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        Box(
-                            modifier = Modifier
-                                .background(
-                                    MaterialTheme.colorScheme.primaryContainer,
-                                    RoundedCornerShape(20.dp)
-                                )
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                        ) {
-                            Text(
-                                text = when (detail.travelStyle) {
-                                    TravelStyle.RELAXED -> "휴식"
-                                    TravelStyle.ACTIVE -> "활동"
-                                    TravelStyle.CULTURAL -> "문화"
-                                    TravelStyle.FOODIE -> "맛집"
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        item {
-            // 내용 카드
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(20.dp)
-                ) {
-                    Text(
-                        text = "상세 내용",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = detail.content,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        lineHeight = MaterialTheme.typography.bodyLarge.lineHeight
-                    )
-                }
-            }
-        }
-
-        if (detail.guests.isNotEmpty()) {
-            item {
-                // 참여 게스트 카드
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "참여 게스트",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "${detail.guests.size}명",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(detail.guests) { guest ->
-                                GuestProfile(guest = guest)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 @Composable
 fun RecruitmentInfoItem(
     title: String,
@@ -852,42 +573,6 @@ fun RecruitmentInfoItem(
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurface
         )
-    }
-}
-
-@Composable
-fun InfoRow(
-    icon: ImageVector,
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(20.dp)
-        )
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Column {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
     }
 }
 
@@ -963,14 +648,6 @@ fun MemberProfile(
             overflow = TextOverflow.Ellipsis
         )
     }
-}
-
-@Composable
-fun GuestProfile(
-    guest: BasicMember,
-    modifier: Modifier = Modifier
-) {
-    MemberProfile(member = guest, isHost = false, modifier = modifier)
 }
 
 @Preview(showBackground = true)
