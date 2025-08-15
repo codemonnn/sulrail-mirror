@@ -3,16 +3,21 @@ package com.codemon.sulrail.schedule.presentation;
 
 import com.codemon.sulrail.schedule.application.ScheduleAiService;
 import com.codemon.sulrail.schedule.application.command.ConfirmAiScheduleCommand;
+import com.codemon.sulrail.schedule.application.command.FindAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.RecreateAiScheduleCommand;
+import com.codemon.sulrail.schedule.application.result.ConfirmAiScheduleResult;
+import com.codemon.sulrail.schedule.application.result.CreateAiScheduleResult;
+import com.codemon.sulrail.schedule.application.result.RecreateAiScheduleResult;
 import com.codemon.sulrail.schedule.presentation.request.ConfirmAiScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.RecreateAiScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.response.ConfirmAiScheduleResponse;
+import com.codemon.sulrail.schedule.presentation.response.CreateAiScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.CreateGuestScheduleResponse;
 import com.codemon.sulrail.schedule.application.ScheduleService;
 import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.CreateScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.SearchScheduleCommand;
-import com.codemon.sulrail.schedule.application.result.CreateAiScheduleResult;
+import com.codemon.sulrail.schedule.application.result.FindAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.CreateScheduleResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleDetailResult;
 import com.codemon.sulrail.schedule.application.result.SearchScheduleResult;
@@ -20,7 +25,7 @@ import com.codemon.sulrail.schedule.presentation.request.CreateAiScheduleRequest
 import com.codemon.sulrail.schedule.presentation.request.CreateGuestScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreateScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.SearchScheduleRequest;
-import com.codemon.sulrail.schedule.presentation.response.CreateAiScheduleResponse;
+import com.codemon.sulrail.schedule.presentation.response.FindAiScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.CreateScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeleteScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.RecreateAiScheduleResponse;
@@ -94,7 +99,7 @@ public class ScheduleController {
     public ResponseEntity<RecreateAiScheduleResponse> recreateAiSchedule(@RequestBody RecreateAiScheduleRequest request) {
         RecreateAiScheduleCommand command = request.toCommand();
 
-        CreateAiScheduleResult result = scheduleAiService.recreateAiSchedule(command);
+        RecreateAiScheduleResult result = scheduleAiService.recreateAiSchedule(command);
 
         return ResponseEntity.ok(RecreateAiScheduleResponse.from(result));
     }
@@ -103,11 +108,20 @@ public class ScheduleController {
     public ResponseEntity<ConfirmAiScheduleResponse> confirmAiSchedule(@RequestBody ConfirmAiScheduleRequest request) {
         ConfirmAiScheduleCommand command = request.toCommand();
 
-        scheduleAiService.confirmAiSchedule(command);
+        ConfirmAiScheduleResult result = scheduleAiService.confirmAiSchedule(command);
 
-        return ResponseEntity.ok(new ConfirmAiScheduleResponse(true));
+        return ResponseEntity.ok(ConfirmAiScheduleResponse.from(result));
     }
 
+
+    @GetMapping("/ai-creation/{ai-creation-id}")
+    public ResponseEntity<FindAiScheduleResponse> findAiSchedule(@PathVariable("ai-creation-id") String aiCreationId) {
+        FindAiScheduleCommand command = new FindAiScheduleCommand(aiCreationId);
+
+        FindAiScheduleResult result = scheduleAiService.findAiSchedule(command);
+
+        return ResponseEntity.ok(FindAiScheduleResponse.from(result));
+    }
 
     @PostMapping("/{schedule-id}/mate")
     public ResponseEntity<CreateGuestScheduleResponse> createGuestSchedule(
