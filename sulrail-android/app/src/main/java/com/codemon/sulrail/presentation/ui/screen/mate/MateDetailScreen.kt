@@ -1,6 +1,5 @@
 package com.codemon.sulrail.presentation.ui.screen.mate
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +26,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -39,7 +39,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -61,18 +60,19 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
+import com.bumptech.glide.integration.compose.placeholder
 import com.codemon.sulrail.R
-import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
 import com.codemon.sulrail.domain.entity.mate.TravelStyle
 import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.presentation.theme.SulrailTheme
+import com.codemon.sulrail.presentation.theme.crown
 import java.time.format.DateTimeFormatter
 import java.text.NumberFormat
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalGlideComposeApi::class)
 @Composable
 fun MateDetailScreen(
     navController: NavController,
@@ -80,47 +80,48 @@ fun MateDetailScreen(
     viewModel: MateDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    MateDetailScreenContent(
+        navController = navController,
+        uiState = uiState,
+        onCompleteMateJoin = onCompleteMateJoin,
+        viewModel = viewModel
+    )
+}
+
+@OptIn(ExperimentalGlideComposeApi::class)
+@Composable
+fun MateDetailScreenContent(
+    navController: NavController,
+    uiState: MateDetailUiState,
+    onCompleteMateJoin: (Long) -> Unit,
+    viewModel: MateDetailViewModel? = null
+) {
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
-            viewModel.clearError()
+            viewModel?.clearError()
         }
     }
 
     LaunchedEffect(uiState.isJoinSuccess) {
         if (uiState.isJoinSuccess) {
             uiState.chatRoomId?.let { chatRoomId ->
-                viewModel.clearJoinSuccess()
+                viewModel?.clearJoinSuccess()
                 onCompleteMateJoin(chatRoomId)
             }
         }
     }
 
     Scaffold(
-        topBar = {
-            CenterAlignedAppBar(
-                title = "동행 상세",
-                onNavigationClick = { navController.navigateUp() },
-                actions = {
-                    uiState.mateDetail?.let { detail ->
-                        IconButton(onClick = { viewModel.toggleBookmark() }) {
-                            Icon(
-                                imageVector = if (detail.bookmark) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                                contentDescription = "북마크",
-                                tint = if (detail.bookmark) Color.Red else MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                }
-            )
-        },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { paddingValues ->
         if (uiState.isLoading) {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = paddingValues.calculateTopPadding()),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
@@ -128,25 +129,427 @@ fun MateDetailScreen(
         } else {
             uiState.mateDetail?.let { detail ->
                 Box(modifier = Modifier.fillMaxSize()) {
-                    MateDetailContent(
-                        detail = detail,
-                        onPlanClick = { /* TODO: 계획 상세 보기 */ },
-                        modifier = Modifier.padding(
-                            top = paddingValues.calculateTopPadding(),
-                            bottom = if (!detail.isClosed) 80.dp else 0.dp
+                    // Hero 이미지 + 오버레이 정보 + 네비게이션
+                    Box {
+                        GlideImage(
+                            model = detail.image,
+                            contentDescription = "동행 이미지",
+                            contentScale = ContentScale.Crop,
+                            loading = placeholder(R.drawable.logo),
+                            failure = placeholder(R.drawable.logo),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(260.dp)
                         )
-                    )
-
+                        
+                        // 상단 네비게이션 (뒤로가기 + 북마크)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            IconButton(
+                                onClick = { navController.navigateUp() },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowBack,
+                                    contentDescription = "뒤로가기",
+                                    tint = Color.White
+                                )
+                            }
+                            
+                            IconButton(
+                                onClick = { viewModel?.toggleBookmark() ?: Unit },
+                            ) {
+                                Icon(
+                                    imageVector = if (detail.bookmark) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                    contentDescription = "북마크",
+                                    tint = if (detail.bookmark) MaterialTheme.colorScheme.primary else Color.White
+                                )
+                            }
+                        }
+                        // 오버레이 정보
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(260.dp)
+                                .background(
+                                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                        colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f)),
+                                        startY = 0f,
+                                        endY = 600f
+                                    )
+                                )
+                                .padding(top = 24.dp, bottom = 32.dp, start = 8.dp, end = 8.dp),
+                            verticalArrangement = Arrangement.Bottom
+                        ) {
+                            Text(
+                                text = detail.title,
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.DateRange,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "${detail.startDate.format(DateTimeFormatter.ofPattern("yyyy.MM.dd"))} ~ ${detail.endDate.format(DateTimeFormatter.ofPattern("yyyy.MM.dd"))}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.White
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.LocationOn,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = detail.regionNames.joinToString(", "),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = Color.White
+                                )
+                            }
+                        }
+                    }
+                    // 메인 내용 영역 (모집 조건, 상세 내용, 게스트)
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 240.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.background,
+                                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                            )
+                            .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+                        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 24.dp, bottom = 100.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        item {
+                            // 모집 조건 영역
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surface
+                                ),
+                                shape = RoundedCornerShape(20.dp),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(20.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(6.dp)
+                                                .background(
+                                                    MaterialTheme.colorScheme.primary,
+                                                    CircleShape
+                                                )
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = "모집 조건",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        RecruitmentInfoItem(
+                                            title = "현재 인원",
+                                            value = "${detail.guests.size + 1}/${detail.maxPeople ?: "10"}",
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        RecruitmentInfoItem(
+                                            title = "성별",
+                                            value = when (detail.genderFilter) {
+                                                GenderFilter.MALE -> "남성"
+                                                GenderFilter.FEMALE -> "여성"
+                                                GenderFilter.ANY -> "성별무관"
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        RecruitmentInfoItem(
+                                            title = "나이",
+                                            value = if (detail.minimumAgeFilter != null || detail.maximumAgeFilter != null) {
+                                                "${detail.minimumAgeFilter ?: "제한없음"} ~ ${detail.maximumAgeFilter ?: "제한없음"}세"
+                                            } else {
+                                                "제한없음"
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        RecruitmentInfoItem(
+                                            title = "예상 경비",
+                                            value = detail.budget?.let {
+                                                NumberFormat.getNumberInstance(Locale.KOREA).format(it) + "원"
+                                            } ?: "미정",
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                    if (detail.travelStyle != null) {
+                                        Spacer(modifier = Modifier.height(16.dp))
+                                        Text(
+                                            text = "여행 스타일", 
+                                            style = MaterialTheme.typography.bodySmall, 
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = when (detail.travelStyle) {
+                                                    TravelStyle.RELAXED -> "🧘 휴식"
+                                                    TravelStyle.ACTIVE -> "🏃 활동"
+                                                    TravelStyle.CULTURAL -> "🏛️ 문화"
+                                                    TravelStyle.FOODIE -> "🍽️ 맛집"
+                                                },
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        item {
+                            // 상세 내용 영역
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surface
+                                ),
+                                shape = RoundedCornerShape(20.dp),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(20.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(6.dp)
+                                                .background(
+                                                    MaterialTheme.colorScheme.secondary,
+                                                    CircleShape
+                                                )
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = "상세 내용",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Text(
+                                        text = detail.content,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight * 1.4f
+                                    )
+                                }
+                            }
+                        }
+                        item {
+                            // 함께하는 사람들 영역 (호스트 + 게스트)
+                            val allMembers = listOf(detail.host) + detail.guests
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surface
+                                ),
+                                shape = RoundedCornerShape(20.dp),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(20.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(6.dp)
+                                                    .background(
+                                                        MaterialTheme.colorScheme.tertiary,
+                                                        CircleShape
+                                                    )
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(
+                                                text = "함께하는 사람들",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    LazyRow(
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        items(allMembers) { member ->
+                                            val isHost = member.id == detail.host.id
+                                            MemberProfile(member = member, isHost = isHost)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     // 하단 버튼 (모집이 마감되지 않은 경우에만 표시)
                     if (!detail.isClosed) {
-                        BottomActionButton(
-                            isHost = uiState.isHost,
-                            isGuest = uiState.isGuest,
-                            isApplied = uiState.isApplied,
-                            isJoining = uiState.isJoining,
-                            onGuestAction = { viewModel.joinMateRecruitment() },
-                            modifier = Modifier.align(Alignment.BottomCenter)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .background(
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.95f)
+                                )
+                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                        ) {
+                            when {
+                                uiState.isHost -> {
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = MaterialTheme.colorScheme.primaryContainer
+                                        ),
+                                        shape = RoundedCornerShape(16.dp),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "내가 모집한 동행입니다",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                    }
+                                }
+                                uiState.isGuest -> {
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = MaterialTheme.colorScheme.secondaryContainer
+                                        ),
+                                        shape = RoundedCornerShape(16.dp),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "이미 참여 중인 동행입니다",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                    }
+                                }
+                                uiState.isApplied -> {
+                                    Card(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                                        ),
+                                        shape = RoundedCornerShape(16.dp),
+                                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = "참여 신청 대기 중...",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                    }
+                                }
+                                else -> {
+                                    Button(
+                                        onClick = { viewModel?.joinMateRecruitment() ?: Unit },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        enabled = !uiState.isJoining,
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.primary
+                                        ),
+                                        shape = RoundedCornerShape(16.dp),
+                                        contentPadding = PaddingValues(vertical = 16.dp)
+                                    ) {
+                                        if (uiState.isJoining) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(18.dp),
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                strokeWidth = 2.dp
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(
+                                                text = "참여 중...",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        } else {
+                                            Text(
+                                                text = "이 여행에 함께 할래요!",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -154,7 +557,7 @@ fun MateDetailScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalGlideComposeApi::class)
 @Composable
 fun MateDetailContent(
     detail: MateRecruitmentDetail,
@@ -173,10 +576,12 @@ fun MateDetailContent(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.logo),
-                    contentDescription = "여행 이미지",
+                GlideImage(
+                    model = detail.image,
+                    contentDescription = "동행 이미지",
                     contentScale = ContentScale.Crop,
+                    loading = placeholder(R.drawable.logo),
+                    failure = placeholder(R.drawable.logo),
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(16f / 9f)
@@ -429,6 +834,28 @@ fun MateDetailContent(
 }
 
 @Composable
+fun RecruitmentInfoItem(
+    title: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+@Composable
 fun InfoRow(
     icon: ImageVector,
     label: String,
@@ -466,8 +893,9 @@ fun InfoRow(
 
 @OptIn(ExperimentalGlideComposeApi::class)
 @Composable
-fun GuestProfile(
-    guest: BasicMember,
+fun MemberProfile(
+    member: BasicMember,
+    isHost: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -475,34 +903,52 @@ fun GuestProfile(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            modifier = Modifier
-                .size(48.dp)
-                .background(
-                    MaterialTheme.colorScheme.surfaceVariant,
-                    CircleShape
-                )
-                .clip(CircleShape),
+            modifier = Modifier.size(48.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (guest.profile != null) {
-                GlideImage(
-                    model = guest.profile,
-                    contentDescription = "${guest.nickname} 프로필",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                ) {
-                    it.placeholder(R.drawable.logo)
-                        .error(R.drawable.logo)
-                        .fallback(R.drawable.logo)
+            // 프로필 이미지
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .background(
+                        MaterialTheme.colorScheme.surfaceVariant,
+                        CircleShape
+                    )
+                    .clip(CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                if (member.profile != null) {
+                    GlideImage(
+                        model = member.profile,
+                        contentDescription = "${member.nickname} 프로필",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                    ) {
+                        it.placeholder(R.drawable.logo)
+                            .error(R.drawable.logo)
+                            .fallback(R.drawable.logo)
+                    }
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp)
+                    )
                 }
-            } else {
+            }
+            
+            // 호스트 왕관 표시
+            if (isHost) {
                 Icon(
-                    imageVector = Icons.Default.Person,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(24.dp)
+                    painter = painterResource(id = R.drawable.ic_crown_fill),
+                    contentDescription = "호스트",
+                    tint = crown,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .size(20.dp)
                 )
             }
         }
@@ -510,7 +956,7 @@ fun GuestProfile(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = guest.nickname,
+            text = member.nickname,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -520,163 +966,65 @@ fun GuestProfile(
 }
 
 @Composable
-fun BottomActionButton(
-    isHost: Boolean,
-    isGuest: Boolean,
-    isApplied: Boolean,
-    isJoining: Boolean,
-    onGuestAction: () -> Unit,
+fun GuestProfile(
+    guest: BasicMember,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 8.dp
-    ) {
-        when {
-            isHost -> {
-                // 호스트인 경우 "모집 중" 표시
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "모집 중",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-            isGuest -> {
-                // 이미 게스트인 경우 "참여 완료" 표시
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "참여 완료",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-            isApplied -> {
-                // 신청했지만 아직 수락되지 않은 경우 "신청 중" 표시
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "신청 중",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.outline,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
-            else -> {
-                // 신청하지 않은 경우 "참여하기" 버튼
-                Button(
-                    onClick = onGuestAction,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    enabled = !isJoining,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        disabledContainerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    if (isJoining) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                strokeWidth = 2.dp
-                            )
-                            Text(
-                                text = "참여 중...",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
-                    } else {
-                        Text(
-                            text = "동행 참여하기",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
-                    }
-                }
-            }
-        }
-    }
+    MemberProfile(member = guest, isHost = false, modifier = modifier)
 }
 
 @Preview(showBackground = true)
 @Composable
-fun BottomActionButtonPreview() {
+fun MateDetailScreenPreview() {
+    val dummyMember = BasicMember(
+        id = 1L,
+        nickname = "여행러",
+        profile = null
+    )
+    val dummyDetail = MateRecruitmentDetail(
+        mateRecruitmentId = 1L,
+        title = "제주도 한 바퀴 동행 구해요!",
+        content = "제주도에서 3박 4일 동안 맛집, 관광, 휴식 모두 즐길 분 구합니다!",
+        image = "",
+        startPlanId = null,
+        endPlanId = null,
+        startDate = java.time.LocalDate.now(),
+        endDate = java.time.LocalDate.now().plusDays(3),
+        maxPeople = 4,
+        genderFilter = GenderFilter.ANY,
+        minimumAgeFilter = 20,
+        maximumAgeFilter = 35,
+        budget = 300000,
+        travelStyle = TravelStyle.RELAXED,
+        isClosed = false,
+        isApplied = false,
+        createdAt = java.time.LocalDateTime.now(),
+        updatedAt = java.time.LocalDateTime.now(),
+        bookmark = false,
+        host = dummyMember,
+        guests = listOf(
+            dummyMember.copy(id = 2, nickname = "동행1"),
+            dummyMember.copy(id = 3, nickname = "동행2")
+        ),
+        regionNames = listOf("제주도", "서귀포")
+    )
+    val dummyUiState = MateDetailUiState(
+        mateRecruitmentId = 1L,
+        isLoading = false,
+        mateDetail = dummyDetail,
+        isHost = false,
+        isGuest = false,
+        isApplied = false,
+        isJoining = false,
+        isJoinSuccess = false
+    )
+
     SulrailTheme {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(16.dp)
-        ) {
-            // 호스트
-            BottomActionButton(
-                isHost = true,
-                isGuest = false,
-                isApplied = false,
-                isJoining = false,
-                onGuestAction = {}
-            )
-            
-            // 게스트 (이미 참여 중)
-            BottomActionButton(
-                isHost = false,
-                isGuest = true,
-                isApplied = true,
-                isJoining = false,
-                onGuestAction = {}
-            )
-            
-            // 신청 중 (호스트 수락 대기)
-            BottomActionButton(
-                isHost = false,
-                isGuest = false,
-                isApplied = true,
-                isJoining = false,
-                onGuestAction = {}
-            )
-            
-            // 참여하기 버튼
-            BottomActionButton(
-                isHost = false,
-                isGuest = false,
-                isApplied = false,
-                isJoining = false,
-                onGuestAction = {}
-            )
-            
-            // 참여 중 (로딩)
-            BottomActionButton(
-                isHost = false,
-                isGuest = false,
-                isApplied = false,
-                isJoining = true,
-                onGuestAction = {}
-            )
-        }
+        MateDetailScreenContent(
+            navController = androidx.navigation.compose.rememberNavController(),
+            uiState = dummyUiState,
+            onCompleteMateJoin = {},
+            viewModel = null
+        )
     }
 }

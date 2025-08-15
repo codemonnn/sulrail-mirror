@@ -1,8 +1,6 @@
 package com.codemon.sulrail.data.mapper
 
-
 import com.codemon.sulrail.data.mapper.MemberMapper.toEntity
-import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.remote.dto.mate.request.MateCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.common.MateRecruitmentDTO
 import com.codemon.sulrail.data.remote.dto.mate.response.MateRecruitmentDetailResponse
@@ -10,6 +8,7 @@ import com.codemon.sulrail.data.remote.dto.mate.common.MateRecruitmentFilterDTO
 import com.codemon.sulrail.data.remote.dto.mate.request.MateReviewCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.request.MateUpdateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.response.MateDashBoardResponseDTO
+import com.codemon.sulrail.data.util.parseToLocalDateTime
 import com.codemon.sulrail.domain.entity.mate.GenderFilter
 import com.codemon.sulrail.domain.entity.mate.MateDashBoard
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentCreate
@@ -23,7 +22,6 @@ import java.time.LocalDateTime
 
 object MateMapper {
 
-    // 도메인 MateRecruitmentDetail → 생성용 DTO (MateCreateRequest) 변환
     fun MateRecruitmentCreate.toMateRecruitmentCreateDTO(): MateCreateRequestDTO {
         return MateCreateRequestDTO(
             title = title,
@@ -39,7 +37,6 @@ object MateMapper {
         )
     }
 
-    // 도메인 MateRecruitmentDetail → 수정용 DTO (MateUpdateRequest) 변환
     fun MateRecruitmentDetail.toMateRecruitmentUpdateDTO(): MateUpdateRequestDTO {
         val sId = startPlanId
             ?: throw IllegalStateException("startPlanId must not be null when updating DTO")
@@ -60,14 +57,13 @@ object MateMapper {
         )
     }
 
-    // DTO (API Response) MateRecruitment (목록용 DTO) → 도메인 MateRecruitmentSummary 변환
     fun MateRecruitmentDTO.toEntity(): MateRecruitment =
         MateRecruitment(
             mateRecruitmentId = mateRecruitmentId,
             title = title,
             image = image,
-            startDate = LocalDate.parse(startDate),
-            endDate = LocalDate.parse(endDate),
+            startDate = parseToLocalDateTime(startDate),
+            endDate = parseToLocalDateTime(endDate),
             genderFilter = GenderFilter.valueOf(genderFilter),
             isClosed = isClosed,
             bookmark = bookmark,
@@ -77,7 +73,6 @@ object MateMapper {
             regionNames = regionNames
         )
 
-    // MateRecruitmentListFilterEntity → DTO(MateRecruitmentListRequest) 변환
     fun MateRecruitmentSearchFilter.toDto(): MateRecruitmentFilterDTO =
         MateRecruitmentFilterDTO(
             start = start,
