@@ -19,12 +19,26 @@ public interface StationRepository extends JpaRepository<Station, Long> {
     @Query("""
         SELECT s
         FROM Station s
-        JOIN s.region r
+        JOIN FETCH s.region r
         WHERE r.code LIKE CONCAT(:regionCode, '%')
         """)
     List<Station> findAllByRegionCode(String regionCode);
     List<Station> findByCodeIn(Collection<String> codes);
     Optional<Station> findByCode(String code);
+
+    @Query(value = """
+        SELECT *
+        FROM station s
+        ORDER BY ST_Distance_Sphere(POINT(s.longitude, s.latitude), (
+                SELECT POINT(p.longitude, p.latitude)
+                FROM place p
+                    JOIN region r ON p.region_id = r.region_id
+                WHERE r.code LIKE CONCAT(:regionCode, '%')
+                limit 1
+            ))
+        limit 1
+        """, nativeQuery = true)
+    Station findNearestByRegionCode(String regionCode);
 
     @Query(value = """
         SELECT t.station_id   AS stationId,
@@ -51,6 +65,3 @@ public interface StationRepository extends JpaRepository<Station, Long> {
             @Param("radius") double radiusMeters
     );
 }
-
-
-

@@ -1,6 +1,6 @@
 package com.codemon.sulrail.infra.ai.application.command;
 
-import com.codemon.sulrail.schedule.persistence.po.VPlace;
+import com.codemon.sulrail.place.persistence.po.VPlace;
 import com.codemon.sulrail.train.domain.Station;
 import lombok.Builder;
 

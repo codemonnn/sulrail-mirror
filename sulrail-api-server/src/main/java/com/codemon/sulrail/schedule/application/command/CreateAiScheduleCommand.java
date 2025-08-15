@@ -17,15 +17,4 @@ public record CreateAiScheduleCommand(
         CompanionType companionType,
         ScheduleStyle scheduleStyle
 ) {
-    public static CreateAiScheduleCommand from(AiCreation aiCreation) {
-        return new CreateAiScheduleCommand(
-                aiCreation.getTitle(),
-                aiCreation.getStart(),
-                aiCreation.getEnd(),
-                aiCreation.getCodes(),
-                aiCreation.getTravelTheme(),
-                aiCreation.getCompanionType(),
-                aiCreation.getScheduleStyle()
-        );
-    }
 }

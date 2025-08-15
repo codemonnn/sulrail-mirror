@@ -80,14 +80,6 @@ public class Schedule {
         touchUpdatedAt();
     }
 
-    public void restore(Member member) {
-        if (!isOwnedBy(member)) {
-            throw new SulrailException(ScheduleErrorCode.FORBIDDEN);
-        }
-        this.isDeleted = false;
-        touchUpdatedAt();
-    }
-
     private void touchUpdatedAt() {
         this.updatedAt = LocalDateTime.now();
     }

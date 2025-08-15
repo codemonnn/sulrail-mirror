@@ -3,9 +3,9 @@ package com.codemon.sulrail.schedule.presentation.request;
 import com.codemon.sulrail.schedule.application.command.RecreateAiScheduleCommand;
 
 public record RecreateAiScheduleRequest(
-        Long scheduleId
+        String aiCreationId
 ) {
     public RecreateAiScheduleCommand toCommand() {
-        return new RecreateAiScheduleCommand(scheduleId);
+        return new RecreateAiScheduleCommand(aiCreationId);
     }
 }
