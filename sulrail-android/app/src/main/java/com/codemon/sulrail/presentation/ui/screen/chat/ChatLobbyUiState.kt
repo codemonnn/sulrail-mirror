@@ -4,7 +4,7 @@ import java.time.LocalDateTime
 
 data class ChatItem(
     val id: Long,
-    val title: String,
+    val title: String?,
     val unreadCount: Int,
     val type: String,
     val isHost: Boolean,

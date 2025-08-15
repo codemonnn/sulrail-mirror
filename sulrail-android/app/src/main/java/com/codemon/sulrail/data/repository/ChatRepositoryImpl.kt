@@ -8,6 +8,7 @@ import com.codemon.sulrail.data.remote.dto.chat.ChatRoomListResponse
 import com.codemon.sulrail.data.remote.dto.chat.LeaveChatRoomResponse
 import com.codemon.sulrail.data.remote.dto.chat.RenameChatRoomDto
 import com.codemon.sulrail.data.remote.dto.chat.RenameChatRoomResponse
+import com.codemon.sulrail.data.remote.dto.chat.request.AddMateParticipantRequestDTO
 import com.codemon.sulrail.domain.repository.ChatRepository
 import java.time.LocalDateTime
 import javax.inject.Inject
@@ -72,5 +73,18 @@ class ChatRepositoryImpl @Inject constructor(
         return chatApi.leaveChatRoom(
             chatRoomId = chatRoomId
         )
+    }
+
+    override suspend fun addMateParticipant(
+        mateRecruitmentId: Long,
+        mateId: Long
+    ): Result<Long> = try {
+        val res = chatApi.addMateParticipant(
+            AddMateParticipantRequestDTO(mateRecruitmentId, mateId)
+        )
+        if (res.success) Result.success(res.mateChatRoomId)
+        else Result.failure(IllegalStateException("addMateParticipant failed"))
+    } catch (e: Exception) {
+        Result.failure(e)
     }
 }

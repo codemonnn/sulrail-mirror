@@ -32,4 +32,8 @@ interface ChatRepository {
     suspend fun leaveChatRoom(
         chatRoomId: Long
     ): LeaveChatRoomResponse
+
+    suspend fun addMateParticipant(
+        mateRecruitmentId: Long,
+        mateId: Long): Result<Long>
 }

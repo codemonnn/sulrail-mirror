@@ -62,6 +62,7 @@ fun ChatRoomScreen(
     var showReportDialog by remember { mutableStateOf(false) }
     var showBlockDialog by remember { mutableStateOf(false) }
     var showMuteDialog by remember { mutableStateOf(false) }
+    var showRenameDialog by remember { mutableStateOf(false) }
     var showLeaveDialog by remember { mutableStateOf(false) }
 
     var message by remember { mutableStateOf("") }
@@ -202,9 +203,9 @@ fun ChatRoomScreen(
             """
             participants=${uiState.participants.size}
             isHost=${uiState.isHost}
-            hasAcceptedCompanion=${uiState.hasAcceptedCompanion}
-            hasAddedToPlan=${uiState.hasAddedToPlan}
-            hasReviewedCompanion=${uiState.hasReviewedCompanion}
+            hasAcceptedCompanion=${uiState.hasAccepted}
+            hasAddedToPlan=${uiState.hasScheduled}
+            hasReviewedCompanion=${uiState.hasReviewed}
             planStartDate=${uiState.planStartDate}
             today=${LocalDate.now()}
             """.trimIndent()
@@ -217,10 +218,12 @@ fun ChatRoomScreen(
             onReportClick = { showReportDialog = true },
             onBlockClick = { showBlockDialog = true },
             onMuteClick = { showMuteDialog = true },
+            onRenameClick = { showRenameDialog = true },
             onLeaveClick = {
                 showBottomSheet = false
                 showLeaveDialog = true
-            }
+            },
+            isMate = (uiState.type?.equals("MATE", ignoreCase = true) == true)
         )
     }
 
@@ -248,6 +251,15 @@ fun ChatRoomScreen(
             message = "채팅방 알림을 끌까요?",
             onDismiss = { showMuteDialog = false },
             onConfirm = { /* TODO: 알림 끄기 구현 */ }
+        )
+    }
+
+    if (uiState.type == "MATE" && showRenameDialog) {
+        NormalModal(
+            title = "채팅방 이름 수정",
+            message = "바꿀 이름을 넣어주세요",
+            onDismiss = { showRenameDialog = false },
+            onConfirm = { /* TODO: 이름 수정 구현 */ }
         )
     }
 
@@ -320,14 +332,22 @@ fun ChatRoomScreen(
                             .clip(RoundedCornerShape(8.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        GlideImage(
-                            model = uiState.imageUrl,
-                            contentDescription = "채팅방 사진",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                            loading = placeholder(R.drawable.logo),
-                            failure = placeholder(R.drawable.logo)
-                        )
+                        if (!uiState.imageUrl.isNullOrBlank()) {
+                            GlideImage(
+                                model = uiState.imageUrl,
+                                contentDescription = "동행 계획 사진",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize(),
+                                loading = placeholder(R.drawable.logo),
+                                failure = placeholder(R.drawable.logo)
+                            )
+                        }  else {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_person_fill),
+                                contentDescription = "채팅방 사진 없음",
+                                tint = Color.LightGray
+                            )
+                        }
                     }
 
                     Spacer(modifier = Modifier.width(12.dp))
@@ -345,7 +365,7 @@ fun ChatRoomScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = uiState.title?.ifBlank { null } ?: "채팅방",
+                            text = uiState.recruitTitle?.ifBlank { null } ?: "동행 정보",
                             style = MaterialTheme.typography.titleMedium
                         )
 
@@ -363,22 +383,34 @@ fun ChatRoomScreen(
                     Spacer(modifier = Modifier.width(12.dp))
 
                     // 버튼 분기
-                    val participantsCount = uiState.participants.size
-                    val isGroupChat = participantsCount >= 3
                     val today = LocalDate.now()
+                    val isMate = uiState.type == "MATE"
+                    val isApply = uiState.type == "APPLY"
 
+                    val showAccept  = isApply && uiState.isHost && (uiState.hasAccepted == false)
+                    val showAddPlan = isMate  && (uiState.planStartDate?.let { today.isBefore(it) } == true) && (uiState.hasScheduled == false)
+                    val showReview  = isMate  && (uiState.planStartDate?.let { !today.isBefore(it) } == true) && (uiState.hasReviewed == false)
                     val buttonLabel: String? = when {
-                        !isGroupChat && uiState.isHost && !uiState.hasAcceptedCompanion -> "동행 수락"
-                        isGroupChat && (uiState.planStartDate?.let { today.isBefore(it) } == true) && !uiState.hasAddedToPlan -> "내 계획에 추가하기"
-                        isGroupChat && (uiState.planStartDate?.let { !today.isBefore(it) } == true) && !uiState.hasReviewedCompanion -> "동행인 리뷰하기"
-                        else -> null
+                        showAccept  -> "동행 수락"
+                        showAddPlan -> "내 계획에 추가하기"
+                        showReview  -> "동행인 리뷰하기"
+                        else        -> null
                     }
 
+                    val otherId = remember(uiState.participants, currentUserId, uiState.type) {
+                        if (uiState.type == "APPLY" && currentUserId != null) {
+                            uiState.participants.keys.firstOrNull { it != currentUserId }
+                            } else null
+                    }
                     if (buttonLabel != null) {
                         TextButton(
                             onClick = {
                                 when (buttonLabel) {
-                                    "동행 수락" -> viewModel.acceptCompanion()
+                                    "동행 수락" -> {
+                                        val id = otherId
+                                        if (id != null) viewModel.acceptCompanion(id)
+                                        else Log.w("ChatRoom", "상대 사용자 ID를 찾을 수 없습니다.")
+                                    }
                                     "내 계획에 추가하기" -> viewModel.addRoomPlanToMyPlan()
                                     "동행인 리뷰하기" -> viewModel.markReviewedCompanion()
                                 }
@@ -470,7 +502,7 @@ fun ChatRoomScreen(
                         // 시간: 다음 메시지가 같은 사람이고 같은 HH:mm이면 숨김
                         val showTime = !(nextChat is ChatMessage
                                 && nextChat.senderId == item.senderId
-                                && minuteTextOf(nextChat) == minuteTextOf(nextChat))
+                                && minuteTextOf(nextChat) == minuteTextOf(item))
 
                         when (item.messageType) {
                             "CHAT" -> ChatBubble(
@@ -480,8 +512,14 @@ fun ChatRoomScreen(
                                 timeText = if (showTime) minuteTextOf(item) else null,
                                 profileUrl = if (isMe) null else uiState.participants[item.senderId]?.profile
                             )
-                            "JOIN" -> SystemMessage("${item.senderId}님이 입장하셨습니다")
-                            "LEAVE" -> SystemMessage("${item.senderId}님이 퇴장하셨습니다")
+                            "JOIN" -> {
+                                val name = uiState.participants[item.senderId]?.nickname ?: item.senderId.toString()
+                                SystemMessage("$name 님이 입장하셨습니다")
+                            }
+                            "LEAVE" -> {
+                                val name = uiState.participants[item.senderId]?.nickname ?: item.senderId.toString()
+                                SystemMessage("$name 님이 퇴장하셨습니다")
+                            }
                         }
                     }
                 }
@@ -498,7 +536,9 @@ fun ChatRoomBottomSheet(
     onReportClick: () -> Unit,
     onBlockClick: () -> Unit,
     onMuteClick: () -> Unit,
-    onLeaveClick: () -> Unit
+    onRenameClick: () -> Unit,
+    onLeaveClick: () -> Unit,
+    isMate: Boolean
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -522,12 +562,11 @@ fun ChatRoomBottomSheet(
                     HorizontalDivider(thickness = 1.dp, color = surfaceContainerHighLight)
                     SheetItem(text = "알림 끄기", icon = Icons.Default.NotificationsOff, onClick = onMuteClick)
                     HorizontalDivider(thickness = 1.dp, color = surfaceContainerHighLight)
-                    SheetItem(
-                        text = "채팅방 나가기",
-                        icon = Icons.Default.Delete,
-                        textColor = errorLight ,
-                        onClick = onLeaveClick
-                    )
+                    if (isMate) {
+                        SheetItem(text = "채팅방 이름 변경", icon = Icons.Default.Edit, onClick = onRenameClick)
+                        HorizontalDivider(thickness = 1.dp, color = surfaceContainerHighLight)
+                    }
+                    SheetItem(text = "채팅방 나가기", icon = Icons.Default.Delete, textColor = errorLight, onClick = onLeaveClick)
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -623,14 +662,22 @@ fun ChatBubble(
                     .clip(CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                GlideImage(
-                    model = profileUrl,
-                    contentDescription = "채팅방 사진",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                    loading = placeholder(R.drawable.logo),
-                    failure = placeholder(R.drawable.logo)
-                )
+                if (!profileUrl.isNullOrBlank()) {
+                    GlideImage(
+                        model = profileUrl,
+                        contentDescription = "채팅방 사진",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                        loading = placeholder(R.drawable.logo),
+                        failure = placeholder(R.drawable.logo)
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.AccountCircle,
+                        contentDescription = "프로필 없음",
+                        tint = Color.LightGray
+                    )
+                }
             }
             Spacer(modifier = Modifier.width(12.dp))
         } else if (!isMe) {

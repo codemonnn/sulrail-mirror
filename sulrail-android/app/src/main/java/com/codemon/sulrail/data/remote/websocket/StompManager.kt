@@ -43,9 +43,7 @@ class StompManager @Inject constructor() {
             .build()
 
         val stompHeaders = listOf(
-            StompHeader("accept-version", "1.2"),
-            StompHeader("host", "localhost"),
-            StompHeader("heart-beat", "10000,10000"),
+            StompHeader("host", "i13d105.p.ssafy.io"),
             StompHeader("access_token", token)
         )
 
