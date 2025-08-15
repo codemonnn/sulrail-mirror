@@ -144,9 +144,17 @@ class ScheduleDetailViewModel @Inject constructor(
      * @param preservedItems 보존된 스케줄 아이템 리스트
      */
     fun restoreScheduleData(preservedItems: List<ScheduleDetailItem>) {
+        val currentState = _uiState.value
+        
+        // 편집 모드일 때는 데이터 복원하지 않음 (드래그 앤 드롭 상태 보존)
+        if (currentState.isEditMode) {
+            Log.d(TAG, "restoreScheduleData: 편집 모드 중이므로 데이터 복원 생략")
+            return
+        }
+        
         Log.d(TAG, "restoreScheduleData: Restoring ${preservedItems.size} preserved items")
         val scheduleItemsByDay = preservedItems.groupBy { it.dayIndex }
-        val currentDayItems = scheduleItemsByDay[_uiState.value.currentDayIndex] ?: emptyList()
+        val currentDayItems = scheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
         val markers = createMarkersFromScheduleItems(currentDayItems)
         val routes = createRoutesFromMarkers(markers)
 
@@ -265,7 +273,7 @@ class ScheduleDetailViewModel @Inject constructor(
                         else -> primaryLight
                     },
                     isDashed = nextMarker.type == MarkerType.TRAIN,
-                    width = if (nextMarker.type == MarkerType.TRAIN) 6f else 5f
+                    width = if (nextMarker.type == MarkerType.TRAIN) 8f else 7f
                 )
             )
         }
@@ -793,13 +801,27 @@ class ScheduleDetailViewModel @Inject constructor(
         val currentState = _uiState.value
         val currentDayIndex = currentState.currentDayIndex
 
-        Log.d(TAG, "completeEditMode: 편집 완료 - 스케줄 다시 로드 (현재 Day: $currentDayIndex 유지)")
+        Log.d(TAG, "completeEditMode: 편집 완료 - 순서 변경은 드래그 앤 드롭 시 이미 서버에 반영됨")
+
+        // UI 모드 변경 및 선택 상태 초기화
         _uiState.update { it.copy(
             isEditMode = false,
             selectedItemsForEdit = emptySet()
         ) }
-        // 현재 day를 유지하면서 서버에서 최신 데이터 다시 불러오기
-        reloadScheduleDetail(scheduleId, currentDayIndex)
+
+        // 편집 모드 종료 후 즉시 현재 상태를 보존 (데이터 손실 방지)
+        // 이제 isEditMode가 false이므로 LaunchedEffect에서 onDataPreserved가 호출됨
+
+        // 서버 상태와 동기화를 위한 스케줄 새로고침
+        viewModelScope.launch {
+            try {
+                Log.d(TAG, "completeEditMode: 서버에서 최신 데이터 불러오기")
+                reloadScheduleDetail(scheduleId, currentDayIndex)
+            } catch (e: Exception) {
+                Log.e(TAG, "completeEditMode: 데이터 새로고침 중 예외 발생 - ${e.message}")
+                _uiState.update { it.copy(errorMessage = "데이터 새로고침 중 오류가 발생했습니다") }
+            }
+        }
     }
 
     // ===================================================================================================
@@ -824,37 +846,86 @@ class ScheduleDetailViewModel @Inject constructor(
      * 선택된 아이템들을 일괄 삭제
      */
     fun deleteSelectedItems() {
-        val currentState = _uiState.value
-        val selectedIds = currentState.selectedItemsForEdit
+        viewModelScope.launch {
+            val currentState = _uiState.value
+            val selectedIds = currentState.selectedItemsForEdit
 
-        Log.d(TAG, "deleteSelectedItems: deleteSelectedItems - selectedIds: $selectedIds")
+            Log.d(TAG, "deleteSelectedItems: 일괄 삭제 시작 - selectedIds: $selectedIds")
 
-        // allScheduleItems에서 선택된 아이템들 제거 (단일 소스 업데이트)
-        val updatedAllItems = currentState.allScheduleItems.filterNot { selectedIds.contains(it.id) }
+            if (selectedIds.isEmpty()) {
+                Log.d(TAG, "deleteSelectedItems: 선택된 아이템이 없음")
+                return@launch
+            }
 
-        // 각 day별로 sequence 재정렬
-        val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
-            items.mapIndexed { index, item ->
-                item.copy(sequence = index + 1)
+            try {
+                // 로딩 상태 시작
+                _uiState.update { it.copy(isLoading = true) }
+
+                // 선택된 각 아이템을 개별적으로 삭제
+                for (itemId in selectedIds) {
+                    Log.d(TAG, "deleteSelectedItems: 아이템 삭제 중 - itemId: $itemId")
+                    
+                    val result = deletePlanUseCase(itemId)
+                    
+                    result.fold(
+                        onSuccess = {
+                            Log.d(TAG, "deleteSelectedItems: 아이템 삭제 성공 - itemId: $itemId")
+                        },
+                        onFailure = { error ->
+                            Log.e(TAG, "deleteSelectedItems: 아이템 삭제 실패 - itemId: $itemId, error: ${error.message}")
+                            _uiState.update { 
+                                it.copy(
+                                    isLoading = false,
+                                    errorMessage = "아이템 삭제에 실패했습니다: ${error.message}"
+                                )
+                            }
+                            return@launch
+                        }
+                    )
+                }
+
+                Log.d(TAG, "deleteSelectedItems: 모든 아이템 삭제 완료")
+
+                // UI에서 선택된 아이템들 제거
+                val updatedAllItems = currentState.allScheduleItems.filterNot { selectedIds.contains(it.id) }
+
+                // 각 day별로 sequence 재정렬
+                val resequencedAllItems = updatedAllItems.groupBy { it.dayIndex }.flatMap { (_, items) ->
+                    items.mapIndexed { index, item ->
+                        item.copy(sequence = index + 1)
+                    }
+                }
+
+                // 파생 데이터 생성
+                val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
+                val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
+
+                // 마커와 경로도 업데이트
+                val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
+                val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
+
+                _uiState.update { it.copy(
+                    isLoading = false,
+                    allScheduleItems = resequencedAllItems,
+                    scheduleItems = updatedCurrentDayItems,
+                    scheduleItemsByDay = updatedScheduleItemsByDay,
+                    markers = updatedMarkers,
+                    routes = updatedRoutes,
+                    selectedItemsForEdit = emptySet()
+                ) }
+
+                Log.d(TAG, "deleteSelectedItems: UI 업데이트 완료")
+
+            } catch (e: Exception) {
+                Log.e(TAG, "deleteSelectedItems: 예외 발생: ${e.message}")
+                _uiState.update { 
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = "아이템 삭제 중 오류가 발생했습니다: ${e.message}"
+                    )
+                }
             }
         }
-
-        // 파생 데이터 생성
-        val updatedScheduleItemsByDay = resequencedAllItems.groupBy { it.dayIndex }
-        val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
-
-        // 마커와 경로도 업데이트
-        val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
-        val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
-
-        _uiState.update { it.copy(
-            allScheduleItems = resequencedAllItems, // 단일 소스 업데이트
-            scheduleItems = updatedCurrentDayItems, // 파생 데이터
-            scheduleItemsByDay = updatedScheduleItemsByDay, // 파생 데이터
-            markers = updatedMarkers,
-            routes = updatedRoutes,
-            selectedItemsForEdit = emptySet()
-        ) }
     }
 
     /**
@@ -938,106 +1009,183 @@ class ScheduleDetailViewModel @Inject constructor(
     // ===================================================================================================
     
     /**
-     * 같은 날짜 내에서 아이템 순서 변경 (드래그 앤 드롭)
+     * 같은 날짜 내에서 아이템 순서 변경 (드래그 앤 드롭) - 즉시 서버 반영
+     * @param fromIndex 드래그 시작한 원본 위치 인덱스  
+     * @param toIndex 드롭한 목표 위치 인덱스
+     */
+    fun moveItem(fromIndex: Int, toIndex: Int) {
+        Log.d(TAG, "=== moveItem 시작 ===")
+        Log.d(TAG, "moveItem: 즉시 순서 변경 및 서버 반영 - from=$fromIndex to=$toIndex")
+        
+        if (fromIndex == toIndex) {
+            Log.d(TAG, "moveItem: 이동 없음")
+            return
+        }
+
+        val currentState = _uiState.value
+        val items = currentState.scheduleItems.toMutableList()
+        
+        Log.d(TAG, "moveItem: 현재 편집모드: ${currentState.isEditMode}")
+        Log.d(TAG, "moveItem: 이동 전 순서: ${items.mapIndexed { i, item -> "$i: ${item.title}" }}")
+        Log.d(TAG, "moveItem: 이동 전 UI 순서: ${currentState.scheduleItems.map { "${it.title}(seq:${it.sequence})" }}")
+
+        // 유효성 검사
+        if (fromIndex !in items.indices || toIndex !in items.indices) {
+            Log.d(TAG, "moveItem: 유효하지 않은 인덱스 - 무시")
+            return
+        }
+
+        // 실제 아이템 이동
+        val movedItem = items.removeAt(fromIndex)
+        items.add(toIndex, movedItem)
+        
+        Log.d(TAG, "moveItem: 이동 후 순서: ${items.mapIndexed { i, item -> "$i: ${item.title}" }}")
+
+        // 현재 날짜의 아이템들을 새 순서로 업데이트 (sequence도 함께)
+        val reorderedDayItems = items.mapIndexed { index, item ->
+            item.copy(sequence = index + 1)
+        }
+        
+        // allScheduleItems에서 현재 날짜 아이템들을 교체하여 일관성 유지
+        val updatedAllItems = currentState.allScheduleItems.map { item ->
+            if (item.dayIndex == currentState.currentDayIndex) {
+                // 새로운 순서의 아이템으로 교체
+                reorderedDayItems.find { it.id == item.id } ?: item
+            } else {
+                item
+            }
+        }
+        
+        // 파생 데이터 생성
+        val updatedScheduleItemsByDay = updatedAllItems.groupBy { it.dayIndex }
+        val updatedMarkers = createMarkersFromScheduleItems(reorderedDayItems)
+        val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
+
+        // UI 먼저 업데이트
+        _uiState.update { state ->
+            state.copy(
+                allScheduleItems = updatedAllItems,
+                scheduleItems = reorderedDayItems,
+                scheduleItemsByDay = updatedScheduleItemsByDay,
+                markers = updatedMarkers,
+                routes = updatedRoutes
+            )
+        }
+        
+        Log.d(TAG, "moveItem: UI 업데이트 완료")
+        Log.d(TAG, "moveItem: 최종 scheduleItems 순서: ${reorderedDayItems.map { "${it.title}(seq:${it.sequence})" }}")
+        Log.d(TAG, "moveItem: allScheduleItems 현재날짜 아이템들: ${updatedAllItems.filter { it.dayIndex == currentState.currentDayIndex }.map { "${it.title}(seq:${it.sequence})" }}")
+        
+        // UI 상태 확인
+        val updatedState = _uiState.value
+        Log.d(TAG, "moveItem: 업데이트 후 UI scheduleItems: ${updatedState.scheduleItems.map { "${it.title}(seq:${it.sequence})" }}")
+        
+        // 즉시 서버에 API 요청
+        viewModelScope.launch {
+            try {
+                Log.d(TAG, "moveItem: 서버에 순서 변경 API 요청 시작")
+                
+                // anchor와 direction 계산
+                val (anchorItem, direction) = when {
+                    // 뒤에 아이템이 있으면 그 아이템 기준 PREV
+                    toIndex < reorderedDayItems.size - 1 -> {
+                        reorderedDayItems[toIndex + 1] to "PREV"
+                    }
+                    // 맨 끝으로 이동한 경우 앞 아이템 기준 NEXT
+                    toIndex > 0 -> {
+                        reorderedDayItems[toIndex - 1] to "NEXT"
+                    }
+                    // 맨 첫 번째로 이동한 경우 (다음 아이템이 있을 때)
+                    else -> {
+                        if (reorderedDayItems.size > 1) {
+                            reorderedDayItems[1] to "PREV"
+                        } else {
+                            null to ""
+                        }
+                    }
+                }
+                
+                if (anchorItem != null) {
+                    Log.d(TAG, "moveItem: ${movedItem.title} → ${anchorItem.title} $direction")
+                    
+                    val planSequenceUpdate = PlanSequenceUpdate(
+                        planId = movedItem.id,
+                        anchorPlanId = anchorItem.id,
+                        direction = direction
+                    )
+                    
+                    val result = updatePlanSequenceUseCase(planSequenceUpdate)
+                    result.fold(
+                        onSuccess = {
+                            Log.d(TAG, "moveItem: 서버 순서 변경 성공")
+                        },
+                        onFailure = { error ->
+                            Log.e(TAG, "moveItem: 서버 순서 변경 실패 - ${error.message}")
+                            _uiState.update { it.copy(errorMessage = "순서 변경에 실패했습니다: ${error.message}") }
+                            
+                            // 실패 시 스케줄 새로고침으로 서버 상태와 동기화
+                            currentState.schedule?.scheduleId?.let { scheduleId ->
+                                reloadScheduleDetail(scheduleId.toString(), currentState.currentDayIndex)
+                            }
+                        }
+                    )
+                } else {
+                    Log.d(TAG, "moveItem: anchor 아이템이 없어 API 호출 생략")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "moveItem: 예외 발생 - ${e.message}")
+                _uiState.update { it.copy(errorMessage = "순서 변경 중 오류가 발생했습니다") }
+            }
+        }
+        
+        Log.d(TAG, "moveItem: UI 업데이트 및 서버 요청 완료")
+    }
+
+    /**
+     * 드래그 중 실시간으로 아이템 순서 미리보기
      * @param fromIndex 원래 위치 인덱스
      * @param toIndex 이동할 위치 인덱스
      */
-    fun moveItem(fromIndex: Int, toIndex: Int) {
+    fun previewMoveItem(fromIndex: Int, toIndex: Int) {
+        Log.d(TAG, "=== previewMoveItem 시작 ===")
+        Log.d(TAG, "fromIndex: $fromIndex, toIndex: $toIndex")
+        
         val currentState = _uiState.value
-        val currentDayItems = currentState.scheduleItems.toMutableList()
+        val items = currentState.scheduleItems.toMutableList()
+        
+        Log.d(TAG, "현재 아이템 개수: ${items.size}")
+        Log.d(TAG, "이동 전 순서: ${items.mapIndexed { i, item -> "$i: ${item.title}" }}")
 
-        Log.d(TAG, "moveItem: moveItem - fromIndex: $fromIndex, toIndex: $toIndex")
+        // 유효성 검사
+        if (fromIndex !in items.indices || toIndex !in items.indices || fromIndex == toIndex) {
+            Log.d(TAG, "유효하지 않은 인덱스 또는 같은 위치 - 무시")
+            return
+        }
 
-        if (fromIndex in currentDayItems.indices && toIndex in currentDayItems.indices) {
-            val item = currentDayItems.removeAt(fromIndex)
-            currentDayItems.add(toIndex, item)
+        // 정확한 이동 로직 - 드래그된 아이템을 제거한 후 새로운 위치에 삽입
+        val movedItem = items.removeAt(fromIndex)
+        items.add(toIndex, movedItem)
+        
+        Log.d(TAG, "이동 후 순서: ${items.mapIndexed { i, item -> "$i: ${item.title}" }}")
 
-            // 현재 day의 순서 번호 재정렬
-            val reorderedCurrentDayItems = currentDayItems.mapIndexed { index, item ->
-                item.copy(sequence = index + 1)
-            }
+        // UI만 업데이트 (sequence는 나중에)
+        _uiState.update { state ->
+            state.copy(scheduleItems = items)
+        }
+        
+        Log.d(TAG, "=== previewMoveItem 완료 ===")
+    }
 
-            // allScheduleItems에서 현재 day의 아이템들을 업데이트 (단일 소스 업데이트)
-            val updatedAllItems = currentState.allScheduleItems.map { existingItem ->
-                if (existingItem.dayIndex == currentState.currentDayIndex) {
-                    // 현재 day의 아이템은 재정렬된 것으로 교체
-                    reorderedCurrentDayItems.find { it.id == existingItem.id } ?: existingItem
-                } else {
-                    // 다른 day의 아이템은 그대로 유지
-                    existingItem
-                }
-            }
-
-            // 파생 데이터 생성
-            val updatedScheduleItemsByDay = updatedAllItems.groupBy { it.dayIndex }
-
-            // 마커와 경로도 업데이트
-            val updatedMarkers = createMarkersFromScheduleItems(reorderedCurrentDayItems)
-            val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
-
-            // API 호출 - plan sequence 업데이트
-            viewModelScope.launch {
-                try {
-                    val movedItem = reorderedCurrentDayItems[toIndex]
-                    val anchorItem: ScheduleDetailItem?
-                    val direction: String
-
-                    if (toIndex > fromIndex) {
-                        // 뒤로 이동 - 목표 위치 뒤에 있는 아이템이 기준점
-                        anchorItem = if (toIndex < reorderedCurrentDayItems.size-1) {
-                            reorderedCurrentDayItems[toIndex + 1]
-                        } else {
-                            reorderedCurrentDayItems[toIndex - 1]
-                        }
-                        direction = if (toIndex < reorderedCurrentDayItems.size - 1) "PREV" else "NEXT"
-                    } else {
-                        // 앞으로 이동 - 목표 위치에 있는 다음 아이템이 기준점
-                        anchorItem = if (toIndex < reorderedCurrentDayItems.size - 1) {
-                            reorderedCurrentDayItems[toIndex + 1]
-                        } else if (toIndex > 0) {
-                            reorderedCurrentDayItems[toIndex - 1]
-                        } else {
-                            null
-                        }
-                        direction = if (toIndex < reorderedCurrentDayItems.size - 1) "PREV" else "NEXT"
-                    }
-
-                    reorderedCurrentDayItems.forEachIndexed { index, item ->
-                        Log.d(TAG, "moveItem API 호출: [${index + 1}] ${item.title} (ID: ${item.id})")
-                    }
-
-                    if (anchorItem != null) {
-                        val planSequenceUpdate = PlanSequenceUpdate(
-                            planId = movedItem.id,
-                            anchorPlanId = anchorItem.id,
-                            direction = direction
-                        )
-
-                        val result = updatePlanSequenceUseCase(planSequenceUpdate)
-                        result.onSuccess {
-                            Log.d(TAG, "moveItem API 호출: 서버 순서 변경 성공!")
-                        }
-                        result.onFailure { error ->
-                            Log.e(TAG, "moveItem API 호출: 서버 순서 변경 실패: ${error.message}")
-                            // API 실패 시 에러 처리 (UI는 이미 업데이트됨)
-                            _uiState.update { it.copy(errorMessage = "순서 변경에 실패했습니다: ${error.message}") }
-                        }
-                    } else {
-                        Log.w(TAG, "moveItem API 호출: 기준 아이템이 없어서 API 호출하지 않음 (단일 아이템이거나 오류)")
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "moveItem API 호출: 예외 발생: ${e.message}")
-                    _uiState.update { it.copy(errorMessage = "순서 변경 중 오류가 발생했습니다: ${e.message}") }
-                }
-            }
-
-            _uiState.update { it.copy(
-                allScheduleItems = updatedAllItems, // 단일 소스 업데이트
-                scheduleItems = reorderedCurrentDayItems, // 파생 데이터
-                scheduleItemsByDay = updatedScheduleItemsByDay, // 파생 데이터
-                markers = updatedMarkers,
-                routes = updatedRoutes
-            ) }
+    /**
+     * 드래그가 취소되거나 이동이 없을 때 원본 순서로 복원
+     * @param originalItems 원본 아이템 순서
+     */
+    fun restoreOriginalOrder(originalItems: List<ScheduleDetailItem>) {
+        Log.d(TAG, "=== restoreOriginalOrder ===")
+        Log.d(TAG, "원본 순서로 복원: ${originalItems.map { it.title }}")
+        
+        _uiState.update { state ->
+            state.copy(scheduleItems = originalItems)
         }
     }
 

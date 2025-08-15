@@ -9,14 +9,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -25,12 +23,10 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.presentation.theme.primaryLight
 import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
 import com.codemon.sulrail.presentation.ui.component.map.TravelMapComponent
-import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarWithTwoActions
 import com.codemon.sulrail.presentation.ui.component.SectionTitle
 import com.codemon.sulrail.presentation.ui.component.LoadingIndicator
 import com.codemon.sulrail.presentation.ui.component.ErrorMessage
@@ -103,10 +99,16 @@ fun ScheduleDetailScreen(
     val density = androidx.compose.ui.platform.LocalDensity.current
     val context = LocalContext.current
     
+    // 시스템 뒤로가기 버튼 처리
+    BackHandler {
+        onNavigateBack()
+    }
+    
     // 드래그 상태
-    var draggedIndex by remember { mutableIntStateOf(-1) }
+    var draggedIndex by remember { mutableIntStateOf(-1) } // 드래그 시작한 원본 인덱스 (변경되지 않음)
     var dragOffset by remember { mutableStateOf(Offset.Zero) }
-    var targetIndex by remember { mutableIntStateOf(-1) }
+    var targetIndex by remember { mutableIntStateOf(-1) } // 현재 드롭할 위치
+    var originalItemsOrder by remember { mutableStateOf(emptyList<ScheduleDetailItem>()) } // 드래그 시작 시점의 원본 순서
     
     // Bottom Sheet 상태
     var showBottomSheet by remember { mutableStateOf(false) }
@@ -115,44 +117,25 @@ fun ScheduleDetailScreen(
     // 콜랩싱 스크롤 상태
     val maxMapHeight = 200.dp
     val minMapHeight = 0.dp
-    val collapsedHeaderHeight = 60.dp
+    val headerHeight = 60.dp
     
-    var mapOffsetHeight by remember { mutableStateOf(0.dp) }
-    var headerOffsetHeight by remember { mutableStateOf(0.dp) }
+    var scrollOffset by remember { mutableStateOf(0.dp) }
     
     val nestedScrollConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 val delta = available.y
-                val newMapOffset = mapOffsetHeight + delta.dp
-                val newHeaderOffset = headerOffsetHeight + delta.dp
                 
                 return when {
                     delta < 0 -> { // 위로 스크롤
-                        val consumedMapScroll = (mapOffsetHeight - (-maxMapHeight)).coerceAtMost(-delta.dp)
-                        mapOffsetHeight = (mapOffsetHeight - consumedMapScroll).coerceIn(-maxMapHeight, 0.dp)
-                        
-                        val remainingScroll = -delta.dp - consumedMapScroll
-                        if (remainingScroll > 0.dp) {
-                            val consumedHeaderScroll = (headerOffsetHeight - (-collapsedHeaderHeight)).coerceAtMost(remainingScroll)
-                            headerOffsetHeight = (headerOffsetHeight - consumedHeaderScroll).coerceIn(-collapsedHeaderHeight, 0.dp)
-                            Offset(0f, (consumedMapScroll + consumedHeaderScroll).value)
-                        } else {
-                            Offset(0f, consumedMapScroll.value)
-                        }
+                        val consumed = (-delta.dp).coerceAtMost(maxMapHeight - scrollOffset)
+                        scrollOffset = (scrollOffset + consumed).coerceIn(0.dp, maxMapHeight)
+                        Offset(0f, consumed.value)
                     }
                     delta > 0 -> { // 아래로 스크롤
-                        val consumedHeaderScroll = (headerOffsetHeight + delta.dp).coerceAtMost(0.dp) - headerOffsetHeight
-                        headerOffsetHeight = (headerOffsetHeight + consumedHeaderScroll).coerceIn(-collapsedHeaderHeight, 0.dp)
-                        
-                        val remainingScroll = delta.dp - consumedHeaderScroll
-                        if (remainingScroll > 0.dp) {
-                            val consumedMapScroll = (mapOffsetHeight + remainingScroll).coerceAtMost(0.dp) - mapOffsetHeight
-                            mapOffsetHeight = (mapOffsetHeight + consumedMapScroll).coerceIn(-maxMapHeight, 0.dp)
-                            Offset(0f, (consumedHeaderScroll + consumedMapScroll).value)
-                        } else {
-                            Offset(0f, consumedHeaderScroll.value)
-                        }
+                        val consumed = (delta.dp).coerceAtMost(scrollOffset)
+                        scrollOffset = (scrollOffset - consumed).coerceIn(0.dp, maxMapHeight)
+                        Offset(0f, consumed.value)
                     }
                     else -> Offset.Zero
                 }
@@ -170,9 +153,9 @@ fun ScheduleDetailScreen(
         }
     }
     
-    // 데이터 변경 시 상위로 보존
-    LaunchedEffect(uiState.allScheduleItems) {
-        if (uiState.allScheduleItems.isNotEmpty()) {
+    // 데이터 변경 시 상위로 보존 (편집 모드가 아닐 때만)
+    LaunchedEffect(uiState.allScheduleItems, uiState.isEditMode) {
+        if (uiState.allScheduleItems.isNotEmpty() && !uiState.isEditMode) {
             onDataPreserved(uiState.allScheduleItems)
         }
     }
@@ -222,8 +205,8 @@ fun ScheduleDetailScreen(
         lazyListState = lazyListState,
         nestedScrollConnection = nestedScrollConnection,
         maxMapHeight = maxMapHeight,
-        mapOffsetHeight = mapOffsetHeight,
-        headerOffsetHeight = headerOffsetHeight,
+        scrollOffset = scrollOffset,
+        headerHeight = headerHeight,
         draggedIndex = draggedIndex,
         dragOffset = dragOffset,
         targetIndex = targetIndex,
@@ -244,23 +227,100 @@ fun ScheduleDetailScreen(
         onToggleCompletion = { itemId -> viewModel.toggleItemCompletion(itemId) },
         onToggleEditSelection = { itemId -> viewModel.toggleItemSelection(itemId) },
         onDragStart = { startIndex ->
+            Log.d(TAG, "=== onDragStart ===")
+            Log.d(TAG, "시작 인덱스: $startIndex")
+            Log.d(TAG, "전체 아이템 수: ${uiState.scheduleItems.size}")
+            Log.d(TAG, "현재 아이템들: ${uiState.scheduleItems.map { it.title }}")
+            
+            // 드래그 시작 시점의 상태 저장
             draggedIndex = startIndex
             targetIndex = startIndex
+            dragOffset = Offset.Zero
+            originalItemsOrder = uiState.scheduleItems.toList() // 원본 순서 보존
+            
+            Log.d(TAG, "드래그 상태 설정 완료: draggedIndex=$draggedIndex, targetIndex=$targetIndex")
+            Log.d(TAG, "원본 순서 저장: ${originalItemsOrder.map { it.title }}")
         },
         onDragEnd = { fromIndex, _ ->
-            if (fromIndex != targetIndex && fromIndex != -1 && targetIndex != -1) {
+            Log.d(TAG, "=== onDragEnd ===")
+            Log.d(TAG, "최종 from: $fromIndex, target: $targetIndex")
+            Log.d(TAG, "최종 dragOffset: $dragOffset")
+            Log.d(TAG, "원본 순서: ${originalItemsOrder.map { it.title }}")
+            
+            // 실제로 이동이 발생한 경우에만 moveItem 호출
+            val shouldMove = fromIndex != targetIndex && 
+                           fromIndex != -1 && 
+                           targetIndex != -1 && 
+                           fromIndex in 0 until originalItemsOrder.size && 
+                           targetIndex in 0 until originalItemsOrder.size
+                           
+            Log.d(TAG, "이동 여부: $shouldMove")
+            
+            if (shouldMove) {
+                Log.d(TAG, "*** 실제 이동 발생 - 원본 기준으로 moveItem 호출 ***")
+                Log.d(TAG, "드롭 시점에만 실제 순서 변경")
+                
+                // 원본 리스트 기준으로 최종 이동 처리
                 viewModel.moveItem(fromIndex, targetIndex)
+            } else {
+                Log.d(TAG, "이동 없음 - 아무 작업 안함")
+                // 이동이 없으면 아무것도 하지 않음 (UI는 현재 상태 유지)
             }
+            
+            // 드래그 상태 초기화
+            Log.d(TAG, "드래그 상태 초기화")
             draggedIndex = -1
             dragOffset = Offset.Zero
             targetIndex = -1
+            originalItemsOrder = emptyList()
         },
         onDrag = { dragAmount ->
-            dragOffset = dragOffset + dragAmount
-            with(density) {
-                val itemHeight = 100.dp.toPx()
-                val newTargetIndex = draggedIndex + (dragOffset.y / itemHeight).toInt()
-                targetIndex = newTargetIndex.coerceIn(0, uiState.scheduleItems.size - 1)
+            Log.d(TAG, "=== onDrag 호출 ===")
+            Log.d(TAG, "draggedIndex: $draggedIndex")
+            Log.d(TAG, "dragAmount: $dragAmount")
+            Log.d(TAG, "현재 dragOffset: $dragOffset")
+            
+            if (draggedIndex != -1) {
+                dragOffset = dragOffset + dragAmount
+                Log.d(TAG, "새로운 dragOffset: $dragOffset")
+                
+                with(density) {
+                    val itemHeight = 120.dp.toPx()
+                    
+                    // 드래그 중에는 UI 업데이트만 하고 실제 순서 변경은 하지 않음
+                    val totalOffset = dragOffset.y
+                    val positionChangeCount = (totalOffset / itemHeight).toInt()
+                    
+                    // targetIndex는 원본 리스트 기준으로 계산 (드래그된 아이템 제거 고려)
+                    var newTargetIndex = draggedIndex + positionChangeCount
+                    
+                    // 아래로 드래그할 때는 드래그된 아이템이 제거되므로 인덱스 조정 필요
+                    if (newTargetIndex > draggedIndex) {
+                        newTargetIndex = kotlin.math.min(newTargetIndex, originalItemsOrder.size - 1)
+                    } else {
+                        newTargetIndex = kotlin.math.max(newTargetIndex, 0)
+                    }
+                    
+                    val clampedTargetIndex = newTargetIndex.coerceIn(0, originalItemsOrder.size - 1)
+                    
+                    Log.d(TAG, "totalOffset: $totalOffset, positionChangeCount: $positionChangeCount")
+                    Log.d(TAG, "draggedIndex: $draggedIndex → newTargetIndex: $newTargetIndex")
+                    Log.d(TAG, "clampedTargetIndex: $clampedTargetIndex")
+                    Log.d(TAG, "현재 targetIndex: $targetIndex")
+                    
+                    // targetIndex가 변경될 때만 UI 업데이트
+                    if (targetIndex != clampedTargetIndex) {
+                        val previousTargetIndex = targetIndex
+                        targetIndex = clampedTargetIndex
+                        
+                        Log.d(TAG, "*** targetIndex 변경: $previousTargetIndex → $targetIndex ***")
+                        Log.d(TAG, "드래그 중이므로 UI만 업데이트")
+                        
+                        // 드래그 중에는 실제 데이터 변경 없이 드롭존만 표시
+                    }
+                }
+            } else {
+                Log.d(TAG, "draggedIndex가 -1이므로 드래그 처리하지 않음")
             }
         },
         onSelectDay = { dayIndex -> viewModel.selectDay(dayIndex) },
@@ -335,8 +395,8 @@ private fun ScheduleDetailContent(
     lazyListState: LazyListState,
     nestedScrollConnection: NestedScrollConnection,
     maxMapHeight: Dp,
-    mapOffsetHeight: Dp,
-    headerOffsetHeight: Dp,
+    scrollOffset: Dp,
+    headerHeight: Dp,
     draggedIndex: Int,
     dragOffset: Offset,
     targetIndex: Int,
@@ -363,18 +423,6 @@ private fun ScheduleDetailContent(
                 .fillMaxSize()
                 .nestedScroll(nestedScrollConnection)
         ) {
-            // 상단 앱바
-            CenterAlignedAppBarWithTwoActions(
-                title = uiState.scheduleTitle,
-                onNavigationClick = onNavigateBack,
-                firstActionIcon = R.drawable.ic_shared_fill,
-                onFirstActionClick = { /* 공유 기능 */ },
-                firstActionContentDescription = "공유",
-                secondActionIcon = R.drawable.ic_menu_fill,
-                onSecondActionClick = { /* 메뉴 */ },
-                secondActionContentDescription = "더보기"
-            )
-
             if (uiState.isLoading) {
                 LoadingIndicator(color = primaryLight)
             } else {
@@ -382,8 +430,8 @@ private fun ScheduleDetailContent(
                     uiState = uiState,
                     cameraPositionState = cameraPositionState,
                     maxMapHeight = maxMapHeight,
-                    mapOffsetHeight = mapOffsetHeight,
-                    headerOffsetHeight = headerOffsetHeight,
+                    scrollOffset = scrollOffset,
+                    headerHeight = headerHeight,
                     onToggleMapExpanded = onToggleMapExpanded,
                     onMarkerClick = onMarkerClick,
                     onMapClick = onMapClick,
@@ -394,7 +442,9 @@ private fun ScheduleDetailContent(
                 ScheduleItemListSection(
                     uiState = uiState,
                     lazyListState = lazyListState,
-                    headerOffsetHeight = headerOffsetHeight,
+                    scrollOffset = scrollOffset,
+                    maxMapHeight = maxMapHeight,
+                    headerHeight = headerHeight,
                     draggedIndex = draggedIndex,
                     dragOffset = dragOffset,
                     targetIndex = targetIndex,
@@ -430,8 +480,8 @@ private fun CollapsibleMapSection(
     uiState: ScheduleDetailUiState,
     cameraPositionState: CameraPositionState,
     maxMapHeight: Dp,
-    mapOffsetHeight: Dp,
-    headerOffsetHeight: Dp,
+    scrollOffset: Dp,
+    headerHeight: Dp,
     onToggleMapExpanded: () -> Unit,
     onMarkerClick: (TravelMarker) -> Unit,
     onMapClick: (LatLng) -> Unit,
@@ -439,15 +489,13 @@ private fun CollapsibleMapSection(
     onSelectDay: (Int) -> Unit
 ) {
     // 지도 (콜랩싱 효과 적용)
+    val mapHeight = (maxMapHeight - scrollOffset).coerceAtLeast(0.dp)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(maxMapHeight + mapOffsetHeight)
-            .graphicsLayer {
-                translationY = mapOffsetHeight.toPx()
-            }
+            .height(mapHeight)
     ) {
-        if (maxMapHeight + mapOffsetHeight > 0.dp) {
+        if (mapHeight > 0.dp) {
             TravelMapComponent(
                 modifier = Modifier
                     .fillMaxSize()
@@ -464,20 +512,16 @@ private fun CollapsibleMapSection(
         }
     }
 
-    // 날짜 선택기 (콜랩싱 효과 적용 + 지도 침범)
+    // 날짜 선택기 (지도 바로 아래에 위치)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer {
-                translationY = headerOffsetHeight.toPx()
-            }
             .zIndex(2f) // 지도보다 위에 표시
     ) {
         DateSelectorHeader(
             currentDay = uiState.currentDayIndex + 1,
             totalDays = uiState.totalDays,
             startDate = uiState.startDate,
-//            endDate = uiState.endDate,
             currentDayIndex = uiState.currentDayIndex,
             onPreviousDay = {
                 if (uiState.currentDayIndex > 0) {
@@ -515,7 +559,9 @@ private fun CollapsibleMapSection(
 private fun ScheduleItemListSection(
     uiState: ScheduleDetailUiState,
     lazyListState: LazyListState,
-    headerOffsetHeight: Dp,
+    scrollOffset: Dp,
+    maxMapHeight: Dp,
+    headerHeight: Dp,
     draggedIndex: Int,
     dragOffset: Offset,
     targetIndex: Int,
@@ -528,13 +574,8 @@ private fun ScheduleItemListSection(
 ) {
     LazyColumn(
         state = lazyListState,
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                translationY = headerOffsetHeight.toPx()
-            },
+        modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // SectionTitle을 LazyColumn 최상단에 추가
         item {
@@ -566,6 +607,8 @@ private fun ScheduleItemListSection(
                 dragOffset = if (draggedIndex == index) dragOffset else Offset.Zero,
                 isScheduleAdjustMode = uiState.isScheduleAdjustMode,
                 selectedItemForAdjust = uiState.selectedItemForAdjust,
+                targetIndex = targetIndex,
+                draggedIndex = draggedIndex,
                 onClick = { onItemClick(item) },
                 onToggleCompletion = { onToggleCompletion(item.id) },
                 onToggleEditSelection = { onToggleEditSelection(item.id) },
@@ -573,6 +616,18 @@ private fun ScheduleItemListSection(
                 onDragEnd = onDragEnd,
                 onDrag = onDrag
             )
+            if(index < uiState.scheduleItems.size - 1){
+                Box(
+                    modifier = Modifier
+                        .padding(start = 28.dp)
+                        .width(2.dp)
+                        .height(24.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                        )
+                )
+            }
+
         }
 
         item {

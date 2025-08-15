@@ -1,28 +1,18 @@
 package com.codemon.sulrail.presentation.ui.component.map
 
 import android.content.Context
-import android.content.res.Resources.Theme
 import android.graphics.*
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.primaryLight
-import com.codemon.sulrail.presentation.ui.component.ListFilter
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.*
 import com.google.maps.android.compose.*
@@ -161,6 +151,7 @@ fun TravelMapComponent(
                         state = MarkerState(position = marker.position),
                         title = marker.title,
                         snippet = marker.subtitle,
+                        anchor = Offset(0.5f, 0.5f), // 마커의 중앙을 앵커로 설정
                         icon = if (marker.isPlaceMarker) {
                             createAnimatedPlaceMarker(
                                 context = context,
@@ -295,7 +286,7 @@ private fun createCustomPlaceMarker(
 }
 
 /**
- 커스텀 번호 마커 생성 함수
+ 커스텀 번호 마커 생성 함수 - 원형
  */
 private fun createCustomNumberedMarker(
     context: Context,
@@ -303,9 +294,9 @@ private fun createCustomNumberedMarker(
     isSelected: Boolean,
     density: Float
 ): BitmapDescriptor {
-    // 마커 크기 설정
-    val size = if (isSelected) (60 * density).toInt() else (50 * density).toInt()
-    val textSize = if (isSelected) (18 * density) else (16 * density)
+    // 마커 크기 설정 (작게)
+    val size = if (isSelected) (44 * density).toInt() else (36 * density).toInt()
+    val textSize = if (isSelected) (14 * density) else (12 * density)
 
     // 마커 타입별 색상 설정
     val backgroundColor = when (marker.type) {
@@ -327,26 +318,24 @@ private fun createCustomNumberedMarker(
     }
 
     // 비트맵 생성
-    val bitmap = Bitmap.createBitmap(size, size + (10 * density).toInt(), Bitmap.Config.ARGB_8888)
+    val bitmap = Bitmap.createBitmap(size, size + (4 * density).toInt(), Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
 
-    // 마커 그리기
     val paint = Paint().apply {
         isAntiAlias = true
     }
 
     // 그림자 그리기
-    paint.color = android.graphics.Color.argb(100, 0, 0, 0)
+    paint.color = android.graphics.Color.argb(80, 0, 0, 0)
     canvas.drawCircle(
         size / 2f,
-        size / 2f + (3 * density),
+        size / 2f + (2 * density),
         (size / 2f) - (2 * density),
         paint
     )
 
     // 외곽선 그리기
     paint.color = android.graphics.Color.WHITE
-    paint.strokeWidth = 3 * density
     paint.style = Paint.Style.FILL
     canvas.drawCircle(size / 2f, size / 2f, (size / 2f) - (2 * density), paint)
 
@@ -369,7 +358,7 @@ private fun createCustomNumberedMarker(
         else -> marker.number?.toString() ?: "•"
     }
 
-    // 텍스트 중앙 정렬을 위한 계산
+    // 텍스트 중앙 정렬
     val textBounds = Rect()
     textPaint.getTextBounds(text, 0, text.length, textBounds)
     val textHeight = textBounds.height()
@@ -385,7 +374,7 @@ private fun createCustomNumberedMarker(
     if (isSelected) {
         paint.color = android.graphics.Color.WHITE
         paint.style = Paint.Style.STROKE
-        paint.strokeWidth = 4 * density
+        paint.strokeWidth = 3 * density
         canvas.drawCircle(size / 2f, size / 2f, (size / 2f) - (1 * density), paint)
     }
 

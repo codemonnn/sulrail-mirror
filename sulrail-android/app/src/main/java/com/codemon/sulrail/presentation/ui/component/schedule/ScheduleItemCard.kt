@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.ui.component.schedule
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -25,6 +26,7 @@ import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleItemType
 import com.codemon.sulrail.presentation.ui.screen.schedule.TrainInfo
 
+private const val TAG = "ScheduleItemCard"
 /**
  * 스케줄 상세 화면에서 사용되는 개별 일정 아이템 카드
  * 장소, 기차, 커스텀 플랜 등 다양한 타입의 아이템을 표시
@@ -59,6 +61,8 @@ fun ScheduleDetailItemCard(
     dragOffset: Offset = Offset.Zero,
     isScheduleAdjustMode: Boolean = false,
     selectedItemForAdjust: Long? = null,
+    targetIndex: Int = -1,
+    draggedIndex: Int = -1,
     onClick: () -> Unit,
     onToggleCompletion: () -> Unit,
     onToggleEditSelection: () -> Unit = {},
@@ -66,7 +70,23 @@ fun ScheduleDetailItemCard(
     onDragEnd: (Int, Int) -> Unit = { _, _ -> },
     onDrag: (Offset) -> Unit = {}
 ) {
+    val isDropZone = draggedIndex != -1 && targetIndex == index && draggedIndex != index
+    
     Column {
+        // 드롭 존 표시 (위쪽)
+        if (isDropZone && draggedIndex > index) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .padding(horizontal = 16.dp)
+                    .background(
+                        color = primaryLight,
+                        shape = RoundedCornerShape(2.dp)
+                    )
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -79,11 +99,14 @@ fun ScheduleDetailItemCard(
                         modifier
                             .graphicsLayer {
                                 translationY = dragOffset.y
-                                alpha = 0.8f
-                                scaleX = 1.05f
-                                scaleY = 1.05f
+                                alpha = 0.9f
+                                scaleX = 1.02f
+                                scaleY = 1.02f
+                                shadowElevation = 12.dp.toPx()
+                                spotShadowColor = Color.Black.copy(alpha = 0.3f)
+                                ambientShadowColor = Color.Black.copy(alpha = 0.15f)
                             }
-                            .zIndex(1f)
+                            .zIndex(2f)
                     } else {
                         modifier
                     }
@@ -169,18 +192,20 @@ fun ScheduleDetailItemCard(
                                 )
                             }
                         }
+                        Log.d(TAG, "ScheduleDetailItemCard: ${item.trainInfo}")
 
                         // 기차 정보
-                        item.trainInfo?.let { trainInfo ->
-                            TrainInfoChip(trainInfo = trainInfo)
-                        }
+//                        item.trainInfo?.let { trainInfo ->
+//                            TrainInfoChip(trainInfo = trainInfo)
+//                        }
 
                         // 시간과 거리 정보
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             modifier = Modifier.padding(top = 4.dp)
                         ) {
-                            item.time?.let { time ->
+                            // trainInfo가 있으면 기차 시간 정보 표시, 없으면 일반 시간 정보 표시
+                            item.trainInfo?.let { trainInfo ->
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -192,10 +217,30 @@ fun ScheduleDetailItemCard(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = time,
+                                        text = "${trainInfo.departureTime} ~ ${trainInfo.arrivalTime}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                }
+                            } ?: run {
+                                // trainInfo가 없을 때만 일반 시간 정보 표시
+                                item.time?.let { time ->
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.AccessTime,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(14.dp),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = time,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
 
@@ -251,18 +296,21 @@ fun ScheduleDetailItemCard(
             }
         }
 
-        // 연결선 (마지막 아이템이 아닌 경우)
-        if (!isLast) {
+        // 드롭 존 표시 (아래쪽)
+        if (isDropZone && draggedIndex < index) {
+            Spacer(modifier = Modifier.height(8.dp))
             Box(
                 modifier = Modifier
-                    .padding(start = 28.dp)
-                    .width(2.dp)
-                    .height(16.dp)
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .padding(horizontal = 16.dp)
                     .background(
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                        color = primaryLight,
+                        shape = RoundedCornerShape(2.dp)
                     )
             )
         }
+
     }
 }
 
@@ -338,49 +386,6 @@ private fun ScheduleItemIcon(
                     fontWeight = FontWeight.Bold
                 )
             }
-        }
-    }
-}
-
-/**
- * 기차 정보를 칩 형태로 표시하는 컴포넌트
- * 기차 번호, 출발/도착 시간, 소요 시간을 컴팩트하게 표시
- * 
- * @param trainInfo 표시할 기차 정보 (번호, 시간, 소요시간 등)
- */
-@Composable
-private fun TrainInfoChip(trainInfo: TrainInfo) {
-    Surface(
-        modifier = Modifier.padding(top = 4.dp),
-        color = Color(0xFF4ECDC4).copy(alpha = 0.1f),
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    text = trainInfo.trainType,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF4ECDC4)
-                )
-                trainInfo.trainNumber?.let { number ->
-                    Text(
-                        text = number,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF4ECDC4)
-                    )
-                }
-            }
-            Text(
-                text = "${trainInfo.departureTime} → ${trainInfo.arrivalTime} ${trainInfo.duration} (${trainInfo.seatType ?: "직통"})",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
