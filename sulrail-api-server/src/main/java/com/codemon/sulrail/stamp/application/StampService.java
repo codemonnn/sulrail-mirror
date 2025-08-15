@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@Transactional(readOnly = true)
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class StampService {
@@ -67,6 +66,7 @@ public class StampService {
         return CreateStampResult.of(true,station);
     }
 
+    @Transactional
     public StampResult readMyStamps() {
         Long userId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
