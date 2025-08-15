@@ -8,6 +8,8 @@ import com.codemon.sulrail.schedule.application.command.RecreateAiScheduleComman
 import com.codemon.sulrail.schedule.application.result.ConfirmAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.CreateAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.RecreateAiScheduleResult;
+import com.codemon.sulrail.schedule.application.command.SearchGuestScheduleCommand;
+import com.codemon.sulrail.schedule.application.result.SearchGuestScheduleResult;
 import com.codemon.sulrail.schedule.presentation.request.ConfirmAiScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.request.RecreateAiScheduleRequest;
 import com.codemon.sulrail.schedule.presentation.response.ConfirmAiScheduleResponse;
@@ -29,6 +31,7 @@ import com.codemon.sulrail.schedule.presentation.response.FindAiScheduleResponse
 import com.codemon.sulrail.schedule.presentation.response.CreateScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeleteScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.RecreateAiScheduleResponse;
+import com.codemon.sulrail.schedule.presentation.response.SearchGuestScheduleResponse;
 import com.codemon.sulrail.schedule.presentation.response.SearchScheduleDetailResponse;
 import com.codemon.sulrail.schedule.presentation.response.SearchScheduleResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -44,7 +47,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDate;
 
 @Tag(name = "스케줄")
 @RestController
@@ -131,5 +137,17 @@ public class ScheduleController {
         scheduleService.insertMateToScheduleOfGuest(scheduleId, request.mateRecruitmentId());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(new CreateGuestScheduleResponse(true));
+    }
+
+    @GetMapping("/{schedule-id}/guest")
+    public ResponseEntity<SearchGuestScheduleResponse> searchGuestSchedule(
+            @PathVariable("schedule-id") Long scheduleId,
+            @RequestParam("date") LocalDate date
+    ) {
+        SearchGuestScheduleCommand command = new SearchGuestScheduleCommand(scheduleId, date);
+
+        SearchGuestScheduleResult result = scheduleService.searchGuestSchedule(command);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(SearchGuestScheduleResponse.from(result));
     }
 }
