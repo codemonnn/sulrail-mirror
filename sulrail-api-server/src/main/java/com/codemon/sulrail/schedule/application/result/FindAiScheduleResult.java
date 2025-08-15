@@ -1,9 +1,9 @@
 package com.codemon.sulrail.schedule.application.result;
 
+import com.codemon.sulrail.common.util.DistanceCalculator;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.region.domain.Region;
-import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.constant.PlanTypeConstant;
 import com.codemon.sulrail.schedule.domain.CustomPlan;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
@@ -11,15 +11,17 @@ import com.codemon.sulrail.schedule.domain.Plan;
 import com.codemon.sulrail.schedule.domain.Schedule;
 import com.codemon.sulrail.schedule.domain.TrainPlan;
 import com.codemon.sulrail.train.domain.Station;
+import lombok.extern.slf4j.Slf4j;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+@Slf4j
 public record FindAiScheduleResult(
         Long id,
         String title,
@@ -27,29 +29,16 @@ public record FindAiScheduleResult(
         LocalDate endDate,
         Boolean aiCreated,
         MemberResult owner,
-        Set<String> regionNames,
+        List<RegionResult> regions,
         List<PlanResult> plans
 ) {
-    // 서울11, 부산26, 대구27, 인천28, 광주29, 대전30, 울산31, 세종36
-    private static final Set<String> metropolitanCities = Set.of("11", "26", "27", "28", "29", "30", "31", "36");
-    private static final Set<String> lengthTreeCities = Set.of("남양주시", "동두천시", "의정부시", "서귀포시");
+    private static final Integer firstIndex = 1;
 
     public static FindAiScheduleResult of(Schedule schedule, List<Plan> plans) {
-        Set<String> name = new HashSet<>();
+        Set<RegionResult> regions = new LinkedHashSet<>();
         for (Plan plan : plans) {
             if (plan instanceof PlacePlan placePlan) {
-                Region region = placePlan.getPlace().getRegion();
-                if (metropolitanCities.contains(region.getCode().substring(0, 2))) {
-                    name.add(region.getSdName().substring(0, 2));
-                }
-                else {
-                    if (lengthTreeCities.contains(region.getSggName())) {
-                        name.add(region.getSggName().substring(0, 3));
-                    }
-                    else {
-                        name.add(region.getSggName().substring(0, 2));
-                    }
-                }
+                regions.add(RegionResult.from(placePlan.getPlace().getRegion()));
             }
         }
 
@@ -71,7 +60,7 @@ public record FindAiScheduleResult(
                 schedule.getEndDate(),
                 schedule.getAiCreated(),
                 MemberResult.from(schedule.getOwner()),
-                name,
+                regions.stream().toList(),
                 planResults
         );
     }
@@ -85,25 +74,37 @@ public record FindAiScheduleResult(
         }
     }
 
+    public record RegionResult(
+            String	code,
+            String	name
+    ) {
+        // 서울11, 부산26, 대구27, 인천28, 광주29, 대전30, 울산31, 세종36
+        private static final Set<String> metropolitanCities = Set.of("11", "26", "27", "28", "29", "30", "31", "36");
+        private static final Set<String> lengthTreeCities = Set.of("남양주시", "동두천시", "의정부시", "서귀포시");
+
+        public static RegionResult from(Region region) {
+            if (metropolitanCities.contains(region.getCode().substring(0, 2))) {
+                return new RegionResult(region.getCode().substring(0, 2), region.getSdName().substring(0, 2));
+            }
+            else {
+                if (lengthTreeCities.contains(region.getSggName())) {
+                    return new RegionResult(region.getCode().substring(0, 5), region.getSggName().substring(0, 3));
+                }
+                else {
+                    return new RegionResult(region.getCode().substring(0, 5), region.getSggName().substring(0, 2));
+                }
+            }
+        }
+    }
+
     public record PlanResult(
             String planType,
-            Double distance,
+            Integer distance,
+            Integer	index,
             PlacePlanResult placePlan,
             TrainPlanResult trainPlan,
             CustomPlanResult customPlan
     ) {
-        private static double haversine(double lat1, double lon1, double lat2, double lon2) {
-            double dLat = Math.toRadians(lat2 - lat1);
-            double dLon = Math.toRadians(lon2 - lon1);
-
-            double a = Math.pow(Math.sin(dLat / 2), 2)
-                    + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
-                    * Math.pow(Math.sin(dLon / 2), 2);
-
-            double c = 2 * Math.asin(Math.sqrt(a));
-            return 6371.0 * c;
-        }
-
         private static List<Double> getLatLng(PlanResult plan) {
             if (plan == null) {
                 return null;
@@ -133,16 +134,37 @@ public record FindAiScheduleResult(
         public static PlanResult of(Plan plan, PlanResult prevPlan) {
             PlanResult curr = PlanResult.from(plan);
 
+            LocalDate prevDate = null;
+            if (prevPlan.placePlan != null) {
+                prevDate = prevPlan.placePlan.date;
+            }
+            else if (prevPlan.trainPlan != null) {
+                prevDate = prevPlan.trainPlan.departureTime.toLocalDate();
+            }
+            else if (prevPlan.customPlan != null) {
+                prevDate = prevPlan.customPlan.date;
+            }
+
+            Integer thisIndex = plan.getDate().equals(prevDate) ? prevPlan.index + 1 : firstIndex;
+
             List<Double> prevLetLng = getLatLng(prevPlan);
             List<Double> currLetLng = getLatLng(curr);
 
             if (prevLetLng == null || currLetLng == null) {
-                return curr;
+                return new PlanResult(
+                        curr.planType(),
+                        null,
+                        thisIndex,
+                        curr.placePlan,
+                        curr.trainPlan,
+                        curr.customPlan
+                );
             }
 
             return new PlanResult(
                     curr.planType(),
-                    haversine(prevLetLng.getFirst(), prevLetLng.getLast(), currLetLng.getFirst(), currLetLng.getLast()),
+                    DistanceCalculator.calculateDistanceByMeter(prevLetLng.getFirst(), prevLetLng.getLast(), currLetLng.getFirst(), currLetLng.getLast()),
+                    thisIndex,
                     curr.placePlan,
                     curr.trainPlan,
                     curr.customPlan
@@ -154,6 +176,7 @@ public record FindAiScheduleResult(
                 return new PlanResult(
                         PlanTypeConstant.PLACE,
                         null,
+                        firstIndex,
                         PlacePlanResult.from(placePlan),
                         null,
                         null
@@ -163,6 +186,7 @@ public record FindAiScheduleResult(
                 return new PlanResult(
                         PlanTypeConstant.TRAIN,
                         null,
+                        firstIndex,
                         null,
                         TrainPlanResult.from(trainPlan),
                         null
@@ -172,6 +196,7 @@ public record FindAiScheduleResult(
                 return new PlanResult(
                         PlanTypeConstant.CUSTOM,
                         null,
+                        firstIndex,
                         null,
                         null,
                         CustomPlanResult.from(customPlan)
@@ -223,7 +248,7 @@ public record FindAiScheduleResult(
             LocalDateTime arrivalTime,
             StationResult departureStation,
             StationResult arrivalStation,
-            TrainType trainType
+            String trainType
     ) {
         public static TrainPlanResult from(TrainPlan plan) {
             return new TrainPlanResult(
@@ -232,7 +257,7 @@ public record FindAiScheduleResult(
                     plan.getArrivalTime(),
                     StationResult.from(plan.getDepartureStation()),
                     StationResult.from(plan.getArrivalStation()),
-                    plan.getTrainType()
+                    plan.getTrainType().getGrade()
             );
         }
     }
@@ -240,8 +265,8 @@ public record FindAiScheduleResult(
     public record StationResult(
             Long id,
             String name,
-            Double longitude,
-            Double latitude
+            Double latitude,
+            Double longitude
     ){
         public static StationResult from(Station station) {
             return new StationResult(station.getId(), station.getName(), station.getLatitude(), station.getLongitude());
