@@ -227,34 +227,62 @@ fun ScheduleDetailScreen(
         onToggleCompletion = { itemId -> viewModel.toggleItemCompletion(itemId) },
         onToggleEditSelection = { itemId -> viewModel.toggleItemSelection(itemId) },
         onDragStart = { startIndex ->
+            Log.d(TAG, "=== onDragStart ===")
+            Log.d(TAG, "시작 인덱스: $startIndex")
+            Log.d(TAG, "전체 아이템 수: ${uiState.scheduleItems.size}")
+            Log.d(TAG, "현재 아이템들: ${uiState.scheduleItems.map { it.title }}")
+            
             // 드래그 시작 시점의 상태 저장
             draggedIndex = startIndex
             targetIndex = startIndex
             dragOffset = Offset.Zero
             originalItemsOrder = uiState.scheduleItems.toList() // 원본 순서 보존
+            
+            Log.d(TAG, "드래그 상태 설정 완료: draggedIndex=$draggedIndex, targetIndex=$targetIndex")
+            Log.d(TAG, "원본 순서 저장: ${originalItemsOrder.map { it.title }}")
         },
         onDragEnd = { fromIndex, _ ->
+            Log.d(TAG, "=== onDragEnd ===")
+            Log.d(TAG, "최종 from: $fromIndex, target: $targetIndex")
+            Log.d(TAG, "최종 dragOffset: $dragOffset")
+            Log.d(TAG, "원본 순서: ${originalItemsOrder.map { it.title }}")
+            
             // 실제로 이동이 발생한 경우에만 moveItem 호출
             val shouldMove = fromIndex != targetIndex && 
                            fromIndex != -1 && 
                            targetIndex != -1 && 
                            fromIndex in 0 until originalItemsOrder.size && 
                            targetIndex in 0 until originalItemsOrder.size
+                           
+            Log.d(TAG, "이동 여부: $shouldMove")
             
             if (shouldMove) {
+                Log.d(TAG, "*** 실제 이동 발생 - 원본 기준으로 moveItem 호출 ***")
+                Log.d(TAG, "드롭 시점에만 실제 순서 변경")
+                
                 // 원본 리스트 기준으로 최종 이동 처리
                 viewModel.moveItem(fromIndex, targetIndex)
+            } else {
+                Log.d(TAG, "이동 없음 - 아무 작업 안함")
+                // 이동이 없으면 아무것도 하지 않음 (UI는 현재 상태 유지)
             }
             
             // 드래그 상태 초기화
+            Log.d(TAG, "드래그 상태 초기화")
             draggedIndex = -1
             dragOffset = Offset.Zero
             targetIndex = -1
             originalItemsOrder = emptyList()
         },
         onDrag = { dragAmount ->
+            Log.d(TAG, "=== onDrag 호출 ===")
+            Log.d(TAG, "draggedIndex: $draggedIndex")
+            Log.d(TAG, "dragAmount: $dragAmount")
+            Log.d(TAG, "현재 dragOffset: $dragOffset")
+            
             if (draggedIndex != -1) {
                 dragOffset = dragOffset + dragAmount
+                Log.d(TAG, "새로운 dragOffset: $dragOffset")
                 
                 with(density) {
                     val itemHeight = 120.dp.toPx()
@@ -275,12 +303,24 @@ fun ScheduleDetailScreen(
                     
                     val clampedTargetIndex = newTargetIndex.coerceIn(0, originalItemsOrder.size - 1)
                     
+                    Log.d(TAG, "totalOffset: $totalOffset, positionChangeCount: $positionChangeCount")
+                    Log.d(TAG, "draggedIndex: $draggedIndex → newTargetIndex: $newTargetIndex")
+                    Log.d(TAG, "clampedTargetIndex: $clampedTargetIndex")
+                    Log.d(TAG, "현재 targetIndex: $targetIndex")
+                    
                     // targetIndex가 변경될 때만 UI 업데이트
                     if (targetIndex != clampedTargetIndex) {
+                        val previousTargetIndex = targetIndex
                         targetIndex = clampedTargetIndex
+                        
+                        Log.d(TAG, "*** targetIndex 변경: $previousTargetIndex → $targetIndex ***")
+                        Log.d(TAG, "드래그 중이므로 UI만 업데이트")
+                        
                         // 드래그 중에는 실제 데이터 변경 없이 드롭존만 표시
                     }
                 }
+            } else {
+                Log.d(TAG, "draggedIndex가 -1이므로 드래그 처리하지 않음")
             }
         },
         onSelectDay = { dayIndex -> viewModel.selectDay(dayIndex) },

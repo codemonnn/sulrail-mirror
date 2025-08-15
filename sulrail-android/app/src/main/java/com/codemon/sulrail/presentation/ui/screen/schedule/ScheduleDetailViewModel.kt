@@ -148,8 +148,11 @@ class ScheduleDetailViewModel @Inject constructor(
         
         // 편집 모드일 때는 데이터 복원하지 않음 (드래그 앤 드롭 상태 보존)
         if (currentState.isEditMode) {
+            Log.d(TAG, "restoreScheduleData: 편집 모드 중이므로 데이터 복원 생략")
             return
         }
+        
+        Log.d(TAG, "restoreScheduleData: Restoring ${preservedItems.size} preserved items")
         val scheduleItemsByDay = preservedItems.groupBy { it.dayIndex }
         val currentDayItems = scheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
         val markers = createMarkersFromScheduleItems(currentDayItems)
@@ -798,6 +801,7 @@ class ScheduleDetailViewModel @Inject constructor(
         val currentState = _uiState.value
         val currentDayIndex = currentState.currentDayIndex
 
+        Log.d(TAG, "completeEditMode: 편집 완료 - 순서 변경은 드래그 앤 드롭 시 이미 서버에 반영됨")
 
         // UI 모드 변경 및 선택 상태 초기화
         _uiState.update { it.copy(
@@ -811,8 +815,10 @@ class ScheduleDetailViewModel @Inject constructor(
         // 서버 상태와 동기화를 위한 스케줄 새로고침
         viewModelScope.launch {
             try {
+                Log.d(TAG, "completeEditMode: 서버에서 최신 데이터 불러오기")
                 reloadScheduleDetail(scheduleId, currentDayIndex)
             } catch (e: Exception) {
+                Log.e(TAG, "completeEditMode: 데이터 새로고침 중 예외 발생 - ${e.message}")
                 _uiState.update { it.copy(errorMessage = "데이터 새로고침 중 오류가 발생했습니다") }
             }
         }
@@ -959,21 +965,32 @@ class ScheduleDetailViewModel @Inject constructor(
      * @param toIndex 드롭한 목표 위치 인덱스
      */
     fun moveItem(fromIndex: Int, toIndex: Int) {
+        Log.d(TAG, "=== moveItem 시작 ===")
+        Log.d(TAG, "moveItem: 즉시 순서 변경 및 서버 반영 - from=$fromIndex to=$toIndex")
+        
         if (fromIndex == toIndex) {
+            Log.d(TAG, "moveItem: 이동 없음")
             return
         }
 
         val currentState = _uiState.value
         val items = currentState.scheduleItems.toMutableList()
+        
+        Log.d(TAG, "moveItem: 현재 편집모드: ${currentState.isEditMode}")
+        Log.d(TAG, "moveItem: 이동 전 순서: ${items.mapIndexed { i, item -> "$i: ${item.title}" }}")
+        Log.d(TAG, "moveItem: 이동 전 UI 순서: ${currentState.scheduleItems.map { "${it.title}(seq:${it.sequence})" }}")
 
         // 유효성 검사
         if (fromIndex !in items.indices || toIndex !in items.indices) {
+            Log.d(TAG, "moveItem: 유효하지 않은 인덱스 - 무시")
             return
         }
 
         // 실제 아이템 이동
         val movedItem = items.removeAt(fromIndex)
         items.add(toIndex, movedItem)
+        
+        Log.d(TAG, "moveItem: 이동 후 순서: ${items.mapIndexed { i, item -> "$i: ${item.title}" }}")
 
         // 현재 날짜의 아이템들을 새 순서로 업데이트 (sequence도 함께)
         val reorderedDayItems = items.mapIndexed { index, item ->
@@ -1006,9 +1023,19 @@ class ScheduleDetailViewModel @Inject constructor(
             )
         }
         
+        Log.d(TAG, "moveItem: UI 업데이트 완료")
+        Log.d(TAG, "moveItem: 최종 scheduleItems 순서: ${reorderedDayItems.map { "${it.title}(seq:${it.sequence})" }}")
+        Log.d(TAG, "moveItem: allScheduleItems 현재날짜 아이템들: ${updatedAllItems.filter { it.dayIndex == currentState.currentDayIndex }.map { "${it.title}(seq:${it.sequence})" }}")
+        
+        // UI 상태 확인
+        val updatedState = _uiState.value
+        Log.d(TAG, "moveItem: 업데이트 후 UI scheduleItems: ${updatedState.scheduleItems.map { "${it.title}(seq:${it.sequence})" }}")
+        
         // 즉시 서버에 API 요청
         viewModelScope.launch {
             try {
+                Log.d(TAG, "moveItem: 서버에 순서 변경 API 요청 시작")
+                
                 // anchor와 direction 계산
                 val (anchorItem, direction) = when {
                     // 뒤에 아이템이 있으면 그 아이템 기준 PREV
@@ -1030,6 +1057,8 @@ class ScheduleDetailViewModel @Inject constructor(
                 }
                 
                 if (anchorItem != null) {
+                    Log.d(TAG, "moveItem: ${movedItem.title} → ${anchorItem.title} $direction")
+                    
                     val planSequenceUpdate = PlanSequenceUpdate(
                         planId = movedItem.id,
                         anchorPlanId = anchorItem.id,
@@ -1037,19 +1066,30 @@ class ScheduleDetailViewModel @Inject constructor(
                     )
                     
                     val result = updatePlanSequenceUseCase(planSequenceUpdate)
-                    result.onFailure { error ->
-                        _uiState.update { it.copy(errorMessage = "순서 변경에 실패했습니다: ${error.message}") }
-                        
-                        // 실패 시 스케줄 새로고침으로 서버 상태와 동기화
-                        currentState.schedule?.scheduleId?.let { scheduleId ->
-                            reloadScheduleDetail(scheduleId.toString(), currentState.currentDayIndex)
+                    result.fold(
+                        onSuccess = {
+                            Log.d(TAG, "moveItem: 서버 순서 변경 성공")
+                        },
+                        onFailure = { error ->
+                            Log.e(TAG, "moveItem: 서버 순서 변경 실패 - ${error.message}")
+                            _uiState.update { it.copy(errorMessage = "순서 변경에 실패했습니다: ${error.message}") }
+                            
+                            // 실패 시 스케줄 새로고침으로 서버 상태와 동기화
+                            currentState.schedule?.scheduleId?.let { scheduleId ->
+                                reloadScheduleDetail(scheduleId.toString(), currentState.currentDayIndex)
+                            }
                         }
-                    }
+                    )
+                } else {
+                    Log.d(TAG, "moveItem: anchor 아이템이 없어 API 호출 생략")
                 }
             } catch (e: Exception) {
+                Log.e(TAG, "moveItem: 예외 발생 - ${e.message}")
                 _uiState.update { it.copy(errorMessage = "순서 변경 중 오류가 발생했습니다") }
             }
         }
+        
+        Log.d(TAG, "moveItem: UI 업데이트 및 서버 요청 완료")
     }
 
     /**
@@ -1058,22 +1098,33 @@ class ScheduleDetailViewModel @Inject constructor(
      * @param toIndex 이동할 위치 인덱스
      */
     fun previewMoveItem(fromIndex: Int, toIndex: Int) {
+        Log.d(TAG, "=== previewMoveItem 시작 ===")
+        Log.d(TAG, "fromIndex: $fromIndex, toIndex: $toIndex")
+        
         val currentState = _uiState.value
         val items = currentState.scheduleItems.toMutableList()
+        
+        Log.d(TAG, "현재 아이템 개수: ${items.size}")
+        Log.d(TAG, "이동 전 순서: ${items.mapIndexed { i, item -> "$i: ${item.title}" }}")
 
         // 유효성 검사
         if (fromIndex !in items.indices || toIndex !in items.indices || fromIndex == toIndex) {
+            Log.d(TAG, "유효하지 않은 인덱스 또는 같은 위치 - 무시")
             return
         }
 
         // 정확한 이동 로직 - 드래그된 아이템을 제거한 후 새로운 위치에 삽입
         val movedItem = items.removeAt(fromIndex)
         items.add(toIndex, movedItem)
+        
+        Log.d(TAG, "이동 후 순서: ${items.mapIndexed { i, item -> "$i: ${item.title}" }}")
 
         // UI만 업데이트 (sequence는 나중에)
         _uiState.update { state ->
             state.copy(scheduleItems = items)
         }
+        
+        Log.d(TAG, "=== previewMoveItem 완료 ===")
     }
 
     /**
@@ -1081,6 +1132,9 @@ class ScheduleDetailViewModel @Inject constructor(
      * @param originalItems 원본 아이템 순서
      */
     fun restoreOriginalOrder(originalItems: List<ScheduleDetailItem>) {
+        Log.d(TAG, "=== restoreOriginalOrder ===")
+        Log.d(TAG, "원본 순서로 복원: ${originalItems.map { it.title }}")
+        
         _uiState.update { state ->
             state.copy(scheduleItems = originalItems)
         }
