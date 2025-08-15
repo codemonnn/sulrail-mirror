@@ -204,7 +204,9 @@ fun MateDetailScreenContent(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = Color.White
                                 )
-                                Spacer(modifier = Modifier.width(12.dp))
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Default.LocationOn,
                                     contentDescription = null,
