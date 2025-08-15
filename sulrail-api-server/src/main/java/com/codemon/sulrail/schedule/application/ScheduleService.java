@@ -32,7 +32,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -147,8 +146,6 @@ public class ScheduleService {
 
         List<GuestSchedule> guestSchedules = guestScheduleRepository.findAllByScheduleAndDate(schedule, command.date());
         Map<MateRecruitment, List<Plan>> mateToPlans = findAllPlans(guestSchedules, command.date());
-
-        log.info(mateToPlans.toString());
 
         return SearchGuestScheduleResult.from(mateToPlans);
     }
