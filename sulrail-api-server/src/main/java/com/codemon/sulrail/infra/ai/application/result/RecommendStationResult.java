@@ -15,6 +15,5 @@ public class RecommendStationResult {
     public static class StationRecommendation {
         private String regionCode;
         private String stationCode;
-        private Integer stayRatio;
     }
 }
