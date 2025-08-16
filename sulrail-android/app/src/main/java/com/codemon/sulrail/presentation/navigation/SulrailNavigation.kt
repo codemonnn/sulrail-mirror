@@ -201,6 +201,12 @@ fun SulrailNavigation() {
 //                )
             }
 
+            composable("profile_detail") {
+                com.codemon.sulrail.presentation.ui.screen.profile.ProfileDetailScreen(
+                    navController = navController
+                )
+            }
+
             composable("schedule") {
 //                ScheduleScreen()
                 ScheduleMainScreen(
