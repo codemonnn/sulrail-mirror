@@ -1,24 +1,19 @@
 package com.codemon.sulrail.place.persistence;
 
-import com.codemon.sulrail.place.domain.Place;
-import com.codemon.sulrail.place.domain.QPlace;
-import com.codemon.sulrail.place.domain.QPlaceSecondCategory;
-import com.codemon.sulrail.place.domain.QPlaceFirstCategory;
-
+import com.codemon.sulrail.place.domain.QPlaceWithMetadata;
 import com.codemon.sulrail.place.domain.QReview;
 import com.codemon.sulrail.place.domain.QReviewImage;
 import com.codemon.sulrail.place.domain.ReviewImage;
 
-import com.querydsl.core.BooleanBuilder;
+import com.codemon.sulrail.place.persistence.po.SearchPlacePo;
+import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
-import com.querydsl.core.types.dsl.CaseBuilder;
+import com.querydsl.core.types.dsl.Expressions;
+import com.querydsl.core.types.dsl.NumberExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Slice;
-import org.springframework.data.domain.SliceImpl;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -29,48 +24,54 @@ import java.util.List;
 public class PlaceQueryRepository {
     private final JPAQueryFactory queryFactory;
 
-    public Slice<Place> searchPlaces(
+    public SearchPlacePo searchPlaces(
             String keyword,
             Long firstCategoryId,
-            String code,
-            Pageable pageable,
-            Long lastPlaceId
+            String regionCode,
+            Double lastRelevanceScore,
+            Long lastPlaceId,
+            Integer pageSize
     ) {
-        QPlace place = QPlace.place;
-        QPlaceSecondCategory sc = QPlaceSecondCategory.placeSecondCategory;
-        QPlaceFirstCategory fc = QPlaceFirstCategory.placeFirstCategory;
+        QPlaceWithMetadata placeWithMetadata = QPlaceWithMetadata.placeWithMetadata;
 
-        BooleanBuilder builder = new BooleanBuilder();
-        builder.and(keywordLike(keyword, place, sc, fc));
-        builder.and(firstCategoryEqual(firstCategoryId, fc));
-        builder.and(codeStartsWith(code, place));
-        if (lastPlaceId != null) {
-            builder.and(place.id.lt(lastPlaceId));
-        }
+        NumberExpression<Double> relevanceScoreExpression = relevanceScore(keyword);
 
-        List<Place> places = queryFactory
-                .selectFrom(place)
-                .join(place.placeSecondCategory, sc)
-                .join(sc.placeFirstCategory, fc)
-                .where(builder)
-                .orderBy(
-                        new CaseBuilder()
-                                .when(sc.name.contains(keyword)).then(3)
-                                .when(fc.name.contains(keyword)).then(2)
-                                .when(place.name.contains(keyword)).then(1)
-                                .otherwise(0)
-                                .desc(),
-                        place.id.desc()
+        List<SearchPlacePo.PlacePo> places = queryFactory
+                .select(Projections.constructor(
+                        SearchPlacePo.PlacePo.class,
+                        relevanceScoreExpression.as("relevanceScore"),
+                        placeWithMetadata.placeId,
+                        placeWithMetadata.firstCategoryId,
+                        placeWithMetadata.firstCategoryName,
+                        placeWithMetadata.secondCategoryId,
+                        placeWithMetadata.secondCategoryName,
+                        placeWithMetadata.placeName,
+                        placeWithMetadata.startTime,
+                        placeWithMetadata.lotAddress,
+                        placeWithMetadata.streetAddress,
+                        placeWithMetadata.latitude,
+                        placeWithMetadata.longitude
+                ))
+                .from(placeWithMetadata)
+                .where(
+                        relevanceScoreExpression.gt(0),
+                        cursor(lastRelevanceScore, lastPlaceId, relevanceScoreExpression),
+                        firstCategoryEqual(firstCategoryId),
+                        regionCodeStartWith(regionCode)
                 )
-                .limit(pageable.getPageSize() + 1)
+                .orderBy(
+                        relevanceScoreExpression.desc(),
+                        placeWithMetadata.placeId.asc()
+                )
+                .limit(pageSize + 1)
                 .fetch();
 
-        boolean hasNext = places.size() > pageable.getPageSize();
+        boolean hasNext = places.size() > pageSize;
         if (hasNext) {
-            places.remove(pageable.getPageSize());
+            places.removeLast();
         }
 
-        return new SliceImpl<>(places, pageable, hasNext);
+        return new SearchPlacePo(places, hasNext);
     }
 
     public ReviewImage findRepresentativeImageEntityByPlaceId(Long placeId) {
@@ -98,18 +99,35 @@ public class PlaceQueryRepository {
                 .fetchOne();
     }
 
-    private BooleanExpression keywordLike(String keyword, QPlace place, QPlaceSecondCategory sc, QPlaceFirstCategory fc) {
-        if (keyword == null || keyword.isBlank()) return null;
-        return place.name.contains(keyword)
-                .or(sc.name.contains(keyword))
-                .or(fc.name.contains(keyword));
+    private NumberExpression<Double> relevanceScore(String keyword) {
+        QPlaceWithMetadata placeWithMetadata = QPlaceWithMetadata.placeWithMetadata;
+
+        return Expressions.numberTemplate(
+                Double.class,
+                "function('matchPlace', {0})",
+                keyword
+        );
     }
 
-    private BooleanExpression firstCategoryEqual(Long firstCategoryId, QPlaceFirstCategory fc) {
-        return firstCategoryId == null ? null : fc.id.eq(firstCategoryId);
+    private BooleanExpression cursor(Double lastRelevanceScore, Long lastPlaceId, NumberExpression<Double> relevanceScoreExpression) {
+        QPlaceWithMetadata place = QPlaceWithMetadata.placeWithMetadata;
+
+        return relevanceScoreExpression.lt(lastRelevanceScore)
+                        .or(relevanceScoreExpression.eq(lastRelevanceScore).and(place.placeId.gt(lastPlaceId))
+                );
     }
 
-    private BooleanExpression codeStartsWith(String code, QPlace place) {
-        return (code == null || code.isBlank()) ? null : place.region.code.startsWith(code);
+    private BooleanExpression firstCategoryEqual(Long firstCategoryId) {
+        QPlaceWithMetadata place = QPlaceWithMetadata.placeWithMetadata;
+
+        return firstCategoryId == null ? null : place.firstCategoryId.eq(firstCategoryId);
+    }
+
+    private BooleanExpression regionCodeStartWith(String regionCode) {
+        QPlaceWithMetadata place = QPlaceWithMetadata.placeWithMetadata;
+
+        return (regionCode == null || regionCode.isBlank())
+                ? null
+                : place.regionCode.startsWith(regionCode);
     }
 }
