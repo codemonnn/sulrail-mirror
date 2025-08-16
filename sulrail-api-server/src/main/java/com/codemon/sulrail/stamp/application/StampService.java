@@ -72,9 +72,9 @@ public class StampService {
         Long userId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
-        List<StampRepository.StationStampSummary> rows =
-                stampRepository.findMyStationStampSummaries(userId);
-
+        List<StampRepository.StationStampSummary> rows = stampRepository.findMyStationStampSummaries(userId);
+        long total = stationRepository.count();
+        long mineDistinct = stampRepository.countDistinctStationsByMemberId(userId);
         List<StampResult.StampReadResult> items = rows.stream()
                 .map(r -> new StampResult.StampReadResult(
                         r.getStationId(),
@@ -84,7 +84,7 @@ public class StampService {
                 ))
                 .collect(Collectors.toList());
 
-        return new StampResult(items);
+        return new StampResult(Math.toIntExact(total), Math.toIntExact(mineDistinct),items);
     }
 
     @Transactional(readOnly = true)
