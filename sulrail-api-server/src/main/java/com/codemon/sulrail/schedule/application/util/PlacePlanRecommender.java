@@ -37,7 +37,7 @@ public class PlacePlanRecommender {
     private static final List<LocalTime> CANDIDATE_TIMES_EXTENDS = List.of(LocalTime.of(10,0), LocalTime.of(15,30));
     private static final float THRESHOLD_SIMILARITY = 0.7f;
     private static final float THRESHOLD_DISTANCE = 15000.0f;
-    private static final int LIMIT = 15;
+    private static final int LIMIT = 20;
     private static final List<String> COMMON_FIRST_CATEGORIES = List.of("명소", "가게");
     private static final int COMMON_PLACE_LIMIT = 5;
 
