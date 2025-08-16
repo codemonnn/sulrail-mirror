@@ -151,7 +151,7 @@ public class PlacePlanRecommender {
         RecommendPlacePlanCommand.RecommendPlacePlanCommandBuilder commandBuilder = RecommendPlacePlanCommand.builder();
 
         commandBuilder.concept(concept);
-        travelSegments.forEach(t -> commandBuilder.addRecommend(t.startStation, t.endStation, t.times, t.places));
+        travelSegments.forEach(t -> commandBuilder.addTravelSegment(t.startStation, t.endStation, t.times, t.places));
 
         RecommendPlacePlanResult aiResult = aiService.recommendPlacePlan(commandBuilder.build());
 

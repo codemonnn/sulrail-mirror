@@ -16,7 +16,7 @@ public record RecommendPlacePlanCommand(
     public static class RecommendPlacePlanCommandBuilder {
         private List<TravelSegmentCommand> travelSegments = new ArrayList<>();
 
-        public RecommendPlacePlanCommandBuilder addRecommend(
+        public RecommendPlacePlanCommandBuilder addTravelSegment(
                 Station startStation,
                 Station endStation,
                 List<LocalDateTime> times,
@@ -37,7 +37,7 @@ public record RecommendPlacePlanCommand(
                 candidates.add(candidateCommand);
             });
 
-            TravelSegmentCommand recommend = new TravelSegmentCommand(
+            TravelSegmentCommand command = new TravelSegmentCommand(
                     startStation.getName() + "역",
                     startStation.getLatitude(),
                     startStation.getLongitude(),
@@ -48,7 +48,7 @@ public record RecommendPlacePlanCommand(
                     times,
                     candidates
             );
-            this.travelSegments.add(recommend);
+            this.travelSegments.add(command);
 
             return this;
         }
