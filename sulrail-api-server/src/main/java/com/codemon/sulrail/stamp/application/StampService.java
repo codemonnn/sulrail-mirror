@@ -7,6 +7,8 @@ import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import com.codemon.sulrail.stamp.application.command.CreateStampCommand;
 import com.codemon.sulrail.stamp.application.result.CreateStampResult;
+import com.codemon.sulrail.stamp.application.result.StampCountResult;
+import com.codemon.sulrail.stamp.application.result.StampListResult;
 import com.codemon.sulrail.stamp.util.GeoBounds;
 import com.codemon.sulrail.stamp.application.result.StampResult;
 import com.codemon.sulrail.stamp.util.GeoBounds;
@@ -66,14 +68,14 @@ public class StampService {
         return CreateStampResult.of(true,station);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public StampResult readMyStamps() {
         Long userId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
-        List<StampRepository.StationStampSummary> rows =
-                stampRepository.findMyStationStampSummaries(userId);
-
+        List<StampRepository.StationStampSummary> rows = stampRepository.findMyStationStampSummaries(userId);
+        long total = stationRepository.count();
+        long mineDistinct = stampRepository.countDistinctStationsByMemberId(userId);
         List<StampResult.StampReadResult> items = rows.stream()
                 .map(r -> new StampResult.StampReadResult(
                         r.getStationId(),
@@ -83,7 +85,27 @@ public class StampService {
                 ))
                 .collect(Collectors.toList());
 
-        return new StampResult(items);
+        return new StampResult(Math.toIntExact(total), Math.toIntExact(mineDistinct),items);
+    }
+
+    @Transactional(readOnly = true)
+    public StampCountResult getStampCounts(){
+        Long memberId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        long total = stationRepository.count();
+        long mineDistinct = stampRepository.countDistinctStationsByMemberId(memberId);
+        return new StampCountResult(Math.toIntExact(total), Math.toIntExact(mineDistinct));
+    }
+
+    @Transactional(readOnly = true)
+    public StampListResult readAllStampsSplit() {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        List<Station> myStations    = stationRepository.findStationsStampedBy(userId);
+        List<Station> notMyStations = stationRepository.findStationsNotStampedBy(userId);
+
+        return StampListResult.of(myStations, notMyStations);
     }
 
 }

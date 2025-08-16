@@ -6,6 +6,8 @@ import java.util.List;
 
 public record StampResponse(
         boolean success,
+        int myStampCount,
+        int totalStampCount,
         List<StampReadResult> stamps
 ) {
     public static StampResponse from(StampResult result) {
@@ -13,7 +15,7 @@ public record StampResponse(
                 .map(s -> new StampReadResult(s.stationId(), s.stationName(), s.image(), s.count()))
                 .toList();
 
-        return new StampResponse(true, list);
+        return new StampResponse(true,result.myStampCount(), result.totalStampCount(), list);
     }
 
     public record StampReadResult(

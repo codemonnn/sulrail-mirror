@@ -9,7 +9,7 @@ public record CreateStampResponse(
 ) {
     public static CreateStampResponse from(CreateStampResult result){
         return new CreateStampResponse(
-                result.success(),
+                true,
                 result.stationId(),
                 result.stationName()
         );
