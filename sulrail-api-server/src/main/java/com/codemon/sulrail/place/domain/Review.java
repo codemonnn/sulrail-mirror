@@ -65,4 +65,13 @@ public class Review {
         this.updatedAt = this.createdAt;
         this.isDeleted = false;
     }
+
+    public void incrementLikeCount() {
+        if (likeCount == null) likeCount = 0;
+        likeCount += 1;
+    }
+
+    public void decrementLikeCountIfPossible() {
+        if (likeCount != null && likeCount > 0) likeCount -= 1;
+    }
 }
