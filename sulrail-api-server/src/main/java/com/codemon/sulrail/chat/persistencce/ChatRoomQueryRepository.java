@@ -11,6 +11,7 @@ import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.domain.QMember;
 import com.codemon.sulrail.schedule.domain.QPlan;
 import com.codemon.sulrail.schedule.domain.QSchedule;
+import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.CaseBuilder;
@@ -122,17 +123,14 @@ public class ChatRoomQueryRepository {
         // 마지막 메시지
         LocalDateTime future = LocalDateTime.now().plusDays(1);
         Map<Long, String> idToLastMessages = jpaQueryFactory
-                .select(qMessage.chatRoom.id, qMessage.content)
-                .from(qMessage)
-                .where(
-                        qMessage.chatRoom.id.in(targetChatRoomIds),
-                        qMessage.sentAt.eq(idToLastSentAt.getOrDefault(qMessage.chatRoom.id, future))
-                )
+                .select(qLastMessage.chatRoom.id, qLastMessage.content)
+                .from(qLastMessage)
+                .where(isLastMessage(idToLastSentAt, qLastMessage))
                 .fetch()
                 .stream()
                 .collect(Collectors.toMap(
-                        tuple -> tuple.get(qMessage.chatRoom.id),
-                        tuple -> tuple.get(qMessage.content)
+                        tuple -> tuple.get(qLastMessage.chatRoom.id),
+                        tuple -> tuple.get(qLastMessage.content)
                 ));
 
         return chatRoomQueryPos.stream()
@@ -161,6 +159,19 @@ public class ChatRoomQueryRepository {
 
     private BooleanExpression filterType(ChatRoomType type) {
         return type == null ? null : QChatRoom.chatRoom.chatRoomType.eq(type);
+    }
+
+    private BooleanBuilder isLastMessage(Map<Long, LocalDateTime> idToLastSentAt, QChatMessage qLastMessage) {
+        BooleanBuilder condition = new BooleanBuilder();
+
+        for (Map.Entry<Long, LocalDateTime> entry : idToLastSentAt.entrySet()) {
+            condition.or(
+                    qLastMessage.chatRoom.id.eq(entry.getKey())
+                            .and(qLastMessage.sentAt.eq(entry.getValue()))
+            );
+        }
+
+        return condition;
     }
 
     public record ChatRoomQueryPo(
