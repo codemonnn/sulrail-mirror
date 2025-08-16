@@ -19,12 +19,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -74,6 +73,7 @@ import java.util.Locale
 fun MateDetailScreen(
     navController: NavController,
     onCompleteMateJoin: (Long) -> Unit,
+    onViewPlans: (Long) -> Unit,
     viewModel: MateDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -81,6 +81,7 @@ fun MateDetailScreen(
         navController = navController,
         uiState = uiState,
         onCompleteMateJoin = onCompleteMateJoin,
+        onViewPlans = onViewPlans,
         viewModel = viewModel
     )
 }
@@ -91,6 +92,7 @@ fun MateDetailScreenContent(
     navController: NavController,
     uiState: MateDetailUiState,
     onCompleteMateJoin: (Long) -> Unit,
+    onViewPlans: (Long) -> Unit,
     viewModel: MateDetailViewModel? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -347,23 +349,44 @@ fun MateDetailScreenContent(
                                     modifier = Modifier.padding(20.dp)
                                 ) {
                                     Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(6.dp)
-                                                .background(
-                                                    MaterialTheme.colorScheme.secondary,
-                                                    CircleShape
-                                                )
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "상세 내용",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(6.dp)
+                                                    .background(
+                                                        MaterialTheme.colorScheme.secondary,
+                                                        CircleShape
+                                                    )
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(
+                                                text = "상세 내용",
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                        Button(
+                                            onClick = { onViewPlans(uiState.mateRecruitmentId) },
+                                            colors = ButtonDefaults.buttonColors(
+                                                containerColor = MaterialTheme.colorScheme.primaryContainer
+                                            ),
+                                            shape = RoundedCornerShape(8.dp),
+                                            modifier = Modifier.height(28.dp),
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                                        ) {
+                                            Text(
+                                                text = "플랜 보기",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = Color.White,
+                                            )
+                                        }
                                     }
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Text(
@@ -701,6 +724,7 @@ fun MateDetailScreenPreview() {
             navController = androidx.navigation.compose.rememberNavController(),
             uiState = dummyUiState,
             onCompleteMateJoin = {},
+            onViewPlans = {},
             viewModel = null
         )
     }
