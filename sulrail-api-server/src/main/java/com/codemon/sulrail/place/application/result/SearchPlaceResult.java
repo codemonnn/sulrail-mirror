@@ -5,16 +5,16 @@ import com.codemon.sulrail.place.persistence.po.SearchPlacePo;
 import java.util.List;
 import java.util.Map;
 
-public record PlaceSearchResult(
+public record SearchPlaceResult(
         List<PlaceResult> places,
         boolean hasNext
 ) {
-    public static PlaceSearchResult of(SearchPlacePo po, Map<Long, String> imageUrlByPlaceId) {
+    public static SearchPlaceResult of(SearchPlacePo po, Map<Long, String> imageUrlByPlaceId) {
         List<PlaceResult> places = po.places().stream()
                 .map(p -> PlaceResult.of(p, imageUrlByPlaceId.getOrDefault(p.placeId(), null)))
                 .toList();
 
-        return new PlaceSearchResult(places, po.hasNext());
+        return new SearchPlaceResult(places, po.hasNext());
     }
 
     public record PlaceResult(

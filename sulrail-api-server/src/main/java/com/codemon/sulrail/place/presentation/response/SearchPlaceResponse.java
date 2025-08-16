@@ -1,6 +1,6 @@
 package com.codemon.sulrail.place.presentation.response;
 
-import com.codemon.sulrail.place.application.result.PlaceSearchResult;
+import com.codemon.sulrail.place.application.result.SearchPlaceResult;
 
 import java.util.List;
 
@@ -10,7 +10,7 @@ public record SearchPlaceResponse(
         List<Place> places
 ) {
 
-    public static SearchPlaceResponse from(PlaceSearchResult result) {
+    public static SearchPlaceResponse from(SearchPlaceResult result) {
         List<Place> placeList = result.places().stream()
                 .map(Place::from)
                 .toList();
@@ -29,7 +29,7 @@ public record SearchPlaceResponse(
             String image,
             Double relevanceScore
     ) {
-        public static Place from(PlaceSearchResult.PlaceResult result) {
+        public static Place from(SearchPlaceResult.PlaceResult result) {
             return new Place(
                     result.id(),
                     result.name(),

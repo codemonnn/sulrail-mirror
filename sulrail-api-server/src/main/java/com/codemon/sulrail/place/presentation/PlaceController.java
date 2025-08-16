@@ -1,11 +1,11 @@
 package com.codemon.sulrail.place.presentation;
 
 import com.codemon.sulrail.place.application.PlaceService;
-import com.codemon.sulrail.place.application.command.PlaceSearchCommand;
+import com.codemon.sulrail.place.application.command.SearchPlaceCommand;
 import com.codemon.sulrail.place.application.result.AllFirstCategoryResult;
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
-import com.codemon.sulrail.place.application.result.PlaceSearchResult;
-import com.codemon.sulrail.place.presentation.request.PlaceSearchRequest;
+import com.codemon.sulrail.place.application.result.SearchPlaceResult;
+import com.codemon.sulrail.place.presentation.request.SearchPlaceRequest;
 import com.codemon.sulrail.place.presentation.response.AllFirstCategoryResponse;
 import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
 import com.codemon.sulrail.place.presentation.response.SearchPlaceResponse;
@@ -31,10 +31,10 @@ public class PlaceController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<SearchPlaceResponse> searchPlace(@Valid @ModelAttribute PlaceSearchRequest request) {
-        PlaceSearchCommand command = request.toCommand();
+    public ResponseEntity<SearchPlaceResponse> searchPlace(@Valid @ModelAttribute SearchPlaceRequest request) {
+        SearchPlaceCommand command = request.toCommand();
 
-        PlaceSearchResult result = placeService.searchPlaces(command);
+        SearchPlaceResult result = placeService.searchPlaces(command);
 
         return ResponseEntity.ok(SearchPlaceResponse.from(result));
     }

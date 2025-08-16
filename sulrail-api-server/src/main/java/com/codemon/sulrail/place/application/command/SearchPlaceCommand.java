@@ -1,6 +1,6 @@
 package com.codemon.sulrail.place.application.command;
 
-public record PlaceSearchCommand(
+public record SearchPlaceCommand(
         String keyword,
         Long firstCategoryId,
         String regionCode,
@@ -8,7 +8,7 @@ public record PlaceSearchCommand(
         Long lastPlaceId,
         Integer pageSize
 ) {
-    public PlaceSearchCommand(String keyword, Long firstCategoryId, String regionCode, Double lastRelevanceScore, Long lastPlaceId, Integer pageSize) {
+    public SearchPlaceCommand(String keyword, Long firstCategoryId, String regionCode, Double lastRelevanceScore, Long lastPlaceId, Integer pageSize) {
         this.keyword = keyword;
         this.firstCategoryId = firstCategoryId;
         this.regionCode = regionCode;
