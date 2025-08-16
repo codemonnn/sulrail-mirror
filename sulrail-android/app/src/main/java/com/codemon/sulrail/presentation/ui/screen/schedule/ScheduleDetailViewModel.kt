@@ -68,6 +68,7 @@ class ScheduleDetailViewModel @Inject constructor(
                 return@launch
             }
             
+            // 로딩 상태만 업데이트 - 데이터 초기화는 하지 않음 (무한 로딩 방지)
             _uiState.update { it.copy(isLoading = true) }
 
             try {
@@ -81,6 +82,7 @@ class ScheduleDetailViewModel @Inject constructor(
                 result.fold(
                     onSuccess = { schedule ->
                         Log.d(TAG, "loadScheduleDetail: Successfully loaded schedule: ${schedule.title}")
+                        Log.d(TAG, "loadScheduleDetail: Schedule ID: ${schedule.scheduleId}, isFromAi: $isFromAi")
                         convertScheduleToItems(schedule)
                         _uiState.update { it.copy(
                             isLoading = false,
@@ -122,7 +124,7 @@ class ScheduleDetailViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 Log.d(TAG, "recreateAiSchedule: AI 스케줄 재생성 시작")
-                _uiState.update { it.copy(isLoading = true) }
+                _uiState.update { it.copy(isAiRecreating = true, isLoading = false) }
 
                 Log.d(TAG, "recreateAiSchedule: API 호출 - aiCreatedId: $currentAiCreatedId")
 
@@ -132,9 +134,8 @@ class ScheduleDetailViewModel @Inject constructor(
                     onSuccess = { newAiCreatedId ->
                         Log.d(TAG, "recreateAiSchedule: 재생성 성공 - newAiCreatedId: $newAiCreatedId")
                         
-                        // 이전 데이터 완전 초기화 및 로딩 상태 초기화
+                        // AI 재생성 완료했지만 isAiRecreating을 유지하여 연속적인 LoadingAi 표시
                         _uiState.update { it.copy(
-                            isLoading = false,
                             schedule = null,
                             scheduleItems = emptyList(),
                             allScheduleItems = emptyList(),
@@ -146,12 +147,13 @@ class ScheduleDetailViewModel @Inject constructor(
                             errorMessage = null
                         ) }
                         
-                        // 새로운 AI 스케줄 데이터 로드
-                        loadScheduleDetail(newAiCreatedId, isFromAi = true)
+                        // 새로운 AI 스케줄 데이터 로드 (내부적으로 isAiRecreating을 false로 변경)
+                        loadScheduleDetailForRecreation(newAiCreatedId)
                     },
                     onFailure = { error ->
                         Log.e(TAG, "recreateAiSchedule: 재생성 실패: ${error.message}")
                         _uiState.update { it.copy(
+                            isAiRecreating = false,
                             isLoading = false,
                             errorMessage = "AI 스케줄 재생성에 실패했습니다: ${error.message}"
                         ) }
@@ -161,8 +163,61 @@ class ScheduleDetailViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e(TAG, "recreateAiSchedule: 예외 발생: ${e.message}")
                 _uiState.update { it.copy(
+                    isAiRecreating = false,
                     isLoading = false,
                     errorMessage = "AI 스케줄 재생성 중 오류가 발생했습니다: ${e.message}"
+                ) }
+            }
+        }
+    }
+
+    /**
+     * AI 재생성 후 새로운 스케줄 데이터를 로딩 (isAiRecreating 상태를 마지막에 false로 변경)
+     * @param scheduleId 로딩할 AI 스케줄 ID
+     */
+    private fun loadScheduleDetailForRecreation(scheduleId: String) {
+        viewModelScope.launch {
+            try {
+                Log.d(TAG, "loadScheduleDetailForRecreation: AI 재생성 후 데이터 로딩 시작")
+
+                val result = getAiScheduleDetailUseCase(scheduleId)
+                
+                result.fold(
+                    onSuccess = { schedule ->
+                        Log.d(TAG, "loadScheduleDetailForRecreation: Successfully loaded schedule: ${schedule.title}")
+                        convertScheduleToItems(schedule)
+                        
+                        // 데이터 로딩 완료 후에만 isAiRecreating을 false로 변경
+                        _uiState.update { it.copy(
+                            isAiRecreating = false,
+                            isLoading = false,
+                            schedule = schedule,
+                            scheduleTitle = schedule.title,
+                            startDate = schedule.startDate.toString().replace("-", "."),
+                            endDate = schedule.endDate.toString().replace("-", "."),
+                            totalDays = try {
+                                ScheduleDetailUiMapper.calculateTotalDays(schedule.startDate, schedule.endDate)
+                            } catch (e: Exception) {
+                                1
+                            }
+                        ) }
+                    },
+                    onFailure = { error ->
+                        Log.d(TAG, "loadScheduleDetailForRecreation: Failed to load schedule: ${error.message}")
+                        _uiState.update { it.copy(
+                            isAiRecreating = false,
+                            isLoading = false,
+                            errorMessage = "일정을 불러오는 데 실패했습니다: ${error.message}"
+                        ) }
+                    }
+                )
+
+            } catch (e: Exception) {
+                Log.d(TAG, "loadScheduleDetailForRecreation: Exception loading schedule: ${e.message}")
+                _uiState.update { it.copy(
+                    isAiRecreating = false,
+                    isLoading = false,
+                    errorMessage = e.message
                 ) }
             }
         }
@@ -942,13 +997,14 @@ class ScheduleDetailViewModel @Inject constructor(
 
     /**
      * 편집 모드 완료 및 서버에 변경사항 반영
-     * @param scheduleId 업데이트할 스케줄 ID
      */
-    fun completeEditMode(scheduleId: String) {
+    fun completeEditMode() {
         val currentState = _uiState.value
         val currentDayIndex = currentState.currentDayIndex
+        val scheduleId = currentState.schedule?.scheduleId
 
         Log.d(TAG, "completeEditMode: 편집 완료 - 순서 변경은 드래그 앤 드롭 시 이미 서버에 반영됨")
+        Log.d(TAG, "completeEditMode: 현재 scheduleId: $scheduleId")
 
         // UI 모드 변경 및 선택 상태 초기화
         _uiState.update { it.copy(
@@ -960,14 +1016,19 @@ class ScheduleDetailViewModel @Inject constructor(
         // 이제 isEditMode가 false이므로 LaunchedEffect에서 onDataPreserved가 호출됨
 
         // 서버 상태와 동기화를 위한 스케줄 새로고침
-        viewModelScope.launch {
-            try {
-                Log.d(TAG, "completeEditMode: 서버에서 최신 데이터 불러오기")
-                reloadScheduleDetail(scheduleId, currentDayIndex)
-            } catch (e: Exception) {
-                Log.e(TAG, "completeEditMode: 데이터 새로고침 중 예외 발생 - ${e.message}")
-                _uiState.update { it.copy(errorMessage = "데이터 새로고침 중 오류가 발생했습니다") }
+        if (scheduleId != null) {
+            viewModelScope.launch {
+                try {
+                    Log.d(TAG, "completeEditMode: 서버에서 최신 데이터 불러오기 - scheduleId: $scheduleId")
+                    reloadScheduleDetail(scheduleId.toString(), currentDayIndex)
+                } catch (e: Exception) {
+                    Log.e(TAG, "completeEditMode: 데이터 새로고침 중 예외 발생 - ${e.message}")
+                    _uiState.update { it.copy(errorMessage = "데이터 새로고침 중 오류가 발생했습니다") }
+                }
             }
+        } else {
+            Log.e(TAG, "completeEditMode: scheduleId가 null입니다")
+            _uiState.update { it.copy(errorMessage = "스케줄 ID를 찾을 수 없습니다") }
         }
     }
 
