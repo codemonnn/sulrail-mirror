@@ -81,17 +81,4 @@ class ChatLobbyViewModel @Inject constructor(
                 }
         }
     }
-
-    /**
-     * 안 읽은 메시지 감산
-     */
-    fun applyUnreadDelta(roomId: Long, delta: Int) {
-        val cur = _uiState.value
-        val newList = cur.chatList.map { r ->
-            if (r.id == roomId) r.copy(unreadCount = (r.unreadCount + delta).coerceAtLeast(0))
-            else r
-        }
-        val newTotal = newList.sumOf { it.unreadCount }.coerceAtMost(99)
-        _uiState.value = cur.copy(chatList = newList, totalUnreadCount = newTotal)
-    }
 }

@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.inject.Inject
 
@@ -30,7 +29,6 @@ class ChatRoomViewModel @Inject constructor(
     private val getOlderMessages: GetOlderMessagesUseCase,
     private val chatRepository: ChatRepository,
     private val renameChatRoomTitle: RenameChatRoomUseCase,
-    private val leaveChatRoomUseCase: LeaveChatRoomUseCase,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
