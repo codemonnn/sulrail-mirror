@@ -172,13 +172,12 @@ public class MemberService {
     }
 
     @Transactional
-    public WithdrawMemberResult withdrawMember() {
+    public void withdrawMember() {
         Long memberId = UserPrincipalUtil.getId()
                 .orElseThrow(()-> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
         Member member = memberRepository.getReferenceById(memberId);
-
         member.withdrawMember();
-        return new WithdrawMemberResult();
+
     }
 
     private void safeDelete(String path) {
