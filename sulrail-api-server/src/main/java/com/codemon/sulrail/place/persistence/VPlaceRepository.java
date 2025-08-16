@@ -4,6 +4,10 @@ import com.codemon.sulrail.place.persistence.po.VPlace;
 import com.codemon.sulrail.place.persistence.po.SearchVPlaceCommand;
 import io.qdrant.client.PointIdFactory;
 import io.qdrant.client.QdrantClient;
+import io.qdrant.client.QueryFactory;
+import io.qdrant.client.VectorsFactory;
+import io.qdrant.client.ConditionFactory;
+import io.qdrant.client.WithPayloadSelectorFactory;
 import io.qdrant.client.WithVectorsSelectorFactory;
 import jakarta.annotation.PostConstruct;
 import io.qdrant.client.grpc.Points.Filter;
@@ -27,13 +31,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
-import static io.qdrant.client.ConditionFactory.matchKeyword;
-import static io.qdrant.client.ConditionFactory.geoRadius;
-import static io.qdrant.client.ConditionFactory.matchKeywords;
-import static io.qdrant.client.QueryFactory.nearest;
-import static io.qdrant.client.QueryFactory.sample;
-import static io.qdrant.client.VectorsFactory.vectors;
-import static io.qdrant.client.WithPayloadSelectorFactory.enable;
 
 @Slf4j
 @Repository
@@ -69,10 +66,10 @@ public class VPlaceRepository {
     }
 
     public void saveVectorOnly(VPlace place) {
-        saveVectorOnly(List.of(place));
+        saveAllVectorOnly(List.of(place));
     }
 
-    public void saveVectorOnly(List<VPlace> places) {
+    public void saveAllVectorOnly(List<VPlace> places) {
         List<PointStruct> pointStructs = places.stream().map(p -> toPointStruct(p, true)).toList();
         qdrantClient.upsertAsync(COLLECTION_NAME, pointStructs);
     }
@@ -81,25 +78,29 @@ public class VPlaceRepository {
         Filter.Builder filterBuilder = Filter.newBuilder();
 
         if (command.getLatitude() != null && command.getLongitude() != null && command.getDistance() != null) {
-            Condition geoCondition = geoRadius("location", command.getLatitude(), command.getLongitude(), command.getDistance());
+            Condition geoCondition = ConditionFactory.geoRadius("location", command.getLatitude(), command.getLongitude(), command.getDistance());
             filterBuilder.addMust(geoCondition);
         }
         if (command.getFirstCategory() != null) {
-            filterBuilder.addMust(matchKeyword("firstCategory", command.getFirstCategory()));
+            filterBuilder.addMust(
+                    ConditionFactory.matchKeyword("firstCategory", command.getFirstCategory())
+            );
         }
         if (command.getSecondCategories() != null) {
-            filterBuilder.addMust(matchKeywords("secondCategory", command.getSecondCategories()));
+            filterBuilder.addMust(
+                    ConditionFactory.matchKeywords("secondCategory", command.getSecondCategories())
+            );
         }
 
         QueryPoints.Builder queryBuilder = QueryPoints.newBuilder()
                 .setCollectionName(COLLECTION_NAME)
                 .setFilter(filterBuilder.build())
-                .setWithPayload(enable(true))
+                .setWithPayload(WithPayloadSelectorFactory.enable(true))
                 .setWithVectors(WithVectorsSelectorFactory.enable(true))
                 .setLimit(command.getLimit());
 
         if (command.getTextVector() != null) {
-            queryBuilder.setQuery(nearest(command.getTextVector()));
+            queryBuilder.setQuery(QueryFactory.nearest(command.getTextVector()));
         }
 
         if (command.getThreshold() != null) {
@@ -107,7 +108,7 @@ public class VPlaceRepository {
         }
 
         if (command.getIsRandom()) {
-            queryBuilder.setQuery(sample(Sample.Random));
+            queryBuilder.setQuery(QueryFactory.sample(Sample.Random));
         }
 
         List<ScoredPoint> points;
@@ -140,7 +141,7 @@ public class VPlaceRepository {
     private PointStruct toPointStruct(VPlace place, boolean onlyVector) {
         PointStruct.Builder builder = PointStruct.newBuilder()
                 .setId(PointIdFactory.id(place.getId()))
-                .setVectors(vectors(place.getTextVector()));
+                .setVectors(VectorsFactory.vectors(place.getTextVector()));
 
         if (!onlyVector) {
             builder.putAllPayload(place.getPayload());
