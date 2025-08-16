@@ -2,6 +2,8 @@ package com.codemon.sulrail.schedule.application.util;
 
 
 import com.codemon.sulrail.infra.ai.application.AiService;
+import com.codemon.sulrail.infra.ai.application.command.RecommendMealPlanCommand;
+import com.codemon.sulrail.infra.ai.application.result.RecommendMealPlanResult;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.place.persistence.VPlaceRepository;
 import com.codemon.sulrail.place.persistence.po.SearchVPlaceCommand;
@@ -46,6 +48,9 @@ public class MealPlanRecommender {
 
         // 추천 음식점 후보 채우기
         fillCandidatePlaces(conceptVector, travelSegments);
+
+        // ai 추천
+        List<RecommendedPlacePlan> recommendedMealPlans = getAiRecommendation(concept, travelSegments);
 
         return null;
     }
@@ -133,6 +138,35 @@ public class MealPlanRecommender {
                 segment.places.addAll(vPlaces);
             }
         }
+    }
+
+    private List<RecommendedPlacePlan> getAiRecommendation(String concept, List<TravelSegment> travelSegments) {
+        RecommendMealPlanCommand.RecommendMealPlanCommandBuilder commandBuilder = RecommendMealPlanCommand.builder();
+
+        commandBuilder.concept(concept);
+        travelSegments.forEach(t ->
+                commandBuilder.addTravelSegment(
+                        t.time,
+                        t.start.latitude,
+                        t.start.longitude,
+                        t.end.latitude,
+                        t.end.longitude,
+                        t.places
+                )
+        );
+
+        RecommendMealPlanResult aiResult = aiService.recommendMealPlan(commandBuilder.build());
+
+        List<RecommendedPlacePlan> recommendedPlacePlans = new ArrayList<>();
+        aiResult.getRecommendations().forEach(r -> {
+            recommendedPlacePlans.add(new RecommendedPlacePlan(
+                    r.getPlaceId(),
+                    r.getTime().toLocalDate(),
+                    r.getTime().toLocalTime()
+            ));
+        });
+
+        return recommendedPlacePlans;
     }
 
     private record PlanPoint(
