@@ -11,10 +11,10 @@ import java.util.List;
 @Builder
 public record RecommendPlacePlanCommand(
         String concept,
-        List<SegmentCommand> segments
+        List<TravelSegmentCommand> travelSegments
 ) {
     public static class RecommendPlacePlanCommandBuilder {
-        private List<SegmentCommand> segments = new ArrayList<>();
+        private List<TravelSegmentCommand> travelSegments = new ArrayList<>();
 
         public RecommendPlacePlanCommandBuilder addRecommend(
                 Station startStation,
@@ -37,7 +37,7 @@ public record RecommendPlacePlanCommand(
                 candidates.add(candidateCommand);
             });
 
-            SegmentCommand recommend = new SegmentCommand(
+            TravelSegmentCommand recommend = new TravelSegmentCommand(
                     startStation.getName() + "역",
                     startStation.getLatitude(),
                     startStation.getLongitude(),
@@ -48,13 +48,13 @@ public record RecommendPlacePlanCommand(
                     times,
                     candidates
             );
-            this.segments.add(recommend);
+            this.travelSegments.add(recommend);
 
             return this;
         }
     }
 
-    public record SegmentCommand(
+    public record TravelSegmentCommand(
             String startStationName,
             Double startLatitude,
             Double startLongitude,
