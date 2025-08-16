@@ -2,6 +2,7 @@ package com.codemon.sulrail.member.util;
 
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
+import com.codemon.sulrail.infra.qdrant.util.VectorUtil;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.member.persistence.VMemberRepository;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -19,6 +21,8 @@ import java.util.List;
 public class VMemberManager {
     private final static String EMBEDDING_TEXT_TEMPLATE = "%s세 %s, MBTI %s. %s 유형의 성격을 가진 여행자로서, 자신의 성향에 맞는 장소를 찾고 싶어 한다. \n" +
             "자연스러운 경험, 음식, 문화, 휴식, 활동적인 체험 중에서 자신이 어울릴 만한 장소를 선호한다.";
+    private final static int ORIGIN_RATIO = 9;
+    private final static int UPDATE_RATIO = 1;
 
     private final MemberRepository memberRepository;
     private final VMemberRepository vMemberRepository;
@@ -44,5 +48,14 @@ public class VMemberManager {
         }
 
         return vMember;
+    }
+
+    public void updateTextVector(Long id, List<Float> textVector) {
+        VMember vMember = findOrCreateById(id);
+
+        List<Float> newTextVector = VectorUtil.mergeVectorsByRatio(vMember.getTextVector(), textVector, ORIGIN_RATIO, UPDATE_RATIO);
+        vMember.updateTextVector(newTextVector);
+
+        vMemberRepository.save(vMember);
     }
 }
