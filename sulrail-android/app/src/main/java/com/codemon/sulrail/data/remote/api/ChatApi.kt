@@ -44,13 +44,13 @@ interface ChatApi {
         @Body request: ApplyMateRecruitmentRequestDTO
     ): ApplyMateRecruitmentResponseDTO
 
-    @PATCH("chat/{chatRoomId}")
+    @PATCH("/chat/{chatRoomId}")
     suspend fun renameChatRoom(
         @Path("chatRoomId") chatRoomId: Long,
         @Body body: RenameChatRoomDto
     ): RenameChatRoomResponse
 
-    @DELETE("chat/{chatRoomId}")
+    @DELETE("/chat/{chatRoomId}")
     suspend fun leaveChatRoom(
         @Path("chatRoomId") chatRoomId: Long
     ): LeaveChatRoomResponse

@@ -17,6 +17,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
 
 @Composable
 fun AlertModal(
@@ -96,10 +100,139 @@ fun NormalModal(
     }
 }
 
+@Composable
+fun TextInputModal(
+    title: String,
+    initial: String = "",
+    placeholder: String = "",
+    confirmText: String = "확인",
+    cancelText: String = "취소",
+    isLoading: Boolean = false,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+    validate: (String) -> String? = { null }, // 유효하면 null, 에러 메시지 반환
+) {
+    var text by remember { mutableStateOf(initial) }
+    val errorText = validate(text)
+    val confirmEnabled = !isLoading && errorText == null && text.isNotBlank()
+
+    AlertDialog(
+        onDismissRequest = { if (!isLoading) onDismiss() },
+        title = { Text(text = title) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                singleLine = true,
+                placeholder = { if (placeholder.isNotEmpty()) Text(placeholder) },
+                enabled = !isLoading,
+                isError = errorText != null,
+                supportingText = { if (errorText != null) Text(errorText, color = MaterialTheme.colorScheme.error) }
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(text) },
+                enabled = confirmEnabled
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                } else {
+                    Text(text = confirmText, color = Color.Black)
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { if (!isLoading) onDismiss() }, enabled = !isLoading) {
+                Text(text = cancelText, color = Color.Red)
+            }
+        }
+    )
+}
+
+/**
+채팅방 제목 변경용 프리셋
+ */
+@Composable
+fun RenameChatTitleModal(
+    currentTitle: String?,
+    isLoading: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit
+) {
+    TextInputModal(
+        title = "채팅방 이름 수정",
+        initial = currentTitle.orEmpty(),
+        placeholder = "새 이름을 입력하세요",
+        confirmText = "변경",
+        cancelText = "취소",
+        isLoading = isLoading,
+        onDismiss = onDismiss,
+        onConfirm = { input -> onConfirm(input.trim()) },
+        validate = { text ->
+            when {
+                text.isBlank() -> "빈 이름은 사용할 수 없습니다."
+                text.length > 30 -> "30자 이내로 입력해 주세요."
+                else -> null
+            }
+        }
+    )
+}
+
+
+
+@Preview(name = "TextInputModal - 기본", showBackground = true)
+@Composable
+private fun Preview_TextInputModal_Default() {
+    MaterialTheme {
+        TextInputModal(
+            title = "채팅방 이름 수정",
+            initial = "순천 동행",
+            placeholder = "새 이름을 입력하세요",
+            confirmText = "변경",
+            cancelText = "취소",
+            isLoading = false,
+            onDismiss = {},
+            onConfirm = { /* no-op */ },
+            validate = { text ->
+                when {
+                    text.isBlank() -> "빈 이름은 사용할 수 없습니다."
+                    text.length > 30 -> "30자 이내로 입력해 주세요."
+                    else -> null
+                }
+            }
+        )
+    }
+}
+
+@Preview(name = "RenameChatTitleModal - 기본", showBackground = true)
+@Composable
+private fun Preview_RenameChatTitleModal_Default() {
+    MaterialTheme {
+        RenameChatTitleModal(
+            currentTitle = "순천 동행",
+            isLoading = false,
+            onDismiss = {},
+            onConfirm = { /* no-op */ }
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AlertModalPreview() {
+    AlertModal(
+        title = "제목입니다",
+        message = "이것은 모달의 메시지입니다.",
+        onDismiss = {},
+        onConfirm = {}
+    )
+}
+
 @Preview(showBackground = true)
 @Composable
 fun NormalModalPreview() {
-    AlertModal(
+    NormalModal(
         title = "제목입니다",
         message = "이것은 모달의 메시지입니다.",
         onDismiss = {},

@@ -2,6 +2,7 @@ package com.codemon.sulrail.presentation.ui.screen.chat
 
 import com.bumptech.glide.integration.compose.GlideImage
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -35,6 +36,7 @@ import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.chat.ChatMessage
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarWithTwoActions
 import com.codemon.sulrail.presentation.ui.component.NormalModal
+import com.codemon.sulrail.presentation.ui.component.RenameChatTitleModal
 import com.codemon.sulrail.presentation.viewmodel.UserDataViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -42,10 +44,12 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.lifecycle.viewModelScope
 import com.bumptech.glide.integration.compose.placeholder
 import com.codemon.sulrail.presentation.theme.*
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalGlideComposeApi::class)
@@ -64,6 +68,7 @@ fun ChatRoomScreen(
     var showMuteDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showLeaveDialog by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
 
     var message by remember { mutableStateOf("") }
 
@@ -215,12 +220,16 @@ fun ChatRoomScreen(
             onReportClick = { showReportDialog = true },
             onBlockClick = { showBlockDialog = true },
             onMuteClick = { showMuteDialog = true },
-            onRenameClick = { showRenameDialog = true },
+            onRenameClick = {
+                showBottomSheet = false
+                showRenameDialog = true
+            },
             onLeaveClick = {
                 showBottomSheet = false
                 showLeaveDialog = true
             },
-            isMate = (uiState.type?.equals("MATE", ignoreCase = true) == true)
+            isMate = (uiState.type?.equals("MATE", ignoreCase = true) == true),
+            canLeave = !uiState.isHost
         )
     }
 
@@ -252,13 +261,16 @@ fun ChatRoomScreen(
     }
 
     if (uiState.type == "MATE" && showRenameDialog) {
-        NormalModal(
-            title = "채팅방 이름 수정",
-            message = "바꿀 이름을 넣어주세요",
-            onDismiss = { showRenameDialog = false },
-            onConfirm = { /* TODO: 이름 수정 구현 */ }
+        RenameChatTitleModal(
+            currentTitle = uiState.title,
+            isLoading = uiState.isRenaming,
+            onDismiss = { if (!uiState.isRenaming) showRenameDialog = false },
+            onConfirm = { input ->
+                viewModel.renameTitle(input)
+            }
         )
     }
+
 
     if (showLeaveDialog) {
         NormalModal(
@@ -267,7 +279,7 @@ fun ChatRoomScreen(
             onDismiss = { if (!uiState.isLeaving) showLeaveDialog = false },
             onConfirm = {
                 if (!uiState.isLeaving) {
-//                    viewModel.leaveChatRoom()
+                    viewModel.leaveChatRoom()
                 }
             }
         )
@@ -278,22 +290,69 @@ fun ChatRoomScreen(
         viewModel.event.collect { event ->
             when (event) {
                 is ChatRoomViewModel.UiEvent.LeaveSuccess -> {
-                    // 소켓 해제 후 뒤로가기
+                    socketViewModel.unsubscribe(viewModel.chatRoomId)
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.apply {
+                            set("refresh_chat_lobby", true)
+                            set("zero_room_id", viewModel.chatRoomId)
+                        }
+
                     navController.popBackStack()
+                    snackbarHostState.showSnackbar("채팅방에서 나갔습니다.")
                 }
                 is ChatRoomViewModel.UiEvent.ShowToast -> {
                     // TODO: Snackbar/Toast 표시
+                }
+                is ChatRoomViewModel.UiEvent.RenameSuccess -> {
+                    showRenameDialog = false
+                    showBottomSheet = false
+                    snackbarHostState.showSnackbar("채팅방 이름이 변경되었습니다.")
                 }
             }
         }
     }
 
+    // 취소 버튼 동작
+    BackHandler {
+        // 모달이 열려 있으면 모달부터 닫기
+        if (showRenameDialog) {
+            showRenameDialog = false;return@BackHandler
+        }
+        // 바텀시트가 열려 있으면 시트부터 닫기
+        if (showBottomSheet) {
+            showBottomSheet = false; return@BackHandler
+        }
+
+        socketViewModel.unsubscribe(viewModel.chatRoomId)
+
+        viewModel.viewModelScope.launch {
+            kotlinx.coroutines.delay(150)
+            navController.previousBackStackEntry?.savedStateHandle?.apply {
+                set("refresh_chat_lobby", true)
+                set("zero_room_id", viewModel.chatRoomId)
+            }
+            navController.popBackStack()
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             Column ( modifier = Modifier.shadow(elevation = 2.dp) ) {
                 CenterAlignedAppBarWithTwoActions(
                     title = uiState.title?.ifBlank { null } ?: "채팅방",
-                    onNavigationClick = { navController.popBackStack() },
+                    onNavigationClick = {
+                        socketViewModel.unsubscribe(viewModel.chatRoomId)
+                        viewModel.viewModelScope.launch {
+                            kotlinx.coroutines.delay(150)
+                            navController.previousBackStackEntry?.savedStateHandle?.apply {
+                                set("refresh_chat_lobby", true)
+                                set("zero_room_id", viewModel.chatRoomId)
+                            }
+                            navController.popBackStack()
+                        }
+                    },
                     firstActionIcon = R.drawable.ic_search_fill,
                     onFirstActionClick = { /* TODO: 채팅 검색 */ },
                     firstActionContentDescription = "검색",
@@ -534,7 +593,8 @@ fun ChatRoomBottomSheet(
     onMuteClick: () -> Unit,
     onRenameClick: () -> Unit,
     onLeaveClick: () -> Unit,
-    isMate: Boolean
+    isMate: Boolean,
+    canLeave: Boolean
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -562,7 +622,13 @@ fun ChatRoomBottomSheet(
                         SheetItem(text = "채팅방 이름 변경", icon = Icons.Default.Edit, onClick = onRenameClick)
                         HorizontalDivider(thickness = 1.dp, color = surfaceContainerHighLight)
                     }
-                    SheetItem(text = "채팅방 나가기", icon = Icons.Default.Delete, textColor = errorLight, onClick = onLeaveClick)
+                    SheetItem(
+                        text = "채팅방 나가기",
+                        icon = Icons.Default.Delete,
+                        textColor = errorLight,
+                        onClick = onLeaveClick,
+                        enabled = canLeave
+                    )
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -604,12 +670,13 @@ fun SheetItem(
     icon: ImageVector? = null,
     onClick: () -> Unit,
     textColor: Color = Color.Black,
-    centerAlign: Boolean = false
+    centerAlign: Boolean = false,
+    enabled: Boolean = true
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick, enabled = enabled)
             .padding(
                 start = if (centerAlign) 0.dp else 20.dp,
                 top = 12.dp,
@@ -623,12 +690,12 @@ fun SheetItem(
                 icon,
                 contentDescription = null,
                 modifier = Modifier.padding(end = 12.dp),
-                tint = textColor
+                tint = if (enabled) textColor else Color.LightGray
             )
         }
         Text(
             text = text,
-            color = textColor,
+            color = if (enabled) textColor else Color.LightGray,
             fontSize = 16.sp,
             textAlign = if (centerAlign) TextAlign.Center else TextAlign.Start
         )
