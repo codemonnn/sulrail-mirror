@@ -136,8 +136,6 @@ public class MealPlanRecommender {
                         .textVector(conceptVector)
                         .geoInfo(point.latitude, point.longitude, THRESHOLD_DISTANCE)
                         .firstCategory(FIRST_CATEGORY)
-                        .isRandom(true)
-                        .threshold(THRESHOLD_SIMILARITY)
                         .limit(limit)
                         .build();
                 List<VPlace> vPlaces = vPlaceRepository.search(searchCommand);

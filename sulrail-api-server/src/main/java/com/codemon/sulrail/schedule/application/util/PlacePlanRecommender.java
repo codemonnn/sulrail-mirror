@@ -138,8 +138,6 @@ public class PlacePlanRecommender {
                             .geoInfo(latitude, longitude, THRESHOLD_DISTANCE)
                             .firstCategory(category.first())
                             .secondCategories(category.seconds())
-                            .isRandom(true)
-                            .threshold(THRESHOLD_SIMILARITY)
                             .limit(limit / stations.size())
                             .build();
                     List<VPlace> vPlaces = vPlaceRepository.search(searchCommand);
@@ -152,8 +150,6 @@ public class PlacePlanRecommender {
                             .textVector(conceptVector)
                             .geoInfo(latitude, longitude, THRESHOLD_DISTANCE)
                             .firstCategory(firstCategory)
-                            .isRandom(true)
-                            .threshold(THRESHOLD_SIMILARITY)
                             .limit(COMMON_PLACE_LIMIT)
                             .build();
                     List<VPlace> vPlaces = vPlaceRepository.search(searchCommand);
