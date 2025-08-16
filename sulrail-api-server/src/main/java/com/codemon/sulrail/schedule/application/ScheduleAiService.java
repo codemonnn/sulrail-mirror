@@ -23,6 +23,7 @@ import com.codemon.sulrail.schedule.application.result.ConfirmAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.CreateAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.FindAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.RecreateAiScheduleResult;
+import com.codemon.sulrail.schedule.application.util.MealPlanRecommender;
 import com.codemon.sulrail.schedule.application.util.PlacePlanRecommender;
 import com.codemon.sulrail.schedule.application.util.RecommendedPlacePlan;
 import com.codemon.sulrail.schedule.application.util.TrainRoute;
@@ -75,6 +76,7 @@ public class ScheduleAiService {
     private final PlacePlanRecommender placePlanRecommender;
     private final EmbeddingModel embeddingModel;
     private final VMemberManager vMemberManager;
+    private final MealPlanRecommender mealPlanRecommender;
 
     @Transactional(readOnly = true)
     public RecreateAiScheduleResult recreateAiSchedule(RecreateAiScheduleCommand command) {
@@ -152,6 +154,9 @@ public class ScheduleAiService {
         List<PlacePlan> placePlans = createPlacePlans(concept, conceptVector, command, trainPlans);
         plans.addAll(placePlans);
 
+        List<PlacePlan> mealPlans = createMealPlans(concept, conceptVector, new ArrayList<>(plans));
+        plans.addAll(mealPlans);
+
         // 생성된 스케줄 캐싱
         TemporaryScheduleDto tempScheduleDto = TemporaryScheduleDto.from(schedule, plans.stream().toList());
         temporaryScheduleDtoRepository.save(tempScheduleDto);
@@ -221,6 +226,31 @@ public class ScheduleAiService {
             placePlans.add(plan);
         }
         return placePlans;
+    }
+
+    private List<PlacePlan> createMealPlans(
+            String concept,
+            List<Float> conceptVector,
+            List<Plan> plans
+    ) {
+        List<RecommendedPlacePlan> recommendedMealPlans = mealPlanRecommender.recommendMealPlan(
+                concept,
+                conceptVector,
+                plans
+        );
+
+        List<PlacePlan> mealPlans = new ArrayList<>();
+        for (RecommendedPlacePlan recommended : recommendedMealPlans) {
+            Place place = placeRepository.getReferenceById(recommended.placeId());
+
+            PlacePlan plan = PlacePlan.builder()
+                    .place(place)
+                    .date(recommended.date())
+                    .startTime(recommended.startTime())
+                    .build();
+            mealPlans.add(plan);
+        }
+        return mealPlans;
     }
 
     private ScheduleDetail getScheduleDetail(Member requester, String aiCreationId) {

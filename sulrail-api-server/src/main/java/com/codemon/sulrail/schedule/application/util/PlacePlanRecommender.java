@@ -38,6 +38,8 @@ public class PlacePlanRecommender {
     private static final float THRESHOLD_SIMILARITY = 0.7f;
     private static final float THRESHOLD_DISTANCE = 15000.0f;
     private static final int LIMIT = 20;
+    private static final List<String> COMMON_FIRST_CATEGORIES = List.of("명소", "가게");
+    private static final int COMMON_PLACE_LIMIT = 5;
 
     private final PlaceRepository placeRepository;
     private final VPlaceRepository vPlaceRepository;
@@ -136,14 +138,26 @@ public class PlacePlanRecommender {
                             .geoInfo(latitude, longitude, THRESHOLD_DISTANCE)
                             .firstCategory(category.first())
                             .secondCategories(category.seconds())
-                            .isRandom(true)
-                            .threshold(THRESHOLD_SIMILARITY)
                             .limit(limit / stations.size())
                             .build();
                     List<VPlace> vPlaces = vPlaceRepository.search(searchCommand);
                     segment.places.addAll(vPlaces);
                 });
+
+                // 공통 후보 플레이스
+                for (String firstCategory : COMMON_FIRST_CATEGORIES) {
+                    SearchVPlaceCommand searchCommand = SearchVPlaceCommand.builder()
+                            .textVector(conceptVector)
+                            .geoInfo(latitude, longitude, THRESHOLD_DISTANCE)
+                            .firstCategory(firstCategory)
+                            .limit(COMMON_PLACE_LIMIT)
+                            .build();
+                    List<VPlace> vPlaces = vPlaceRepository.search(searchCommand);
+                    segment.places.addAll(vPlaces);
+                }
             }
+
+            Collections.shuffle(segment.places);
         }
     }
 
@@ -151,7 +165,7 @@ public class PlacePlanRecommender {
         RecommendPlacePlanCommand.RecommendPlacePlanCommandBuilder commandBuilder = RecommendPlacePlanCommand.builder();
 
         commandBuilder.concept(concept);
-        travelSegments.forEach(t -> commandBuilder.addRecommend(t.startStation, t.endStation, t.times, t.places));
+        travelSegments.forEach(t -> commandBuilder.addTravelSegment(t.startStation, t.endStation, t.times, t.places));
 
         RecommendPlacePlanResult aiResult = aiService.recommendPlacePlan(commandBuilder.build());
 

@@ -14,7 +14,7 @@ public class RecommendMealPlanResult {
     @Setter
     @Getter
     public static class Recommendation {
-        LocalDateTime visitTime;
         Long placeId;
+        LocalDateTime time;
     }
 }

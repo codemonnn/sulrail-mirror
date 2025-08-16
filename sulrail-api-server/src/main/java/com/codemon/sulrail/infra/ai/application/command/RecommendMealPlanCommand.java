@@ -10,13 +10,17 @@ import java.util.List;
 @Builder
 public record RecommendMealPlanCommand(
         String concept,
-        List<GroupCommand> groups
+        List<TravelSegmentCommand> travelSegment
 ) {
     public static class RecommendMealPlanCommandBuilder {
-        private List<GroupCommand> groups = new ArrayList<>();
+        private List<TravelSegmentCommand> travelSegment = new ArrayList<>();
 
-        public RecommendMealPlanCommandBuilder addCandidate (
+        public RecommendMealPlanCommandBuilder addTravelSegment(
                 LocalDateTime visitTime,
+                Double startLatitude,
+                Double startLongitude,
+                Double endLatitude,
+                Double endLongitude,
                 List<VPlace> vPlaces
         ) {
             List<PlaceCommand> candidates = new ArrayList<>();
@@ -34,17 +38,26 @@ public record RecommendMealPlanCommand(
                 candidates.add(placeCommand);
             });
 
-            GroupCommand groupCommand = new GroupCommand(
+            TravelSegmentCommand command = new TravelSegmentCommand(
                     visitTime,
+                    startLatitude,
+                    startLongitude,
+                    endLatitude,
+                    endLongitude,
                     candidates
             );
-            groups.add(groupCommand);
+            travelSegment.add(command);
+
             return this;
         }
     }
 
-    public record GroupCommand(
-            LocalDateTime visitTime,
+    public record TravelSegmentCommand(
+            LocalDateTime time,
+            Double startLatitude,
+            Double startLongitude,
+            Double endLatitude,
+            Double endLongitude,
             List<PlaceCommand> candidates
     ) {}
 
