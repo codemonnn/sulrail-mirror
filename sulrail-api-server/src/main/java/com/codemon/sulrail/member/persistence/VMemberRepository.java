@@ -1,17 +1,22 @@
 package com.codemon.sulrail.member.persistence;
 
+import com.codemon.sulrail.member.domain.Gender;
 import com.codemon.sulrail.member.persistence.po.VMember;
 import io.qdrant.client.PointIdFactory;
 import io.qdrant.client.QdrantClient;
 import io.qdrant.client.VectorsFactory;
 import io.qdrant.client.grpc.Collections;
+import io.qdrant.client.grpc.Points.RetrievedPoint;
 import io.qdrant.client.grpc.Points.PointStruct;
+import io.qdrant.client.grpc.JsonWithInt.Value;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
 
@@ -63,6 +68,21 @@ public class VMemberRepository {
         }
     }
 
+    public Optional<VMember> findById(Long id) {
+        List<RetrievedPoint> points = null;
+        try {
+            points = qdrantClient
+                    .retrieveAsync(COLLECTION_NAME, PointIdFactory.id(id), true, true, null)
+                    .get();
+        } catch (InterruptedException | ExecutionException e) {
+            // TODO: 커스텀 예외처리
+            throw new RuntimeException(e);
+        }
+
+        return points.isEmpty()
+                ? Optional.empty()
+                : Optional.of(toVMember(points.getFirst()));
+    }
 
     public PointStruct toPointStruct(VMember member, boolean onlyVector) {
         PointStruct.Builder builder = PointStruct.newBuilder()
@@ -73,5 +93,23 @@ public class VMemberRepository {
         }
 
         return builder.build();
+    }
+
+    private VMember toVMember(RetrievedPoint point) {
+        return toVMember(
+                point.getId().getNum(),
+                point.getVectors().getVector().getDataList(),
+                point.getPayloadMap()
+        );
+    }
+
+    private VMember toVMember(Long id, List<Float> textVector, Map<String, Value> payload) {
+        return VMember.builder()
+                .id(id)
+                .textVector(textVector)
+                .age((int) payload.get("age").getIntegerValue())
+                .gender(Gender.valueOf(payload.get("gender").getStringValue()))
+                .mbti(payload.get("mbti").getStringValue())
+                .build();
     }
 }
