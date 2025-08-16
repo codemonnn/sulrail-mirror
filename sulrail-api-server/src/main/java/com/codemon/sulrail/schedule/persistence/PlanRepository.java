@@ -75,7 +75,8 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
         AND (
             (p.date = :startDate AND p.sequence >= :startSequence)
             OR (p.date > :startDate AND p.date < :endDate)
-            OR (p.date = :endDate AND p.sequence <= :endSequence))
+            OR (p.date = :endDate AND p.sequence <= :endSequence)
+        )
         AND p.isDeleted = false
         ORDER BY p.date ASC, p.sequence ASC
     """)
