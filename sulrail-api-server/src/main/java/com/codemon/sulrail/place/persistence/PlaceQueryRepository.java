@@ -33,8 +33,8 @@ public class PlaceQueryRepository {
             String keyword,
             Long firstCategoryId,
             String regionCode,
-            Pageable pageable,
-            Long lastPlaceId
+            Long lastPlaceId,
+            Integer pageSize
     ) {
         QPlace place = QPlace.place;
         QPlaceSecondCategory sc = QPlaceSecondCategory.placeSecondCategory;
@@ -62,15 +62,15 @@ public class PlaceQueryRepository {
                                 .desc(),
                         place.id.desc()
                 )
-                .limit(pageable.getPageSize() + 1)
+                .limit(pageSize + 1)
                 .fetch();
 
-        boolean hasNext = places.size() > pageable.getPageSize();
+        boolean hasNext = places.size() > pageSize;
         if (hasNext) {
-            places.remove(pageable.getPageSize());
+            places.removeLast();
         }
 
-        return new SliceImpl<>(places, pageable, hasNext);
+        return new SliceImpl<>(places, Pageable.ofSize(pageSize), hasNext);
     }
 
     public ReviewImage findRepresentativeImageEntityByPlaceId(Long placeId) {
