@@ -1,5 +1,8 @@
 package com.codemon.sulrail.schedule.application.util;
 
+import com.codemon.sulrail.infra.ai.application.AiService;
+import com.codemon.sulrail.infra.ai.application.command.RecommendPlacePlanCommand;
+import com.codemon.sulrail.infra.ai.application.result.RecommendPlacePlanResult;
 import com.codemon.sulrail.place.persistence.VPlaceRepository;
 import com.codemon.sulrail.place.persistence.po.SearchVPlaceCommand;
 import com.codemon.sulrail.place.persistence.po.VPlace;
@@ -32,6 +35,9 @@ public class PlacePlanRecommender {
     private static final float THRESHOLD_DISTANCE = 15000.0f;
     private static final int LIMIT = 20;
 
+    private final VPlaceRepository vPlaceRepository;
+    private final AiService aiService;
+
     public List<RecommendedPlacePlan> recommendPlacePlans(
             String concept,
             List<Float> conceptVector,
@@ -49,7 +55,10 @@ public class PlacePlanRecommender {
         // 추천 플레이스 후보 채우기
         fillCandidatePlaces(conceptVector, travelSegments, travelTheme);
 
-        return null;
+        // ai 추천
+        List<RecommendedPlacePlan> recommendedPlacePlans = recommendPlaces(concept, travelSegments);
+
+        return recommendedPlacePlans;
     }
 
     private List<LocalTime> getCandidateTimes(boolean tightSchedule) {
@@ -122,6 +131,26 @@ public class PlacePlanRecommender {
                 });
             }
         }
+    }
+
+    private List<RecommendedPlacePlan> recommendPlaces(String concept, List<TravelSegment> travelSegments) {
+        RecommendPlacePlanCommand.RecommendPlacePlanCommandBuilder commandBuilder = RecommendPlacePlanCommand.builder();
+
+        commandBuilder.concept(concept);
+        travelSegments.forEach(t -> commandBuilder.addRecommend(t.startStation, t.endStation, t.times, t.places));
+
+        RecommendPlacePlanResult aiResult = aiService.recommendPlacePlan(commandBuilder.build());
+
+        List<RecommendedPlacePlan> recommendedPlacePlans = new ArrayList<>();
+        aiResult.getRecommendations().forEach(r -> {
+            recommendedPlacePlans.add(new RecommendedPlacePlan(
+                    r.getPlaceId(),
+                    r.getTime().toLocalDate(),
+                    r.getTime().toLocalTime()
+            ));
+        });
+
+        return recommendedPlacePlans;
     }
 
     private record TravelSegment(
