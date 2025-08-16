@@ -8,6 +8,7 @@ import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import com.codemon.sulrail.stamp.application.command.CreateStampCommand;
 import com.codemon.sulrail.stamp.application.result.CreateStampResult;
 import com.codemon.sulrail.stamp.application.result.StampCountResult;
+import com.codemon.sulrail.stamp.application.result.StampListResult;
 import com.codemon.sulrail.stamp.util.GeoBounds;
 import com.codemon.sulrail.stamp.application.result.StampResult;
 import com.codemon.sulrail.stamp.util.GeoBounds;
@@ -67,7 +68,7 @@ public class StampService {
         return CreateStampResult.of(true,station);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public StampResult readMyStamps() {
         Long userId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
@@ -94,6 +95,17 @@ public class StampService {
         long total = stationRepository.count();
         long mineDistinct = stampRepository.countDistinctStationsByMemberId(memberId);
         return new StampCountResult(true, Math.toIntExact(total), Math.toIntExact(mineDistinct));
+    }
+
+    @Transactional(readOnly = true)
+    public StampListResult readAllStampsSplit() {
+        Long userId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        List<Station> myStations    = stationRepository.findStationsStampedBy(userId);
+        List<Station> notMyStations = stationRepository.findStationsNotStampedBy(userId);
+
+        return StampListResult.of(myStations, notMyStations);
     }
 
 }

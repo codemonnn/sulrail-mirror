@@ -4,10 +4,12 @@ import com.codemon.sulrail.stamp.application.StampService;
 import com.codemon.sulrail.stamp.application.command.CreateStampCommand;
 import com.codemon.sulrail.stamp.application.result.CreateStampResult;
 import com.codemon.sulrail.stamp.application.result.StampCountResult;
+import com.codemon.sulrail.stamp.application.result.StampListResult;
 import com.codemon.sulrail.stamp.application.result.StampResult;
 import com.codemon.sulrail.stamp.presentation.request.CreateStampRequest;
 import com.codemon.sulrail.stamp.presentation.response.CreateStampResponse;
 import com.codemon.sulrail.stamp.presentation.response.StampCountResponse;
+import com.codemon.sulrail.stamp.presentation.response.StampListResponse;
 import com.codemon.sulrail.stamp.presentation.response.StampResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -45,5 +47,11 @@ public class StampController {
     public ResponseEntity<StampCountResponse> getStampCounts() {
         StampCountResult result = stampService.getStampCounts();
         return ResponseEntity.ok(StampCountResponse.from(result));
+    }
+
+    @GetMapping("/all-list")
+    public ResponseEntity<StampListResponse> readAllStampsSplit() {
+        StampListResult result = stampService.readAllStampsSplit();
+        return ResponseEntity.ok(StampListResponse.from(result));
     }
 }
