@@ -165,8 +165,8 @@ fun SulrailBottomNavigation(
 // Preview용 Bottom Navigation (NavController 없이)
 @Composable
 fun SulrailBottomNavigationPreview(
+    modifier: Modifier = Modifier,
     selectedRoute: String = "home",
-    modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
         HorizontalDivider(

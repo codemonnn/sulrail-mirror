@@ -21,7 +21,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
 import com.bumptech.glide.integration.compose.placeholder
@@ -33,13 +33,38 @@ import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarNoButton
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatLobbyScreen(
+    navController: NavController,
     onNavigateToChatRoom: (Long) -> Unit,
-    viewModel: ChatLobbyViewModel = hiltViewModel()
+    viewModel: ChatLobbyViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(Unit) {
-        viewModel.loadChatRooms()
+    // 새로고침 플래그
+    val shouldRefresh by remember(navController) {
+        navController.currentBackStackEntry!!
+            .savedStateHandle
+            .getStateFlow("refresh_chat_lobby", false)
+    }.collectAsState()
+
+    // “나온 방을 0으로 보정”할 대상 ID
+    val zeroRoomId by remember(navController) {
+        navController.currentBackStackEntry!!
+            .savedStateHandle
+            .getStateFlow("zero_room_id", -1L)
+    }.collectAsState()
+
+    // 로비 새로고침 → 끝난 뒤 해당 방만 0 보정 → 키 리셋
+    LaunchedEffect(shouldRefresh) {
+        if (shouldRefresh) {
+            viewModel.loadChatRooms()
+
+            if (zeroRoomId > 0) {
+                viewModel.setUnreadCount(zeroRoomId, 0)
+                navController.currentBackStackEntry?.savedStateHandle?.set("zero_room_id", -1L)
+            }
+
+            navController.currentBackStackEntry?.savedStateHandle?.set("refresh_chat_lobby", false)
+        }
     }
 
     val filteredList = when (uiState.selectedFilter) {
@@ -98,6 +123,7 @@ fun ChatLobbyScreen(
                     ChatListItem(
                         chatItem = item,
                         onClick = {
+                            viewModel.setUnreadCount(item.id, 0)
                             onNavigateToChatRoom(item.id)
                         }
                     )
@@ -180,7 +206,11 @@ fun ChatProfileBox(images: List<String>, participantSize: Int, isHost: Boolean) 
     }
 
     // 빈 문자열/중복 제거 후 개수 제한
-    val displayImages = images.filter { it.isNotBlank() }.take(maxImages)
+    val displayImages = if (participantSize == 1) {
+        listOf("drawable://" + R.drawable.ic_person_fill) // 기본 프로필
+    } else {
+        images.filter { it.isNotBlank() }.take(maxImages)
+    }
 
     val size = when (displayImages.size) {
         1 -> 56.dp
@@ -224,7 +254,8 @@ fun ChatProfileBox(images: List<String>, participantSize: Int, isHost: Boolean) 
             )
         }
 
-        if (isHost) {Icon(
+        if (isHost) {
+            Icon(
                 painter = painterResource(id = R.drawable.ic_crown_fill),
                 contentDescription = "Group Leader",
                 tint = crown,

@@ -127,6 +127,7 @@ fun SulrailNavigation() {
     // UserData 토큰이 준비될 때 호출
     LaunchedEffect(accessToken) {
         if (accessToken != null) {
+            chatLobbyVM.loadChatRooms()
             chatLobbyVM.loadUnreadCount()
         }
     }
@@ -183,9 +184,11 @@ fun SulrailNavigation() {
             // 전체 채팅방 화면
             composable(Screen.Chat.route) {
                 ChatLobbyScreen(
+                    navController = navController,
                     onNavigateToChatRoom = { chatRoomId ->
                         navController.navigate("chat_room/$chatRoomId")
-                    }
+                    },
+                    viewModel = chatLobbyVM
                 )
             }
 

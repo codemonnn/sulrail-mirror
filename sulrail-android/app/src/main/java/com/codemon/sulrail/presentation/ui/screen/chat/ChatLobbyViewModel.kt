@@ -48,10 +48,22 @@ class ChatLobbyViewModel @Inject constructor(
         }
     }
 
+    fun setUnreadCount(roomId: Long, count: Int) {
+        val cur = _uiState.value
+        val newList = cur.chatList.map {
+            if (it.id == roomId) it.copy(unreadCount = count) else it
+        }
+        val newTotal = newList.sumOf { it.unreadCount }.coerceAtMost(99)
+        _uiState.value = cur.copy(chatList = newList, totalUnreadCount = newTotal)
+    }
+
     fun selectFilter(filter: ChatFilter) {
         _uiState.value = _uiState.value.copy(selectedFilter = filter)
     }
 
+    /**
+     * 안 읽은 메시지 전체 갯수
+     */
     fun loadUnreadCount() {
         viewModelScope.launch {
             runCatching { chatRepository.getChatRoomList("ALL") }
