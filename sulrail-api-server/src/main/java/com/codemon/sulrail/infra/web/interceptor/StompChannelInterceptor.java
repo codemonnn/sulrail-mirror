@@ -26,7 +26,7 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
-public class JwtChannelInterceptor implements ChannelInterceptor {
+public class StompChannelInterceptor implements ChannelInterceptor {
     private final JwtService jwtService;
     private final ChatService chatService;
     private final BlackAccessTokenRepository blackAccessTokenRepository;
