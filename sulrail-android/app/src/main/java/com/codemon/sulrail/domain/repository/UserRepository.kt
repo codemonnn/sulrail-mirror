@@ -15,4 +15,6 @@ interface UserRepository {
         username: String,
         password: String
     ): Boolean
+
+    suspend fun registerFcmToken(token: String): Result<Unit>
 }

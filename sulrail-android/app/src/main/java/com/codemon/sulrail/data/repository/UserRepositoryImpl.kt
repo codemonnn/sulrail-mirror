@@ -11,6 +11,8 @@ import com.codemon.sulrail.data.remote.dto.SignUpRequest
 import javax.inject.Inject
 
 import android.util.Log
+import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
+import com.codemon.sulrail.data.remote.dto.member.request.FcmTokenRequestDTO
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -123,6 +125,28 @@ class UserRepositoryImpl @Inject constructor(
             } catch (e: Exception) {
                 false
             }
+        }
+    }
+
+    override suspend fun registerFcmToken(token: String): Result<Unit> {
+        return try {
+            Log.d("UserRepositoryImpl", "FCM 토큰 서버 전송 시작")
+            Log.d("UserRepositoryImpl", "전송할 토큰: ${token.take(20)}...${token.takeLast(10)}")
+            
+            val response = userApi.registerFcmToken(FcmTokenRequestDTO(token))
+            
+            Log.d("UserRepositoryImpl", "서버 응답 수신: success=${response.success}")
+            
+            if (response.success) {
+                Log.d("UserRepositoryImpl", "✅ FCM 토큰 서버 등록 성공!")
+                Result.success(Unit)
+            } else {
+                Log.e("UserRepositoryImpl", "❌ FCM 토큰 서버 등록 실패: success=false")
+                Result.failure(Exception("FCM 토큰을 등록하는 데 실패했습니다."))
+            }
+        } catch (e: Exception) {
+            Log.e("UserRepositoryImpl", "❌ FCM 토큰 전송 중 예외 발생", e)
+            Result.failure(Exception("FCM 토큰을 등록하는 중 오류가 발생했습니다: ${e.message}"))
         }
     }
 }

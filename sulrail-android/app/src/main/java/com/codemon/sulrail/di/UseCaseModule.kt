@@ -5,13 +5,14 @@ import com.codemon.sulrail.domain.repository.ChecklistRepository
 import com.codemon.sulrail.domain.repository.MateRepository
 import com.codemon.sulrail.domain.repository.RegionRepository
 import com.codemon.sulrail.domain.repository.ScheduleRepository
-import com.codemon.sulrail.domain.repository.TrainRepository
+import com.codemon.sulrail.domain.repository.UserRepository
 import com.codemon.sulrail.domain.usecase.auth.LoginUseCase
 import com.codemon.sulrail.domain.usecase.auth.ReissueTokenUseCase
 import com.codemon.sulrail.domain.usecase.auth.SignOutUseCase
 import com.codemon.sulrail.domain.usecase.mate.CreateBookmarkUseCase
 import com.codemon.sulrail.domain.usecase.mate.DeleteBookmarkUseCase
 import com.codemon.sulrail.domain.usecase.mate.GetMateRecruitmentListUseCase
+import com.codemon.sulrail.domain.usecase.member.RegisterFcmTokenUseCase
 import com.codemon.sulrail.domain.usecase.region.GetRegionsUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreateAiScheduleUseCase
@@ -20,7 +21,6 @@ import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetSchedulesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetTravelChecklistUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdateChecklistItemUseCase
-import com.codemon.sulrail.domain.usecase.train.GetTrainStationsUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -115,5 +115,11 @@ object UseCaseModule {
     fun provideGetRegionsUseCase(
         regionRepository: RegionRepository
     ): GetRegionsUseCase = GetRegionsUseCase(regionRepository)
+
+    @Provides
+    @Singleton
+    fun provideRegisterFcmTokenUseCase(
+        userRepository: UserRepository
+    ): RegisterFcmTokenUseCase = RegisterFcmTokenUseCase(userRepository)
 
 }

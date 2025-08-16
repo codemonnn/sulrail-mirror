@@ -101,6 +101,7 @@ dependencies {
 
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
+    implementation("com.google.firebase:firebase-messaging-ktx:24.0.0")
 
     // Test dependencies
     testImplementation(libs.junit)

@@ -4,5 +4,6 @@ package com.codemon.sulrail.presentation.ui.screen.auth
 data class LoginUiState(
     val isLoading: Boolean = false,
     val isLoginSuccess: Boolean = false,
+    val shouldRequestNotificationPermission: Boolean = false,
     val errorMessage: String? = null
 )

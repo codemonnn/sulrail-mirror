@@ -1,5 +1,9 @@
 package com.codemon.sulrail.presentation.ui.screen.auth
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -45,12 +49,29 @@ fun LoginScreen(
 
     val tokenVM: TokenManagerViewModel = hiltViewModel()
 
-    // 로그인 성공 시 홈으로 이동
-    LaunchedEffect(uiState.isLoginSuccess) {
-        if (uiState.isLoginSuccess) {
-            tokenVM.loadKey()
-            viewModel.clearLoginSuccess()
-            onNavigateToHome()
+    // 알림 권한 요청 launcher
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        // 권한 요청 완료 후 홈으로 이동
+        viewModel.clearNotificationPermissionRequest()
+        tokenVM.loadKey()
+        viewModel.clearLoginSuccess()
+        onNavigateToHome()
+    }
+
+    // 로그인 성공 시 알림 권한 요청
+    LaunchedEffect(uiState.shouldRequestNotificationPermission) {
+        if (uiState.shouldRequestNotificationPermission) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                // Android 13 미만은 권한이 필요 없으므로 바로 홈으로 이동
+                viewModel.clearNotificationPermissionRequest()
+                tokenVM.loadKey()
+                viewModel.clearLoginSuccess()
+                onNavigateToHome()
+            }
         }
     }
 
