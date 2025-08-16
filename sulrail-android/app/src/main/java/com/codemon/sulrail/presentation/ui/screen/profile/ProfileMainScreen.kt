@@ -119,7 +119,7 @@ private fun UserProfileSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable {
-                    navController.navigate("profile_detail")
+                    navController.navigate("profile_detail/${uiState.userId}")
                 },
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
