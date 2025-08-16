@@ -298,7 +298,6 @@ public class MateService {
         return MateDashboardResult.of(totalGuest, totalHost, recentPostings, soonStartings);
     }
 
-    //Todo: 이미 리뷰를 남긴 적 있는 사용자에게는 다시 리뷰 X 처리
     @Transactional
     public void createReviews(CreateMateReviewCommand command) {
         Long reviewerId = UserPrincipalUtil.getId()
@@ -309,6 +308,10 @@ public class MateService {
                 .map(CreateMateReviewCommand.MateReview::revieweeId)
                 .collect(Collectors.toSet());
 
+        Set<Long> already = mateReviewRepository.findReviewedRevieweeIds(reviewerId, revieweeIds);
+        if (!already.isEmpty()) {
+            throw new SulrailException(MateErrorCode.DUPLICATE_REVIEW_ALREADY_EXISTS);
+        }
         Map<Long, Member> revieweeMap = memberRepository.findAllById(revieweeIds).stream()
                 .collect(Collectors.toMap(Member::getId, Function.identity()));
 
@@ -325,7 +328,7 @@ public class MateService {
                     .build();
             entities.add(review);
 
-            updateSulrailSpeed(reviewee, m.rating()); // 시속 갱신
+            updateSulrailSpeed(reviewee, m.rating());
         }
 
         mateReviewRepository.saveAll(entities);
