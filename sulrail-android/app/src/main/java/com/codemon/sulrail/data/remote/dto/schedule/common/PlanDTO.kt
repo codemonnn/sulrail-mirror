@@ -9,6 +9,9 @@ data class PlanDTO(
     @SerializedName("distance")
     val distance: Double,
 
+    @SerializedName("index")
+    val index: Int,
+
     @SerializedName("placePlan")
     val placePlan: PlacePlanDTO? = null,
 

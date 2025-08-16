@@ -440,6 +440,7 @@ fun TrainAiRecommendationScreenPreview() {
             date = LocalDate.now(),
             startTime = LocalTime.of(9, 0),
             distance = null,
+            index = 0,
             place = Place(
                 placeId = 1L,
                 name = "경복궁",
@@ -456,6 +457,7 @@ fun TrainAiRecommendationScreenPreview() {
             date = LocalDate.now(),
             startTime = LocalTime.of(12, 0),
             distance = null,
+            index = 0,
             place = Place(
                 placeId = 2L,
                 name = "토속촌",
@@ -472,6 +474,7 @@ fun TrainAiRecommendationScreenPreview() {
             date = LocalDate.now(),
             startTime = LocalTime.of(15, 0),
             distance = null,
+            index = 0,
             place = Place(
                 placeId = 5L,
                 name = "동대문 디자인 플라자",
@@ -488,6 +491,7 @@ fun TrainAiRecommendationScreenPreview() {
             date = LocalDate.now(),
             startTime = LocalTime.of(18, 0),
             distance = null,
+            index = 0,
             place = Place(
                 placeId = 6L,
                 name = "롯데호텔 서울",
@@ -504,6 +508,7 @@ fun TrainAiRecommendationScreenPreview() {
             date = LocalDate.now().plusDays(1),
             startTime = LocalTime.of(8, 30),
             distance = null,
+            index = 0,
             trainType = "KTX",
             departureStation = Station(1L, "서울", 37.5665, 126.9780),
             arrivalStation = Station(2L, "부산", 35.1796, 129.0756),
@@ -515,6 +520,7 @@ fun TrainAiRecommendationScreenPreview() {
             date = LocalDate.now().plusDays(1),
             startTime = LocalTime.of(14, 0),
             distance = null,
+            index = 0,
             title = "해운대 해수욕장 산책",
             content = "나만의 장소",
             address = "부산광역시 해운대구 해운대해변로 264",
@@ -593,6 +599,7 @@ fun PlanCardPreview() {
         date = LocalDate.now(),
         startTime = LocalTime.of(9, 0),
         distance = null,
+        index = 0,
         place = Place(
             placeId = 1L,
             name = "경복궁",

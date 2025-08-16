@@ -42,6 +42,7 @@ import com.codemon.sulrail.presentation.ui.screen.train.TrainSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MatePlanSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentCreateScreen
+import com.codemon.sulrail.presentation.ui.screen.mate.MateRecruitmentPlansScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PersonalPlaceScreen
@@ -543,7 +544,19 @@ fun SulrailNavigation() {
                     navController = navController,
                     onCompleteMateJoin = { chatRoomId ->
                         navController.navigate("chat_room/${chatRoomId}")
+                    },
+                    onViewPlans = { mateRecruitmentId ->
+                        navController.navigate("mate_detail_plan/${mateRecruitmentId}")
                     }
+                )
+            }
+
+            composable(
+                "mate_detail_plan/{mateRecruitmentId}",
+                arguments = listOf(navArgument("mateRecruitmentId") { type = NavType.LongType })
+            ) {
+                MateRecruitmentPlansScreen(
+                    onNavigateBack = { navController.popBackStack() },
                 )
             }
 

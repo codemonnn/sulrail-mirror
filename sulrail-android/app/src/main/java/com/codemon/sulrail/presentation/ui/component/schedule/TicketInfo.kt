@@ -23,7 +23,7 @@ fun TicketInfo(
     iconColor: Color = MaterialTheme.colorScheme.onSurface,
     textColor: Color = MaterialTheme.colorScheme.onSurface,
     ticketType: String = "KTX",
-    seatType: String = "지정좌석"
+    seatType: String = "일반열차"
 ) {
     Row(
         modifier = modifier,
