@@ -13,6 +13,7 @@ import com.codemon.sulrail.domain.usecase.auth.SignOutUseCase
 import com.codemon.sulrail.domain.usecase.mate.CreateBookmarkUseCase
 import com.codemon.sulrail.domain.usecase.mate.DeleteBookmarkUseCase
 import com.codemon.sulrail.domain.usecase.mate.GetMateRecruitmentListUseCase
+import com.codemon.sulrail.domain.usecase.member.RegisterFcmTokenUseCase
 import com.codemon.sulrail.domain.usecase.region.GetRegionsUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreateAiScheduleUseCase
@@ -117,6 +118,12 @@ object UseCaseModule {
     fun provideGetRegionsUseCase(
         regionRepository: RegionRepository
     ): GetRegionsUseCase = GetRegionsUseCase(regionRepository)
+
+    @Provides
+    @Singleton
+    fun provideRegisterFcmTokenUseCase(
+        userRepository: UserRepository
+    ): RegisterFcmTokenUseCase = RegisterFcmTokenUseCase(userRepository)
 
     // User UseCase들
     @Provides

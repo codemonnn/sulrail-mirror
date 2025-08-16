@@ -1,6 +1,7 @@
 package com.codemon.sulrail.data.remote.api
 
 import com.codemon.sulrail.data.remote.dto.*
+import com.codemon.sulrail.data.remote.dto.member.request.FcmTokenRequestDTO
 import com.codemon.sulrail.data.remote.dto.member.MemberInfoResponseDTO
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -47,6 +48,11 @@ interface UserApi {
         @Body request: VerifyCodeRequest,
     ): Response<VerifyCodeResponse>
 
+    @POST("/user/fcm-token")
+    suspend fun registerFcmToken(
+        @Body request: FcmTokenRequestDTO
+    ): CommonResponse
+    
     @GET("/user/{user-id}/info")
     suspend fun getUserInfo(
         @Path("user-id") userId: Long
