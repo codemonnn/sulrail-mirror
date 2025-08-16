@@ -3,6 +3,8 @@ package com.codemon.sulrail.schedule.application.util;
 import com.codemon.sulrail.infra.ai.application.AiService;
 import com.codemon.sulrail.infra.ai.application.command.RecommendPlacePlanCommand;
 import com.codemon.sulrail.infra.ai.application.result.RecommendPlacePlanResult;
+import com.codemon.sulrail.place.domain.Place;
+import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.place.persistence.VPlaceRepository;
 import com.codemon.sulrail.place.persistence.po.SearchVPlaceCommand;
 import com.codemon.sulrail.place.persistence.po.VPlace;
@@ -22,6 +24,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 
 @Component
@@ -35,6 +39,7 @@ public class PlacePlanRecommender {
     private static final float THRESHOLD_DISTANCE = 15000.0f;
     private static final int LIMIT = 20;
 
+    private final PlaceRepository placeRepository;
     private final VPlaceRepository vPlaceRepository;
     private final AiService aiService;
 
@@ -58,9 +63,10 @@ public class PlacePlanRecommender {
         // ai 추천
         List<RecommendedPlacePlan> recommendedPlacePlans = recommendPlaces(concept, travelSegments);
 
-        // 존재하지 않는 플레이스 검증
+        // 플레이스가 존재하는지 검증
+        List<RecommendedPlacePlan> validatedRecommendedPlacePlans = validateRecommendedPlacePlan(recommendedPlacePlans);
 
-        return recommendedPlacePlans;
+        return validatedRecommendedPlacePlans;
     }
 
     private List<LocalTime> getCandidateTimes(boolean tightSchedule) {
@@ -159,6 +165,20 @@ public class PlacePlanRecommender {
         });
 
         return recommendedPlacePlans;
+    }
+
+    private List<RecommendedPlacePlan> validateRecommendedPlacePlan(List<RecommendedPlacePlan> recommendedPlacePlans) {
+        Set<Long> validIds = placeRepository.findAllById(
+                        recommendedPlacePlans.stream()
+                                .map(RecommendedPlacePlan::placeId)
+                                .toList()
+                ).stream()
+                .map(Place::getId)
+                .collect(Collectors.toSet());
+
+        return recommendedPlacePlans.stream()
+                .filter(plan -> validIds.contains(plan.placeId()))
+                .toList();
     }
 
     private record TravelSegment(
