@@ -86,7 +86,7 @@ fun ScheduleCreateScreen(
 
     // 일정 생성 성공 시 이동
     LaunchedEffect(uiState.isScheduleCreated) {
-        if (uiState.isScheduleCreated && !uiState.isLoading) {
+        if (uiState.isScheduleCreated) {
             // 상태 플래그를 먼저 리셋하여 재진입 방지
             viewModel.resetScheduleCreatedFlag()
             
@@ -107,7 +107,8 @@ fun ScheduleCreateScreen(
         }
     }
 
-    if (uiState.isLoading && !uiState.isScheduleCreated) {
+    // 로딩 중이거나 일정 생성 완료 후 네비게이션 대기 중일 때 LoadingAi 표시
+    if (uiState.isLoading || uiState.isScheduleCreated) {
         LoadingAi(
             estimatedTimeSeconds = if (isAiRecommendationMode) 120 else 30 // AI 모드: 2분, 일반 모드: 30초
         )

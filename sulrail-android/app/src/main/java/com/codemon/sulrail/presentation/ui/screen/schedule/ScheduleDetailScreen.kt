@@ -100,9 +100,9 @@ fun ScheduleDetailScreen(
     val density = androidx.compose.ui.platform.LocalDensity.current
     val context = LocalContext.current
 
-    // AI 모드에서 로딩 중이고 데이터가 없을 때만 LoadingAi 표시
-    if (uiState.isFromAiRecommendation && uiState.isLoading && uiState.allScheduleItems.isEmpty()) {
-        LoadingAi(estimatedTimeSeconds = 45) // AI 재생성은 약 45초 예상
+    // AI 재생성 중이거나 AI 모드에서 처음 로딩 중일 때 LoadingAi 표시
+    if (uiState.isAiRecreating || (uiState.isFromAiRecommendation && uiState.isLoading && uiState.allScheduleItems.isEmpty())) {
+        LoadingAi(estimatedTimeSeconds = 45) // AI 생성/재생성은 약 45초 예상
         return
     }
     
@@ -363,7 +363,7 @@ fun ScheduleDetailScreen(
         onEditClick = { viewModel.toggleEditMode() },
         onSelectClick = { viewModel.onAiSelectionConfirmed(scheduleId) },
         onDeleteClick = { viewModel.deleteSelectedItems() },
-        onEditCompleteClick = { viewModel.completeEditMode(scheduleId) },
+        onEditCompleteClick = { viewModel.completeEditMode() },
         onToggleItemSelection = { itemId -> viewModel.toggleItemSelection(itemId) },
         onAddScheduleClick = { viewModel.toggleAddScheduleMenu() },
         onScheduleAdjustClick = { viewModel.toggleScheduleAdjustMode() },
@@ -437,7 +437,7 @@ fun ScheduleDetailContent(
                 .fillMaxSize()
                 .nestedScroll(nestedScrollConnection)
         ) {
-            if (uiState.isLoading) {
+            if (uiState.isLoading && !uiState.isFromAiRecommendation) {
                 LoadingIndicator(color = primaryLight)
             } else {
                 CollapsibleMapSection(

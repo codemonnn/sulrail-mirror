@@ -33,6 +33,7 @@ data class ScheduleDetailUiState(
 
     val isFromAiRecommendation: Boolean = false, // AI 추천으로 생성된 일정인지
     val isAiSelectionMode: Boolean = false, // AI 추천 후 "선택" 버튼을 아직 누르지 않은 상태
+    val isAiRecreating: Boolean = false, // AI 재생성 중인지 여부
     val isEditMode: Boolean = false, // 편집 모드 여부
     val selectedItemsForEdit: Set<Long> = emptySet(), // 편집 모드에서 선택된 아이템들
     val isFromScheduleMain: Boolean = false, // ScheduleMain에서 온 일정인지

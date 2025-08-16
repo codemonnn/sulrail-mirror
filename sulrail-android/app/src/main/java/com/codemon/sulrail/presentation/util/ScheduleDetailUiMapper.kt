@@ -42,9 +42,14 @@ object ScheduleDetailUiMapper {
         Log.d(TAG, "mapPlacePlan: 장소 플랜 -> $plan")
         val placeType = mapPlaceCategory(plan.place.firstCategory)
 
-        Log.d(TAG, "mapPlacePlan: PlacePlan ID매핑 - 서버 plan.id: ${plan.id} → UI item.id: ${plan.id}")
+        val uniqueId = if (plan.id == 0L) {
+            "${plan.place.placeId}_${index}_place".hashCode().toLong()
+        } else {
+            plan. id
+        }
+        Log.d(TAG, "mapPlacePlan: PlacePlan ID매핑 - 서버 plan.id: ${plan.id} → UI item.id: ${uniqueId}")
         return ScheduleDetailItem(
-            id = plan.id,
+            id = uniqueId,
             type = placeType,
             title = plan.place.name,
             subtitle = "${plan.place.firstCategory} · ${plan.place.secondCategory}",
@@ -60,9 +65,15 @@ object ScheduleDetailUiMapper {
 
     private fun mapTrainPlan(plan: Plan.TrainPlan, index: Int, startDate: LocalDate): ScheduleDetailItem {
         Log.d(TAG, "mapTrainPlan: 기차 플랜 -> $plan")
-        Log.d(TAG, "mapTrainPlan: TrainPlan ID매핑 - 서버 plan.id: ${plan.id} → UI item.id: ${plan.id}")
+
+        val uniqueId = if (plan.id == 0L) {
+            "${plan.departureStation.stationId}_${plan.arrivalStation.stationId}_${index}_train".hashCode().toLong()
+        } else {
+            plan.id
+        }
+        Log.d(TAG, "mapTrainPlan: TrainPlan ID매핑 - 서버 plan.id: ${plan.id} → UI item.id: ${uniqueId}")
         return ScheduleDetailItem(
-            id = plan.id,
+            id = uniqueId,
             type = ScheduleItemType.TRAIN,
             title = "${plan.departureStation.name}-${plan.arrivalStation.name}",
             subtitle = plan.trainType,
@@ -98,9 +109,15 @@ object ScheduleDetailUiMapper {
 
     private fun mapCustomPlan(plan: Plan.CustomPlan, index: Int, startDate: LocalDate): ScheduleDetailItem {
         Log.d(TAG, "mapCustomPlan: 커스텀 플랜 -> $plan")
-        Log.d(TAG, "mapCustomPlan: CustomPlan ID매핑 - 서버 plan.id: ${plan.id} → UI item.id: ${plan.id}")
+
+        val uniqueId = if (plan.id == 0L) {
+            "${plan.title}_${plan.latitude}_${plan.longitude}_${index}_custom".hashCode().toLong()
+        } else {
+            plan.id
+        }
+        Log.d(TAG, "mapCustomPlan: CustomPlan ID매핑 - 서버 plan.id: ${plan.id} → UI item.id: ${uniqueId}")
         return ScheduleDetailItem(
-            id = plan.id,
+            id = uniqueId,
             type = ScheduleItemType.CUSTOM,
             title = plan.title,
             subtitle = "나만의 장소",
