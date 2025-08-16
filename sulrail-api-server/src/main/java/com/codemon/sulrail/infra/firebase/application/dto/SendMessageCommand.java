@@ -4,11 +4,12 @@ import com.codemon.sulrail.notification.domain.FcmToken;
 import com.codemon.sulrail.notification.domain.NotificationType;
 
 import java.util.List;
+import java.util.Map;
 
 public record SendMessageCommand(
     List<Token> tokens,
     NotificationType notificationType,
-    String data
+    Map<String, String> data
 ) {
     public static SendMessageCommand of(List<FcmToken> tokens, NotificationType notificationType) {
         return new SendMessageCommand(
@@ -18,7 +19,7 @@ public record SendMessageCommand(
         );
     }
 
-    public static SendMessageCommand of(List<FcmToken> tokens, NotificationType notificationType, String data) {
+    public static SendMessageCommand of(List<FcmToken> tokens, NotificationType notificationType, Map<String, String> data) {
         return new SendMessageCommand(
                 tokens.stream().map(Token::from).toList(),
                 notificationType,

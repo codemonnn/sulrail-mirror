@@ -1,6 +1,7 @@
 package com.codemon.sulrail.infra.web.interceptor;
 
 import com.codemon.sulrail.auth.persistence.BlackAccessTokenRepository;
+import com.codemon.sulrail.chat.application.ChatService;
 import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
 import com.codemon.sulrail.security.application.dto.JwtType;
@@ -25,8 +26,9 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
-public class JwtChannelInterceptor implements ChannelInterceptor {
+public class StompChannelInterceptor implements ChannelInterceptor {
     private final JwtService jwtService;
+    private final ChatService chatService;
     private final BlackAccessTokenRepository blackAccessTokenRepository;
 
     @Value("${jwt.access.header}")
@@ -37,10 +39,41 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
         log.info("STOMP Message: {}", message);
 
         StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
-        if (accessor.getCommand() == null || !accessor.getCommand().equals(StompCommand.CONNECT)) {
+        if (accessor.getCommand() == null) {
             return message;
         }
 
+        if (accessor.getCommand().equals(StompCommand.CONNECT)) {
+            verifyJwtToken(accessor);
+            return message;
+        }
+
+        if (accessor.getCommand().equals(StompCommand.SUBSCRIBE)) {
+            if (accessor.getUser() == null) {
+                return message;
+            }
+
+            String subscriptionId = accessor.getSubscriptionId();
+            Long memberId = Long.parseLong(accessor.getUser().getName());
+            Long roomId = parseChatRoomId(accessor.getDestination());
+
+            Boolean success = chatService.subscribe(subscriptionId, memberId, roomId);
+
+            return success ? message : null;
+        }
+
+        if (accessor.getCommand().equals(StompCommand.UNSUBSCRIBE)) {
+            String subscriptionId = accessor.getSubscriptionId();
+
+            chatService.visit(subscriptionId);
+
+            return message;
+        }
+
+        return message;
+    }
+
+    private void verifyJwtToken(StompHeaderAccessor accessor) {
         String accessToken = accessor.getFirstNativeHeader(HEADER);
         JwtStatus jwtStatus = jwtService.checkToken(accessToken, JwtType.ACCESS);
         if (jwtStatus != JwtStatus.VALID || existInBlackList(accessToken)) {
@@ -48,8 +81,6 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
         }
 
         setAuthentication(accessToken, accessor);
-
-        return message;
     }
 
     private void setAuthentication(String accessToken, StompHeaderAccessor accessor) {
@@ -65,5 +96,20 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
 
     private boolean existInBlackList(String accessToken) {
         return blackAccessTokenRepository.existsById(accessToken);
+    }
+
+    private Long parseChatRoomId(String destination) {
+        if (destination == null || !destination.startsWith("/subscriber/chat.")) {
+            return null;
+        }
+
+        try {
+            String idStr = destination.substring("/subscriber/chat.".length());
+
+            return Long.parseLong(idStr);
+        } catch (NumberFormatException e) {
+            log.error("잘못된 방 ID: {}", destination);
+            return null;
+        }
     }
 }

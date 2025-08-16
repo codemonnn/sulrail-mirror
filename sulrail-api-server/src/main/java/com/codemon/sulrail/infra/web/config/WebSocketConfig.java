@@ -1,6 +1,6 @@
 package com.codemon.sulrail.infra.web.config;
 
-import com.codemon.sulrail.infra.web.interceptor.JwtChannelInterceptor;
+import com.codemon.sulrail.infra.web.interceptor.StompChannelInterceptor;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +16,7 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @EnableWebSocketMessageBroker
 @Slf4j
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
-    private final JwtChannelInterceptor jwtChannelInterceptor;
+    private final StompChannelInterceptor stompChannelInterceptor;
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry registry) {
@@ -32,6 +32,6 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
-        registration.interceptors(jwtChannelInterceptor);
+        registration.interceptors(stompChannelInterceptor);
     }
 }

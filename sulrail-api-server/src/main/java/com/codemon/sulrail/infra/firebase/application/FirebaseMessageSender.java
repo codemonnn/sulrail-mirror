@@ -13,7 +13,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -41,10 +43,10 @@ public class FirebaseMessageSender {
         return 0;
     }
 
-    public static List<Message> toMessages(List<SendMessageCommand.Token> tokens, NotificationType type, String data) {
+    public static List<Message> toMessages(List<SendMessageCommand.Token> tokens, NotificationType type, Map<String, String> data) {
         Notification notification = Notification.builder()
-                .setTitle(type.getTitle())
-                .setBody(type.getBody())
+                .setTitle(type.getTitle() != null ? type.getTitle() : data.get("notiTitle").toString())
+                .setBody(type.getBody() != null ? type.getBody() : data.get("notiBody").toString())
                 .build();
 
         return tokens.stream()
@@ -53,7 +55,21 @@ public class FirebaseMessageSender {
                             .setToken(token.token())
                             .setNotification(notification);
 
-                    return data == null ? builder.build() : builder.putData("content", data).build();
+                    if (data == null) {
+                        return builder.build();
+                    }
+
+                    Iterator<Map.Entry<String, String>> iterator = data.entrySet().iterator();
+                    while (iterator.hasNext()) {
+                        Map.Entry<String, String> item = iterator.next();
+                        if (item.getKey().startsWith("noti")) {
+                            continue;
+                        }
+
+                        builder.putData(item.getKey(), item.getValue());
+                    }
+
+                    return builder.build();
                 })
                 .toList();
     }

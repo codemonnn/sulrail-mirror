@@ -23,6 +23,8 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
     """)
     Boolean existsMateByMemberAndMateRecruitment(Long applierMemberId, Long mateRecruitmentId);
 
+    Boolean existsByChatRoomIdAndMemberIdAndIsLeftFalse(Long chatRoomId, Long memberId);
+
     Optional<Participant> findByMemberIdAndChatRoomId(Long memberId, Long chatRoomId);
 
     @Query("""

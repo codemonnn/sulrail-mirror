@@ -15,11 +15,13 @@ import com.codemon.sulrail.chat.domain.ChatRoom;
 import com.codemon.sulrail.chat.domain.ChatRoomType;
 import com.codemon.sulrail.chat.domain.MessageType;
 import com.codemon.sulrail.chat.domain.Participant;
+import com.codemon.sulrail.chat.domain.Subscription;
 import com.codemon.sulrail.chat.persistencce.ChatMessageRepository;
 import com.codemon.sulrail.chat.persistencce.ChatRoomQueryRepository;
 import com.codemon.sulrail.chat.persistencce.ChatRoomRepository;
 import com.codemon.sulrail.chat.persistencce.ParticipantRepository;
 import com.codemon.sulrail.chat.persistencce.po.ChatRoomPo;
+import com.codemon.sulrail.chat.presentation.SubscriptionRepository;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.ChatErrorCode;
@@ -56,6 +58,7 @@ public class ChatService {
     private final MateRecruitmentRepository mateRecruitmentRepository;
     private final ChatMessageRepository chatMessageRepository;
     private final GuestScheduleRepository guestScheduleRepository;
+    private final SubscriptionRepository subscriptionRepository;
 
     @Transactional
     public Long createApplyChatRoom(CreateApplyChatRoomCommand command) {
@@ -218,6 +221,39 @@ public class ChatService {
                 .orElseThrow(() -> new SulrailException(ChatErrorCode.NOT_FOUND_PARTICIPANT, charRoomId.toString()));
 
         participant.exit();
+    }
+
+    @Transactional
+    public boolean subscribe(String subscriptionId,  Long memberId, Long chatRoomId) {
+        Boolean existing = participantRepository.existsByChatRoomIdAndMemberIdAndIsLeftFalse(chatRoomId, memberId);
+        if (!existing) {
+            return false;
+        }
+
+        Subscription subscription = new Subscription(subscriptionId, memberId, chatRoomId);
+        subscriptionRepository.save(subscription);
+
+        return true;
+    }
+
+    @Transactional
+    public boolean visit(String subscriptionId) {
+        Optional<Subscription> optionalSubscription = subscriptionRepository.findById(subscriptionId);
+        if (optionalSubscription.isEmpty()) {
+            return false;
+        }
+        Subscription subscription = optionalSubscription.get();
+
+        Optional<Participant> optionalParticipant = participantRepository.findByMemberIdAndChatRoomId(subscription.getMemberId(), subscription.getChatRoomId());
+        if (optionalParticipant.isEmpty()) {
+            return false;
+        }
+        Participant participant = optionalParticipant.get();
+
+        participant.visit();
+        subscriptionRepository.delete(subscription);
+
+        return true;
     }
 
     private ChatRoom createChatRoom(MateRecruitment mateRecruitment, ChatRoomType chatRoomType) {
