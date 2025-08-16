@@ -135,7 +135,9 @@ public class MateService {
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, id.toString()));
         Member host = mateRecruitment.getStartPlan().getSchedule().getOwner();
 
-        List<Member> guests = memberRepository.findAllGuestByMateRecruitment(mateRecruitment);
+        List<Member> guests = participantRepository.findAllGuestByMateRecruitment(mateRecruitment).stream()
+                .map(Participant::getMember)
+                .toList();
         Map<Long, List<String>> scheduleToRegions = scheduleQueryRepository.findRegionNamesByScheduleIds(
                 List.of(mateRecruitment.getStartPlan().getSchedule().getId())
         );

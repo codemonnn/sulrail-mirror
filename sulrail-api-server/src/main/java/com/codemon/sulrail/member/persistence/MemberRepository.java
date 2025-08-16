@@ -22,9 +22,6 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     @Query("SELECT m FROM Member m LEFT JOIN FETCH m.receivedReviews WHERE m.id = :id")
     Optional<Member> findByIdWithReceivedReviews(@Param("id") Long id);
 
-    @Query("SELECT o from GuestSchedule gs join gs.schedule s join s.owner o where gs.mateRecruitment = :mateRecruitment")
-    List<Member> findAllGuestByMateRecruitment(MateRecruitment mateRecruitment);
-
     boolean existsByNickname(String nickname);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)

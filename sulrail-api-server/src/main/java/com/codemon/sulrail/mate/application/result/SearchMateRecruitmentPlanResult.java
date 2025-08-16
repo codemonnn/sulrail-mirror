@@ -1,7 +1,7 @@
 package com.codemon.sulrail.mate.application.result;
 
+import com.codemon.sulrail.common.util.DistanceCalculator;
 import com.codemon.sulrail.place.domain.Place;
-import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.constant.PlanTypeConstant;
 import com.codemon.sulrail.schedule.domain.CustomPlan;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
@@ -37,22 +37,13 @@ public record SearchMateRecruitmentPlanResult(
 
     public record PlanResult(
             String planType,
-            Double distance,
+            Integer distance,
+            Integer index,
             PlacePlanResult placePlan,
             TrainPlanResult trainPlan,
             CustomPlanResult customPlan
     ) {
-        private static double haversine(double lat1, double lon1, double lat2, double lon2) {
-            double dLat = Math.toRadians(lat2 - lat1);
-            double dLon = Math.toRadians(lon2 - lon1);
-
-            double a = Math.pow(Math.sin(dLat / 2), 2)
-                    + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
-                    * Math.pow(Math.sin(dLon / 2), 2);
-
-            double c = 2 * Math.asin(Math.sqrt(a));
-            return 6371.0 * c;
-        }
+        private static final Integer FIRST_INDEX = 1;
 
         private static List<Double> getLatLng(PlanResult plan) {
             if (plan == null) {
@@ -83,16 +74,37 @@ public record SearchMateRecruitmentPlanResult(
         public static PlanResult of(Plan plan, PlanResult prevPlan) {
             PlanResult curr = PlanResult.from(plan);
 
+            LocalDate prevDate = null;
+            if (prevPlan.placePlan != null) {
+                prevDate = prevPlan.placePlan.date;
+            }
+            else if (prevPlan.trainPlan != null) {
+                prevDate = prevPlan.trainPlan.departureTime.toLocalDate();
+            }
+            else if (prevPlan.customPlan != null) {
+                prevDate = prevPlan.customPlan.date;
+            }
+
+            Integer thisIndex = plan.getDate().equals(prevDate) ? prevPlan.index + 1 : FIRST_INDEX;
+
             List<Double> prevLetLng = getLatLng(prevPlan);
             List<Double> currLetLng = getLatLng(curr);
 
             if (prevLetLng == null || currLetLng == null) {
-                return curr;
+                return new PlanResult(
+                        curr.planType(),
+                        null,
+                        thisIndex,
+                        curr.placePlan,
+                        curr.trainPlan,
+                        curr.customPlan
+                );
             }
 
             return new PlanResult(
                     curr.planType(),
-                    haversine(prevLetLng.getFirst(), prevLetLng.getLast(), currLetLng.getFirst(), currLetLng.getLast()),
+                    DistanceCalculator.calculateDistanceByMeter(prevLetLng.getFirst(), prevLetLng.getLast(), currLetLng.getFirst(), currLetLng.getLast()),
+                    thisIndex,
                     curr.placePlan,
                     curr.trainPlan,
                     curr.customPlan
@@ -104,6 +116,7 @@ public record SearchMateRecruitmentPlanResult(
                 return new PlanResult(
                         PlanTypeConstant.PLACE,
                         null,
+                        FIRST_INDEX,
                         PlacePlanResult.from(placePlan),
                         null,
                         null
@@ -113,6 +126,7 @@ public record SearchMateRecruitmentPlanResult(
                 return new PlanResult(
                         PlanTypeConstant.TRAIN,
                         null,
+                        FIRST_INDEX,
                         null,
                         TrainPlanResult.from(trainPlan),
                         null
@@ -122,6 +136,7 @@ public record SearchMateRecruitmentPlanResult(
                 return new PlanResult(
                         PlanTypeConstant.CUSTOM,
                         null,
+                        FIRST_INDEX,
                         null,
                         null,
                         CustomPlanResult.from(customPlan)
@@ -173,16 +188,16 @@ public record SearchMateRecruitmentPlanResult(
             LocalDateTime arrivalTime,
             StationResult departureStation,
             StationResult arrivalStation,
-            TrainType trainType
+            String trainType
     ) {
         public static TrainPlanResult from(TrainPlan plan) {
             return new TrainPlanResult(
                     plan.getId(),
-                    plan.getArrivalTime(),
+                    plan.getDepartureTime(),
                     plan.getArrivalTime(),
                     StationResult.from(plan.getDepartureStation()),
                     StationResult.from(plan.getArrivalStation()),
-                    plan.getTrainType()
+                    plan.getTrainType().getGrade()
             );
         }
     }
@@ -190,8 +205,8 @@ public record SearchMateRecruitmentPlanResult(
     public record StationResult(
             Long id,
             String name,
-            Double longitude,
-            Double latitude
+            Double latitude,
+            Double longitude
     ){
         public static StationResult from(Station station) {
             return new StationResult(station.getId(), station.getName(), station.getLatitude(), station.getLongitude());
