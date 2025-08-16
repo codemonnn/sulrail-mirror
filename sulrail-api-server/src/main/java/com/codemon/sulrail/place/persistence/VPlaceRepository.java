@@ -66,10 +66,10 @@ public class VPlaceRepository {
     }
 
     public void saveVectorOnly(VPlace place) {
-        saveVectorOnly(List.of(place));
+        saveAllVectorOnly(List.of(place));
     }
 
-    public void saveVectorOnly(List<VPlace> places) {
+    public void saveAllVectorOnly(List<VPlace> places) {
         List<PointStruct> pointStructs = places.stream().map(p -> toPointStruct(p, true)).toList();
         qdrantClient.upsertAsync(COLLECTION_NAME, pointStructs);
     }
