@@ -37,7 +37,9 @@ public class PlacePlanRecommender {
     private static final List<LocalTime> CANDIDATE_TIMES_EXTENDS = List.of(LocalTime.of(10,0), LocalTime.of(15,30));
     private static final float THRESHOLD_SIMILARITY = 0.7f;
     private static final float THRESHOLD_DISTANCE = 15000.0f;
-    private static final int LIMIT = 20;
+    private static final int LIMIT = 15;
+    private static final List<String> COMMON_FIRST_CATEGORIES = List.of("명소", "가게");
+    private static final int COMMON_PLACE_LIMIT = 5;
 
     private final PlaceRepository placeRepository;
     private final VPlaceRepository vPlaceRepository;
@@ -143,7 +145,23 @@ public class PlacePlanRecommender {
                     List<VPlace> vPlaces = vPlaceRepository.search(searchCommand);
                     segment.places.addAll(vPlaces);
                 });
+
+                // 공통 후보 플레이스
+                for (String firstCategory : COMMON_FIRST_CATEGORIES) {
+                    SearchVPlaceCommand searchCommand = SearchVPlaceCommand.builder()
+                            .textVector(conceptVector)
+                            .geoInfo(latitude, longitude, THRESHOLD_DISTANCE)
+                            .firstCategory(firstCategory)
+                            .isRandom(true)
+                            .threshold(THRESHOLD_SIMILARITY)
+                            .limit(COMMON_PLACE_LIMIT)
+                            .build();
+                    List<VPlace> vPlaces = vPlaceRepository.search(searchCommand);
+                    segment.places.addAll(vPlaces);
+                }
             }
+
+            Collections.shuffle(segment.places);
         }
     }
 
