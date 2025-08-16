@@ -32,7 +32,7 @@ public class PlaceQueryRepository {
     public Slice<Place> searchPlaces(
             String keyword,
             Long firstCategoryId,
-            String code,
+            String regionCode,
             Pageable pageable,
             Long lastPlaceId
     ) {
@@ -43,7 +43,7 @@ public class PlaceQueryRepository {
         BooleanBuilder builder = new BooleanBuilder();
         builder.and(keywordLike(keyword, place, sc, fc));
         builder.and(firstCategoryEqual(firstCategoryId, fc));
-        builder.and(codeStartsWith(code, place));
+        builder.and(codeStartsWith(regionCode, place));
         if (lastPlaceId != null) {
             builder.and(place.id.lt(lastPlaceId));
         }
@@ -109,7 +109,7 @@ public class PlaceQueryRepository {
         return firstCategoryId == null ? null : fc.id.eq(firstCategoryId);
     }
 
-    private BooleanExpression codeStartsWith(String code, QPlace place) {
-        return (code == null || code.isBlank()) ? null : place.region.code.startsWith(code);
+    private BooleanExpression codeStartsWith(String regionCode, QPlace place) {
+        return (regionCode == null || regionCode.isBlank()) ? null : place.region.code.startsWith(regionCode);
     }
 }
