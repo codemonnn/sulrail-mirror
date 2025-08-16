@@ -4,8 +4,12 @@ package com.codemon.sulrail.schedule.application;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.TrainErrorCode;
+import com.codemon.sulrail.infra.qdrant.util.VectorUtil;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
+import com.codemon.sulrail.member.persistence.VMemberRepository;
+import com.codemon.sulrail.member.persistence.po.VMember;
+import com.codemon.sulrail.member.util.VMemberManager;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.region.domain.Region;
@@ -13,8 +17,10 @@ import com.codemon.sulrail.schedule.application.command.ConfirmAiScheduleCommand
 import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.FindAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.RecreateAiScheduleCommand;
+import com.codemon.sulrail.schedule.application.option.CompanionType;
 import com.codemon.sulrail.schedule.application.option.ScheduleStyle;
 import com.codemon.sulrail.schedule.application.option.TrainType;
+import com.codemon.sulrail.schedule.application.option.TravelTheme;
 import com.codemon.sulrail.schedule.application.result.ConfirmAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.CreateAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.FindAiScheduleResult;
@@ -38,9 +44,11 @@ import com.codemon.sulrail.schedule.persistence.dto.TrainPlanDto;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import com.codemon.sulrail.train.domain.Station;
 import com.codemon.sulrail.train.persistence.StationRepository;
+import com.google.common.primitives.Floats;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -65,6 +73,8 @@ public class ScheduleAiService {
 
     private final ReorderRegionAggregator reorderRegionAggregator;
     private final TrainPlanAggregator trainPlanAggregator;
+    private final EmbeddingModel embeddingModel;
+    private final VMemberManager vMemberManager;
 
     @Transactional(readOnly = true)
     public RecreateAiScheduleResult recreateAiSchedule(RecreateAiScheduleCommand command) {
@@ -116,6 +126,7 @@ public class ScheduleAiService {
         Long userId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
         Member requester = memberRepository.getReferenceById(userId);
+        VMember vRequester = vMemberManager.findOrCreateById(userId);
 
         Schedule schedule = Schedule.builder()
                 .owner(requester)
@@ -127,8 +138,10 @@ public class ScheduleAiService {
         schedule.delete(requester);
         TreeSet<Plan> plans = new TreeSet<>(Comparator.comparing(p -> p.getDate().atTime(p.getStartTime())));
 
-        // 임베딩용 텍스트 생성
-        String concept = "";
+        // 임베딩용 텍스트, 벡터 생성
+        String concept = createConcept(command.title(), command.companionType(), command.travelTheme());
+        List<Float> conceptVector = Floats.asList(embeddingModel.embed(concept));
+        conceptVector = VectorUtil.mergeVectorsByRatio(conceptVector, vRequester.getTextVector(), 3, 1);
 
         // 지역 순서 재분배
         List<String> reorderedRegionCodes = reorderRegionAggregator.reorderRegionCodes(command.codes());
@@ -145,6 +158,11 @@ public class ScheduleAiService {
         aiCreationRepository.save(aiCreation);
 
         return new CreateAiScheduleResult(tempScheduleDto.getAiCreationId());
+    }
+
+    private String createConcept(String title, CompanionType companionType, TravelTheme travelTheme) {
+        final String CONCEPT_TEMPLATE = "%s, %s와 함께하는 %s 여행";
+        return CONCEPT_TEMPLATE.formatted(title, companionType.getKeyword(), travelTheme.getKeyword());
     }
 
     private List<TrainPlan> createTrainPlans(
