@@ -7,11 +7,14 @@
 
 {
   "concept": "가족과 함께 하는 명소여행",
-  "recommends": [
+  "segments": [
     {
-      "stationName": "경주역",
-      "latitude": 35.79876574,
-      "longitude": 129.1387516,
+      "startStationName": "경주역",
+      "startLatitude": 35.79876574,
+      "startLongitude": 129.1387516,
+      "endStationName": "경주역",
+      "endLatitude": 35.79876574,
+      "endLongitude": 129.1387516,
       "countOfTimes" 10,
       "times": [
         "2025-08-12T13:30:00",
@@ -40,7 +43,8 @@
 - time은 반드시 주어진 시간을 사용해야 합니다.
 - time은 ISO 8601 형식으로, "YYYY-MM-DDTHH:mm:ss" 형태여야 합니다
 
-기차역 별로 주어진 데이터에서 주어진 모든 time에 대해서 place를 추천해야 하며, 동선 효율적으로 추천하세요.
+하나의 segment는 startStation 에서 지역 관광을 시작하여, times에 포함된 시간 순서대로 place들을 순회한 후 endStation 에 도착한다는 뜻입니다.
+반드시 segment 별로 주어진 데이터의 모든 time에 대해서 세그먼트에 포함된 place를 추천해야 하며, 동선 효율적으로 추천하세요.
 가급적이면 유사한 플레이스를 중복해서 방문하지 마세요.
 반환 값은 JSON 형태로, 반드시 다음 형식을 따라야 하며, JSON 외 다른 텍스트는 포함하지 마세요:
 
