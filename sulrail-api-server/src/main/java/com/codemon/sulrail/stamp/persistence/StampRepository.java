@@ -3,6 +3,7 @@ package com.codemon.sulrail.stamp.persistence;
 import com.codemon.sulrail.stamp.domain.Stamp;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -24,8 +25,14 @@ public interface StampRepository extends JpaRepository<Stamp, Long> {
         FROM Stamp st
         JOIN st.station s
         WHERE st.member.id = :memberId
-        group by s.id, s.name, s.image
-        order by count(st.id) desc                
+        GROUP BY s.id, s.name, s.image
+        ORDER BY COUNT(st.id) desc                
         """)
     List<StationStampSummary> findMyStationStampSummaries(Long memberId);
+
+    @Query("SELECT COUNT(DISTINCT s.station.id) " +
+            "FROM Stamp s " +
+            "WHERE s.member.id = :memberId")
+    long countDistinctStationsByMemberId(@Param("memberId") Long memberId);
+
 }
