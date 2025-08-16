@@ -11,6 +11,7 @@ import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.domain.QMember;
 import com.codemon.sulrail.schedule.domain.QPlan;
 import com.codemon.sulrail.schedule.domain.QSchedule;
+import com.querydsl.core.BooleanBuilder;
 import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.CaseBuilder;
@@ -34,11 +35,12 @@ public class ChatRoomQueryRepository {
 
     public List<ChatRoomPo> findAllChatRooms(Member requesterMember, ChatRoomType chatRoomType) {
         QChatRoom qChatRoom = QChatRoom.chatRoom;
-        QChatMessage qMessage = QChatMessage.chatMessage;
         QMateRecruitment qMateRecruitment = QMateRecruitment.mateRecruitment;
         QParticipant qRequesterParticipant = new QParticipant("requesterParticipant");  // 조회 요청을 보낸 사용자
         QParticipant qOtherParticipant = new QParticipant("otherParticipant");          // 일대일 채팅에서 본인이 아닌 사용자
-        QMember qHostMember = new QMember("hostMember");;
+        QMember qHostMember = new QMember("hostMember");
+        QChatMessage qLastMessage = new QChatMessage("lastMessage");
+        QChatMessage qUnreadMessage = new QChatMessage("unreadMessage");
 
         // 대상 채팅 목록 조회
         List<ChatRoomQueryPo> chatRoomQueryPos = jpaQueryFactory
@@ -50,10 +52,11 @@ public class ChatRoomQueryRepository {
                                 qChatRoom.chatRoomType,
                                 qHostMember.eq(requesterMember),
                                 qRequesterParticipant.isMuted,
-                                qMessage.count(),
-                                qMessage.sentAt.max()
+                                qUnreadMessage.countDistinct(),
+                                qLastMessage.sentAt.max()
                         )
                 )
+                .distinct()
                 .from(qChatRoom)
                 .join(qRequesterParticipant).on(
                         qRequesterParticipant.chatRoom.eq(qChatRoom)
@@ -65,10 +68,15 @@ public class ChatRoomQueryRepository {
                 .join(QSchedule.schedule).on(QSchedule.schedule.eq(qMateRecruitment.startPlan.schedule))
                 .join(qHostMember).on(qHostMember.eq(QSchedule.schedule.owner))
                 // 읽지 않은 메시지들
-                .leftJoin(qMessage).on(
-                        qMessage.chatRoom.eq(qChatRoom)
-                                .and(qMessage.type.eq(MessageType.CHAT))
-                                .and(qMessage.sentAt.after(qRequesterParticipant.lastVisitedAt))
+                .leftJoin(qUnreadMessage).on(
+                        qUnreadMessage.chatRoom.eq(qChatRoom)
+                                .and(qUnreadMessage.type.eq(MessageType.CHAT))
+                                .and(qUnreadMessage.sentAt.after(qRequesterParticipant.lastVisitedAt))
+                )
+                .leftJoin(qLastMessage).on(
+                        qLastMessage.chatRoom.eq(qChatRoom)
+                                .and(qLastMessage.type.eq(MessageType.CHAT))
+                                .and(qLastMessage.sentAt.after(qRequesterParticipant.joinedAt))
                 )
                 .leftJoin(qOtherParticipant).on(
                         qOtherParticipant.chatRoom.eq(qChatRoom)
@@ -79,7 +87,7 @@ public class ChatRoomQueryRepository {
                         filterType(chatRoomType)
                 )
                 .groupBy(qChatRoom.id, qChatRoom.title, qChatRoom.chatRoomType, qRequesterParticipant.isMuted, qHostMember.id, qOtherParticipant.member.nickname)
-                .orderBy(qMessage.sentAt.max().desc().nullsLast())
+                .orderBy(qLastMessage.sentAt.max().desc().nullsLast())
                 .fetch();
 
         List<Long> targetChatRoomIds = chatRoomQueryPos.stream().map(ChatRoomQueryPo::id).toList();
@@ -115,17 +123,14 @@ public class ChatRoomQueryRepository {
         // 마지막 메시지
         LocalDateTime future = LocalDateTime.now().plusDays(1);
         Map<Long, String> idToLastMessages = jpaQueryFactory
-                .select(qMessage.chatRoom.id, qMessage.content)
-                .from(qMessage)
-                .where(
-                        qMessage.chatRoom.id.in(targetChatRoomIds),
-                        qMessage.sentAt.eq(idToLastSentAt.getOrDefault(qMessage.chatRoom.id, future))
-                )
+                .select(qLastMessage.chatRoom.id, qLastMessage.content)
+                .from(qLastMessage)
+                .where(isLastMessage(idToLastSentAt, qLastMessage))
                 .fetch()
                 .stream()
                 .collect(Collectors.toMap(
-                        tuple -> tuple.get(qMessage.chatRoom.id),
-                        tuple -> tuple.get(qMessage.content)
+                        tuple -> tuple.get(qLastMessage.chatRoom.id),
+                        tuple -> tuple.get(qLastMessage.content)
                 ));
 
         return chatRoomQueryPos.stream()
@@ -154,6 +159,19 @@ public class ChatRoomQueryRepository {
 
     private BooleanExpression filterType(ChatRoomType type) {
         return type == null ? null : QChatRoom.chatRoom.chatRoomType.eq(type);
+    }
+
+    private BooleanBuilder isLastMessage(Map<Long, LocalDateTime> idToLastSentAt, QChatMessage qLastMessage) {
+        BooleanBuilder condition = new BooleanBuilder();
+
+        for (Map.Entry<Long, LocalDateTime> entry : idToLastSentAt.entrySet()) {
+            condition.or(
+                    qLastMessage.chatRoom.id.eq(entry.getKey())
+                            .and(qLastMessage.sentAt.eq(entry.getValue()))
+            );
+        }
+
+        return condition;
     }
 
     public record ChatRoomQueryPo(
