@@ -110,6 +110,17 @@ public class MateRecruitment {
         }
     }
 
+    public void freeSeat() {
+        if (this.leftSeat == this.maximumPeople - 1) {
+            return;
+        }
+
+        if (this.leftSeat == 0) {
+            this.isClosed = false;
+        }
+        this.leftSeat++;
+    }
+
     public void editPlan(Plan start, Plan end) {
         if (start.getDate().isAfter(end.getDate())
                 || start.getDate().equals(end.getDate()) && start.getSequence() > end.getSequence()) {
