@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 
 @Slf4j
@@ -34,9 +35,34 @@ public class VMemberRepository {
         }
     }
 
-    public void saveAll(List<VMember> members) {
-        List<PointStruct> pointStructs = members.stream().map()
+    public void save(VMember member) {
+        saveAll(List.of(member));
     }
+
+    public void saveAll(List<VMember> members) {
+        List<PointStruct> pointStructs = members.stream().map(m -> toPointStruct(m, false)).toList();
+        try {
+            qdrantClient.upsertAsync(COLLECTION_NAME, pointStructs).get();
+        } catch (InterruptedException | ExecutionException e) {
+            // TODO: 커스텀 예외 정의
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void saveVectorOnly(VMember member) {
+        saveAllVectorOnly(List.of(member));
+    }
+
+    public void  saveAllVectorOnly(List<VMember> members) {
+        List<PointStruct> pointStructs = members.stream().map(m -> toPointStruct(m, true)).toList();
+        try {
+            qdrantClient.upsertAsync(COLLECTION_NAME, pointStructs).get();
+        } catch (InterruptedException | ExecutionException e) {
+            // TODO: 커스텀 예외 정의
+            throw new RuntimeException(e);
+        }
+    }
+
 
     public PointStruct toPointStruct(VMember member, boolean onlyVector) {
         PointStruct.Builder builder = PointStruct.newBuilder()
