@@ -38,7 +38,7 @@ public record SearchMateRecruitmentPlanResult(
     public record PlanResult(
             String planType,
             Integer distance,
-            Integer	index,
+            Integer index,
             PlacePlanResult placePlan,
             TrainPlanResult trainPlan,
             CustomPlanResult customPlan
