@@ -221,6 +221,10 @@ public class ChatService {
                 .orElseThrow(() -> new SulrailException(ChatErrorCode.NOT_FOUND_PARTICIPANT, charRoomId.toString()));
 
         participant.exit();
+
+        if (participant.getChatRoom().getChatRoomType() == ChatRoomType.MATE) {
+            participant.getChatRoom().getMateRecruitment().freeSeat();
+        }
     }
 
     @Transactional
