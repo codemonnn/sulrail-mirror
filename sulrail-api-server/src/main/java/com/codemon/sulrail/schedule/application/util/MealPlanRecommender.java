@@ -4,6 +4,7 @@ package com.codemon.sulrail.schedule.application.util;
 import com.codemon.sulrail.infra.ai.application.AiService;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.place.persistence.VPlaceRepository;
+import com.codemon.sulrail.place.persistence.po.SearchVPlaceCommand;
 import com.codemon.sulrail.place.persistence.po.VPlace;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
 import com.codemon.sulrail.schedule.domain.Plan;
@@ -26,6 +27,7 @@ import java.util.List;
 @Slf4j
 public class MealPlanRecommender {
     private static final List<LocalTime> CANDIDATE_TIMES = List.of(LocalTime.of(12,0), LocalTime.of(18,0));
+    private static final String FIRST_CATEGORY = "음식점";
     private static final float THRESHOLD_SIMILARITY = 0.7f;
     private static final float THRESHOLD_DISTANCE = 1500.0f;
     private static final int LIMIT = 20;
@@ -41,6 +43,9 @@ public class MealPlanRecommender {
     ) {
         // 플랜 간 TravelSegment 생성
         List<TravelSegment> travelSegments = createSegments(plans);
+
+        // 추천 음식점 후보 채우기
+        fillCandidatePlaces(conceptVector, travelSegments);
 
         return null;
     }
@@ -64,10 +69,8 @@ public class MealPlanRecommender {
                     }
 
                     travelSegments.add(new TravelSegment(
-                            blankStart.latitude(),
-                            blankStart.longitude(),
-                            blankEnd.latitude(),
-                            blankEnd.longitude(),
+                            new PlanPoint(null, blankStart.latitude(), blankStart.longitude()),
+                            new PlanPoint(null, blankEnd.latitude(), blankEnd.longitude()),
                             candidateTime,
                             new ArrayList<>()
                     ));
@@ -113,6 +116,25 @@ public class MealPlanRecommender {
         throw new IllegalArgumentException("Unsupported Plan type: " + plan.getClass());
     }
 
+    private void fillCandidatePlaces(List<Float> conceptVector, List<TravelSegment> travelSegments) {
+        for (TravelSegment segment : travelSegments) {
+            int limit = LIMIT / 2;
+
+            for (PlanPoint point : List.of(segment.start, segment.end)) {
+                SearchVPlaceCommand searchCommand = SearchVPlaceCommand.builder()
+                        .textVector(conceptVector)
+                        .geoInfo(point.latitude, point.longitude, THRESHOLD_DISTANCE)
+                        .firstCategory(FIRST_CATEGORY)
+                        .isRandom(true)
+                        .threshold(THRESHOLD_SIMILARITY)
+                        .limit(limit)
+                        .build();
+                List<VPlace> vPlaces = vPlaceRepository.search(searchCommand);
+                segment.places.addAll(vPlaces);
+            }
+        }
+    }
+
     private record PlanPoint(
             LocalDateTime time,
             double latitude,
@@ -120,10 +142,8 @@ public class MealPlanRecommender {
     ) {}
 
     private record TravelSegment(
-            Double startLatitude,
-            Double startLongitude,
-            Double endLatitude,
-            Double endLongitude,
+            PlanPoint start,
+            PlanPoint end,
             LocalDateTime time,
             List<VPlace> places
     ) {}
