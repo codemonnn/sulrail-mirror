@@ -251,6 +251,8 @@ public class ChatService {
         Participant participant = optionalParticipant.get();
 
         participant.visit();
+        subscriptionRepository.delete(subscription);
+
         return true;
     }
 
