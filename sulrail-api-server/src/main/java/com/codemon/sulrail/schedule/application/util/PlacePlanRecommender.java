@@ -61,7 +61,7 @@ public class PlacePlanRecommender {
         fillCandidatePlaces(conceptVector, travelSegments, travelTheme);
 
         // ai 추천
-        List<RecommendedPlacePlan> recommendedPlacePlans = recommendPlaces(concept, travelSegments);
+        List<RecommendedPlacePlan> recommendedPlacePlans = getAiRecommendations(concept, travelSegments);
 
         // 플레이스가 존재하는지 검증
         List<RecommendedPlacePlan> validatedRecommendedPlacePlans = validateRecommendedPlacePlan(recommendedPlacePlans);
@@ -147,7 +147,7 @@ public class PlacePlanRecommender {
         }
     }
 
-    private List<RecommendedPlacePlan> recommendPlaces(String concept, List<TravelSegment> travelSegments) {
+    private List<RecommendedPlacePlan> getAiRecommendations(String concept, List<TravelSegment> travelSegments) {
         RecommendPlacePlanCommand.RecommendPlacePlanCommandBuilder commandBuilder = RecommendPlacePlanCommand.builder();
 
         commandBuilder.concept(concept);
