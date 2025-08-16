@@ -1,6 +1,7 @@
 package com.codemon.sulrail.presentation.ui.screen.mate
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -74,6 +74,7 @@ fun MateDetailScreen(
     navController: NavController,
     onCompleteMateJoin: (Long) -> Unit,
     onViewPlans: (Long) -> Unit,
+    onMemberClick: (Long) -> Unit = {},
     viewModel: MateDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -82,6 +83,7 @@ fun MateDetailScreen(
         uiState = uiState,
         onCompleteMateJoin = onCompleteMateJoin,
         onViewPlans = onViewPlans,
+        onMemberClick = onMemberClick,
         viewModel = viewModel
     )
 }
@@ -93,6 +95,7 @@ fun MateDetailScreenContent(
     uiState: MateDetailUiState,
     onCompleteMateJoin: (Long) -> Unit,
     onViewPlans: (Long) -> Unit,
+    onMemberClick: (Long) -> Unit = {},
     viewModel: MateDetailViewModel? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -443,7 +446,11 @@ fun MateDetailScreenContent(
                                     ) {
                                         items(allMembers) { member ->
                                             val isHost = member.id == detail.host.id
-                                            MemberProfile(member = member, isHost = isHost)
+                                            MemberProfile(
+                                                member = member, 
+                                                isHost = isHost,
+                                                onMemberClick = onMemberClick
+                                            )
                                         }
                                     }
                                 }
@@ -604,10 +611,12 @@ fun RecruitmentInfoItem(
 fun MemberProfile(
     member: BasicMember,
     isHost: Boolean = false,
+    onMemberClick: (Long) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier,
+        modifier = modifier
+            .clickable { onMemberClick(member.id) },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
@@ -725,6 +734,7 @@ fun MateDetailScreenPreview() {
             uiState = dummyUiState,
             onCompleteMateJoin = {},
             onViewPlans = {},
+            onMemberClick = {},
             viewModel = null
         )
     }

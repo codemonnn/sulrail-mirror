@@ -1,8 +1,8 @@
 package com.codemon.sulrail.presentation.ui.screen.profile
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.codemon.sulrail.data.local.UserDataManager
 import com.codemon.sulrail.domain.entity.member.MemberInfo
 import com.codemon.sulrail.domain.entity.profile.MannerRating
 import com.codemon.sulrail.domain.entity.profile.TravelReview
@@ -17,9 +17,11 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileDetailViewModel @Inject constructor(
     private val getUserInfoUseCase: GetUserInfoUseCase,
-    private val userDataManager: UserDataManager
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(ProfileDetailUiState())
+    private val _uiState = MutableStateFlow(ProfileDetailUiState(
+        userId = savedStateHandle.get<Long>("userId") ?: 0L
+    ))
     val uiState: StateFlow<ProfileDetailUiState> = _uiState.asStateFlow()
 
     init {
@@ -44,18 +46,7 @@ class ProfileDetailViewModel @Inject constructor(
 
     private suspend fun loadUserProfile() {
         try {
-            // 로그인된 사용자의 ID 가져오기
-            val userId = userDataManager.getMemberId()
-            
-            if (userId == null) {
-                _uiState.value = _uiState.value.copy(
-                    isLoading = false,
-                    errorMessage = "로그인이 필요합니다."
-                )
-                return
-            }
-            
-            getUserInfoUseCase(userId)
+            getUserInfoUseCase(uiState.value.userId)
                 .onSuccess { memberInfo ->
                     val mannerRatings = calculateMannerRatings(memberInfo)
                     val receivedReviews = mapToTravelReviews(memberInfo)

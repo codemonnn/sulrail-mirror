@@ -70,6 +70,8 @@ class ProfileMainViewModel @Inject constructor(
                 )
                 return
             }
+
+            _uiState.value = _uiState.value.copy(userId = userId)
             
             getUserInfoUseCase(userId)
                 .onSuccess { memberInfo ->

@@ -7,6 +7,7 @@ import com.codemon.sulrail.domain.entity.profile.TravelReview
 data class ProfileDetailUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val userId: Long,
     val memberInfo: MemberInfo = MemberInfo(
         userName = "",
         phone = "",
