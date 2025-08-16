@@ -84,4 +84,9 @@ public class Participant {
         this.isLeft = true;
         this.lastUpdatedAt = LocalDateTime.now();
     }
+
+    public void visit() {
+        this.lastVisitedAt = LocalDateTime.now();
+        this.lastUpdatedAt = lastVisitedAt;
+    }
 }
