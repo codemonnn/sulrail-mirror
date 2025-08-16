@@ -93,7 +93,7 @@ public class ScheduleController {
     }
 
     @PostMapping("/ai-creation")
-    public ResponseEntity<CreateAiScheduleResponse> createAiSchedule(@RequestBody CreateAiScheduleRequest request) {
+    public ResponseEntity<CreateAiScheduleResponse> createAiSchedule(@RequestBody @Valid CreateAiScheduleRequest request) {
         CreateAiScheduleCommand command = request.toCommand();
 
         CreateAiScheduleResult result = scheduleAiService.createAiSchedule(command);
@@ -102,7 +102,7 @@ public class ScheduleController {
     }
 
     @PostMapping("/ai-creation/recreate")
-    public ResponseEntity<RecreateAiScheduleResponse> recreateAiSchedule(@RequestBody RecreateAiScheduleRequest request) {
+    public ResponseEntity<RecreateAiScheduleResponse> recreateAiSchedule(@RequestBody @Valid RecreateAiScheduleRequest request) {
         RecreateAiScheduleCommand command = request.toCommand();
 
         RecreateAiScheduleResult result = scheduleAiService.recreateAiSchedule(command);
@@ -111,7 +111,7 @@ public class ScheduleController {
     }
 
     @PostMapping("/ai-creation/confirm")
-    public ResponseEntity<ConfirmAiScheduleResponse> confirmAiSchedule(@RequestBody ConfirmAiScheduleRequest request) {
+    public ResponseEntity<ConfirmAiScheduleResponse> confirmAiSchedule(@RequestBody @Valid ConfirmAiScheduleRequest request) {
         ConfirmAiScheduleCommand command = request.toCommand();
 
         ConfirmAiScheduleResult result = scheduleAiService.confirmAiSchedule(command);

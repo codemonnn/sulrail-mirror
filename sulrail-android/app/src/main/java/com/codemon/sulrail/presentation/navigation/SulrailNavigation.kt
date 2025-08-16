@@ -127,6 +127,7 @@ fun SulrailNavigation() {
     // UserData 토큰이 준비될 때 호출
     LaunchedEffect(accessToken) {
         if (accessToken != null) {
+            chatLobbyVM.loadChatRooms()
             chatLobbyVM.loadUnreadCount()
         }
     }
@@ -183,21 +184,29 @@ fun SulrailNavigation() {
             // 전체 채팅방 화면
             composable(Screen.Chat.route) {
                 ChatLobbyScreen(
+                    navController = navController,
                     onNavigateToChatRoom = { chatRoomId ->
                         navController.navigate("chat_room/$chatRoomId")
-                    }
+                    },
+                    viewModel = chatLobbyVM
                 )
             }
 
             composable(Screen.Profile.route) {
-//                ProfileScreen()
+                ProfileScreen(navController)
                 // 마이페이지 구현 전까지 임시 로그아웃 페이지
-                LogoutScreen(
-                    onNavigateToLogin = {
-                        navController.navigate(Screen.Login.route) {
-                            popUpTo(0) { inclusive = true }
-                        }
-                    },
+//                LogoutScreen(
+//                    onNavigateToLogin = {
+//                        navController.navigate(Screen.Login.route) {
+//                            popUpTo(0) { inclusive = true }
+//                        }
+//                    },
+//                )
+            }
+
+            composable("profile_detail") {
+                com.codemon.sulrail.presentation.ui.screen.profile.ProfileDetailScreen(
+                    navController = navController
                 )
             }
 
@@ -690,7 +699,7 @@ fun ChatScreen() {
 }
 
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(navController: NavHostController) {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -699,16 +708,7 @@ fun ProfileScreen() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "마이페이지",
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = "내 정보와 여행 기록을 확인하세요",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            com.codemon.sulrail.presentation.ui.screen.profile.ProfileMainScreen(navController = navController)
         }
     }
 }

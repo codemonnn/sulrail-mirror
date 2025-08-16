@@ -33,5 +33,8 @@ data class ChatRoomUiState(
     // 나가기
     val isLeaving: Boolean = false,
 
+    // 이름 변경
+    val isRenaming: Boolean = false,
+
     val errorMessage: String? = null
 )

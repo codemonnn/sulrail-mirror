@@ -1,20 +1,20 @@
 package com.codemon.sulrail.place.presentation.response;
 
-import com.codemon.sulrail.place.application.result.PlaceSearchResult;
+import com.codemon.sulrail.place.application.result.SearchPlaceResult;
 
 import java.util.List;
 
-public record PlaceSearchResponse(
+public record SearchPlaceResponse(
         boolean success,
-        List<Place> places,
-        boolean hasNext
+        boolean hasNext,
+        List<Place> places
 ) {
 
-    public static PlaceSearchResponse from(PlaceSearchResult result) {
+    public static SearchPlaceResponse from(SearchPlaceResult result) {
         List<Place> placeList = result.places().stream()
                 .map(Place::from)
                 .toList();
-        return new PlaceSearchResponse(true, placeList, result.hasNext());
+        return new SearchPlaceResponse(true, result.hasNext(), placeList);
     }
 
     public record Place(
@@ -26,9 +26,10 @@ public record PlaceSearchResponse(
             Double longitude,
             String firstCategoryName,
             String SecondCategoryName,
-            String image
+            String image,
+            Double relevanceScore
     ) {
-        public static Place from(PlaceSearchResult.PlaceResult result) {
+        public static Place from(SearchPlaceResult.PlaceResult result) {
             return new Place(
                     result.id(),
                     result.name(),
@@ -38,7 +39,8 @@ public record PlaceSearchResponse(
                     result.longitude(),
                     result.firstCategoryName(),
                     result.secondCategoryName(),
-                    result.image()
+                    result.image(),
+                    result.relevanceScore()
             );
         }
     }

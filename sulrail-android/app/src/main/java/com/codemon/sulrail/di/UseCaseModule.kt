@@ -5,6 +5,7 @@ import com.codemon.sulrail.domain.repository.ChecklistRepository
 import com.codemon.sulrail.domain.repository.MateRepository
 import com.codemon.sulrail.domain.repository.RegionRepository
 import com.codemon.sulrail.domain.repository.ScheduleRepository
+import com.codemon.sulrail.domain.repository.TrainRepository
 import com.codemon.sulrail.domain.repository.UserRepository
 import com.codemon.sulrail.domain.usecase.auth.LoginUseCase
 import com.codemon.sulrail.domain.usecase.auth.ReissueTokenUseCase
@@ -21,6 +22,8 @@ import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetSchedulesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetTravelChecklistUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdateChecklistItemUseCase
+import com.codemon.sulrail.domain.usecase.train.GetTrainStationsUseCase
+import com.codemon.sulrail.domain.usecase.profile.GetUserInfoUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -121,5 +124,12 @@ object UseCaseModule {
     fun provideRegisterFcmTokenUseCase(
         userRepository: UserRepository
     ): RegisterFcmTokenUseCase = RegisterFcmTokenUseCase(userRepository)
+
+    // User UseCase들
+    @Provides
+    @Singleton
+    fun provideGetUserInfoUseCase(
+        userRepository: UserRepository
+    ): GetUserInfoUseCase = GetUserInfoUseCase(userRepository)
 
 }

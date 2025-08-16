@@ -13,6 +13,8 @@ import javax.inject.Inject
 import android.util.Log
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.remote.dto.member.request.FcmTokenRequestDTO
+import com.codemon.sulrail.data.mapper.MemberMapper.toEntity
+import com.codemon.sulrail.domain.entity.member.MemberInfo
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -149,4 +151,18 @@ class UserRepositoryImpl @Inject constructor(
             Result.failure(Exception("FCM 토큰을 등록하는 중 오류가 발생했습니다: ${e.message}"))
         }
     }
+
+    override suspend fun getUserInfo(userId: Long): Result<MemberInfo> {
+        return try{
+            val response = userApi.getUserInfo(userId)
+            if (response.isSuccessful && response.body() != null) {
+                Result.success(response.body()!!.toEntity())
+            } else {
+                Result.failure(Exception("사용자 정보를 가져올 수 없습니다."))
+            }
+        } catch (e: Exception){
+            Result.failure(e)
+        }
+    }
+
 }

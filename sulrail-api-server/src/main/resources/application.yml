@@ -17,6 +17,7 @@ spring:
     properties:
       hibernate:
         format-sql: true
+        dialect: com.codemon.sulrail.infra.data.config.CustomMySQLDialect
     hibernate:
       ddl-auto: update
   data:

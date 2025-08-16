@@ -1,19 +1,18 @@
 package com.codemon.sulrail.place.presentation;
 
 import com.codemon.sulrail.place.application.PlaceService;
-import com.codemon.sulrail.place.application.command.PlaceSearchCommand;
+import com.codemon.sulrail.place.application.command.SearchPlaceCommand;
 import com.codemon.sulrail.place.application.result.AllFirstCategoryResult;
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
-import com.codemon.sulrail.place.application.result.PlaceSearchResult;
-import com.codemon.sulrail.place.presentation.request.PlaceSearchRequest;
+import com.codemon.sulrail.place.application.result.SearchPlaceResult;
+import com.codemon.sulrail.place.presentation.request.SearchPlaceRequest;
 import com.codemon.sulrail.place.presentation.response.AllFirstCategoryResponse;
 import com.codemon.sulrail.place.presentation.response.PlaceDetailResponse;
-import com.codemon.sulrail.place.presentation.response.PlaceSearchResponse;
+import com.codemon.sulrail.place.presentation.response.SearchPlaceResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,12 +31,12 @@ public class PlaceController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<PlaceSearchResponse> searchPlace(@Valid @ModelAttribute PlaceSearchRequest request) {
-        PlaceSearchCommand command = request.toCommand();
-        Pageable pageable = command.toPageable();
-        PlaceSearchResult result = placeService.searchPlaces(command, pageable);
+    public ResponseEntity<SearchPlaceResponse> searchPlace(@Valid @ModelAttribute SearchPlaceRequest request) {
+        SearchPlaceCommand command = request.toCommand();
 
-        return ResponseEntity.ok(PlaceSearchResponse.from(result));
+        SearchPlaceResult result = placeService.searchPlaces(command);
+
+        return ResponseEntity.ok(SearchPlaceResponse.from(result));
     }
 
     @GetMapping("/category")

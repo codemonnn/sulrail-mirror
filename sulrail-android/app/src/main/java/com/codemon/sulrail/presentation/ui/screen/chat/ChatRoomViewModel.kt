@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.inject.Inject
 
@@ -58,9 +57,10 @@ class ChatRoomViewModel @Inject constructor(
         loadInitialMessages(_chatRoomId)
     }
 
-    // 나가기 이벤트 표시
+    // 이벤트 표시
     sealed interface UiEvent {
         data object LeaveSuccess : UiEvent
+        data object RenameSuccess : UiEvent
         data class ShowToast(val message: String) : UiEvent
     }
     private val _event = Channel<UiEvent>(Channel.BUFFERED)
@@ -208,27 +208,48 @@ class ChatRoomViewModel @Inject constructor(
     // 채팅방 이름 변경
     fun renameTitle(newTitle: String) = viewModelScope.launch {
         val title = newTitle.trim()
-        if (title.isEmpty()) return@launch
+        if (title.isEmpty()) {
+            _event.send(UiEvent.ShowToast("이름을 입력해 주세요"))
+            return@launch
+        }
 
         val prev = uiState.value.title
-        _uiState.update { it.copy(title = title, errorMessage = null) }
+        if (prev == title) {
+            // 동일한 이름이면 서버 호출 없이 성공 처리만 해도 됨
+            _event.send(UiEvent.RenameSuccess)
+            return@launch
+        }
+
+        _uiState.update { it.copy(title = title, isRenaming = true, errorMessage = null) }
 
         runCatching {
             val res = renameChatRoomTitle(chatRoomId, title)
             res.success
         }.onSuccess { ok ->
-            if (!ok) {
+            if (ok) {
+                _event.send(UiEvent.RenameSuccess)
+            } else {
                 _uiState.update { it.copy(title = prev, errorMessage = "채팅방 이름 변경 실패") }
+                _event.send(UiEvent.ShowToast("채팅방 이름 변경에 실패했습니다."))
             }
         }.onFailure { e ->
             _uiState.update { it.copy(title = prev, errorMessage = e.message ?: "네트워크 오류") }
+            _event.send(UiEvent.ShowToast("오류가 발생했습니다: ${e.message ?: "네트워크 오류"}"))
         }
+
+        _uiState.update { it.copy(isRenaming = false) }
     }
 
     // 채팅방 나가기
     fun leaveChatRoom(id: Long = chatRoomId) = viewModelScope.launch {
         if (id <= 0) {
             _event.send(UiEvent.ShowToast("채팅방 정보가 올바르지 않습니다."))
+            return@launch
+        }
+
+        // 호스트는 나갈 수 없음 (방어 로직)
+        if (uiState.value.isHost) {
+            _event.send(UiEvent.ShowToast("호스트는 채팅방을 나갈 수 없습니다."))
             return@launch
         }
 
