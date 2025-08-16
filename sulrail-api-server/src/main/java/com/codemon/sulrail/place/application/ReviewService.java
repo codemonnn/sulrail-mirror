@@ -159,7 +159,7 @@ public class ReviewService {
     }
 
     @Transactional
-    public boolean Reviewrecommend(ReviewRecommendCommand command) {
+    public boolean reviewRecommend(ReviewRecommendCommand command) {
         Long memberId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
         Member member = memberRepository.getReferenceById(memberId);
@@ -174,7 +174,7 @@ public class ReviewService {
         }
 
         ReviewRecommend recommend = reviewRecommendRepository
-                .findByReview_IdAndMember_Id(command.reviewId(),memberId)
+                .findByReviewAndMember(review, member)
                 .orElse(null);
 
         if (recommend == null) {
@@ -206,14 +206,14 @@ public class ReviewService {
     public ReviewRecommendDeleteResult cancel(ReviewRecommendDeleteCommand command) {
         Long memberId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
-
+        Member member = memberRepository.getReferenceById(memberId);
         Review review = reviewRepository.findById(command.reviewId())
                 .orElseThrow(() -> new SulrailException(PlaceErrorCode.NOT_FOUND_REVIEW_ID, command.reviewId().toString()));
 
         Long authorId = review.getSchedule().getOwner().getId();
 
         ReviewRecommend recommend = reviewRecommendRepository
-                .findByReview_IdAndMember_Id(command.reviewId(), memberId)
+                .findByReviewAndMember(review, member)
                 .orElse(null);
 
         if (recommend == null || Boolean.TRUE.equals(recommend.getIsDeleted())) {
