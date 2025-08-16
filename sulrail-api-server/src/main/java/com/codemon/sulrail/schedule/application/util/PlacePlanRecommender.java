@@ -112,9 +112,16 @@ public class PlacePlanRecommender {
 
     private void fillCandidatePlaces(List<Float> conceptVector, List<TravelSegment> travelSegments, TravelTheme travelTheme) {
         for (TravelSegment segment : travelSegments) {
-            int limit = (int) Math.ceil((float) LIMIT / 2 / travelTheme.getCategories().size());
+            int limit = (int) Math.ceil((float) LIMIT / travelTheme.getCategories().size());
 
-            for (Station station : List.of(segment.startStation, segment.endStation)) {
+            List<Station> stations;
+            if (segment.startStation.getId().equals(segment.endStation.getId())) {
+                stations = List.of(segment.startStation);
+            } else {
+                stations = List.of(segment.startStation, segment.endStation);
+            }
+
+            for (Station station : stations) {
                 double latitude = station.getLatitude();
                 double longitude = station.getLongitude();
                 travelTheme.getCategories().forEach(category -> {
@@ -125,7 +132,7 @@ public class PlacePlanRecommender {
                             .secondCategories(category.seconds())
                             .isRandom(true)
                             .threshold(THRESHOLD_SIMILARITY)
-                            .limit(limit)
+                            .limit(limit / stations.size())
                             .build();
                     List<VPlace> vPlaces = vPlaceRepository.search(searchCommand);
                     segment.places.addAll(vPlaces);
