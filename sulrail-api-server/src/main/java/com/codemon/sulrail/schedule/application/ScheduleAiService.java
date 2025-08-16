@@ -7,18 +7,15 @@ import com.codemon.sulrail.exception.code.TrainErrorCode;
 import com.codemon.sulrail.infra.qdrant.util.VectorUtil;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
-import com.codemon.sulrail.member.persistence.VMemberRepository;
 import com.codemon.sulrail.member.persistence.po.VMember;
 import com.codemon.sulrail.member.util.VMemberManager;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
-import com.codemon.sulrail.region.domain.Region;
 import com.codemon.sulrail.schedule.application.command.ConfirmAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.FindAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.RecreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.option.CompanionType;
-import com.codemon.sulrail.schedule.application.option.ScheduleStyle;
 import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.application.option.TravelTheme;
 import com.codemon.sulrail.schedule.application.result.ConfirmAiScheduleResult;
@@ -146,7 +143,7 @@ public class ScheduleAiService {
         // 지역 순서 재분배
         List<String> reorderedRegionCodes = reorderRegionAggregator.reorderRegionCodes(command.codes());
 
-        List<TrainPlan> trainPlans = createTrainPlans(concept, command.start(), command.end(), reorderedRegionCodes);
+        List<TrainPlan> trainPlans = createTrainPlans(concept, command, reorderedRegionCodes);
         plans.addAll(trainPlans);
 
         // 생성된 스케줄 캐싱
@@ -167,12 +164,11 @@ public class ScheduleAiService {
 
     private List<TrainPlan> createTrainPlans(
             String concept,
-            LocalDate start,
-            LocalDate end,
+            CreateAiScheduleCommand command,
             List<String> reorderedRegionCodes
     ) {
         // 기차 경로 계산
-        List<TrainRoute> trainRoutes = trainPlanAggregator.calcTrainRoutes(concept, start, end, reorderedRegionCodes);
+        List<TrainRoute> trainRoutes = trainPlanAggregator.calcTrainRoutes(concept, command.start(), command.end(), reorderedRegionCodes);
 
         List<TrainPlan> trainPlans = new ArrayList<>();
         for (TrainRoute route : trainRoutes) {
