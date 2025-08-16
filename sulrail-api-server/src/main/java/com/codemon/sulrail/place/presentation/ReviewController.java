@@ -71,7 +71,7 @@ public class ReviewController {
     @PostMapping("place/review/{review-id}/recommend")
     public ResponseEntity<ReviewRecommendResponse> reviewRecommend(@PathVariable("review-id") Long reviewId) {
         ReviewRecommendCommand command = new ReviewRecommendCommand(reviewId);
-        boolean success = reviewService.Reviewrecommend(command);
+        boolean success = reviewService.reviewRecommend(command);
         return ResponseEntity.ok(new ReviewRecommendResponse(success));
     }
 
