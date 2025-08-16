@@ -118,7 +118,7 @@ object ScheduleMapper {
         return map
     }
 
-    fun PlacePlanDTO.toEntity(): Plan.PlacePlan =
+    fun PlacePlanDTO.toEntity(index: Int, distance: Double): Plan.PlacePlan =
         Plan.PlacePlan(
             id = id ?: 0L,
             date = try { 
@@ -126,11 +126,13 @@ object ScheduleMapper {
             } catch (e: Exception) { 
                 java.time.LocalDate.now() 
             },
+            index = index,
             startTime = try {
                 startTime?.let { java.time.LocalTime.parse(it) }
             } catch (e: Exception) {
                 null
             },
+            distance = distance,
             place = place?.toEntity() ?: Place(
                 placeId = 0L,
                 name = "Unknown Place",
@@ -143,7 +145,7 @@ object ScheduleMapper {
             )
         )
 
-    fun TrainPlanDTO.toEntity(): Plan.TrainPlan =
+    fun TrainPlanDTO.toEntity(index: Int, distance: Double): Plan.TrainPlan =
         Plan.TrainPlan(
             id = id ?: 0L,
             date = try {
@@ -154,6 +156,8 @@ object ScheduleMapper {
             } catch (e: Exception) {
                 java.time.LocalDate.now()
             },
+            index = index,
+            distance = distance,
             trainType = trainType ?: "Unknown",
             departureStation = departureStation?.toEntity() ?: Station(
                 stationId = 0L,
@@ -179,7 +183,7 @@ object ScheduleMapper {
             }
         )
 
-    fun CustomPlanDTO.toEntity(): Plan.CustomPlan =
+    fun CustomPlanDTO.toEntity(index: Int, distance: Double): Plan.CustomPlan =
         Plan.CustomPlan(
             id = id ?: 0L,
             date = try { 
@@ -187,11 +191,13 @@ object ScheduleMapper {
             } catch (e: Exception) { 
                 java.time.LocalDate.now() 
             },
+            index = index,
             startTime = try {
                 startTime?.let { java.time.LocalTime.parse(it) }
             } catch (e: Exception) {
                 null
             },
+            distance = distance,
             title = title ?: "Unknown Custom Plan",
             content = content ?: "",
             address = address ?: "",
@@ -200,11 +206,13 @@ object ScheduleMapper {
         )
 
     fun PlanDTO.toEntity(): Plan {
-        return when(planType ?: "CUSTOM") {
-            "PLACE" -> placePlan?.toEntity() ?: Plan.PlacePlan(
+        return when(planType) {
+            "PLACE" -> placePlan?.toEntity(index, distance) ?: Plan.PlacePlan(
                 id = 0L,
                 date = java.time.LocalDate.now(),
+                index = 0,
                 startTime = null,
+                distance = null,
                 place = Place(
                     placeId = 0L,
                     name = "Unknown Place",
@@ -216,8 +224,10 @@ object ScheduleMapper {
                     longitude = 0.0
                 )
             )
-            "TRAIN" -> trainPlan?.toEntity() ?: Plan.TrainPlan(
+            "TRAIN" -> trainPlan?.toEntity(index, distance) ?: Plan.TrainPlan(
                 id = 0L,
+                index = 0,
+                distance = null,
                 trainType = "Unknown",
                 departureStation = Station(
                     stationId = 0L,
@@ -234,10 +244,12 @@ object ScheduleMapper {
                 departureTime = java.time.LocalDateTime.now(),
                 arrivalTime = java.time.LocalDateTime.now()
             )
-            "CUSTOM" -> customPlan?.toEntity() ?: Plan.CustomPlan(
+            "CUSTOM" -> customPlan?.toEntity(index, distance) ?: Plan.CustomPlan(
                 id = 0L,
                 date = java.time.LocalDate.now(),
+                index = 0,
                 startTime = null,
+                distance = null,
                 title = "Unknown Custom Plan",
                 content = "",
                 address = "Unknown Address",
@@ -247,7 +259,9 @@ object ScheduleMapper {
             else -> Plan.CustomPlan(
                 id = 0L,
                 date = java.time.LocalDate.now(),
+                index = 0,
                 startTime = null,
+                distance = null,
                 title = "Unknown Plan",
                 content = "",
                 address = "Unknown Address",

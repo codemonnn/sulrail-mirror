@@ -403,7 +403,7 @@ fun ScheduleDetailScreen(
  * @param onMapStateChange 지도 상태 변경 콜백
  */
 @Composable
-private fun ScheduleDetailContent(
+fun ScheduleDetailContent(
     uiState: ScheduleDetailUiState,
     cameraPositionState: CameraPositionState,
     lazyListState: LazyListState,
@@ -490,7 +490,7 @@ private fun ScheduleDetailContent(
  * @param onSelectDay 날짜 선택 콜백
  */
 @Composable
-private fun CollapsibleMapSection(
+fun CollapsibleMapSection(
     uiState: ScheduleDetailUiState,
     cameraPositionState: CameraPositionState,
     maxMapHeight: Dp,
@@ -570,7 +570,7 @@ private fun CollapsibleMapSection(
  * @param onDrag 드래그 중 콜백 (오프셋 변화)
  */
 @Composable
-private fun ScheduleItemListSection(
+fun ScheduleItemListSection(
     uiState: ScheduleDetailUiState,
     lazyListState: LazyListState,
     scrollOffset: Dp,
@@ -593,13 +593,27 @@ private fun ScheduleItemListSection(
     ) {
         // SectionTitle을 LazyColumn 최상단에 추가
         item {
+            val trainPlans = uiState.scheduleItems.filter { item ->
+                item.type == ScheduleItemType.TRAIN && item.trainInfo != null
+            }
+            
+            // KTX와 일반열차의 티켓/좌석 수를 계산
+            val ktxCount = trainPlans.count { item ->
+                item.trainInfo?.trainType?.contains("KTX") == true
+            }
+            val generalTrainCount = trainPlans.count { item ->
+                item.trainInfo?.trainType?.contains("KTX") != true
+            }
+            
             SectionTitle(
                 title = "Day${uiState.currentDayIndex + 1}",
                 modifier = Modifier.padding(vertical = 8.dp),
                 trailingContent = {
                     TicketInfo(
-                        ticketCount = 2, // TODO: 실제 티켓 잔여 개수로 교체
-                        seatCount = 2    // TODO: 실제 좌석 잔여 개수로 교체
+                        ticketCount = ktxCount,
+                        seatCount = generalTrainCount,
+                        ticketType = "KTX",
+                        seatType = "일반열차"
                     )
                 }
             )
