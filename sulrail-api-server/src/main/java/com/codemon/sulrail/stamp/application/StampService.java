@@ -7,6 +7,7 @@ import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import com.codemon.sulrail.stamp.application.command.CreateStampCommand;
 import com.codemon.sulrail.stamp.application.result.CreateStampResult;
+import com.codemon.sulrail.stamp.application.result.StampCountResult;
 import com.codemon.sulrail.stamp.util.GeoBounds;
 import com.codemon.sulrail.stamp.application.result.StampResult;
 import com.codemon.sulrail.stamp.util.GeoBounds;
@@ -84,6 +85,15 @@ public class StampService {
                 .collect(Collectors.toList());
 
         return new StampResult(items);
+    }
+
+    @Transactional(readOnly = true)
+    public StampCountResult getStampCounts(){
+        Long memberId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        long total = stationRepository.count();
+        long mineDistinct = stampRepository.countDistinctStationsByMemberId(memberId);
+        return new StampCountResult(true, Math.toIntExact(total), Math.toIntExact(mineDistinct));
     }
 
 }

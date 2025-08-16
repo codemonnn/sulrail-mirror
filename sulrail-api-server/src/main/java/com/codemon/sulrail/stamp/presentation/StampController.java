@@ -3,9 +3,11 @@ package com.codemon.sulrail.stamp.presentation;
 import com.codemon.sulrail.stamp.application.StampService;
 import com.codemon.sulrail.stamp.application.command.CreateStampCommand;
 import com.codemon.sulrail.stamp.application.result.CreateStampResult;
+import com.codemon.sulrail.stamp.application.result.StampCountResult;
 import com.codemon.sulrail.stamp.application.result.StampResult;
 import com.codemon.sulrail.stamp.presentation.request.CreateStampRequest;
 import com.codemon.sulrail.stamp.presentation.response.CreateStampResponse;
+import com.codemon.sulrail.stamp.presentation.response.StampCountResponse;
 import com.codemon.sulrail.stamp.presentation.response.StampResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -37,5 +39,11 @@ public class StampController {
     public ResponseEntity<StampResponse> readMyStamps() {
         StampResult result = stampService.readMyStamps();
         return ResponseEntity.ok(StampResponse.from(result));
+    }
+
+    @GetMapping("/count")
+    public ResponseEntity<StampCountResponse> getStampCounts() {
+        StampCountResult result = stampService.getStampCounts();
+        return ResponseEntity.ok(StampCountResponse.from(result));
     }
 }
