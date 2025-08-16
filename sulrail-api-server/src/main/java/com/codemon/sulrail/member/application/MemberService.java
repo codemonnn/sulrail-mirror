@@ -20,6 +20,7 @@ import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.domain.UsernameIdempotentKey;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.member.persistence.UsernameIdempotentKeyRepository;
+import com.codemon.sulrail.member.application.result.WithdrawMemberResult;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -168,6 +169,16 @@ public class MemberService {
 
         member.editProfileImage(newPath);
         return true;
+    }
+
+    @Transactional
+    public WithdrawMemberResult withdrawMember() {
+        Long memberId = UserPrincipalUtil.getId()
+                .orElseThrow(()-> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member member = memberRepository.getReferenceById(memberId);
+
+        member.withdrawMember();
+        return new WithdrawMemberResult();
     }
 
     private void safeDelete(String path) {

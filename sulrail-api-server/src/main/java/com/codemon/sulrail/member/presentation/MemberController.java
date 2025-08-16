@@ -19,6 +19,7 @@ import com.codemon.sulrail.member.presentation.response.EditProfileImageResponse
 import com.codemon.sulrail.member.presentation.response.RegisterFcmTokenResponse;
 import com.codemon.sulrail.member.presentation.response.SearchMemberResponse;
 import com.codemon.sulrail.member.presentation.response.SignUpResponse;
+import com.codemon.sulrail.member.presentation.response.WithdrawMemberResponse;
 import com.codemon.sulrail.notification.application.NotificationService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -96,5 +97,11 @@ public class MemberController {
         memberService.editProfileImage(command);
         return ResponseEntity.ok(new EditProfileImageResponse(true));
 
+    }
+
+    @PatchMapping
+    public ResponseEntity<WithdrawMemberResponse> withdrawMember(){
+        memberService.withdrawMember();
+        return ResponseEntity.ok(new WithdrawMemberResponse(true));
     }
 }
