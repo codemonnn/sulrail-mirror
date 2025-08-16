@@ -1,5 +1,7 @@
 package com.codemon.sulrail.schedule.application.util;
 
+import com.codemon.sulrail.place.persistence.VPlaceRepository;
+import com.codemon.sulrail.place.persistence.po.SearchVPlaceCommand;
 import com.codemon.sulrail.place.persistence.po.VPlace;
 import com.codemon.sulrail.schedule.application.option.TravelTheme;
 import com.codemon.sulrail.schedule.domain.TrainPlan;
@@ -26,6 +28,9 @@ import java.util.List;
 public class PlacePlanRecommender {
     private static final List<LocalTime> CANDIDATE_TIMES = List.of(LocalTime.of(13,30), LocalTime.of(19,30));
     private static final List<LocalTime> CANDIDATE_TIMES_EXTENDS = List.of(LocalTime.of(10,0), LocalTime.of(15,30));
+    private static final float THRESHOLD_SIMILARITY = 0.7f;
+    private static final float THRESHOLD_DISTANCE = 15000.0f;
+    private static final int LIMIT = 20;
 
     public List<RecommendedPlacePlan> recommendPlacePlans(
             String concept,
@@ -40,6 +45,9 @@ public class PlacePlanRecommender {
         // 기차 이동 플랜 간, 플레이스 방문 가능 시간 생성
         trainPlans.sort(Comparator.comparing(TrainPlan::getDepartureTime));
         List<TravelSegment> travelSegments = createSegments(trainPlans, candidateTimes);
+
+        // 추천 플레이스 후보 채우기
+        fillCandidatePlaces(conceptVector, travelSegments, travelTheme);
 
         return null;
     }
@@ -90,6 +98,30 @@ public class PlacePlanRecommender {
             travelSegments.add(new TravelSegment(startStation, endStation, times, new ArrayList<>()));
         }
         return travelSegments;
+    }
+
+    private void fillCandidatePlaces(List<Float> conceptVector, List<TravelSegment> travelSegments, TravelTheme travelTheme) {
+        for (TravelSegment segment : travelSegments) {
+            int limit = (int) Math.ceil((float) LIMIT / 2 / travelTheme.getCategories().size());
+
+            for (Station station : List.of(segment.startStation, segment.endStation)) {
+                double latitude = station.getLatitude();
+                double longitude = station.getLongitude();
+                travelTheme.getCategories().forEach(category -> {
+                    SearchVPlaceCommand searchCommand = SearchVPlaceCommand.builder()
+                            .textVector(conceptVector)
+                            .geoInfo(latitude, longitude, THRESHOLD_DISTANCE)
+                            .firstCategory(category.first())
+                            .secondCategories(category.seconds())
+                            .isRandom(true)
+                            .threshold(THRESHOLD_SIMILARITY)
+                            .limit(limit)
+                            .build();
+                    List<VPlace> vPlaces = vPlaceRepository.search(searchCommand);
+                    segment.places.addAll(vPlaces);
+                });
+            }
+        }
     }
 
     private record TravelSegment(
