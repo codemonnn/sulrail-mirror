@@ -224,10 +224,16 @@ public class ChatService {
     }
 
     @Transactional
-    public void subscribe(String subscriptionId,  Long memberId, Long chatRoomId) {
-        Subscription subscription = new Subscription(subscriptionId, memberId, chatRoomId);
+    public boolean subscribe(String subscriptionId,  Long memberId, Long chatRoomId) {
+        Boolean existing = participantRepository.existsByChatRoomIdAndMemberIdAndIsLeftFalse(chatRoomId, memberId);
+        if (!existing) {
+            return false;
+        }
 
+        Subscription subscription = new Subscription(subscriptionId, memberId, chatRoomId);
         subscriptionRepository.save(subscription);
+
+        return true;
     }
 
     @Transactional

@@ -57,13 +57,17 @@ public class StompChannelInterceptor implements ChannelInterceptor {
             Long memberId = Long.parseLong(accessor.getUser().getName());
             Long roomId = parseChatRoomId(accessor.getDestination());
 
-            chatService.subscribe(subscriptionId, memberId, roomId);
+            Boolean success = chatService.subscribe(subscriptionId, memberId, roomId);
+
+            return success ? message : null;
         }
 
         if (accessor.getCommand().equals(StompCommand.UNSUBSCRIBE)) {
             String subscriptionId = accessor.getSubscriptionId();
 
             chatService.visit(subscriptionId);
+
+            return message;
         }
 
         return message;
