@@ -31,7 +31,7 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
     Optional<Plan> findByIdAndIsDeletedFalse(Long id);
 
     @Query("""
-        SELECT  p.sequence sequence
+        SELECT  p.sequence AS sequence
         FROM    Plan p
         WHERE   p.schedule.id = :scheduleId
             AND DATE(p.date) = :date
@@ -43,7 +43,7 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
     Optional<Double> findPrevSequence(Long scheduleId, LocalDate date, Double anchorSequence);
 
     @Query("""
-        SELECT  p.sequence sequence
+        SELECT  p.sequence AS sequence
         FROM    Plan p
         WHERE   p.schedule.id = :scheduleId
             AND DATE(p.date) = :date
