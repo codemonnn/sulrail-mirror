@@ -19,7 +19,7 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class VMemberManager {
-    private final static String EMBEDDING_TEXT_TEMPLATE = "%s세 %s, MBTI %s. %s 유형의 성격을 가진 여행자로서, 자신의 성향에 맞는 장소를 찾고 싶어 한다. \n" +
+    private final static String EMBEDDING_TEXT_TEMPLATE = "%s세 %s, MBTI %s 유형의 성격을 가진 여행자로서, 자신의 성향에 맞는 장소를 찾고 싶어 한다. \n" +
             "자연스러운 경험, 음식, 문화, 휴식, 활동적인 체험 중에서 자신이 어울릴 만한 장소를 선호한다.";
     private final static int ORIGIN_RATIO = 9;
     private final static int UPDATE_RATIO = 1;
@@ -45,6 +45,7 @@ public class VMemberManager {
                     .gender(member.getGender())
                     .mbti(member.getMbti())
                     .build();
+            vMemberRepository.save(vMember);
         }
 
         return vMember;
@@ -56,6 +57,6 @@ public class VMemberManager {
         List<Float> newTextVector = VectorUtil.mergeVectorsByRatio(vMember.getTextVector(), textVector, ORIGIN_RATIO, UPDATE_RATIO);
         vMember.updateTextVector(newTextVector);
 
-        vMemberRepository.save(vMember);
+        vMemberRepository.saveVectorOnly(vMember);
     }
 }
