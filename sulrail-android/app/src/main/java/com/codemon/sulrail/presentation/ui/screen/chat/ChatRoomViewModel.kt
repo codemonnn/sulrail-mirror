@@ -11,7 +11,6 @@ import com.codemon.sulrail.domain.chat.usecase.GetInitialMessagesUseCase
 import com.codemon.sulrail.domain.chat.usecase.GetOlderMessagesUseCase
 import com.codemon.sulrail.domain.entity.chat.ChatMessage
 import com.codemon.sulrail.domain.repository.ChatRepository
-import com.codemon.sulrail.domain.usecase.chat.LeaveChatRoomUseCase
 import com.codemon.sulrail.domain.usecase.chat.RenameChatRoomUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
