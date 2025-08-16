@@ -88,7 +88,7 @@ public class VMemberRepository {
         PointStruct.Builder builder = PointStruct.newBuilder()
                 .setId(PointIdFactory.id(member.getId()))
                 .setVectors(VectorsFactory.vectors(member.getTextVector()));
-        if (onlyVector) {
+        if (!onlyVector) {
             builder.putAllPayload(member.getPayload());
         }
 
