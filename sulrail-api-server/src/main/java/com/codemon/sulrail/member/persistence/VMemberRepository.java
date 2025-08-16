@@ -1,11 +1,18 @@
 package com.codemon.sulrail.member.persistence;
 
+import com.codemon.sulrail.member.persistence.po.VMember;
+import io.qdrant.client.PointIdFactory;
 import io.qdrant.client.QdrantClient;
+import io.qdrant.client.VectorsFactory;
 import io.qdrant.client.grpc.Collections;
+import io.qdrant.client.grpc.Points.PointStruct;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
 
 @Slf4j
 @Repository
@@ -25,5 +32,20 @@ public class VMemberRepository {
         } catch (Exception e) {
             log.error(e.getMessage());
         }
+    }
+
+    public void saveAll(List<VMember> members) {
+        List<PointStruct> pointStructs = members.stream().map()
+    }
+
+    public PointStruct toPointStruct(VMember member, boolean onlyVector) {
+        PointStruct.Builder builder = PointStruct.newBuilder()
+                .setId(PointIdFactory.id(member.getId()))
+                .setVectors(VectorsFactory.vectors(member.getTextVector()));
+        if (onlyVector) {
+            builder.putAllPayload(member.getPayload());
+        }
+
+        return builder.build();
     }
 }
