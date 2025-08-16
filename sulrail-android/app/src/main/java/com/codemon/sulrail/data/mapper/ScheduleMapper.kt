@@ -1,6 +1,7 @@
 package com.codemon.sulrail.data.mapper
 
 import com.codemon.sulrail.data.mapper.MemberMapper.toEntity
+import com.codemon.sulrail.data.remote.dto.mate.common.MateGuestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.CustomPlanDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.PlaceDTO
 import com.codemon.sulrail.data.remote.dto.schedule.common.PlacePlanDTO
@@ -20,12 +21,15 @@ import com.codemon.sulrail.data.remote.dto.schedule.common.TrainPlanDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.RegionDTO
+import com.codemon.sulrail.domain.entity.mate.MateGuest
 import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.domain.entity.schedule.BasicRegion
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleAiCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
+import com.codemon.sulrail.domain.entity.schedule.ScheduleGuest
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleGuestGetRequestDTO
 import com.codemon.sulrail.domain.entity.schedule.place.Place
 import com.codemon.sulrail.domain.entity.schedule.plan.Plan
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
@@ -35,6 +39,9 @@ import com.codemon.sulrail.domain.entity.schedule.plan.CustomPlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.train.Station
 import com.codemon.sulrail.domain.entity.schedule.train.Train
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 
 object ScheduleMapper {
     fun ScheduleDTO.toEntity(): Schedule =
@@ -47,19 +54,19 @@ object ScheduleMapper {
             ),
             title = title ?: "Unknown Schedule",
             startDate = try { 
-                java.time.LocalDate.parse(startDate) 
+                LocalDate.parse(startDate)
             } catch (e: Exception) { 
-                java.time.LocalDate.now() 
+                LocalDate.now()
             },
             endDate = try { 
-                java.time.LocalDate.parse(endDate) 
+                LocalDate.parse(endDate)
             } catch (e: Exception) { 
-                java.time.LocalDate.now() 
+                LocalDate.now()
             },
             aiCreated = aiCreated ?: false,
             regions = regionNames.map { BasicRegion(regionName = it)},
             createdAt = createdAt?.let { 
-                try { java.time.LocalDateTime.parse(it) } catch (e: Exception) { null }
+                try { LocalDateTime.parse(it) } catch (e: Exception) { null }
             },
             plans = plans?.mapNotNull { 
                 try { it.toEntity() } catch (e: Exception) { null }
@@ -78,14 +85,14 @@ object ScheduleMapper {
             owner = owner.toEntity(),
             title = title,
             startDate = try { 
-                java.time.LocalDate.parse(startDate) 
+                LocalDate.parse(startDate)
             } catch (e: Exception) { 
-                java.time.LocalDate.now() 
+                LocalDate.now()
             },
             endDate = try { 
-                java.time.LocalDate.parse(endDate) 
+                LocalDate.parse(endDate)
             } catch (e: Exception) { 
-                java.time.LocalDate.now() 
+                LocalDate.now()
             },
             aiCreated = aiCreated,
             regions = regions.map { it.toEntity() },
@@ -122,13 +129,13 @@ object ScheduleMapper {
         Plan.PlacePlan(
             id = id ?: 0L,
             date = try { 
-                java.time.LocalDate.parse(date) 
+                LocalDate.parse(date)
             } catch (e: Exception) { 
-                java.time.LocalDate.now() 
+                LocalDate.now()
             },
             index = index,
             startTime = try {
-                startTime?.let { java.time.LocalTime.parse(it) }
+                startTime?.let { LocalTime.parse(it) }
             } catch (e: Exception) {
                 null
             },
@@ -151,10 +158,10 @@ object ScheduleMapper {
             date = try {
                 // TrainPlan의 date는 departureTime에서 추출
                 departureTime?.let { 
-                    java.time.LocalDateTime.parse(it).toLocalDate() 
-                } ?: java.time.LocalDate.now()
+                    LocalDateTime.parse(it).toLocalDate()
+                } ?: LocalDate.now()
             } catch (e: Exception) {
-                java.time.LocalDate.now()
+                LocalDate.now()
             },
             index = index,
             distance = distance,
@@ -172,14 +179,14 @@ object ScheduleMapper {
                 longitude = 0.0
             ),
             departureTime = try {
-                departureTime?.let { java.time.LocalDateTime.parse(it) } ?: java.time.LocalDateTime.now()
+                departureTime?.let { LocalDateTime.parse(it) } ?: LocalDateTime.now()
             } catch (e: Exception) {
-                java.time.LocalDateTime.now()
+                LocalDateTime.now()
             },
             arrivalTime = try {
-                arrivalTime?.let { java.time.LocalDateTime.parse(it) } ?: java.time.LocalDateTime.now()
+                arrivalTime?.let { LocalDateTime.parse(it) } ?: LocalDateTime.now()
             } catch (e: Exception) {
-                java.time.LocalDateTime.now()
+                LocalDateTime.now()
             }
         )
 
@@ -187,13 +194,13 @@ object ScheduleMapper {
         Plan.CustomPlan(
             id = id ?: 0L,
             date = try { 
-                date?.let { java.time.LocalDate.parse(it) } ?: java.time.LocalDate.now()
+                date?.let { LocalDate.parse(it) } ?: LocalDate.now()
             } catch (e: Exception) { 
-                java.time.LocalDate.now() 
+                LocalDate.now()
             },
             index = index,
             startTime = try {
-                startTime?.let { java.time.LocalTime.parse(it) }
+                startTime?.let { LocalTime.parse(it) }
             } catch (e: Exception) {
                 null
             },
@@ -209,7 +216,7 @@ object ScheduleMapper {
         return when(planType) {
             "PLACE" -> placePlan?.toEntity(index, distance) ?: Plan.PlacePlan(
                 id = 0L,
-                date = java.time.LocalDate.now(),
+                date = LocalDate.now(),
                 index = 0,
                 startTime = null,
                 distance = null,
@@ -241,12 +248,12 @@ object ScheduleMapper {
                     latitude = 0.0,
                     longitude = 0.0
                 ),
-                departureTime = java.time.LocalDateTime.now(),
-                arrivalTime = java.time.LocalDateTime.now()
+                departureTime = LocalDateTime.now(),
+                arrivalTime = LocalDateTime.now()
             )
             "CUSTOM" -> customPlan?.toEntity(index, distance) ?: Plan.CustomPlan(
                 id = 0L,
-                date = java.time.LocalDate.now(),
+                date = LocalDate.now(),
                 index = 0,
                 startTime = null,
                 distance = null,
@@ -258,7 +265,7 @@ object ScheduleMapper {
             )
             else -> Plan.CustomPlan(
                 id = 0L,
-                date = java.time.LocalDate.now(),
+                date = LocalDate.now(),
                 index = 0,
                 startTime = null,
                 distance = null,
@@ -297,6 +304,15 @@ object ScheduleMapper {
             name = name ?: "Unknown Station",
             latitude = latitude ?: 0.0,
             longitude = longitude ?: 0.0
+        )
+
+    fun MateGuestDTO.toEntity(): MateGuest =
+        MateGuest(
+            mateId = id ?: 0L,
+            title = title ?: "Unknown Mate Title",
+            plans = plans?.mapNotNull {
+                try { it.toEntity() } catch (e: Exception) { null }
+            } ?: emptyList()
         )
 
     // Entity to DTO 변환 함수들
@@ -358,4 +374,5 @@ object ScheduleMapper {
             companionType = companionType,
             scheduleStyle = scheduleStyle
         )
+
 }

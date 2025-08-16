@@ -19,6 +19,7 @@ import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreateAiScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeleteScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
+import com.codemon.sulrail.domain.usecase.schedule.GetScheduleGuestUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetSchedulesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetTravelChecklistUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdateChecklistItemUseCase
@@ -96,6 +97,12 @@ object UseCaseModule {
 
     @Provides
     @Singleton
+    fun provideGetScheduleGuestUseCase(
+        scheduleRepository: ScheduleRepository
+    ): GetScheduleGuestUseCase = GetScheduleGuestUseCase(scheduleRepository)
+
+    @Provides
+    @Singleton
     fun provideGetMateRecruitmentListUseCase(
         mateRepository: MateRepository
     ): GetMateRecruitmentListUseCase = GetMateRecruitmentListUseCase(mateRepository)
@@ -112,7 +119,6 @@ object UseCaseModule {
         mateRepository: MateRepository
     ): DeleteBookmarkUseCase = DeleteBookmarkUseCase(mateRepository)
 
-    // Region UseCase들
     @Provides
     @Singleton
     fun provideGetRegionsUseCase(
@@ -125,7 +131,6 @@ object UseCaseModule {
         userRepository: UserRepository
     ): RegisterFcmTokenUseCase = RegisterFcmTokenUseCase(userRepository)
 
-    // User UseCase들
     @Provides
     @Singleton
     fun provideGetUserInfoUseCase(

@@ -1,6 +1,7 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
 import com.codemon.sulrail.domain.entity.schedule.Schedule
+import com.codemon.sulrail.domain.entity.mate.MateGuest
 import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
 import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.presentation.ui.component.map.MapState
@@ -39,7 +40,14 @@ data class ScheduleDetailUiState(
     val isFromScheduleMain: Boolean = false, // ScheduleMain에서 온 일정인지
     val isScheduleAdjustMode: Boolean = false, // 일정 조정 모드 여부
     val showAddScheduleMenu: Boolean = false, // 일정 추가 context menu 표시 여부
-    val selectedItemForAdjust: Long? = null // 일정 조정 모드에서 선택된 단일 아이템
+    val selectedItemForAdjust: Long? = null, // 일정 조정 모드에서 선택된 단일 아이템
+
+    // 동행 관련 상태
+    val currentTab: ScheduleTab = ScheduleTab.MY_TRAVEL, // 현재 선택된 탭
+    val isLoadingCompanion: Boolean = false, // 동행 데이터 로딩 중 여부
+    val companionData: List<MateGuest> = emptyList(), // 동행 데이터
+    val companionItems: List<ScheduleDetailItem> = emptyList(), // 동행 플랜들을 ScheduleDetailItem으로 변환
+    val companionErrorMessage: String? = null // 동행 데이터 로딩 에러 메시지
 )
 
 data class ScheduleDetailItem(
@@ -76,7 +84,13 @@ enum class ScheduleItemType {
     ACCOMMODATION,  // 숙소
     MARKET,        // 시장
     TRAIN,         // 기차
-    CUSTOM         // 사용자 정의
+    CUSTOM,        // 사용자 정의
+    COMPANION_HEADER // 동행 그룹 헤더
+}
+
+enum class ScheduleTab {
+    MY_TRAVEL,  // 내 여행
+    COMPANION   // 동행
 }
 
 data class DayInfo(

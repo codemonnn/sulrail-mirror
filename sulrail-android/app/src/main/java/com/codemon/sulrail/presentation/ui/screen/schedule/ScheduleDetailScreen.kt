@@ -1,17 +1,20 @@
 package com.codemon.sulrail.presentation.ui.screen.schedule
 
 import android.util.Log
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -41,6 +44,7 @@ import com.codemon.sulrail.presentation.ui.component.schedule.BottomActionButton
 import com.codemon.sulrail.presentation.ui.component.schedule.AddScheduleContextMenu
 import com.codemon.sulrail.presentation.ui.component.schedule.DateSelectorHeader
 import com.codemon.sulrail.presentation.ui.component.schedule.TicketInfo
+import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleTabRow
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.rememberCameraPositionState
@@ -340,7 +344,9 @@ fun ScheduleDetailScreen(
         onToggleMapExpanded = { viewModel.toggleMapExpanded() },
         onMarkerClick = { marker -> viewModel.selectMarker(marker.id, cameraPositionState) },
         onMapClick = { latLng -> viewModel.onMapClick(latLng) },
-        onMapStateChange = { newState -> viewModel.updateMapState(newState) }
+        onMapStateChange = { newState -> viewModel.updateMapState(newState) },
+        onSelectTab = { tab -> viewModel.selectTab(tab) },
+        onClearCompanionError = { viewModel.clearCompanionError() }
     )
 
     ScheduleDetailOverlay(
@@ -425,7 +431,9 @@ fun ScheduleDetailContent(
     onToggleMapExpanded: () -> Unit,
     onMarkerClick: (TravelMarker) -> Unit,
     onMapClick: (LatLng) -> Unit,
-    onMapStateChange: (MapState) -> Unit
+    onMapStateChange: (MapState) -> Unit,
+    onSelectTab: (ScheduleTab) -> Unit,
+    onClearCompanionError: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -450,7 +458,8 @@ fun ScheduleDetailContent(
                     onMarkerClick = onMarkerClick,
                     onMapClick = onMapClick,
                     onMapStateChange = onMapStateChange,
-                    onSelectDay = onSelectDay
+                    onSelectDay = onSelectDay,
+                    onSelectTab = onSelectTab
                 )
 
                 ScheduleItemListSection(
@@ -467,7 +476,8 @@ fun ScheduleDetailContent(
                     onToggleEditSelection = onToggleEditSelection,
                     onDragStart = onDragStart,
                     onDragEnd = onDragEnd,
-                    onDrag = onDrag
+                    onDrag = onDrag,
+                    onClearCompanionError = onClearCompanionError
                 )
             }
         }
@@ -500,7 +510,8 @@ fun CollapsibleMapSection(
     onMarkerClick: (TravelMarker) -> Unit,
     onMapClick: (LatLng) -> Unit,
     onMapStateChange: (MapState) -> Unit,
-    onSelectDay: (Int) -> Unit
+    onSelectDay: (Int) -> Unit,
+    onSelectTab: (ScheduleTab) -> Unit
 ) {
     // 지도 (콜랩싱 효과 적용)
     val mapHeight = (maxMapHeight - scrollOffset).coerceAtLeast(0.dp)
@@ -549,6 +560,15 @@ fun CollapsibleMapSection(
             }
         )
     }
+
+    // 탭 섹션 (날짜 선택기 바로 아래)
+    ScheduleTabRow(
+        currentTab = uiState.currentTab,
+        onTabSelected = onSelectTab,
+        modifier = Modifier
+            .zIndex(1f)
+            .padding(top = 12.dp)
+    )
 }
 
 /**
@@ -584,7 +604,8 @@ fun ScheduleItemListSection(
     onToggleEditSelection: (Long) -> Unit,
     onDragStart: (Int) -> Unit,
     onDragEnd: (Int, Int) -> Unit,
-    onDrag: (Offset) -> Unit
+    onDrag: (Offset) -> Unit,
+    onClearCompanionError: () -> Unit
 ) {
     LazyColumn(
         state = lazyListState,
@@ -593,7 +614,13 @@ fun ScheduleItemListSection(
     ) {
         // SectionTitle을 LazyColumn 최상단에 추가
         item {
-            val trainPlans = uiState.scheduleItems.filter { item ->
+            // 탭에 따라 다른 데이터를 사용
+            val currentItems = when (uiState.currentTab) {
+                ScheduleTab.MY_TRAVEL -> uiState.scheduleItems
+                ScheduleTab.COMPANION -> uiState.companionItems
+            }
+            
+            val trainPlans = currentItems.filter { item ->
                 item.type == ScheduleItemType.TRAIN && item.trainInfo != null
             }
             
@@ -606,56 +633,143 @@ fun ScheduleItemListSection(
             }
             
             SectionTitle(
-                title = "Day${uiState.currentDayIndex + 1}",
+                title = when (uiState.currentTab) {
+                    ScheduleTab.MY_TRAVEL -> "Day${uiState.currentDayIndex + 1}"
+                    ScheduleTab.COMPANION -> "동행 Day${uiState.currentDayIndex + 1}"
+                },
                 modifier = Modifier.padding(vertical = 8.dp),
                 trailingContent = {
-                    TicketInfo(
-                        ticketCount = ktxCount,
-                        seatCount = generalTrainCount,
-                        ticketType = "KTX",
-                        seatType = "일반열차"
-                    )
+                    if (uiState.currentTab == ScheduleTab.MY_TRAVEL) {
+                        TicketInfo(
+                            ticketCount = ktxCount,
+                            seatCount = generalTrainCount,
+                            ticketType = "KTX",
+                            seatType = "일반열차"
+                        )
+                    }
                 }
             )
-        }
-
-        // 일정 리스트
-        itemsIndexed(
-            items = uiState.scheduleItems,
-            key = { _, item -> item.id }
-        ) { index, item ->
-            ScheduleDetailItemCard(
-                item = item,
-                index = index,
-                isSelected = uiState.selectedMarker?.id == item.id,
-                isLast = index == uiState.scheduleItems.size - 1,
-                isEditMode = uiState.isEditMode || uiState.isScheduleAdjustMode,
-                isSelectedForEdit = uiState.selectedItemsForEdit.contains(item.id),
-                isDraggedItem = draggedIndex == index,
-                dragOffset = if (draggedIndex == index) dragOffset else Offset.Zero,
-                isScheduleAdjustMode = uiState.isScheduleAdjustMode,
-                selectedItemForAdjust = uiState.selectedItemForAdjust,
-                targetIndex = targetIndex,
-                draggedIndex = draggedIndex,
-                onClick = { onItemClick(item) },
-                onToggleCompletion = { onToggleCompletion(item.id) },
-                onToggleEditSelection = { onToggleEditSelection(item.id) },
-                onDragStart = onDragStart,
-                onDragEnd = onDragEnd,
-                onDrag = onDrag
-            )
-            if(index < uiState.scheduleItems.size - 1){
+            
+            // 동행 탭에서 로딩 중일 때 로딩 표시
+            if (uiState.currentTab == ScheduleTab.COMPANION && uiState.isLoadingCompanion) {
                 Box(
                     modifier = Modifier
-                        .padding(start = 28.dp)
-                        .width(2.dp)
-                        .height(24.dp)
-                        .background(
-                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                        )
+                        .fillMaxWidth()
+                        .height(200.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+            
+            // 동행 탭에서 에러가 있을 때 에러 메시지 표시
+            if (uiState.currentTab == ScheduleTab.COMPANION) {
+                ErrorMessage(
+                    errorMessage = uiState.companionErrorMessage,
+                    onErrorCleared = onClearCompanionError
                 )
             }
+        }
 
+        // 일정 리스트 - 탭에 따라 다른 아이템 표시
+        val currentItems = when (uiState.currentTab) {
+            ScheduleTab.MY_TRAVEL -> uiState.scheduleItems
+            ScheduleTab.COMPANION -> uiState.companionItems
+        }
+        
+        itemsIndexed(
+            items = currentItems,
+            key = { _, item -> item.id } // 이제 헤더는 음수 ID를 사용하므로 충돌하지 않음
+        ) { index, item ->
+            if (item.type == ScheduleItemType.COMPANION_HEADER) {
+                // 동행 그룹 헤더 렌더링
+                CompanionGroupHeader(
+                    title = item.title,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            } else {
+                // 일반 일정 아이템 렌더링
+                ScheduleDetailItemCard(
+                    item = item,
+                    index = item.sequence + 1, // sequence는 0부터 시작하므로 +1
+                    isSelected = uiState.selectedMarker?.id == item.id,
+                    isLast = index == currentItems.size - 1,
+                    // 동행 탭에서는 편집 모드 비활성화
+                    isEditMode = if (uiState.currentTab == ScheduleTab.COMPANION) false else (uiState.isEditMode || uiState.isScheduleAdjustMode),
+                    isSelectedForEdit = if (uiState.currentTab == ScheduleTab.COMPANION) false else uiState.selectedItemsForEdit.contains(item.id),
+                    isDraggedItem = if (uiState.currentTab == ScheduleTab.COMPANION) false else draggedIndex == index,
+                    dragOffset = if (uiState.currentTab == ScheduleTab.COMPANION) Offset.Zero else (if (draggedIndex == index) dragOffset else Offset.Zero),
+                    isScheduleAdjustMode = if (uiState.currentTab == ScheduleTab.COMPANION) false else uiState.isScheduleAdjustMode,
+                    selectedItemForAdjust = if (uiState.currentTab == ScheduleTab.COMPANION) null else uiState.selectedItemForAdjust,
+                    targetIndex = if (uiState.currentTab == ScheduleTab.COMPANION) -1 else targetIndex,
+                    draggedIndex = if (uiState.currentTab == ScheduleTab.COMPANION) -1 else draggedIndex,
+                    onClick = { onItemClick(item) },
+                    // 동행 탭에서는 완료 토글 비활성화
+                    onToggleCompletion = { if (uiState.currentTab == ScheduleTab.MY_TRAVEL) onToggleCompletion(item.id) },
+                    onToggleEditSelection = { if (uiState.currentTab == ScheduleTab.MY_TRAVEL) onToggleEditSelection(item.id) },
+                    onDragStart = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) onDragStart else { _ -> },
+                    onDragEnd = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) onDragEnd else { _, _ -> },
+                    onDrag = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) onDrag else { _ -> }
+                )
+            }
+            // 헤더 아이템이 아니고 마지막 아이템이 아닌 경우에만 연결선 표시
+            if (index < currentItems.size - 1 && item.type != ScheduleItemType.COMPANION_HEADER) {
+                val nextItem = currentItems.getOrNull(index + 1)
+                // 다음 아이템이 헤더가 아닌 경우에만 연결선 표시
+                if (nextItem?.type != ScheduleItemType.COMPANION_HEADER) {
+                    Box(
+                        modifier = Modifier
+                            .padding(start = 28.dp)
+                            .width(2.dp)
+                            .height(24.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                            )
+                    )
+                }
+            }
+
+        }
+
+        // 동행 탭에서 빈 상태 처리
+        if (uiState.currentTab == ScheduleTab.COMPANION && currentItems.isEmpty() && !uiState.isLoadingCompanion) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(32.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        if (uiState.companionErrorMessage != null) {
+                            Text(
+                                text = "동행 일정을 불러올 수 없습니다",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Text(
+                                text = uiState.companionErrorMessage,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        } else {
+                            Text(
+                                text = "이 날에는 동행 일정이 없습니다",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = "다른 날짜를 선택해보세요",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         item {
@@ -717,9 +831,10 @@ private fun ScheduleDetailOverlay(
     onRecreateClick: () -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
-        // 하단 고정 버튼들
-        BottomActionButtons(
-            modifier = Modifier.align(Alignment.BottomCenter),
+        // 하단 고정 버튼들 (내 여행 탭에서만 표시)
+        if (uiState.currentTab == ScheduleTab.MY_TRAVEL) {
+            BottomActionButtons(
+                modifier = Modifier.align(Alignment.BottomCenter),
             uiState = uiState,
             onAddPlaceClick = onNavigateToPlaceSearch,
             onAddTrainClick = onNavigateToTrainPick,
@@ -733,10 +848,11 @@ private fun ScheduleDetailOverlay(
             onMoveDayEarlier = onMoveDayEarlier,
             onMoveDayLater = onMoveDayLater,
             onRecreateClick = onRecreateClick
-        )
+            )
+        }
         
-        // 일정 추가 Context Menu
-        if (uiState.showAddScheduleMenu) {
+        // 일정 추가 Context Menu (내 여행 탭에서만 표시)
+        if (uiState.showAddScheduleMenu && uiState.currentTab == ScheduleTab.MY_TRAVEL) {
             AddScheduleContextMenu(
                 onAddPlaceClick = {
                     onHideAddScheduleMenu()
@@ -835,6 +951,76 @@ private fun BottomSheetHandler(
                     onTimeUpdate(planId, newTime.toString())
                     onDismiss()
                 }
+            )
+        }
+    }
+}
+
+/**
+ * 동행 그룹 헤더 컴포넌트
+ * 동행 탭에서 각 동행자별 일정 그룹의 제목을 표시
+ * 
+ * @param title 동행자 제목
+ * @param modifier Modifier
+ */
+@Composable
+private fun CompanionGroupHeader(
+    title: String,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // 왼쪽 구분선
+            Box(
+                modifier = Modifier
+                    .height(1.dp)
+                    .weight(1f)
+                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+            )
+            
+            // 제목 영역
+            Surface(
+                modifier = Modifier.padding(horizontal = 12.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Group,
+                        contentDescription = "동행",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    
+                    Spacer(modifier = Modifier.width(6.dp))
+                    
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+            
+            // 오른쪽 구분선
+            Box(
+                modifier = Modifier
+                    .height(1.dp)
+                    .weight(1f)
+                    .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
             )
         }
     }
