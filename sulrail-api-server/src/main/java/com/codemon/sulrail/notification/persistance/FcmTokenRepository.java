@@ -29,4 +29,15 @@ public interface FcmTokenRepository extends JpaRepository<FcmToken, Long> {
         AND sc.isDeleted = false
     """)
     List<FcmToken> findAllByScheduleEndAtAndIsDeletedFalse(LocalDate day);
+
+    @Query("""
+        SELECT fcm
+        FROM ChatRoom ch
+        JOIN Participant p on p.chatRoom = ch
+        JOIN FcmToken fcm on fcm.member = p.member
+        JOIN FETCH fcm.member
+        WHERE ch.id = :chatRoomId
+        AND fcm.member.isDeleted = false
+    """)
+    List<FcmToken> findAllByChatRoom(Long chatRoomId);
 }
