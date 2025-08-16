@@ -4,6 +4,7 @@ package com.codemon.sulrail.schedule.application.util;
 import com.codemon.sulrail.infra.ai.application.AiService;
 import com.codemon.sulrail.infra.ai.application.command.RecommendMealPlanCommand;
 import com.codemon.sulrail.infra.ai.application.result.RecommendMealPlanResult;
+import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.place.persistence.VPlaceRepository;
 import com.codemon.sulrail.place.persistence.po.SearchVPlaceCommand;
@@ -22,6 +23,8 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 @Transactional
@@ -52,7 +55,10 @@ public class MealPlanRecommender {
         // ai 추천
         List<RecommendedPlacePlan> recommendedMealPlans = getAiRecommendation(concept, travelSegments);
 
-        return null;
+        // 플레이스가 존재하는지 검증
+        List<RecommendedPlacePlan> validatedRecommendedPlacePlans = validateRecommendedPlacePlan(recommendedMealPlans);
+
+        return validatedRecommendedPlacePlans;
     }
 
     private List<TravelSegment> createSegments(List<Plan> plans) {
@@ -167,6 +173,20 @@ public class MealPlanRecommender {
         });
 
         return recommendedPlacePlans;
+    }
+
+    private List<RecommendedPlacePlan> validateRecommendedPlacePlan(List<RecommendedPlacePlan> recommendedPlacePlans) {
+        Set<Long> validIds = placeRepository.findAllById(
+                        recommendedPlacePlans.stream()
+                                .map(RecommendedPlacePlan::placeId)
+                                .toList()
+                ).stream()
+                .map(Place::getId)
+                .collect(Collectors.toSet());
+
+        return recommendedPlacePlans.stream()
+                .filter(plan -> validIds.contains(plan.placeId()))
+                .toList();
     }
 
     private record PlanPoint(
