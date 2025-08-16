@@ -3,6 +3,7 @@ package com.codemon.sulrail.member.persistence;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.member.domain.Member;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -25,4 +26,8 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
     List<Member> findAllGuestByMateRecruitment(MateRecruitment mateRecruitment);
 
     boolean existsByNickname(String nickname);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE Member m SET m.sulrailSpeed = m.sulrailSpeed + :speedChange WHERE m.id = :memberId")
+    int updateSeolrailSpeed(@Param("memberId") Long memberId, @Param("speedChange") double speedChange);
 }

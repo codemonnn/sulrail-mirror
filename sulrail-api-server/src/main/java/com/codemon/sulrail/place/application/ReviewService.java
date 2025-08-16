@@ -10,8 +10,11 @@ import com.codemon.sulrail.infra.file.domain.FileType;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.place.application.command.CreatePlaceReviewCommand;
+import com.codemon.sulrail.place.application.command.ReviewRecommendCommand;
+import com.codemon.sulrail.place.application.command.ReviewRecommendDeleteCommand;
 import com.codemon.sulrail.place.application.command.SearchReviewCommand;
 import com.codemon.sulrail.place.application.result.CreatePlaceReviewResult;
+import com.codemon.sulrail.place.application.result.ReviewRecommendDeleteResult;
 import com.codemon.sulrail.place.application.result.SearchReviewResult;
 import com.codemon.sulrail.place.domain.OcrFailReason;
 import com.codemon.sulrail.place.domain.Place;
@@ -19,6 +22,7 @@ import com.codemon.sulrail.place.domain.PlaceFirstCategory;
 import com.codemon.sulrail.place.domain.PlaceSecondCategory;
 import com.codemon.sulrail.place.domain.Review;
 import com.codemon.sulrail.place.domain.ReviewImage;
+import com.codemon.sulrail.place.domain.ReviewRecommend;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.place.persistence.ReviewImageRepository;
 import com.codemon.sulrail.place.persistence.ReviewQueryRepository;
@@ -30,6 +34,7 @@ import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -153,6 +158,75 @@ public class ReviewService {
         return SearchReviewResult.of(dto, slice.hasNext());
     }
 
+    @Transactional
+    public boolean reviewRecommend(ReviewRecommendCommand command) {
+        Long memberId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member member = memberRepository.getReferenceById(memberId);
+
+        Review review = reviewRepository.findById(command.reviewId())
+                .orElseThrow(() -> new SulrailException(PlaceErrorCode.NOT_FOUND_REVIEW_ID, command.reviewId().toString()));
+
+        Long authorId = review.getSchedule().getOwner().getId();
+
+        if (authorId.equals(memberId)) {
+            throw new SulrailException(PlaceErrorCode.CANNOT_RECOMMEND_OWN_REVIEW);
+        }
+
+        ReviewRecommend recommend = reviewRecommendRepository
+                .findByReviewAndMember(review, member)
+                .orElse(null);
+
+        if (recommend == null) {
+            try {
+                ReviewRecommend newRecommend = ReviewRecommend.builder()
+                        .review(review)
+                        .member(member)
+                        .build();
+
+                reviewRecommendRepository.saveAndFlush(newRecommend);
+                review.incrementLikeCount();
+                memberRepository.updateSeolrailSpeed(authorId, 0.1);
+                return true;
+            } catch (DataIntegrityViolationException e) {
+                return true;
+            }
+
+        }
+        if (Boolean.TRUE.equals(recommend.getIsDeleted())) {
+            recommend.activate();
+            review.incrementLikeCount();
+            memberRepository.updateSeolrailSpeed(authorId, 0.1);
+            return true;
+        }
+        return true;
+    }
+
+    @Transactional
+    public ReviewRecommendDeleteResult cancel(ReviewRecommendDeleteCommand command) {
+        Long memberId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+        Member member = memberRepository.getReferenceById(memberId);
+        Review review = reviewRepository.findById(command.reviewId())
+                .orElseThrow(() -> new SulrailException(PlaceErrorCode.NOT_FOUND_REVIEW_ID, command.reviewId().toString()));
+
+        Long authorId = review.getSchedule().getOwner().getId();
+
+        ReviewRecommend recommend = reviewRecommendRepository
+                .findByReviewAndMember(review, member)
+                .orElse(null);
+
+        if (recommend == null || Boolean.TRUE.equals(recommend.getIsDeleted())) {
+            return new ReviewRecommendDeleteResult(true);
+        }
+
+        recommend.softDelete();
+        review.decrementLikeCountIfPossible();
+
+        memberRepository.updateSeolrailSpeed(authorId, -0.1);
+
+        return new ReviewRecommendDeleteResult(true);
+    }
 
     private List<String> saveReviewImages(List<MultipartFile> images, Long reviewId) {
         List<UploadFileCommand.File> files = new ArrayList<>();

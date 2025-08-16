@@ -47,5 +47,12 @@ public class ReviewRecommend {
         this.isDeleted = false;
     }
 
+    public void activate() {
+        this.isDeleted = false;
+    }
+
+    public void softDelete() {
+        this.isDeleted = true;
+    }
 
 }
