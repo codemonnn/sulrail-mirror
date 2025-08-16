@@ -1,4 +1,4 @@
-package com.codemon.sulrail.presentation.viewmodel
+package com.codemon.sulrail.presentation.ui.screen.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
