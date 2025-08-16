@@ -58,6 +58,8 @@ public class PlacePlanRecommender {
         // ai 추천
         List<RecommendedPlacePlan> recommendedPlacePlans = recommendPlaces(concept, travelSegments);
 
+        // 존재하지 않는 플레이스 검증
+
         return recommendedPlacePlans;
     }
 
@@ -98,13 +100,12 @@ public class PlacePlanRecommender {
                 }
                 date = date.plusDays(1);
             }
-            if (times.isEmpty()) {
-                continue;
+            if (!times.isEmpty()) {
+                Station startStation = prev.getArrivalStation();
+                Station endStation = curr.getDepartureStation();
+                travelSegments.add(new TravelSegment(startStation, endStation, times, new ArrayList<>()));
             }
-            Station startStation = prev.getArrivalStation();
-            Station endStation = prev.getDepartureStation();
-
-            travelSegments.add(new TravelSegment(startStation, endStation, times, new ArrayList<>()));
+            prev = curr;
         }
         return travelSegments;
     }
