@@ -64,4 +64,27 @@ public interface StationRepository extends JpaRepository<Station, Long> {
             @Param("maxLon") double maxLon,
             @Param("radius") double radiusMeters
     );
+
+    @Query("""
+    SELECT st
+    FROM Station st
+    WHERE EXISTS (
+        SELECT 1 FROM Stamp sp
+        WHERE sp.station = st AND sp.member.id = :memberId
+    )
+    ORDER BY st.name ASC
+    """)
+    List<Station> findStationsStampedBy(@Param("memberId") Long memberId);
+
+    // 아직 못 찍은 역들
+    @Query("""
+    SELECT st
+    FROM Station st
+    WHERE NOT EXISTS (
+        SELECT 1 FROM Stamp sp
+        WHERE sp.station = st AND sp.member.id = :memberId
+    )
+    ORDER BY st.name ASC
+    """)
+    List<Station> findStationsNotStampedBy(@Param("memberId") Long memberId);
 }
