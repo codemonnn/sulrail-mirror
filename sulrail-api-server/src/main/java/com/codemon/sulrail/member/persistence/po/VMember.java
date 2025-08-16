@@ -23,7 +23,7 @@ public class VMember extends VData {
         super(id, textVector);
         this.age = age;
         this.gender = gender;
-        this.mbti = mbti;
+        this.mbti = mbti == null ? "아직 기입되지 않음" : mbti;
     }
 
     @Override
