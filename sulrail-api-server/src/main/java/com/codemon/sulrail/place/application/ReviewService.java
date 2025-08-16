@@ -11,8 +11,10 @@ import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.place.application.command.CreatePlaceReviewCommand;
 import com.codemon.sulrail.place.application.command.ReviewRecommendCommand;
+import com.codemon.sulrail.place.application.command.ReviewRecommendDeleteCommand;
 import com.codemon.sulrail.place.application.command.SearchReviewCommand;
 import com.codemon.sulrail.place.application.result.CreatePlaceReviewResult;
+import com.codemon.sulrail.place.application.result.ReviewRecommendDeleteResult;
 import com.codemon.sulrail.place.application.result.SearchReviewResult;
 import com.codemon.sulrail.place.domain.OcrFailReason;
 import com.codemon.sulrail.place.domain.Place;
@@ -198,6 +200,32 @@ public class ReviewService {
             return true;
         }
         return true;
+    }
+
+    @Transactional
+    public ReviewRecommendDeleteResult cancel(ReviewRecommendDeleteCommand command) {
+        Long memberId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Review review = reviewRepository.findById(command.reviewId())
+                .orElseThrow(() -> new SulrailException(PlaceErrorCode.NOT_FOUND_REVIEW_ID, command.reviewId().toString()));
+
+        Long authorId = review.getSchedule().getOwner().getId();
+
+        ReviewRecommend recommend = reviewRecommendRepository
+                .findByReview_IdAndMember_Id(command.reviewId(), memberId)
+                .orElse(null);
+
+        if (recommend == null || Boolean.TRUE.equals(recommend.getIsDeleted())) {
+            return new ReviewRecommendDeleteResult(true);
+        }
+
+        recommend.softDelete();
+        review.decrementLikeCountIfPossible();
+
+        memberRepository.updateSeolrailSpeed(authorId, -0.1);
+
+        return new ReviewRecommendDeleteResult(true);
     }
 
     private List<String> saveReviewImages(List<MultipartFile> images, Long reviewId) {
