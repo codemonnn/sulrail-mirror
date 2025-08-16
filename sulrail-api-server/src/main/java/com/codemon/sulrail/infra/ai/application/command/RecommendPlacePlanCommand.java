@@ -11,13 +11,14 @@ import java.util.List;
 @Builder
 public record RecommendPlacePlanCommand(
         String concept,
-        List<RecommendCommand> recommends
+        List<TravelSegmentCommand> travelSegments
 ) {
     public static class RecommendPlacePlanCommandBuilder {
-        private List<RecommendCommand> recommends = new ArrayList<>();
+        private List<TravelSegmentCommand> travelSegments = new ArrayList<>();
 
         public RecommendPlacePlanCommandBuilder addRecommend(
-                Station station,
+                Station startStation,
+                Station endStation,
                 List<LocalDateTime> times,
                 List<VPlace> vPlaces
         ) {
@@ -36,24 +37,30 @@ public record RecommendPlacePlanCommand(
                 candidates.add(candidateCommand);
             });
 
-            RecommendCommand recommend = new RecommendCommand(
-                    station.getName() + "역",
-                    station.getLatitude(),
-                    station.getLongitude(),
+            TravelSegmentCommand recommend = new TravelSegmentCommand(
+                    startStation.getName() + "역",
+                    startStation.getLatitude(),
+                    startStation.getLongitude(),
+                    endStation.getName() + "역",
+                    endStation.getLatitude(),
+                    endStation.getLongitude(),
                     times.size(),
                     times,
                     candidates
             );
-            this.recommends.add(recommend);
+            this.travelSegments.add(recommend);
 
             return this;
         }
     }
 
-    public record RecommendCommand(
-            String stationName,
-            Double latitude,
-            Double longitude,
+    public record TravelSegmentCommand(
+            String startStationName,
+            Double startLatitude,
+            Double startLongitude,
+            String endStationName,
+            Double endLatitude,
+            Double endLongitude,
             Integer countOfTimes,
             List<LocalDateTime> times,
             List<CandidateCommand> candidates
