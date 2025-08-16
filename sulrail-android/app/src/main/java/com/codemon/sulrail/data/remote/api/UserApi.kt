@@ -1,6 +1,7 @@
 package com.codemon.sulrail.data.remote.api
 
 import com.codemon.sulrail.data.remote.dto.*
+import com.codemon.sulrail.data.remote.dto.member.MemberInfoResponseDTO
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -45,4 +46,9 @@ interface UserApi {
     suspend fun verifyAuthCode(
         @Body request: VerifyCodeRequest,
     ): Response<VerifyCodeResponse>
+
+    @GET("/user/{user-id}/info")
+    suspend fun getUserInfo(
+        @Path("user-id") userId: Long
+    ): Response<MemberInfoResponseDTO>
 }

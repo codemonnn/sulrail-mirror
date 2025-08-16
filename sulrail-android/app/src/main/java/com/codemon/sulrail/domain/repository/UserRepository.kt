@@ -1,6 +1,7 @@
 package com.codemon.sulrail.domain.repository
 
 import com.codemon.sulrail.data.remote.dto.SignUpRequest
+import com.codemon.sulrail.domain.entity.member.MemberInfo
 
 interface UserRepository {
     suspend fun isUsernameUnique(username: String, key: String): Boolean
@@ -15,4 +16,6 @@ interface UserRepository {
         username: String,
         password: String
     ): Boolean
+
+    suspend fun getUserInfo(userId: Long): Result<MemberInfo>
 }
