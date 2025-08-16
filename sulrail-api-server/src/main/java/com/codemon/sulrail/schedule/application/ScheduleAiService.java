@@ -16,12 +16,15 @@ import com.codemon.sulrail.schedule.application.command.CreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.FindAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.command.RecreateAiScheduleCommand;
 import com.codemon.sulrail.schedule.application.option.CompanionType;
+import com.codemon.sulrail.schedule.application.option.ScheduleStyle;
 import com.codemon.sulrail.schedule.application.option.TrainType;
 import com.codemon.sulrail.schedule.application.option.TravelTheme;
 import com.codemon.sulrail.schedule.application.result.ConfirmAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.CreateAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.FindAiScheduleResult;
 import com.codemon.sulrail.schedule.application.result.RecreateAiScheduleResult;
+import com.codemon.sulrail.schedule.application.util.PlacePlanRecommender;
+import com.codemon.sulrail.schedule.application.util.RecommendedPlacePlan;
 import com.codemon.sulrail.schedule.application.util.TrainRoute;
 import com.codemon.sulrail.schedule.application.util.ReorderRegionAggregator;
 import com.codemon.sulrail.schedule.application.util.TrainPlanAggregator;
@@ -49,7 +52,6 @@ import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -70,6 +72,7 @@ public class ScheduleAiService {
 
     private final ReorderRegionAggregator reorderRegionAggregator;
     private final TrainPlanAggregator trainPlanAggregator;
+    private final PlacePlanRecommender placePlanRecommender;
     private final EmbeddingModel embeddingModel;
     private final VMemberManager vMemberManager;
 
@@ -146,6 +149,9 @@ public class ScheduleAiService {
         List<TrainPlan> trainPlans = createTrainPlans(concept, command, reorderedRegionCodes);
         plans.addAll(trainPlans);
 
+        List<PlacePlan> placePlans = createPlacePlans(concept, conceptVector, command, trainPlans);
+        plans.addAll(placePlans);
+
         // 생성된 스케줄 캐싱
         TemporaryScheduleDto tempScheduleDto = TemporaryScheduleDto.from(schedule, plans.stream().toList());
         temporaryScheduleDtoRepository.save(tempScheduleDto);
@@ -187,6 +193,34 @@ public class ScheduleAiService {
             trainPlans.add(plan);
         }
         return trainPlans;
+    }
+
+    private List<PlacePlan> createPlacePlans(
+            String concept,
+            List<Float> conceptVector,
+            CreateAiScheduleCommand command,
+            List<TrainPlan> plans
+    ) {
+        List<RecommendedPlacePlan> recommendedPlacePlan = placePlanRecommender.recommendPlacePlans(
+                concept,
+                conceptVector,
+                command.travelTheme(),
+                plans,
+                command.scheduleStyle().equals(ScheduleStyle.TIGHT)
+        );
+
+        List<PlacePlan> placePlans = new ArrayList<>();
+        for (RecommendedPlacePlan recommended : recommendedPlacePlan) {
+            Place place = placeRepository.getReferenceById(recommended.placeId());
+
+            PlacePlan plan = PlacePlan.builder()
+                    .place(place)
+                    .date(recommended.date())
+                    .startTime(recommended.startTime())
+                    .build();
+            placePlans.add(plan);
+        }
+        return placePlans;
     }
 
     private ScheduleDetail getScheduleDetail(Member requester, String aiCreationId) {
