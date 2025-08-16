@@ -47,6 +47,8 @@
 - 하나의 travelSegment는 startStation에서 지역 관광을 시작하여, times에 포함된 시간 순서대로 place들을 순회한 후 endStation에 도착한다는 뜻입니다.
 - 반드시 **모든 travelSegment**에 대해, travelSegment 별로 주어진 모든 time에 place를 추천해야 합니다.
 - 동선은 효율적으로 짜야 하며, 가능하다면 유사한 플레이스를 중복 방문하지 마세요.
+- 추천된 place는 모두 방문하므로, 일반적으로 여행에서 갈 만한 장소로 구성하세요.
+- concept와 일치하는 place 로만 구성하지 마세요.
 
 {
   "recommendations": [
