@@ -19,10 +19,10 @@ public final class CookieManager {
 
     public ResponseCookie generate(String cookieName, String cookieValue) {
         return ResponseCookie.from(cookieName, cookieValue)
-                .secure(true)
+                .secure(false)
                 .path("/")
                 .httpOnly(false)
-                .domain(domain)
+//                .domain(domain)
                 .build();
     }
 

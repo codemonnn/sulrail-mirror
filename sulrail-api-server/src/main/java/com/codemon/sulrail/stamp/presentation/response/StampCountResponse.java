@@ -9,7 +9,7 @@ public record StampCountResponse(
 ) {
     public static StampCountResponse from(StampCountResult result) {
         return new StampCountResponse(
-                result.success(),
+                true,
                 result.totalStampCount(),
                 result.myStampCount()
         );

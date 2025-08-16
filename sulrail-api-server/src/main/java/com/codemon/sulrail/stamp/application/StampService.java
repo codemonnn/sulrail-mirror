@@ -94,7 +94,7 @@ public class StampService {
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
         long total = stationRepository.count();
         long mineDistinct = stampRepository.countDistinctStationsByMemberId(memberId);
-        return new StampCountResult(true, Math.toIntExact(total), Math.toIntExact(mineDistinct));
+        return new StampCountResult(Math.toIntExact(total), Math.toIntExact(mineDistinct));
     }
 
     @Transactional(readOnly = true)
