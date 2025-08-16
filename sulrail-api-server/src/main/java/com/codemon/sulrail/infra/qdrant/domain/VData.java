@@ -14,5 +14,9 @@ public abstract class VData {
     private Long id;
     private List<Float> textVector;
 
+    public void updateTextVector(List<Float> textVector) {
+        this.textVector = textVector;
+    }
+
     public abstract Map<String, Value> getPayload();
 }
