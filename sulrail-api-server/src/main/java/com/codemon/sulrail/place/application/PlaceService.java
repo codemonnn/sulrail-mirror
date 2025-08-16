@@ -15,11 +15,10 @@ import com.codemon.sulrail.place.persistence.PlaceQueryRepository;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
 import com.codemon.sulrail.place.persistence.ReviewRepository;
 
+import com.codemon.sulrail.place.persistence.po.SearchPlacePo;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,21 +48,16 @@ public class PlaceService {
         return PlaceDetailResult.of(place, reviews, representativeImageUrl);
     }
 
-    public PlaceSearchResult searchPlaces(PlaceSearchCommand command, Pageable pageable) {
-        Slice<Place> slice = placeQueryRepository
-                .searchPlaces(command.keyword(), command.firstCategoryId(), command.code(), pageable, command.lastPlaceId());
+    public PlaceSearchResult searchPlaces(PlaceSearchCommand command) {
+        log.info(command.toString());
+        SearchPlacePo po = placeQueryRepository
+                .searchPlaces(command.keyword(), command.firstCategoryId(), command.regionCode(), command.lastRelevanceScore(), command.lastPlaceId(), command.pageSize());
 
-        if (slice.isEmpty()) {
-            return PlaceSearchResult.from(slice, null);
-        }
-
-        List<Long> placeIds = slice.getContent().stream()
-                .map(Place::getId)
+        List<Long> placeIds = po.places().stream()
+                .map(SearchPlacePo.PlacePo::placeId)
                 .toList();
 
-        List<PlaceRepository.PlaceImageProjection> rows =
-                placeRepository.findRepresentativeImagesByPlaceIds(placeIds);
-
+        List<PlaceRepository.PlaceImageProjection> rows = placeRepository.findRepresentativeImagesByPlaceIds(placeIds);
         Map<Long, String> imageUrlByPlaceId = rows.stream()
                 .collect(Collectors.toMap(
                         PlaceRepository.PlaceImageProjection::getPlaceId,
@@ -71,7 +65,7 @@ public class PlaceService {
                         (a, b) -> a
                 ));
 
-        return PlaceSearchResult.from(slice, imageUrlByPlaceId);
+        return PlaceSearchResult.of(po, imageUrlByPlaceId);
     }
 
     public AllFirstCategoryResult getAllFirstCategories() {

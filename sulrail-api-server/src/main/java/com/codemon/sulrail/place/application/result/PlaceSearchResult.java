@@ -1,7 +1,6 @@
 package com.codemon.sulrail.place.application.result;
 
-import com.codemon.sulrail.place.domain.Place;
-import org.springframework.data.domain.Slice;
+import com.codemon.sulrail.place.persistence.po.SearchPlacePo;
 
 import java.util.List;
 import java.util.Map;
@@ -10,12 +9,12 @@ public record PlaceSearchResult(
         List<PlaceResult> places,
         boolean hasNext
 ) {
-    public static PlaceSearchResult from(Slice<Place> slice, Map<Long, String> imageUrlByPlaceId) {
-        List<PlaceResult> resultList = slice.getContent().stream()
-                .map(p -> PlaceResult.from(p,
-                        imageUrlByPlaceId != null ? imageUrlByPlaceId.get(p.getId()) : null))
+    public static PlaceSearchResult of(SearchPlacePo po, Map<Long, String> imageUrlByPlaceId) {
+        List<PlaceResult> places = po.places().stream()
+                .map(p -> PlaceResult.of(p, imageUrlByPlaceId.getOrDefault(p.placeId(), null)))
                 .toList();
-        return new PlaceSearchResult(resultList, slice.hasNext());
+
+        return new PlaceSearchResult(places, po.hasNext());
     }
 
     public record PlaceResult(
@@ -27,19 +26,21 @@ public record PlaceSearchResult(
             Double longitude,
             String firstCategoryName,
             String secondCategoryName,
-            String image
+            String image,
+            Double relevanceScore
     ) {
-        public static PlaceResult from(Place place, String imageUrl) {
+        public static PlaceResult of(SearchPlacePo.PlacePo place, String imageUrl) {
             return new PlaceResult(
-                    place.getId(),
-                    place.getName(),
-                    place.getStreetAddress(),
-                    place.getLotAddress(),
-                    place.getLatitude(),
-                    place.getLongitude(),
-                    place.getPlaceSecondCategory().getPlaceFirstCategory().getName(),
-                    place.getPlaceSecondCategory().getName(),
-                    imageUrl
+                    place.placeId(),
+                    place.placeName(),
+                    place.streetAddress(),
+                    place.lotAddress(),
+                    place.latitude(),
+                    place.longitude(),
+                    place.firstCategoryName(),
+                    place.secondCategoryName(),
+                    imageUrl,
+                    place.relevanceScore()
             );
         }
     }
