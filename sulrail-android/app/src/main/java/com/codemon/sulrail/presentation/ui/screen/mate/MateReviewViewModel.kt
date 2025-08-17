@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.domain.entity.mate.MateReview
+import com.codemon.sulrail.domain.entity.mate.MateReviewCreate
 import com.codemon.sulrail.domain.usecase.mate.GetMateRevieweeUseCase
 import com.codemon.sulrail.domain.usecase.mate.SubmitMateReviewUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -71,16 +72,36 @@ class MateReviewViewModel @Inject constructor(
     }
 
     fun selectFeeling(feeling: ReviewFeeling) {
+        val currentState = _uiState.value
+        val currentMate = currentState.currentTeammate ?: return
+        
+        val updatedReviewData = currentState.reviewDataMap[currentMate.id]?.copy(
+            selectedFeeling = feeling
+        ) ?: ReviewData(selectedFeeling = feeling)
+        
         _uiState.update { 
             it.copy(
                 selectedFeeling = feeling,
-                validationError = null // 감정 선택 시 유효성 검증 오류 초기화
+                reviewDataMap = it.reviewDataMap + (currentMate.id to updatedReviewData),
+                validationError = null
             ) 
         }
     }
 
     fun updateReviewText(text: String) {
-        _uiState.update { it.copy(reviewText = text) }
+        val currentState = _uiState.value
+        val currentMate = currentState.currentTeammate ?: return
+        
+        val updatedReviewData = currentState.reviewDataMap[currentMate.id]?.copy(
+            reviewText = text
+        ) ?: ReviewData(reviewText = text)
+        
+        _uiState.update { 
+            it.copy(
+                reviewText = text,
+                reviewDataMap = it.reviewDataMap + (currentMate.id to updatedReviewData)
+            ) 
+        }
     }
 
     fun moveToNextTeammate(): Boolean {
@@ -96,30 +117,34 @@ class MateReviewViewModel @Inject constructor(
         // 유효성 검증 오류 초기화
         _uiState.update { it.copy(validationError = null) }
 
-        saveCurrentReview()
-
         if (currentState.hasNextTeammate) {
+            // 다음 동행인으로 이동하면서 저장된 데이터 불러오기
+            val nextMateIndex = currentState.currentMateIndex + 1
+            val nextMate = currentState.mates.getOrNull(nextMateIndex)
+            val nextReviewData = nextMate?.let { currentState.reviewDataMap[it.id] }
+            
             _uiState.update {
                 it.copy(
-                    currentMateIndex = it.currentMateIndex + 1,
-                    selectedFeeling = null,
-                    reviewText = ""
+                    currentMateIndex = nextMateIndex,
+                    selectedFeeling = nextReviewData?.selectedFeeling,
+                    reviewText = nextReviewData?.reviewText ?: ""
                 )
             }
             return true
         } else {
-            _uiState.update { it.copy(isReviewComplete = true) }
+            // 마지막 동행인이면 모든 리뷰 한번에 제출
+            submitAllReviews()
             return false
         }
     }
 
-    private fun saveCurrentReview() {
+    private fun submitAllReviews() {
         val currentState = _uiState.value
-        val currentTeammate = currentState.currentTeammate
-        val feeling = currentState.selectedFeeling
-        val reviewText = currentState.reviewText
         
-        if (currentTeammate == null) {
+        if (!currentState.canSubmitAllReviews) {
+            _uiState.update { 
+                it.copy(validationError = "모든 동행인에 대한 평가를 완료해주세요")
+            }
             return
         }
 
@@ -127,22 +152,36 @@ class MateReviewViewModel @Inject constructor(
             try {
                 _uiState.update { it.copy(isLoading = true, error = null) }
                 
-                val mateReview = MateReview(
-                    userId = currentTeammate.id,
-                    rating = when (feeling) {
-                        ReviewFeeling.GOOD -> 3
-                        ReviewFeeling.NORMAL -> 2
-                        ReviewFeeling.BAD -> 1
-                        null -> 0
-                    },
-                    comment = reviewText.takeIf { it.isNotBlank() }
+                val mateReviews = currentState.mates.mapNotNull { mate ->
+                    val reviewData = currentState.reviewDataMap[mate.id]
+                    if (reviewData?.selectedFeeling != null) {
+                        MateReview(
+                            userId = mate.id,
+                            rating = when (reviewData.selectedFeeling) {
+                                ReviewFeeling.GOOD -> 3
+                                ReviewFeeling.NORMAL -> 2
+                                ReviewFeeling.BAD -> 1
+                            },
+                            comment = reviewData.reviewText.takeIf { it.isNotBlank() }
+                        )
+                    } else null
+                }
+                
+                val mateReviewCreate = MateReviewCreate(
+                    mateRecruitmentId = currentState.mateRecruitmentId,
+                    mateReview = mateReviews
                 )
 
-                val result = submitMateReviewUseCase(mateReview)
+                val result = submitMateReviewUseCase(mateReviewCreate)
                 
                 result.fold(
                     onSuccess = {
-                        _uiState.update { it.copy(isLoading = false) }
+                        _uiState.update { 
+                            it.copy(
+                                isLoading = false,
+                                isReviewComplete = true
+                            ) 
+                        }
                     },
                     onFailure = { exception ->
                         _uiState.update { 
@@ -168,11 +207,15 @@ class MateReviewViewModel @Inject constructor(
         val currentState = _uiState.value
         
         if (currentState.currentMateIndex > 0) {
+            val previousMateIndex = currentState.currentMateIndex - 1
+            val previousMate = currentState.mates.getOrNull(previousMateIndex)
+            val previousReviewData = previousMate?.let { currentState.reviewDataMap[it.id] }
+            
             _uiState.update {
                 it.copy(
-                    currentMateIndex = it.currentMateIndex - 1,
-                    selectedFeeling = null,
-                    reviewText = ""
+                    currentMateIndex = previousMateIndex,
+                    selectedFeeling = previousReviewData?.selectedFeeling,
+                    reviewText = previousReviewData?.reviewText ?: ""
                 )
             }
         }

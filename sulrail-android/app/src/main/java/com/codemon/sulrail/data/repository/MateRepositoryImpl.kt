@@ -1,5 +1,6 @@
 package com.codemon.sulrail.data.repository
 
+import com.codemon.sulrail.data.mapper.MateMapper.toDTO
 import com.codemon.sulrail.data.mapper.MateMapper.toDto
 import com.codemon.sulrail.data.mapper.MateMapper.toEntity
 import com.codemon.sulrail.data.mapper.MateMapper.toMateRecruitmentCreateDTO
@@ -15,6 +16,7 @@ import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitment
 import com.codemon.sulrail.domain.entity.mate.MateReview
+import com.codemon.sulrail.domain.entity.mate.MateReviewCreate
 import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.domain.entity.schedule.plan.Plan
 import com.codemon.sulrail.domain.repository.MateRepository
@@ -123,10 +125,10 @@ class MateRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun createMateReview(review: MateReview): Result<Unit> {
+    override suspend fun createMateReview(mateReviewCreate: MateReviewCreate): Result<Unit> {
         return try {
-            val dto = review.toDto()
-            val response = mateApi.createMateReview(review.userId, dto)
+            val request = mateReviewCreate.toDTO()
+            val response = mateApi.createMateReview(request)
             if (response.success) {
                 Result.success(Unit)
             } else {

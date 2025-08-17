@@ -2,7 +2,7 @@ package com.codemon.sulrail.data.mapper
 
 import com.codemon.sulrail.data.remote.dto.member.MemberDTO
 import com.codemon.sulrail.data.remote.dto.member.MemberInfoResponseDTO
-import com.codemon.sulrail.data.remote.dto.mate.common.MateReviewDTO
+import com.codemon.sulrail.data.remote.dto.member.UserReviewDTO
 import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.domain.entity.member.MemberInfo
 import com.codemon.sulrail.domain.entity.member.UserReview
@@ -27,12 +27,12 @@ object MemberMapper {
             introduction = introduction,
             mbti = mbti,
             sulrailSpeed = sulrailSpeed,
-            userReviews = mateReviews.map { it.toUserReview() }
+            userReviews = mateReviews.map { it.toEntity() }
         )
     
-    fun MateReviewDTO.toUserReview(): UserReview =
+    fun UserReviewDTO.toEntity(): UserReview =
         UserReview(
             content = content,
-            rating = rating.toInt()
+            rating = rating
         )
 }

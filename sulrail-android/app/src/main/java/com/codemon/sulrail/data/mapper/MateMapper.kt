@@ -5,6 +5,7 @@ import com.codemon.sulrail.data.remote.dto.mate.request.MateCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.common.MateRecruitmentDTO
 import com.codemon.sulrail.data.remote.dto.mate.response.MateRecruitmentDetailResponse
 import com.codemon.sulrail.data.remote.dto.mate.common.MateRecruitmentFilterDTO
+import com.codemon.sulrail.data.remote.dto.mate.common.MateReviewDTO
 import com.codemon.sulrail.data.remote.dto.mate.request.MateReviewCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.request.MateUpdateRequestDTO
 import com.codemon.sulrail.data.remote.dto.mate.response.MateDashBoardResponseDTO
@@ -16,6 +17,7 @@ import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitment
 import com.codemon.sulrail.domain.entity.mate.MateReview
+import com.codemon.sulrail.domain.entity.mate.MateReviewCreate
 import com.codemon.sulrail.domain.entity.mate.TravelStyle
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -148,8 +150,15 @@ object MateMapper {
             regionNames = regionNames
         )
 
-    fun MateReview.toDto(): MateReviewCreateRequestDTO =
+    fun MateReviewCreate.toDTO(): MateReviewCreateRequestDTO =
         MateReviewCreateRequestDTO(
+            mateRecruitmentId = mateRecruitmentId,
+            mateReview = mateReview.map { it.toDTO() }
+        )
+
+    private fun MateReview.toDTO(): MateReviewDTO =
+        MateReviewDTO(
+            userId = userId,
             rating = rating,
             comment = comment
         )
