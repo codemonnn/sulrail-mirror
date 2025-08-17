@@ -10,6 +10,7 @@ import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiConfirmedR
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiRecreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleGuestGetRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.TrainPlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.CustomPlanCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.PlacePlanCreateResponseDTO
@@ -17,6 +18,7 @@ import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiConfirmed
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiRecreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleDetailResponseDTO
+import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleGuestGetResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.TrainPlanCreateResponseDTO
 import retrofit2.http.Body
@@ -26,6 +28,7 @@ import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.QueryMap
+import retrofit2.http.Query
 
 interface ScheduleApi {
 
@@ -119,4 +122,10 @@ interface ScheduleApi {
         @Path("schedule-id") scheduleId: Long,
         @Body request: MateScheduleCreateRequestDTO
     ): CommonResponse
+
+    @GET("/schedule/{schedule-id}/guest")
+    suspend fun getScheduleGuest(
+        @Path("schedule-id") scheduleId: Long,
+        @Query("date") date: String
+    ): ScheduleGuestGetResponseDTO
 }

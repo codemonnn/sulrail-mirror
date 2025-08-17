@@ -6,10 +6,12 @@ import com.codemon.sulrail.place.application.command.SearchPlaceCommand;
 import com.codemon.sulrail.place.application.result.AllFirstCategoryResult;
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
 import com.codemon.sulrail.place.application.result.SearchPlaceResult;
+import com.codemon.sulrail.place.domain.Menu;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.domain.PlaceFirstCategory;
 import com.codemon.sulrail.place.domain.Review;
 import com.codemon.sulrail.place.domain.ReviewImage;
+import com.codemon.sulrail.place.persistence.MenuRepository;
 import com.codemon.sulrail.place.persistence.PlaceFirstCategoryRepository;
 import com.codemon.sulrail.place.persistence.PlaceQueryRepository;
 import com.codemon.sulrail.place.persistence.PlaceRepository;
@@ -35,17 +37,18 @@ public class PlaceService {
     private final PlaceQueryRepository placeQueryRepository;
     private final PlaceFirstCategoryRepository placeFirstCategoryRepository;
     private final ReviewRepository reviewRepository;
+    private final MenuRepository menuRepository;
 
     public PlaceDetailResult getPlaceDetail(Long placeId) {
         Place place = placeRepository.findById(placeId)
                 .orElseThrow(() -> new SulrailException(PlaceErrorCode.NOT_FOUND_PLACE_ID, placeId.toString()));
 
         List<Review> reviews = reviewRepository.findAllByPlaceAndIsDeletedFalse(place);
-
+        List<Menu> menus = menuRepository.findByPlaceIdAndIsDeletedFalseOrderByNameAsc(placeId);
         ReviewImage repImage = placeQueryRepository.findRepresentativeImageEntityByPlaceId(placeId);
         String representativeImageUrl = (repImage != null) ? repImage.getUrl() : null;
 
-        return PlaceDetailResult.of(place, reviews, representativeImageUrl);
+        return PlaceDetailResult.of(place, reviews, representativeImageUrl, menus);
     }
 
     public SearchPlaceResult searchPlaces(SearchPlaceCommand command) {

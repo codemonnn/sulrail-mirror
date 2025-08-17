@@ -9,6 +9,7 @@ import com.codemon.sulrail.data.remote.dto.schedule.request.MateScheduleCreateRe
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiRecreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiConfirmedRequestDTO
 import com.codemon.sulrail.domain.entity.schedule.MateScheduleCreate
+import com.codemon.sulrail.domain.entity.mate.MateGuest
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.TrainPlanCreate
@@ -17,8 +18,10 @@ import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleAiCreate
+import com.codemon.sulrail.domain.entity.schedule.ScheduleGuest
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.repository.ScheduleRepository
+import com.codemon.sulrail.presentation.navigation.Screen
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -195,6 +198,16 @@ class ScheduleRepositoryImpl @Inject constructor(
             } else {
                 Result.failure(Exception("동행 스케줄을 내 계획에 추가하는데 실패했습니다."))
             }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getScheduleGuest(scheduleGuest: ScheduleGuest) : Result<List<MateGuest>> {
+        return try {
+            val dateString = scheduleGuest.date.toString() // LocalDate를 String으로 변환
+            val response = scheduleApi.getScheduleGuest(scheduleGuest.scheduleId, dateString)
+            Result.success(response.mates.map { it.toEntity() })
         } catch (e: Exception) {
             Result.failure(e)
         }

@@ -27,11 +27,14 @@ import com.codemon.sulrail.domain.usecase.schedule.CreatePlacePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdatePlacePlanUseCase
 import com.codemon.sulrail.domain.usecase.schedule.RecreateAiScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.ConfirmAiScheduleUseCase
+import com.codemon.sulrail.domain.usecase.schedule.GetScheduleGuestUseCase
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
 import com.codemon.sulrail.presentation.util.ScheduleDetailUiMapper
 import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
+import com.codemon.sulrail.domain.entity.schedule.ScheduleGuest
+import com.codemon.sulrail.domain.entity.mate.MateGuest
 
 private const val TAG = "ScheduleDetailViewModel"
 @HiltViewModel
@@ -43,7 +46,8 @@ class ScheduleDetailViewModel @Inject constructor(
     private val createPlacePlanUseCase: CreatePlacePlanUseCase,
     private val updatePlacePlanUseCase: UpdatePlacePlanUseCase,
     private val recreateAiScheduleUseCase: RecreateAiScheduleUseCase,
-    private val confirmAiScheduleUseCase: ConfirmAiScheduleUseCase
+    private val confirmAiScheduleUseCase: ConfirmAiScheduleUseCase,
+    private val getScheduleGuestUseCase: GetScheduleGuestUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleDetailUiState())
@@ -384,6 +388,26 @@ class ScheduleDetailViewModel @Inject constructor(
      * @param items 마커로 변환할 스케줄 아이템 리스트
      * @return 생성된 TravelMarker 리스트
      */
+    
+    /**
+     * 현재 탭에 따라 지도 마커를 업데이트
+     */
+    private fun updateMapMarkersForCurrentTab(tab: ScheduleTab, currentState: ScheduleDetailUiState) {
+        val itemsToShow = when (tab) {
+            ScheduleTab.MY_TRAVEL -> currentState.scheduleItems
+            ScheduleTab.COMPANION -> currentState.companionItems.filter { it.type != ScheduleItemType.COMPANION_HEADER }
+        }
+        
+        val updatedMarkers = createMarkersFromScheduleItems(itemsToShow)
+        val updatedRoutes = createRoutesFromMarkers(updatedMarkers)
+        
+        _uiState.update { it.copy(
+            markers = updatedMarkers,
+            routes = updatedRoutes,
+            selectedMarker = null // 탭 변경 시 선택된 마커 해제
+        ) }
+    }
+    
     private fun createMarkersFromScheduleItems(items: List<ScheduleDetailItem>): List<TravelMarker> {
         return items.mapIndexedNotNull { index, item ->
             if (item.latitude != null && item.longitude != null) {
@@ -586,6 +610,9 @@ class ScheduleDetailViewModel @Inject constructor(
                 shouldMaintainZoom = false, // zoom 유지 플래그 해제
                 mapState = mapState
             ) }
+
+            // 날짜 변경 시 동행 데이터 새로고침
+            refreshCompanionDataOnDayChange()
         }
     }
 
@@ -1515,4 +1542,194 @@ class ScheduleDetailViewModel @Inject constructor(
     fun hideAddScheduleMenu() {
         _uiState.update { it.copy(showAddScheduleMenu = false) }
     }
+
+    // ===================================================================================================
+    // 11. 동행 관련 기능들
+    // ===================================================================================================
+
+    /**
+     * 탭 변경 (내 여행 / 동행)
+     * @param tab 변경할 탭
+     */
+    fun selectTab(tab: ScheduleTab) {
+        val currentState = _uiState.value
+        _uiState.update { it.copy(currentTab = tab) }
+        
+        // 탭 변경 시 지도 마커 업데이트
+        updateMapMarkersForCurrentTab(tab, currentState)
+        
+        // 동행 탭 선택 시 데이터 로딩
+        if (tab == ScheduleTab.COMPANION && currentState.companionData.isEmpty()) {
+            loadCompanionData()
+        }
+    }
+
+    /**
+     * 동행 데이터 로딩
+     */
+    private fun loadCompanionData() {
+        viewModelScope.launch {
+            val currentState = _uiState.value
+            val schedule = currentState.schedule
+            
+            if (schedule == null) {
+                Log.w(TAG, "loadCompanionData: 스케줄 정보가 없습니다")
+                return@launch
+            }
+
+            try {
+                Log.d(TAG, "loadCompanionData: 동행 데이터 로딩 시작")
+                _uiState.update { it.copy(isLoadingCompanion = true, companionErrorMessage = null) }
+
+                // 현재 선택된 날짜의 date 계산
+                val targetDate = schedule.startDate.plusDays(currentState.currentDayIndex.toLong())
+                
+                val scheduleGuest = ScheduleGuest(
+                    scheduleId = schedule.scheduleId,
+                    date = targetDate
+                )
+
+                Log.d(TAG, "loadCompanionData: API 호출 - scheduleId: ${schedule.scheduleId}, date: $targetDate")
+
+                val result = getScheduleGuestUseCase(scheduleGuest)
+                
+                result.fold(
+                    onSuccess = { mateGuests ->
+                        Log.d(TAG, "loadCompanionData: 동행 데이터 로딩 성공 - ${mateGuests.size}개 동행")
+                        
+                        // 동행 플랜들을 시간순으로 정렬
+                        val sortedCompanionItems = sortCompanionPlans(mateGuests)
+                        
+                        _uiState.update { currentState ->
+                            currentState.copy(
+                                isLoadingCompanion = false,
+                                companionData = mateGuests,
+                                companionItems = sortedCompanionItems,
+                                companionErrorMessage = null
+                            )
+                        }
+                        
+                        // 동행 탭이 현재 선택되어 있다면 지도 마커 업데이트
+                        val currentState = _uiState.value
+                        if (currentState.currentTab == ScheduleTab.COMPANION) {
+                            updateMapMarkersForCurrentTab(ScheduleTab.COMPANION, currentState)
+                        }
+                    },
+                    onFailure = { error ->
+                        Log.e(TAG, "loadCompanionData: 동행 데이터 로딩 실패: ${error.message}")
+                        _uiState.update { it.copy(
+                            isLoadingCompanion = false,
+                            companionErrorMessage = "동행 데이터를 불러오는 데 실패했습니다: ${error.message}"
+                        ) }
+                    }
+                )
+
+            } catch (e: Exception) {
+                Log.e(TAG, "loadCompanionData: 예외 발생: ${e.message}")
+                _uiState.update { it.copy(
+                    isLoadingCompanion = false,
+                    companionErrorMessage = "동행 데이터 로딩 중 오류가 발생했습니다: ${e.message}"
+                ) }
+            }
+        }
+    }
+
+    /**
+     * 동행 플랜들을 정렬하는 함수
+     * 요구사항: 2개 이상의 동행이 있으면 첫 플랜의 시작 시간이 더 빠른 플랜의 목록 전체가 먼저 옴
+     * 서로 다른 동행의 구분은 title로 구분
+     * 각 동행 그룹에는 헤더가 포함됨
+     */
+    private fun sortCompanionPlans(mateGuests: List<MateGuest>): List<ScheduleDetailItem> {
+        if (mateGuests.isEmpty()) return emptyList()
+
+        // 각 동행의 플랜들을 ScheduleDetailItem으로 변환
+        val companionPlanGroups = mateGuests.mapNotNull { mate ->
+            val plans = mate.plans ?: return@mapNotNull null
+            if (plans.isEmpty()) return@mapNotNull null
+            
+            val scheduleItems = plans.mapIndexedNotNull { index, plan ->
+                ScheduleDetailUiMapper.convertPlanToScheduleDetailItem(plan, index, mate.title)
+            }
+            
+            if (scheduleItems.isNotEmpty()) {
+                CompanionPlanGroup(
+                    mateTitle = mate.title,
+                    items = scheduleItems,
+                    firstPlanStartTime = getFirstPlanStartTime(scheduleItems)
+                )
+            } else null
+        }
+
+        // 첫 플랜의 시작 시간으로 정렬 (빠른 시간이 먼저)
+        val sortedGroups = companionPlanGroups.sortedBy { it.firstPlanStartTime }
+
+        // 각 그룹에 헤더를 추가하고 모든 아이템들을 합치기
+        val result = mutableListOf<ScheduleDetailItem>()
+        var planSequence = 1 // 실제 플랜들에 대한 순서 번호 (헤더 제외)
+        
+        sortedGroups.forEachIndexed { groupIndex, group ->
+            // 동행 그룹 헤더 추가
+            val headerItem = ScheduleDetailItem(
+                id = -(groupIndex + 1000).toLong(), // 음수로 헤더 ID 생성하여 일반 아이템과 충돌 방지
+                title = group.mateTitle,
+                subtitle = null,
+                type = ScheduleItemType.COMPANION_HEADER,
+                time = null,
+                sequence = 0, // 헤더는 sequence 0
+                dayIndex = 0,
+                isCompleted = false
+            )
+            result.add(headerItem)
+            
+            // 동행의 플랜들 추가 (sequence 재설정)
+            group.items.forEach { item ->
+                val updatedItem = item.copy(sequence = planSequence)
+                result.add(updatedItem)
+                planSequence++
+            }
+        }
+
+        return result
+    }
+
+    /**
+     * 플랜 그룹에서 첫 번째 플랜의 시작 시간을 구하는 함수
+     */
+    private fun getFirstPlanStartTime(items: List<ScheduleDetailItem>): String {
+        // 시간이 있는 첫 번째 플랜의 시간을 반환, 없으면 "99:99"로 뒤로 보냄
+        return items.find { it.time != null && it.time.isNotBlank() }?.time ?: "99:99"
+    }
+
+    /**
+     * 날짜 변경 시 동행 데이터 새로고침
+     */
+    fun refreshCompanionDataOnDayChange() {
+        val currentState = _uiState.value
+        if (currentState.currentTab == ScheduleTab.COMPANION) {
+            // 동행 데이터 초기화 후 새로 로딩
+            _uiState.update { it.copy(
+                companionData = emptyList(),
+                companionItems = emptyList(),
+                companionErrorMessage = null
+            ) }
+            loadCompanionData()
+        }
+    }
+
+    /**
+     * 동행 에러 메시지 클리어
+     */
+    fun clearCompanionError() {
+        _uiState.update { it.copy(companionErrorMessage = null) }
+    }
 }
+
+/**
+ * 동행 플랜 그룹을 위한 데이터 클래스
+ */
+private data class CompanionPlanGroup(
+    val mateTitle: String,
+    val items: List<ScheduleDetailItem>,
+    val firstPlanStartTime: String
+)

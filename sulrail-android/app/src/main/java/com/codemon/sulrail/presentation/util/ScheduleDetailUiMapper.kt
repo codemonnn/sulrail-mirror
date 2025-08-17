@@ -151,4 +151,111 @@ object ScheduleDetailUiMapper {
     fun calculateTotalDays(startDate: LocalDate, endDate: LocalDate): Int {
         return (ChronoUnit.DAYS.between(startDate, endDate) + 1).toInt()
     }
+
+    /**
+     * 동행 플랜을 ScheduleDetailItem으로 변환
+     * @param plan 변환할 플랜
+     * @param index 인덱스 (sequence 용)
+     * @param mateTitle 동행자 제목 (구분용)
+     */
+    fun convertPlanToScheduleDetailItem(
+        plan: Plan,
+        index: Int,
+        mateTitle: String
+    ): ScheduleDetailItem? {
+        return try {
+            when (plan) {
+                is Plan.PlacePlan -> {
+                    val uniqueId = if (plan.id == 0L) {
+                        "${plan.place.placeId}_${index}_companion_${mateTitle.hashCode()}".hashCode().toLong()
+                    } else {
+                        plan.id
+                    }
+
+                    ScheduleDetailItem(
+                        id = uniqueId,
+                        title = plan.place.name,
+                        subtitle = mateTitle, // 동행자 제목을 subtitle에 표시
+                        type = mapPlaceCategory(plan.place.firstCategory),
+                        time = plan.startTime?.toString()?.substring(0, 5), // HH:mm 형식
+                        description = "${plan.place.firstCategory} · ${plan.place.secondCategory}",
+                        address = plan.place.streetAddress ?: plan.place.lotAddress,
+                        latitude = plan.place.latitude,
+                        longitude = plan.place.longitude,
+                        sequence = index + 1,
+                        isCompleted = false,
+                        dayIndex = 0 // 동행 플랜은 현재 선택된 날짜에 해당
+                    )
+                }
+                is Plan.TrainPlan -> {
+                    val uniqueId = if (plan.id == 0L) {
+                        "${plan.departureStation.stationId}_${plan.arrivalStation.stationId}_${index}_companion_${mateTitle.hashCode()}".hashCode().toLong()
+                    } else {
+                        plan.id
+                    }
+
+                    ScheduleDetailItem(
+                        id = uniqueId,
+                        title = "${plan.departureStation.name} → ${plan.arrivalStation.name}",
+                        subtitle = mateTitle, // 동행자 제목을 subtitle에 표시
+                        type = ScheduleItemType.TRAIN,
+                        time = try {
+                            plan.departureTime.toLocalTime().toString().substring(0, 5) // HH:mm 형식
+                        } catch (e: Exception) {
+                            ""
+                        },
+                        description = plan.trainType,
+                        sequence = index + 1,
+                        isCompleted = false,
+                        trainInfo = TrainInfo(
+                            trainType = plan.trainType,
+                            departureTime = try {
+                                plan.departureTime.toLocalTime().toString()
+                            } catch (e: Exception) {
+                                ""
+                            },
+                            arrivalTime = try {
+                                plan.arrivalTime.toLocalTime().toString()
+                            } catch (e: Exception) {
+                                ""
+                            },
+                            duration = try {
+                                "${java.time.Duration.between(plan.departureTime, plan.arrivalTime).toMinutes()}분"
+                            } catch (e: Exception) {
+                                ""
+                            },
+                            trainNumber = null, // TrainPlan에는 trainNumber가 없음
+                            seatType = null
+                        ),
+                        dayIndex = 0 // 동행 플랜은 현재 선택된 날짜에 해당
+                    )
+                }
+                is Plan.CustomPlan -> {
+                    val uniqueId = if (plan.id == 0L) {
+                        "${plan.title}_${index}_companion_${mateTitle.hashCode()}".hashCode().toLong()
+                    } else {
+                        plan.id
+                    }
+
+                    ScheduleDetailItem(
+                        id = uniqueId,
+                        title = plan.title,
+                        subtitle = mateTitle, // 동행자 제목을 subtitle에 표시
+                        type = ScheduleItemType.CUSTOM,
+                        time = plan.startTime?.toString()?.substring(0, 5), // HH:mm 형식
+                        description = plan.content,
+                        address = plan.address,
+                        latitude = plan.latitude,
+                        longitude = plan.longitude,
+                        sequence = index + 1,
+                        isCompleted = false,
+                        dayIndex = 0 // 동행 플랜은 현재 선택된 날짜에 해당
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "convertPlanToScheduleDetailItem: Error converting plan", e)
+            null
+        }
+    }
 }
