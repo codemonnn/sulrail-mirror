@@ -466,7 +466,12 @@ fun ChatRoomScreen(
                                         if (id != null) viewModel.acceptCompanion(id)
                                         else Log.w("ChatRoom", "상대 사용자 ID를 찾을 수 없습니다.")
                                     }
-                                    "내 계획에 추가하기" -> viewModel.addRoomPlanToMyPlan()
+                                    "내 계획에 추가하기" -> {
+                                        val mateRecruitmentId = uiState.mateRecruitmentId
+                                        if (mateRecruitmentId != null) {
+                                            navController.navigate("chat_schedule_select/$mateRecruitmentId")
+                                        }
+                                    }
                                     "동행인 리뷰하기" -> viewModel.markReviewedCompanion()
                                 }
                             },

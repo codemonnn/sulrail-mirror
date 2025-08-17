@@ -1,11 +1,14 @@
 package com.codemon.sulrail.data.repository
 
+import android.util.Log
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toDTO
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toQueryMap
 import com.codemon.sulrail.data.remote.api.ScheduleApi
+import com.codemon.sulrail.data.remote.dto.schedule.request.MateScheduleCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiRecreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiConfirmedRequestDTO
+import com.codemon.sulrail.domain.entity.schedule.MateScheduleCreate
 import com.codemon.sulrail.domain.entity.mate.MateGuest
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
@@ -180,6 +183,20 @@ class ScheduleRepositoryImpl @Inject constructor(
                 Result.success(response.scheduleId)
             } else {
                 Result.failure(Exception("AI 스케줄 확정에 실패했습니다"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun createMateSchedule(mateScheduleCreate: MateScheduleCreate): Result<Unit> {
+        return try {
+            val request = MateScheduleCreateRequestDTO(mateScheduleCreate.mateRecruitmentId)
+            val response = scheduleApi.createMateSchedule(mateScheduleCreate.scheduleId, request)
+            if (response.success) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("동행 스케줄을 내 계획에 추가하는데 실패했습니다."))
             }
         } catch (e: Exception) {
             Result.failure(e)

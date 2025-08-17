@@ -24,7 +24,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.ui.component.ErrorMessage
-import com.codemon.sulrail.presentation.ui.component.SulrailSpeedSection
+// import com.codemon.sulrail.presentation.ui.component.SulrailSpeedSection // 삭제
 
 @Composable
 fun ProfileMainScreen(
@@ -46,11 +46,11 @@ fun ProfileMainScreen(
             uiState,
         )
         Spacer(modifier = Modifier.height(16.dp))
-        SulrailSpeedSection(
-            sulrailSpeed = uiState.memberInfo.sulrailSpeed,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
+        // SulrailSpeedSection(
+        //     sulrailSpeed = uiState.memberInfo.sulrailSpeed,
+        //     modifier = Modifier.padding(horizontal = 16.dp)
+        // )
+        // Spacer(modifier = Modifier.height(16.dp))
         LogoutSection(
             navController,
             uiState,
@@ -127,88 +127,182 @@ private fun UserProfileSection(
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier.padding(20.dp)
             ) {
-                // 프로필 이미지
-                Box(
-                    modifier = Modifier
-                        .size(60.dp)
-                        .clip(CircleShape)
-                        .background(Color.Gray),
-                    contentAlignment = Alignment.Center
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = uiState.memberInfo.nickname.firstOrNull()?.toString() ?: "?",
-                        color = Color.White,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold
+                    // 프로필 이미지
+                    Box(
+                        modifier = Modifier
+                            .size(60.dp)
+                            .clip(CircleShape)
+                            .background(Color.Gray),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = uiState.memberInfo.nickname.firstOrNull()?.toString() ?: "?",
+                            color = Color.White,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    // 프로필 정보
+                    Column(
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = uiState.memberInfo.nickname,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row {
+                            Text(
+                                text = "성별",
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = uiState.memberInfo.gender,
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        Row {
+                            Text(
+                                text = "생일",
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = uiState.memberInfo.birthDate,
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        Row {
+                            Text(
+                                text = "MBTI",
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = uiState.memberInfo.mbti ?: "MBTI를 선택해주세요",
+                                fontSize = 14.sp,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                    // 화살표 아이콘
+                    Icon(
+                        imageVector = Icons.Default.KeyboardArrowRight,
+                        contentDescription = "프로필 보기",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-
-                Spacer(modifier = Modifier.width(16.dp))
-
-                // 프로필 정보
-                Column(
-                    modifier = Modifier.weight(1f)
+                Spacer(modifier = Modifier.height(16.dp))
+                // 동행 시속 표시 (ProfileDetail 참고)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = uiState.memberInfo.nickname,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
+                        text = "동행 시속",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row {
-                        Text(
-                            text = "성별",
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Text(
+                        text = "${uiState.memberInfo.sulrailSpeed} km/s",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                // 진행바와 기차 아이콘 (ProfileDetail 참고)
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(24.dp)
+                ) {
+                    val trainPosition = (uiState.memberInfo.sulrailSpeed / 300.0).toFloat().coerceIn(0f, 1f)
+                    val offsetX = (maxWidth - 20.dp) * trainPosition
+                    Icon(
+                        painterResource(com.codemon.sulrail.R.drawable.ic_train_fill),
+                        contentDescription = "기차 아이콘",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .offset(x = offsetX)
+                            .align(Alignment.CenterStart)
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .background(
+                            color = Color.Gray.copy(alpha = 0.2f),
+                            shape = RoundedCornerShape(4.dp)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .fillMaxWidth(fraction = (uiState.memberInfo.sulrailSpeed / 300.0).toFloat().coerceIn(0f, 1f))
+                            .background(
+                                color = MaterialTheme.colorScheme.primary,
+                                shape = RoundedCornerShape(4.dp)
+                            )
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(6.dp)
+                                .background(Color.Gray.copy(alpha = 0.5f))
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = uiState.memberInfo.gender,
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurface
+                            text = "0",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Row {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(6.dp)
+                                .background(Color.Gray.copy(alpha = 0.5f))
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "생일",
-                            fontSize = 14.sp,
+                            text = "300",
+                            fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = uiState.memberInfo.birthDate,
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    Row {
-                        Text(
-                            text = "MBTI",
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = uiState.memberInfo.mbti ?: "MBTI를 선택해주세요",
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
-
-                // 화살표 아이콘
-                Icon(
-                    imageVector = Icons.Default.KeyboardArrowRight,
-                    contentDescription = "프로필 보기",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }

@@ -26,11 +26,15 @@ import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
 import com.codemon.sulrail.presentation.ui.component.LoadingAi
 import com.codemon.sulrail.presentation.ui.screen.auth.RegisterScreen
 import com.codemon.sulrail.presentation.ui.component.SulrailBottomNavigation
+import com.codemon.sulrail.presentation.ui.component.map.MapState
+import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
+import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatRoomScreen
 import com.codemon.sulrail.presentation.ui.screen.auth.LogoutScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyViewModel
+import com.codemon.sulrail.presentation.ui.screen.chat.ChatScheduleSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateScheduleSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateReviewScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
@@ -47,11 +51,16 @@ import com.codemon.sulrail.presentation.ui.screen.mate.MateSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PersonalPlaceScreen
 import com.codemon.sulrail.presentation.ui.screen.profile.ProfileDetailScreen
+import com.codemon.sulrail.presentation.ui.screen.profile.ProfileMainScreen
+import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem
 import com.codemon.sulrail.presentation.ui.screen.train.TrainAddMethodSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainAiRecommendationScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainRecommendationResultScreen
 import com.codemon.sulrail.presentation.viewmodel.UserDataViewModel
 import kotlinx.coroutines.delay
+import java.net.URLDecoder
+import java.net.URLEncoder
+import java.time.LocalDate
 
 @Composable
 fun SulrailNavigation() {
@@ -80,17 +89,17 @@ fun SulrailNavigation() {
 
     // PlaceSearchScreen으로 전달할 지도 데이터를 저장하는 상태
     var placeSearchMapState by remember {
-        mutableStateOf<com.codemon.sulrail.presentation.ui.component.map.MapState?>(
+        mutableStateOf<MapState?>(
             null
         )
     }
     var placeSearchMarkers by remember {
-        mutableStateOf<List<com.codemon.sulrail.presentation.ui.component.map.TravelMarker>>(
+        mutableStateOf<List<TravelMarker>>(
             emptyList()
         )
     }
     var placeSearchRoutes by remember {
-        mutableStateOf<List<com.codemon.sulrail.presentation.ui.component.map.TravelRoute>>(
+        mutableStateOf<List<TravelRoute>>(
             emptyList()
         )
     }
@@ -110,7 +119,7 @@ fun SulrailNavigation() {
 
     // ScheduleDetail의 데이터를 Navigation 레벨에서 보존
     var preservedScheduleData by remember {
-        mutableStateOf<List<com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem>?>(
+        mutableStateOf<List<ScheduleDetailItem>?>(
             null
         )
     }
@@ -236,11 +245,11 @@ fun SulrailNavigation() {
                     onNavigateToScheduleDetail = { scheduleId, title ->
                         if (isAiMode) {
                             // AI 모드일 때는 Loading 화면을 먼저 표시
-                            val encodedTitle = java.net.URLEncoder.encode(title, "UTF-8")
+                            val encodedTitle = URLEncoder.encode(title, "UTF-8")
                             navController.navigate("ai_loading/$scheduleId?title=${encodedTitle}")
                         } else {
                             // 일반 모드일 때는 바로 ScheduleDetail로 이동
-                            val encodedTitle = java.net.URLEncoder.encode(title, "UTF-8")
+                            val encodedTitle = URLEncoder.encode(title, "UTF-8")
                             navController.navigate("schedule_detail/$scheduleId?title=${encodedTitle}&isFromAi=false&isFromScheduleMain=false")
                         }
                     },
@@ -259,7 +268,7 @@ fun SulrailNavigation() {
 
                 // AI 일정 생성이 완료되었으므로 바로 ScheduleDetailScreen으로 이동
                 LaunchedEffect(Unit) {
-                    val encodedTitle = java.net.URLEncoder.encode(title, "UTF-8")
+                    val encodedTitle = URLEncoder.encode(title, "UTF-8")
                     navController.navigate("schedule_detail/$scheduleId?title=${encodedTitle}&isFromAi=true&isFromScheduleMain=false") {
                         popUpTo("ai_loading/{scheduleId}") { inclusive = true }
                     }
@@ -269,7 +278,7 @@ fun SulrailNavigation() {
             composable("schedule_detail/{scheduleId}?title={title}&isFromAi={isFromAi}&isFromScheduleMain={isFromScheduleMain}&reload={reload}") { backStackEntry ->
                 val scheduleId = backStackEntry.arguments?.getString("scheduleId") ?: ""
                 val title = backStackEntry.arguments?.getString("title")?.let {
-                    java.net.URLDecoder.decode(it, "UTF-8")
+                    URLDecoder.decode(it, "UTF-8")
                 } ?: ""
                 val isFromAi = backStackEntry.arguments?.getString("isFromAi")?.toBoolean() ?: false
                 val isFromScheduleMain =
@@ -335,7 +344,7 @@ fun SulrailNavigation() {
                         // schedule과 currentDay를 사용해서 현재 날짜 계산
                         val currentDate =
                             schedule?.startDate?.plusDays(currentDay.toLong())?.toString()
-                                ?: java.time.LocalDate.now().toString()
+                                ?: LocalDate.now().toString()
                         navController.navigate("place_search/${scheduleId}/${currentDate}/${currentDay}")
                     },
                     onNavigateToTrainPick = { scheduleId ->
@@ -607,6 +616,18 @@ fun SulrailNavigation() {
                 )
             }
 
+            composable(
+                "chat_schedule_select/{mateRecruitmentId}",
+                arguments = listOf(navArgument("mateRecruitmentId") { type = NavType.LongType })
+            ) {
+                ChatScheduleSelectScreen(
+                    onBackClick = { navController.popBackStack() },
+                    onComplete = { scheduleId ->
+                        navController.navigate("schedule_detail/${scheduleId}")
+                    }
+                )
+            }
+
         }
     }
 }
@@ -720,7 +741,7 @@ fun ProfileScreen(navController: NavHostController) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            com.codemon.sulrail.presentation.ui.screen.profile.ProfileMainScreen(navController = navController)
+            ProfileMainScreen(navController = navController)
         }
     }
 }
