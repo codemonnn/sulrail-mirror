@@ -128,4 +128,13 @@ public class Member {
         this.profile = profileImage;
         this.updatedAt = LocalDateTime.now();
     }
+
+    public void withdrawMember() {
+        if (this.isDeleted)
+        {
+            return;
+        }
+        this.isDeleted = true;
+        this.updatedAt = LocalDateTime.now();
+    }
 }
