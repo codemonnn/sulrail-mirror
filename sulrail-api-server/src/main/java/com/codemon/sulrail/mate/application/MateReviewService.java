@@ -82,9 +82,10 @@ public class MateReviewService {
         MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalse(mateRecruitmentId)
                 .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, mateRecruitmentId.toString()));
 
-        Boolean isParticipant = participantRepository.existMateByMateRecruitmentIdAndMemberIdAndIsLeftFalse(mateRecruitment.getId(), requesterId);
-        if (!isParticipant) {
-            throw new SulrailException(MateErrorCode.FORBIDDEN_NOT_PARTICIPANT);
+        Participant participant = participantRepository.findMateByMateRecruitmentIdAndMemberIdAndIsLeftFalse(mateRecruitment.getId(), requesterId)
+                .orElseThrow(() -> new SulrailException(MateErrorCode.FORBIDDEN_NOT_PARTICIPANT));
+        if (participant.getDoneReview()) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_DONE_MATE_REVIEW);
         }
 
         List<Participant> participants = participantRepository.findAllReviewees(mateRecruitmentId, requesterId);
