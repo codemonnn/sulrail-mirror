@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,6 +27,7 @@ public class NotificationSender {
     public void sendChatMessageNotification(Long roomId, Long senderId, String content, Set<Long> subscriber) {
         List<FcmToken> tokens = fcmTokenRepository.findAllByChatRoom(roomId);
 
+        Set<String> distinctToken = new HashSet<>();
         List<FcmToken> receivers = new ArrayList<>();
         String senderNickname = "알 수 없음";
         for (FcmToken fcmToken : tokens) {
@@ -38,7 +40,12 @@ public class NotificationSender {
                 continue;
             }
 
+            if (distinctToken.contains(fcmToken.getToken())) {
+                continue;
+            }
+
             receivers.add(fcmToken);
+            distinctToken.add(fcmToken.getToken());
         }
 
         if (receivers.isEmpty()) {
