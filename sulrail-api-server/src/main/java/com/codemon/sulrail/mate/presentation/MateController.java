@@ -1,5 +1,6 @@
 package com.codemon.sulrail.mate.presentation;
 
+import com.codemon.sulrail.mate.application.MateReviewService;
 import com.codemon.sulrail.mate.application.MateService;
 import com.codemon.sulrail.mate.application.command.AcceptApplicationCommand;
 import com.codemon.sulrail.mate.application.command.BookmarkMateCommand;
@@ -51,6 +52,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/mate")
 public class MateController {
     private final MateService mateService;
+    private final MateReviewService mateReviewService;
 
     @PostMapping
     public ResponseEntity<RecruitMateResponse> recruitMate(@RequestBody @Valid RecruitMateRequest request) {
@@ -137,10 +139,9 @@ public class MateController {
     }
 
     @PostMapping("/mate-review")
-    public ResponseEntity<CreateMateReviewResult> createMateReview(
-            @RequestBody @Valid CreateMateReviewRequest request
-    ) {
-        mateService.createReviews(request.toCommand());
+    public ResponseEntity<CreateMateReviewResult> createMateReview(@RequestBody @Valid CreateMateReviewRequest request) {
+        mateReviewService.createReviews(request.toCommand());
+
         return ResponseEntity.ok(new CreateMateReviewResult(true));
     }
 }

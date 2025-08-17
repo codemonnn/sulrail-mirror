@@ -69,7 +69,6 @@ public class MateService {
     private final ChatRoomRepository chatRoomRepository;
     private final ParticipantRepository participantRepository;
     private final BookmarkRepository bookmarkRepository;
-    private final MateReviewRepository mateReviewRepository;
 
     private String mateImagePath = "https://i13d105.p.ssafy.io/images/mate/";
 
@@ -298,59 +297,5 @@ public class MateService {
         List<MateRecruitmentPo> soonStartings = mateRecruitmentRepository.findTopByOrderByStartDateDesc(member.getId(), member.getAge(), GenderFilter.valueOf(member.getGender().name()), topNPageable);
 
         return MateDashboardResult.of(totalGuest, totalHost, recentPostings, soonStartings);
-    }
-
-    @Transactional
-    public void createReviews(CreateMateReviewCommand command) {
-        Long reviewerId = UserPrincipalUtil.getId()
-                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
-        Member reviewer = memberRepository.getReferenceById(reviewerId);
-
-        Set<Long> revieweeIds = command.mateReview().stream()
-                .map(CreateMateReviewCommand.MateReview::revieweeId)
-                .collect(Collectors.toSet());
-
-        Set<Long> already = mateReviewRepository.findReviewedRevieweeIds(reviewerId, revieweeIds);
-        if (!already.isEmpty()) {
-            throw new SulrailException(MateErrorCode.DUPLICATE_REVIEW_ALREADY_EXISTS);
-        }
-        Map<Long, Member> revieweeMap = memberRepository.findAllById(revieweeIds).stream()
-                .collect(Collectors.toMap(Member::getId, Function.identity()));
-
-        List<MateReview> entities = new ArrayList<>(command.mateReview().size());
-        for (CreateMateReviewCommand.MateReview m : command.mateReview()) {
-            Member reviewee = Optional.ofNullable(revieweeMap.get(m.revieweeId()))
-                    .orElseThrow(() -> new SulrailException(MemberErrorCode.NOT_FOUND_MEMBER_ID));
-
-            MateReview review = MateReview.builder()
-                    .reviewer(reviewer)
-                    .reviewee(reviewee)
-                    .rating(m.rating())
-                    .content(m.content())
-                    .build();
-            entities.add(review);
-
-            updateSulrailSpeed(reviewee, m.rating());
-        }
-
-        mateReviewRepository.saveAll(entities);
-    }
-    /**
-     * 설레일 시속: new = old * 0.95 + score(rating) * 0.05
-     */
-    private void updateSulrailSpeed(Member reviewee, Short rating) {
-        int score = mapRatingToScore(rating);
-        double old = reviewee.getSulrailSpeed();
-        double updated = old * 0.95 + score * 0.05;
-        reviewee.updateSulrailSpeed(updated);
-    }
-
-    private int mapRatingToScore(Short rating) {
-        return switch (rating) {
-            case 1 -> 0;
-            case 2 -> 150;
-            case 3 -> 300;
-            default -> 0;
-        };
     }
 }
