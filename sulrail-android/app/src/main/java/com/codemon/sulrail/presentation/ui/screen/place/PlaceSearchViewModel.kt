@@ -13,10 +13,12 @@ import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
 import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.domain.usecase.place.GetPlaceListUseCase
 import com.codemon.sulrail.domain.usecase.place.GetPlaceCategoriesUseCase
+import com.codemon.sulrail.domain.usecase.place.GetAiRecommendPlacesUseCase
 import com.codemon.sulrail.domain.usecase.region.GetRegionsUseCase
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
 import com.codemon.sulrail.domain.entity.place.PlaceCategoryType
 import com.codemon.sulrail.presentation.util.PlaceUiMapper
+import java.time.LocalDate
 import javax.inject.Inject
 
 @HiltViewModel
@@ -24,6 +26,7 @@ class PlaceSearchViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val getPlaceListUseCase: GetPlaceListUseCase,
     private val getPlaceCategoriesUseCase: GetPlaceCategoriesUseCase,
+    private val getAiRecommendPlacesUseCase: GetAiRecommendPlacesUseCase,
     private val getRegionsUseCase: GetRegionsUseCase
 ) : ViewModel() {
     
@@ -286,5 +289,100 @@ class PlaceSearchViewModel @Inject constructor(
         if (_uiState.value.searchText.isNotBlank()) {
             searchPlaces(_uiState.value.searchText)
         }
+    }
+    
+    /**
+     * AI 추천 모드 설정
+     */
+    fun setAiRecommendMode(isAiMode: Boolean) {
+        _uiState.value = _uiState.value.copy(isAiRecommendMode = isAiMode)
+    }
+    
+    /**
+     * AI 추천 장소 로드
+     */
+    fun loadAiRecommendPlaces(scheduleId: Long, date: LocalDate) {
+        android.util.Log.d("PlaceSearchViewModel", "loadAiRecommendPlaces called: scheduleId=$scheduleId, date=$date, isAiMode=${_uiState.value.isAiRecommendMode}")
+        
+        if (!_uiState.value.isAiRecommendMode) {
+            android.util.Log.d("PlaceSearchViewModel", "Not in AI recommend mode, returning early")
+            return
+        }
+        
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isLoading = true,
+                errorMessage = null
+            )
+            
+            android.util.Log.d("PlaceSearchViewModel", "Starting AI recommendation API call")
+            
+            try {
+                getAiRecommendPlacesUseCase(scheduleId, date)
+                    .onSuccess { recommendations ->
+                        android.util.Log.d("PlaceSearchViewModel", "AI recommendations success: ${recommendations.size} categories")
+                        
+                        val allCategories = recommendations.map { it.category }.distinct()
+                        val categoriesWithAll = listOf("전체") + allCategories
+                        
+                        // AI 추천 데이터를 PlaceCardDetail로 변환
+                        val allPlaces = recommendations.flatMap { recommendation ->
+                            recommendation.places.map { place ->
+                                PlaceUiMapper.mapToUiModel(place)
+                            }
+                        }
+                        
+                        android.util.Log.d("PlaceSearchViewModel", "Converted to ${allPlaces.size} places")
+                        android.util.Log.d("PlaceSearchViewModel", "Categories: $categoriesWithAll")
+                        
+                        _uiState.value = _uiState.value.copy(
+                            aiRecommendations = recommendations,
+                            availableAiCategories = categoriesWithAll,
+                            places = allPlaces,
+                            isLoading = false,
+                            hasSearched = true
+                        )
+                    }
+                    .onFailure { exception ->
+                        android.util.Log.e("PlaceSearchViewModel", "AI recommendations failure: ${exception.message}", exception)
+                        _uiState.value = _uiState.value.copy(
+                            isLoading = false,
+                            errorMessage = exception.message ?: "AI 추천을 불러오는 중 오류가 발생했습니다."
+                        )
+                    }
+            } catch (e: Exception) {
+                android.util.Log.e("PlaceSearchViewModel", "AI recommendations exception: ${e.message}", e)
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = e.message ?: "AI 추천을 불러오는 중 오류가 발생했습니다."
+                )
+            }
+        }
+    }
+    
+    /**
+     * AI 추천 카테고리 선택
+     */
+    fun selectAiCategory(category: String) {
+        _uiState.value = _uiState.value.copy(selectedAiCategory = category)
+        
+        // 카테고리에 따라 장소 필터링
+        val filteredPlaces = if (category == "전체") {
+            _uiState.value.aiRecommendations.flatMap { recommendation ->
+                recommendation.places.map { place ->
+                    PlaceUiMapper.mapToUiModel(place)
+                }
+            }
+        } else {
+            _uiState.value.aiRecommendations
+                .filter { it.category == category }
+                .flatMap { recommendation ->
+                    recommendation.places.map { place ->
+                        PlaceUiMapper.mapToUiModel(place)
+                    }
+                }
+        }
+        
+        _uiState.value = _uiState.value.copy(places = filteredPlaces)
     }
 }

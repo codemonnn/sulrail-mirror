@@ -7,12 +7,16 @@ import com.codemon.sulrail.data.remote.dto.place.response.PlaceCategoryGetRespon
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceDetailGetResponseDTO
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceGetResponseDTO
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceReviewGetResponseDTO
+import com.codemon.sulrail.data.remote.dto.place.response.PlaceAiRecommendGetResponseDTO
+import com.codemon.sulrail.data.remote.dto.place.common.AIRecommendDTO
+import com.codemon.sulrail.data.remote.dto.place.common.PlaceDTO
 import com.codemon.sulrail.domain.entity.place.PlaceCategory
 import com.codemon.sulrail.domain.entity.place.PlaceDetail
 import com.codemon.sulrail.domain.entity.place.PlaceMenu
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
 import com.codemon.sulrail.domain.entity.place.Review
 import com.codemon.sulrail.domain.entity.place.ReviewSearchFilter
+import com.codemon.sulrail.domain.entity.place.AiRecommendation
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -122,5 +126,33 @@ object PlaceMapper {
                 reviewer = review.reviewer.toEntity()
             )
         }
+    }
+    
+    // AI 추천 관련 매핑 함수들
+    fun PlaceAiRecommendGetResponseDTO.toEntity(): List<AiRecommendation> {
+        return recommends.map { it.toEntity() }
+    }
+    
+    fun AIRecommendDTO.toEntity(): AiRecommendation {
+        return AiRecommendation(
+            category = category,
+            places = places.map { it.toPlaceDetail() }
+        )
+    }
+    
+    fun PlaceDTO.toPlaceDetail(): PlaceDetail {
+        return PlaceDetail(
+            placeId = placeId,
+            category = firstCategory,
+            name = name,
+            image = image,
+            streetAddress = streetAddress,
+            lotAddress = lotAddress,
+            startTime = null,
+            endTime = null,
+            latitude = latitude ?: 0.0,
+            longitude = longitude ?: 0.0,
+            relevanceScore = relevanceScore
+        )
     }
 }

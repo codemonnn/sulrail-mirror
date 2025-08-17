@@ -5,6 +5,8 @@ import com.codemon.sulrail.domain.entity.place.PlaceDetail
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
 import com.codemon.sulrail.domain.entity.place.Review
 import com.codemon.sulrail.domain.entity.place.ReviewSearchFilter
+import com.codemon.sulrail.domain.entity.place.AiRecommendation
+import java.time.LocalDate
 
 interface PlaceRepository {
     suspend fun getPlaceDetail(placeId: Long): Result<PlaceDetail>
@@ -13,4 +15,5 @@ interface PlaceRepository {
     suspend fun getPlaceReviews(filter: ReviewSearchFilter): Result<List<Review>>
     suspend fun recommendReview(reviewId: Long): Result<Unit>
     suspend fun deleteRecommendReview(reviewId: Long): Result<Unit>
+    suspend fun getAiRecommendPlaces(scheduleId: Long, date: LocalDate): Result<List<AiRecommendation>>
 }

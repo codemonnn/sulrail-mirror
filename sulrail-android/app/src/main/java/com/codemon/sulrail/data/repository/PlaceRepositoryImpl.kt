@@ -9,7 +9,9 @@ import com.codemon.sulrail.domain.entity.place.PlaceDetail
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
 import com.codemon.sulrail.domain.entity.place.Review
 import com.codemon.sulrail.domain.entity.place.ReviewSearchFilter
+import com.codemon.sulrail.domain.entity.place.AiRecommendation
 import com.codemon.sulrail.domain.repository.PlaceRepository
+import java.time.LocalDate
 import javax.inject.Inject
 
 class PlaceRepositoryImpl @Inject constructor(
@@ -92,6 +94,22 @@ class PlaceRepositoryImpl @Inject constructor(
                 Result.success(Unit)
             } else {
                 Result.failure(Exception("리뷰에 추천 취소에 실패했습니다."))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getAiRecommendPlaces(scheduleId: Long, date: LocalDate): Result<List<AiRecommendation>> {
+        return try {
+            val response = placeApi.getAiRecommendPlaces(
+                scheduleId = scheduleId,
+                date = date.toString()
+            )
+            if (response.success) {
+                Result.success(response.toEntity())
+            } else {
+                Result.failure(Exception("AI 추천 장소를 가져오는데 실패했습니다."))
             }
         } catch (e: Exception) {
             Result.failure(e)

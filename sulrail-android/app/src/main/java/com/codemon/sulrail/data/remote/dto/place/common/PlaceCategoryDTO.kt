@@ -4,15 +4,9 @@ import com.google.gson.annotations.SerializedName
 
 data class PlaceCategoryDTO(
 
-    @SerializedName("placeFirstCategoryId")
+    @SerializedName("id")
     val placeFirstCategoryId: Long,
 
-    @SerializedName("placeFirstCategoryName")
-    val placeFirstCategoryName: String,
-
-    @SerializedName("placeSecondCategoryId")
-    val placeSecondCategoryId: Long,
-
-    @SerializedName("placeSecondCategoryName")
-    val placeSecondCategoryName: String
+    @SerializedName("name")
+    val placeFirstCategoryName: String
 )

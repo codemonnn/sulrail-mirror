@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -66,6 +68,7 @@ fun PlaceSearchScreen(
     routes: List<TravelRoute> = emptyList(),
     scheduleId: Long = 0L,
     currentDate: String = "",
+    isAiRecommendMode: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -77,6 +80,23 @@ fun PlaceSearchScreen(
     LaunchedEffect(mapState, markers, routes) {
         if (mapState != null || markers.isNotEmpty() || routes.isNotEmpty()) {
             viewModel.setMapData(mapState, markers, routes)
+        }
+    }
+    
+    // AI 추천 모드 설정 및 데이터 로드
+    LaunchedEffect(isAiRecommendMode) {
+        android.util.Log.d("PlaceSearchScreen", "LaunchedEffect: isAiRecommendMode=$isAiRecommendMode, scheduleId=$scheduleId, currentDate=$currentDate")
+        viewModel.setAiRecommendMode(isAiRecommendMode)
+        if (isAiRecommendMode && scheduleId > 0 && currentDate.isNotEmpty()) {
+            try {
+                val date = java.time.LocalDate.parse(currentDate)
+                android.util.Log.d("PlaceSearchScreen", "Calling loadAiRecommendPlaces with scheduleId=$scheduleId, date=$date")
+                viewModel.loadAiRecommendPlaces(scheduleId, date)
+            } catch (e: Exception) {
+                android.util.Log.e("PlaceSearchScreen", "Failed to parse date: $currentDate", e)
+            }
+        } else {
+            android.util.Log.d("PlaceSearchScreen", "Not loading AI recommendations: isAiMode=$isAiRecommendMode, scheduleId=$scheduleId, currentDate='$currentDate'")
         }
     }
 
@@ -111,6 +131,7 @@ fun PlaceSearchScreen(
         },
         onClearError = viewModel::clearError,
         onCategorySelected = viewModel::selectCategory,
+        onAiCategorySelected = viewModel::selectAiCategory,
         onPlaceClick = onNavigateToPlaceDetail,
         onPlaceSelected = onPlaceSelected,
         onNavigateToPersonalPlace = { onNavigateToPersonalPlace(scheduleId, currentDate) },
@@ -241,6 +262,7 @@ internal fun PlaceSearchContent(
     onBackClick: () -> Unit,
     onClearError: () -> Unit,
     onCategorySelected: (PlaceCategoryType) -> Unit,
+    onAiCategorySelected: (String) -> Unit,
     onPlaceClick: (String) -> Unit,
     onPlaceSelected: (PlaceCardDetail) -> Unit,
     onNavigateToPersonalPlace: () -> Unit,
@@ -310,27 +332,68 @@ internal fun PlaceSearchContent(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
     ) {
-        // 검색바
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surface
-        ) {
-            PlaceSearchBar(
-                searchText = uiState.searchText,
-                onSearchTextChange = onSearchTextChange,
-                onBackClick = onBackClick,
-                onSearchClick = { onSearchClick(uiState.searchText) },
-                onFilterClick = onFilterClick,
-                placeholder = stringResource(R.string.search_placeholder),
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
+        // 검색바 (AI 추천 모드가 아닐 때만 표시)
+        if (!uiState.isAiRecommendMode) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surface
+            ) {
+                PlaceSearchBar(
+                    searchText = uiState.searchText,
+                    onSearchTextChange = onSearchTextChange,
+                    onBackClick = onBackClick,
+                    onSearchClick = { onSearchClick(uiState.searchText) },
+                    onFilterClick = onFilterClick,
+                    placeholder = stringResource(R.string.search_placeholder),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
+                )
+            }
+
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+            )
+        } else {
+            // AI 추천 모드일 때 간단한 헤더
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surface
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = onBackClick,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Icon(
+                            imageVector = ImageVector.vectorResource(R.drawable.ic_back_fill),
+                            contentDescription = stringResource(R.string.action_back),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    
+                    Spacer(modifier = Modifier.width(16.dp))
+                    
+                    Text(
+                        text = "AI 추천 장소",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+            
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
             )
         }
-
-        HorizontalDivider(
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
-        )
 
         // 지도 섹션
         Box(
@@ -386,13 +449,26 @@ internal fun PlaceSearchContent(
         }
 
         // 카테고리 필터 탭
-        if (uiState.availableCategories.isNotEmpty()) {
-            CategoryFilterTabs(
-                availableCategories = uiState.availableCategories,
-                selectedCategory = uiState.selectedCategory,
-                onCategorySelected = onCategorySelected,
-                modifier = Modifier.padding(vertical = 16.dp)
-            )
+        if (uiState.isAiRecommendMode) {
+            // AI 추천 모드에서는 AI 카테고리 사용
+            if (uiState.availableAiCategories.isNotEmpty()) {
+                AiCategoryFilterTabs(
+                    availableCategories = uiState.availableAiCategories,
+                    selectedCategory = uiState.selectedAiCategory,
+                    onCategorySelected = onAiCategorySelected,
+                    modifier = Modifier.padding(vertical = 16.dp)
+                )
+            }
+        } else {
+            // 일반 모드에서는 기존 카테고리 사용
+            if (uiState.availableCategories.isNotEmpty()) {
+                CategoryFilterTabs(
+                    availableCategories = uiState.availableCategories,
+                    selectedCategory = uiState.selectedCategory,
+                    onCategorySelected = onCategorySelected,
+                    modifier = Modifier.padding(vertical = 16.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -575,6 +651,7 @@ fun PlaceSearchContentPreview() {
             onBackClick = {},
             onClearError = {},
             onCategorySelected = {},
+            onAiCategorySelected = {},
             onPlaceClick = {},
             onPlaceSelected = {},
             onNavigateToPersonalPlace = {},
@@ -744,6 +821,37 @@ fun SelectedRegionChip(
                     modifier = Modifier.size(16.dp)
                 )
             }
+        }
+    }
+}
+
+/**
+ * AI 추천 카테고리 필터 탭
+ */
+@Composable
+fun AiCategoryFilterTabs(
+    availableCategories: List<String>,
+    selectedCategory: String,
+    onCategorySelected: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        items(availableCategories) { category ->
+            val isSelected = category == selectedCategory
+            FilterChip(
+                selected = isSelected,
+                onClick = { onCategorySelected(category) },
+                label = {
+                    Text(
+                        text = category,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            )
         }
     }
 }

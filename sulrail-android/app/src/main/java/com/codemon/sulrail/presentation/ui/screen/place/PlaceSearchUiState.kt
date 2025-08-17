@@ -6,6 +6,7 @@ import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.domain.entity.place.PlaceCategoryType
 import com.codemon.sulrail.domain.entity.place.PlaceCategory
 import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
+import com.codemon.sulrail.domain.entity.place.AiRecommendation
 import com.codemon.sulrail.domain.entity.region.Region
 
 /**
@@ -31,6 +32,11 @@ data class PlaceSearchUiState(
     val region: Region? = null,
     val selectedRegionCode: String? = null,
     val selectedRegionName: String? = null,
-    val isLoadingRegions: Boolean = false
+    val isLoadingRegions: Boolean = false,
+    // AI 추천 모드 관련
+    val isAiRecommendMode: Boolean = false,
+    val aiRecommendations: List<AiRecommendation> = emptyList(),
+    val selectedAiCategory: String = "전체",
+    val availableAiCategories: List<String> = emptyList()
 )
 

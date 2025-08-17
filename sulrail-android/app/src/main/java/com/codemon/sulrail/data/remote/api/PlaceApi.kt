@@ -1,6 +1,7 @@
 package com.codemon.sulrail.data.remote.api
 
 import com.codemon.sulrail.data.remote.dto.CommonResponse
+import com.codemon.sulrail.data.remote.dto.place.response.PlaceAiRecommendGetResponseDTO
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceCategoryGetResponseDTO
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceDetailGetResponseDTO
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceGetResponseDTO
@@ -9,6 +10,7 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 import retrofit2.http.QueryMap
 
 interface PlaceApi {
@@ -41,4 +43,10 @@ interface PlaceApi {
     suspend fun deleteRecommendReview(
         @Path("review-id") reviewId: Long
     ): CommonResponse
+
+    @GET("/place/ai-recommend")
+    suspend fun getAiRecommendPlaces(
+        @Query("schedule-id") scheduleId: Long,
+        @Query("date") date: String
+    ): PlaceAiRecommendGetResponseDTO
 }

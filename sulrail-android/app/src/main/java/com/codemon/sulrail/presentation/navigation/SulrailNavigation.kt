@@ -40,6 +40,7 @@ import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleCreateScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMethodSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceSearchScreen
+import com.codemon.sulrail.presentation.ui.screen.place.PlaceAddMethodSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateDetailScreen
@@ -353,7 +354,9 @@ fun SulrailNavigation() {
                         val currentDate =
                             schedule?.startDate?.plusDays(currentDay.toLong())?.toString()
                                 ?: LocalDate.now().toString()
-                        navController.navigate("place_search/${scheduleId}/${currentDate}/${currentDay}")
+                        
+                        // MethodSelectScreen으로 분기
+                        navController.navigate("place_add_method_select/${scheduleId}/${currentDate}/${currentDay}")
                     },
                     onNavigateToTrainPick = { scheduleId ->
                         navController.navigate("train_add_method_select/${scheduleId}")
@@ -363,8 +366,9 @@ fun SulrailNavigation() {
                     }
                 )
             }
+            
             composable(
-                "place_search/{scheduleId}/{currentDate}/{dayIndex}",
+                "place_add_method_select/{scheduleId}/{currentDate}/{dayIndex}",
                 arguments = listOf(
                     navArgument("scheduleId") { type = NavType.LongType },
                     navArgument("currentDate") { type = NavType.StringType },
@@ -374,6 +378,34 @@ fun SulrailNavigation() {
                 val scheduleId = backStackEntry.arguments?.getLong("scheduleId") ?: 0L
                 val currentDate = backStackEntry.arguments?.getString("currentDate") ?: ""
                 val dayIndex = backStackEntry.arguments?.getInt("dayIndex") ?: 0
+                
+                PlaceAddMethodSelectScreen(
+                    scheduleId = scheduleId,
+                    onAiRecommendationClick = { scheduleId ->
+                        navController.navigate("place_search/${scheduleId}/${currentDate}/${dayIndex}?isAiRecommendMode=true")
+                    },
+                    onManualAddClick = { scheduleId ->
+                        navController.navigate("place_search/${scheduleId}/${currentDate}/${dayIndex}?isAiRecommendMode=false")
+                    }
+                )
+            }
+            
+            composable(
+                "place_search/{scheduleId}/{currentDate}/{dayIndex}?isAiRecommendMode={isAiRecommendMode}",
+                arguments = listOf(
+                    navArgument("scheduleId") { type = NavType.LongType },
+                    navArgument("currentDate") { type = NavType.StringType },
+                    navArgument("dayIndex") { type = NavType.IntType },
+                    navArgument("isAiRecommendMode") { 
+                        type = NavType.BoolType
+                        defaultValue = false
+                    }
+                )
+            ) { backStackEntry ->
+                val scheduleId = backStackEntry.arguments?.getLong("scheduleId") ?: 0L
+                val currentDate = backStackEntry.arguments?.getString("currentDate") ?: ""
+                val dayIndex = backStackEntry.arguments?.getInt("dayIndex") ?: 0
+                val isAiRecommendMode = backStackEntry.arguments?.getBoolean("isAiRecommendMode") ?: false
 
                 PlaceSearchScreen(
                     mapState = placeSearchMapState,
@@ -381,6 +413,7 @@ fun SulrailNavigation() {
                     routes = placeSearchRoutes,
                     scheduleId = scheduleId,
                     currentDate = currentDate,
+                    isAiRecommendMode = isAiRecommendMode,
                     onNavigateBack = {
                         navController.popBackStack()
                     },
