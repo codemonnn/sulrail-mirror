@@ -43,9 +43,9 @@ public class MateReviewService {
         Long reviewerId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
-        Participant participant = participantRepository.findMateByMateRecruitmentIdAndMemberIdAndIsLeftFalse(command.mateRecruitmentId(), reviewerId)
+        Participant reveiwerParticipant = participantRepository.findMateByMateRecruitmentIdAndMemberIdAndIsLeftFalse(command.mateRecruitmentId(), reviewerId)
                 .orElseThrow(() -> new SulrailException(MateErrorCode.FORBIDDEN_NOT_PARTICIPANT));
-        if (participant.getDoneReview()) {
+        if (reveiwerParticipant.getDoneReview()) {
             throw new SulrailException(MateErrorCode.FORBIDDEN_DONE_MATE_REVIEW);
         }
 
@@ -75,6 +75,7 @@ public class MateReviewService {
         }
 
         mateReviewRepository.saveAll(entities);
+        reveiwerParticipant.doReview();
     }
 
     @Transactional(readOnly = true)

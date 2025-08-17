@@ -89,4 +89,8 @@ public class Participant {
         this.lastVisitedAt = LocalDateTime.now();
         this.lastUpdatedAt = lastVisitedAt;
     }
+
+    public void doReview() {
+        this.doneReview = true;
+    }
 }
