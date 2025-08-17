@@ -20,6 +20,7 @@ import com.codemon.sulrail.schedule.application.option.SequencePair;
 import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateTrainPlanResult;
+import com.codemon.sulrail.schedule.application.result.SearchClosestPlanResult;
 import com.codemon.sulrail.schedule.domain.CustomPlan;
 import com.codemon.sulrail.schedule.domain.PlacePlan;
 import com.codemon.sulrail.schedule.domain.Plan;
@@ -38,6 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -240,6 +242,17 @@ public class PlanService {
         }
 
         // TODO: 기존 주소 변경 시 위경도 조회 및 수정
+    }
+
+    @Transactional(readOnly = true)
+    public SearchClosestPlanResult searchClosestPlan() {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Plan plan = planRepository.findClosestByScheduleOwnerAndDateTime(requesterId, LocalDate.now(), LocalTime.now())
+                .orElse(null);
+
+        return SearchClosestPlanResult.from(plan);
     }
 
     @Transactional
