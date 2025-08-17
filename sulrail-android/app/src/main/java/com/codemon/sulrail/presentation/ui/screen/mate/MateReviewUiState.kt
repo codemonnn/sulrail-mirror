@@ -3,6 +3,7 @@ package com.codemon.sulrail.presentation.ui.screen.mate
 import com.codemon.sulrail.domain.entity.member.BasicMember
 
 data class MateReviewUiState(
+    val mateRecruitmentId: Long,
     val mates: List<BasicMember> = emptyList(),
     val currentMateIndex: Int = 0,
     val selectedFeeling: ReviewFeeling? = null,

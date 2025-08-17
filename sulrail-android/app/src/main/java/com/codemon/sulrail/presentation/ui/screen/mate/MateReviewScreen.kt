@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -61,81 +63,92 @@ fun MateReviewScreen(
         }
     }
 
+    MateReviewContent(
+        uiState = uiState,
+        onNavigationClick = { navController.popBackStack() },
+        onFeelingSelected = viewModel::selectFeeling,
+        onReviewTextChanged = viewModel::updateReviewText,
+        onPreviousClick = viewModel::moveToPreviousTeammate,
+        onNextClick = { viewModel.moveToNextTeammate() }
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MateReviewContent(
+    uiState: MateReviewUiState,
+    onNavigationClick: () -> Unit = {},
+    onFeelingSelected: (ReviewFeeling) -> Unit = {},
+    onReviewTextChanged: (String) -> Unit = {},
+    onPreviousClick: () -> Unit = {},
+    onNextClick: () -> Unit = {}
+) {
+
     Scaffold(
         topBar = {
             CenterAlignedAppBar(
                 title = "동행인에게 마음을 남겨주세요",
-                onNavigationClick = { navController.popBackStack() }
+                onNavigationClick = onNavigationClick
             )
         }
     ) { paddingValues ->
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
-                .background(MaterialTheme.colorScheme.background)
+                .padding(top = paddingValues.calculateTopPadding())
+                .verticalScroll(rememberScrollState())
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(top = 12.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 16.dp)
-            ) {
-                uiState.currentTeammate?.let { teammate ->
-                    // 동행인 프로필 영역
-                    ProfileSection(
-                        teammate = teammate,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight()
-                    )
-
-                    // 리뷰 작성 영역
-                    ReviewSection(
-                        teammate = teammate,
-                        selectedFeeling = uiState.selectedFeeling,
-                        reviewText = uiState.reviewText,
-                        onFeelingSelected = viewModel::selectFeeling,
-                        onReviewTextChanged = viewModel::updateReviewText,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight()
-                    )
-                }
-            }
-
-            // 유효성 검증 오류 메시지
-            uiState.validationError?.let { error ->
-                Card(
+            uiState.currentTeammate?.let { teammate ->
+                // 동행인 프로필 영역
+                ProfileSection(
+                    teammate = teammate,
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 80.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer
-                    ),
-                    shape = RoundedCornerShape(8.dp)
-                ) {
-                    Text(
-                        text = error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
-            }
+                        .wrapContentHeight()
+                )
 
-            // 하단 상태 버튼 영역
-            if (uiState.currentTeammate != null) {
+                // 리뷰 작성 영역
+                ReviewSection(
+                    teammate = teammate,
+                    selectedFeeling = uiState.selectedFeeling,
+                    reviewText = uiState.reviewText,
+                    onFeelingSelected = onFeelingSelected,
+                    onReviewTextChanged = onReviewTextChanged,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight()
+                )
+
+                // 유효성 검증 오류 메시지
+                uiState.validationError?.let { error ->
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp, vertical = 16.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        ),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = error,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                }
+
+                // 하단 네비게이션 바
                 NavigationBar(
                     currentProgress = uiState.currentProgress,
                     hasPreviousTeammate = uiState.hasPreviousTeammate,
                     isLastTeammate = uiState.isLastTeammate,
-                    onPreviousClick = { viewModel.moveToPreviousTeammate() },
-                    onNextClick = {
-                        viewModel.moveToNextTeammate()
-                    },
+                    onPreviousClick = onPreviousClick,
+                    onNextClick = onNextClick,
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
                         .fillMaxWidth()
                         .padding(24.dp)
                 )
@@ -159,7 +172,7 @@ fun ProfileSection(
         // 프로필 이미지
         Box(
             modifier = Modifier
-                .size(200.dp)
+                .size(120.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
@@ -180,7 +193,6 @@ fun ProfileSection(
         Text(
             text = teammate.nickname,
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground
         )
     }
@@ -201,10 +213,9 @@ fun ReviewSection(
     ) {
         Text(
             text = "${teammate.nickname}님과의 동행은 어떠셨나요?",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(bottom = 24.dp)
+            modifier = Modifier.padding(bottom = 16.dp)
         )
 
         // 감정 선택 버튼
@@ -225,15 +236,14 @@ fun ReviewSection(
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         // "후기 작성하기" 제목
         Text(
             text = "후기 작성하기",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = 16.dp)
         )
 
         // 텍스트 입력 필드
@@ -343,7 +353,7 @@ fun NavigationBar(
             Text(
                 text = currentProgress,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -356,7 +366,7 @@ fun NavigationBar(
             Text(
                 text = if (isLastTeammate) "완료" else "다음으로 →",
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .clickable { onNextClick() }
@@ -369,6 +379,39 @@ fun NavigationBar(
 @Preview(showBackground = true)
 @Composable
 fun MateReviewScreenPreview() {
+    val sampleMates = listOf(
+        BasicMember(
+            id = 1L,
+            profile = null,
+            nickname = "이종현"
+        ),
+        BasicMember(
+            id = 2L,
+            profile = null,
+            nickname = "서현호"
+        ),
+        BasicMember(
+            id = 3L,
+            profile = null,
+            nickname = "백대환"
+        )
+    )
+
+    val sampleUiState = MateReviewUiState(
+        mateRecruitmentId = 1L,
+        mates = sampleMates,
+        currentMateIndex = 0,
+        selectedFeeling = ReviewFeeling.GOOD,
+        reviewText = "정말 즐거운 여행이었어요!",
+        isLoading = false,
+        error = null,
+        isReviewComplete = false,
+        validationError = null
+    )
+
     SulrailTheme {
+        MateReviewContent(
+            uiState = sampleUiState
+        )
     }
 }
