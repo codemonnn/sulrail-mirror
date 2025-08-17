@@ -14,6 +14,9 @@ data class MateDashBoardResponseDTO(
     @SerializedName("totalHostCount")
     val totalHostCount: Int,
 
+    @SerializedName("applyChatCount")
+    val applyChatCount: Int = 0,
+
     @SerializedName("closestDeadlineMates")
     val closestDeadlineMates: List<MateRecruitmentDTO>,
 

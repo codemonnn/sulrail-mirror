@@ -158,6 +158,7 @@ object MateMapper {
         MateDashBoard(
             totalHostCount = totalHostCount,
             totalGuestCount = totalGuestCount,
+            applyChatCount = applyChatCount,
             closestDeadlineMates = closestDeadlineMates.map { it.toEntity() },
             closestPostedMates = closestPostedMates.map { it.toEntity() }
         )

@@ -166,7 +166,7 @@ private fun MateMainStatSection(uiState: MateMainUiState) {
     ) {
         StatCard(title = "참여한 동행", value = uiState.dashBoard?.totalGuestCount ?: 0, bgColor = Color(0xFFF7F8FA))
         StatCard(title = "모집한 동행", value = uiState.dashBoard?.totalHostCount ?: 0, bgColor = Color(0xFFF7F8FA))
-        StatCard(title = "채팅 중", value = 3, bgColor = Color(0xFFF7F8FA)) // TODO: API 필요
+        StatCard(title = "신청 중", value = uiState.dashBoard?.applyChatCount ?: 0, bgColor = Color(0xFFF7F8FA))
     }
 }
 
