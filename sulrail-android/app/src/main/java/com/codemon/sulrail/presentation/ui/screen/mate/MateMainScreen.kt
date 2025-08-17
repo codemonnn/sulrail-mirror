@@ -241,7 +241,8 @@ private fun MateMainDeadlineSection(
                     onMateClick = { recruitment ->
                         navController.navigate("mate_detail/${recruitment.mateRecruitmentId}")
                     },
-                    onBookmarkClick = { id -> viewModel.toggleBookmark(id) }
+                    onBookmarkClick = { id -> viewModel.toggleBookmark(id) },
+                    showBookmark = false
                 )
             }
         }
@@ -300,7 +301,8 @@ private fun MateMainInterestSection(
                         MateCard(
                             recruitment = recruitment,
                             onClick = { navController.navigate("mate_detail/${recruitment.mateRecruitmentId}") },
-                            onBookmarkClick = { viewModel.toggleBookmark(recruitment.mateRecruitmentId) }
+                            onBookmarkClick = { viewModel.toggleBookmark(recruitment.mateRecruitmentId) },
+                            showBookmark = false
                         )
                     }
                 }
