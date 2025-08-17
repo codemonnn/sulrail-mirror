@@ -39,7 +39,8 @@ time과 place의 category, summary을 활용하여 각 travelSegment 별로 하�
 **규칙:**
 - 하나의 travelSegment는 start에서 end로 이동하는 중, time에 place에 방문한다는 뜻입니다.
 - 반드시 **모든 travelSegment**에 대해, travelSegment 별로 주어진 time에 place를 추천해야 합니다.
-- 동선은 효율적으로 짜야 하며, 가능하다면 유사한 place를 중복 방문하지 마세요.
+- 동선은 효율적으로 짜야 하며, 유사한 place를 중복 방문하지 마세요.
+- 추천된 place는 모두 방문하므로, 일반적으로 여행에서 갈 만한 장소로 구성하세요.
 
 {
   "recommendations": [
