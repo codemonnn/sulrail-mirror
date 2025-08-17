@@ -43,7 +43,7 @@ public class MateReviewService {
 
         Set<Long> already = mateReviewRepository.findReviewedRevieweeIds(reviewerId, revieweeIds);
         if (!already.isEmpty()) {
-            throw new SulrailException(MateErrorCode.DUPLICATE_REVIEW_ALREADY_EXISTS);
+            throw new SulrailException(MateErrorCode.FORBIDDEN_DUPLICATE_REVIEW_ALREADY_EXISTS);
         }
         Map<Long, Member> revieweeMap = memberRepository.findAllById(revieweeIds).stream()
                 .collect(Collectors.toMap(Member::getId, Function.identity()));
