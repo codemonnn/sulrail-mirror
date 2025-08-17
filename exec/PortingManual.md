@@ -14,7 +14,10 @@
 ### [개발 환경]
 
 - Android
-  - TODO: 모바일 부분은 수정 부탁드립니다
+  - JDK: OpenJDK 17.0.13
+  - Gradle: 8.11.1
+  - AGP: 8.10.1
+  - IDE: Android Studio Narwhal(2025.1.2)
 
 
 - Back-end
