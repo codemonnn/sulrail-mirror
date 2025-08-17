@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,6 +81,33 @@ fun PlaceDetailScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
+
+    // 탭 클릭으로 인한 스크롤 중인지 추적
+    var isScrollingFromTabClick by remember { mutableStateOf(false) }
+
+    // 스크롤 위치 감지하여 탭 자동 변경 (탭 클릭으로 인한 스크롤이 아닐 때만)
+    LaunchedEffect(listState) {
+        snapshotFlow { 
+            listState.firstVisibleItemIndex to listState.isScrollInProgress 
+        }.collect { (firstVisibleItemIndex, isScrolling) ->
+            if (!isScrollingFromTabClick && !isScrolling) {
+                val newTab = when (firstVisibleItemIndex) {
+                    0 -> PlaceDetailTab.PRICE_INFO
+                    1 -> PlaceDetailTab.REVIEWS
+                    else -> PlaceDetailTab.PRICE_INFO
+                }
+                
+                if (newTab != uiState.selectedTab) {
+                    viewModel.selectTab(newTab)
+                }
+            }
+            
+            // 스크롤이 끝나면 플래그 리셋
+            if (!isScrolling) {
+                isScrollingFromTabClick = false
+            }
+        }
+    }
 
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let { message ->
@@ -148,6 +176,7 @@ fun PlaceDetailScreen(
                             selected = uiState.selectedTab == tab,
                             onClick = {
                                 viewModel.selectTab(tab)
+                                isScrollingFromTabClick = true
                                 // 탭 클릭 시 해당 섹션으로 스크롤
                                 coroutineScope.launch {
                                     when (tab) {
@@ -607,13 +636,13 @@ fun MenuSection(
     val shouldShowMoreButton = menuItems.size > maxMenuItemsToShow && !showAllMenus
 
     SectionCard(
-        title = "메뉴",
+        title = "가격 정보",
         showMoreButton = shouldShowMoreButton,
         onShowMoreClick = onShowMoreClick,
         content = {
             if (menuItems.isEmpty()) {
                 Text(
-                    text = "가격 정보가 없습니다.",
+                    text = "현재 등록된 가격 정보가 없습니다.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 16.dp)
