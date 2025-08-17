@@ -196,11 +196,6 @@ public class ChatService {
         return count > 999 ? 999 : count;
     }
 
-    @Transactional(readOnly = true)
-    public Integer countApplication() {
-
-    }
-
     @Transactional
     public void editChatRoom(EditChatRoomCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
