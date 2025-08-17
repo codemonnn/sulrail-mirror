@@ -1,6 +1,5 @@
 package com.codemon.sulrail.data.remote.dto.member
 
-import com.codemon.sulrail.data.remote.dto.mate.common.MateReviewDTO
 import com.google.gson.annotations.SerializedName
 
 data class MemberInfoResponseDTO(
@@ -35,5 +34,5 @@ data class MemberInfoResponseDTO(
     val sulrailSpeed: Double,
 
     @SerializedName("mateReviews")
-    val mateReviews: List<MateReviewDTO>,
+    val mateReviews: List<UserReviewDTO>,
 )
