@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush.Companion.verticalGradient
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -24,6 +25,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
+import com.bumptech.glide.integration.compose.GlideImage
+import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.ui.component.ErrorMessage
 import com.codemon.sulrail.domain.entity.member.MemberInfo
 import com.codemon.sulrail.domain.entity.member.UserReview
@@ -117,20 +121,11 @@ private fun UserProfileSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // 프로필 이미지
-                    Box(
-                        modifier = Modifier
-                            .size(60.dp)
-                            .clip(CircleShape)
-                            .background(Color.Gray),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = uiState.memberInfo.nickname.firstOrNull()?.toString() ?: "?",
-                            color = Color.White,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    ProfileImage(
+                        imageUrl = uiState.memberInfo.profile,
+                        nickname = uiState.memberInfo.nickname,
+                        size = 60.dp
+                    )
                     Spacer(modifier = Modifier.width(16.dp))
                     // 프로필 정보
                     Column(
@@ -291,6 +286,43 @@ private fun UserProfileSection(
                     }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalGlideComposeApi::class)
+@Composable
+private fun ProfileImage(
+    imageUrl: String?,
+    nickname: String,
+    size: androidx.compose.ui.unit.Dp
+) {
+    if (!imageUrl.isNullOrEmpty()) {
+        GlideImage(
+            model = imageUrl,
+            contentDescription = "프로필 이미지",
+            modifier = Modifier
+                .size(size)
+                .clip(CircleShape),
+            contentScale = ContentScale.Crop
+        ) {
+            it.error(R.drawable.logo)
+                .placeholder(R.drawable.logo)
+        }
+    } else {
+        Box(
+            modifier = Modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(Color.Gray),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = nickname.firstOrNull()?.toString() ?: "?",
+                color = Color.White,
+                fontSize = (size.value * 0.4).sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
