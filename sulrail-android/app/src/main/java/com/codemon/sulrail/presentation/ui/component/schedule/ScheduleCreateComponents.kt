@@ -152,7 +152,7 @@ fun ScheduleTitleInput(
         singleLine = true,
         shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Color(0xFF06B6D4),
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
             unfocusedBorderColor = Color(0xFFE5E7EB)
         )
     )
