@@ -67,12 +67,12 @@ public class PlaceService {
                         PlaceRepository.PlaceImageProjection::getImgUrl,
                         (a, b) -> a
                 ));
-        List<ReviewRepository.PlaceReviewAgg> aggs =
+        List<ReviewRepository.PlaceReviewAggregate> aggs =
                 reviewRepository.aggregateByPlaceIds(placeIds);
 
         Map<Long, int[]> reviewAggByPlaceId = aggs.stream()
                 .collect(Collectors.toMap(
-                        ReviewRepository.PlaceReviewAgg::getPlaceId,
+                        ReviewRepository.PlaceReviewAggregate::getPlaceId,
                         a -> new int[]{ a.getTotal().intValue(), a.getPositive() == null ? 0 : a.getPositive().intValue() }
                 ));
 

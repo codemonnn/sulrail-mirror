@@ -13,7 +13,7 @@ import java.util.List;
 public interface ReviewRepository extends JpaRepository<Review, Long> {
     List<Review> findAllByPlaceAndIsDeletedFalse(Place place);
 
-    interface PlaceReviewAgg {
+    interface PlaceReviewAggregate {
         Long getPlaceId();
         Long getTotal();
         Long getPositive();
@@ -27,5 +27,5 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
         WHERE r.place.id IN :placeIds
         GROUP BY r.place.id
     """)
-    List<PlaceReviewAgg> aggregateByPlaceIds(@Param("placeIds") List<Long> placeIds);
+    List<PlaceReviewAggregate> aggregateByPlaceIds(@Param("placeIds") List<Long> placeIds);
 }
