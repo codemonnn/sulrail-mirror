@@ -213,14 +213,25 @@ public class TrainPlanAggregator {
     }
 
     private boolean routeFilter(TrainRoute trainRoute) {
-        final List<TimePair> allowDepTimes = List.of(
-                new TimePair(LocalTime.of(6, 30), LocalTime.of(23,30))
+        List<TimePair> allowDepTimes = List.of(
+                new TimePair(LocalTime.of(13, 30), LocalTime.of(14,0)),
+                new TimePair(LocalTime.of(19, 30), LocalTime.of(20, 30))
+        );
+        List<TimePair> allowArrTimes = List.of(
+                new TimePair(LocalTime.of(10, 30), LocalTime.of(11, 30)),
+                new TimePair(LocalTime.of(16, 30), LocalTime.of(17, 30))
         );
 
         LocalTime depTime = trainRoute.depPlanTime().toLocalTime();
+        LocalTime arrTime = trainRoute.arrPlanTime().toLocalTime();
 
         for (TimePair timePair : allowDepTimes) {
             if (timePair.inRange(depTime)) {
+                return true;
+            }
+        }
+        for (TimePair timePair : allowArrTimes) {
+            if (timePair.inRange(arrTime)) {
                 return true;
             }
         }
