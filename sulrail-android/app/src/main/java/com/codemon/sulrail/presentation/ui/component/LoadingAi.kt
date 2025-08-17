@@ -136,43 +136,6 @@ fun LoadingAi(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(bottom = 48.dp)
         ) {
-            // Status Badge
-            Card(
-                modifier = Modifier.padding(bottom = 24.dp),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF06B6D4))
-                            .padding(end = 8.dp)
-                    ) {
-                        // Pulsing effect
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Color(0xFF06B6D4).copy(alpha = pulseAlpha),
-                                    CircleShape
-                                )
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "AI 분석 중",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFF374151)
-                    )
-                }
-            }
 
             // Title
             Text(
@@ -186,7 +149,14 @@ fun LoadingAi(
 
             // Subtitle
             Text(
-                text = "AI가 분석 중입니다. 최대 ${estimatedTimeSeconds / 60}분 정도 소요될 수 있습니다",
+                text = "AI가 분석 중입니다.",
+                fontSize = 16.sp,
+                color = Color(0xFF6B7280),
+                textAlign = TextAlign.Center,
+                lineHeight = 24.sp
+            )
+            Text(
+                text = "최대 ${estimatedTimeSeconds / 60}분 정도 소요될 수 있습니다",
                 fontSize = 16.sp,
                 color = Color(0xFF6B7280),
                 textAlign = TextAlign.Center,
@@ -398,7 +368,7 @@ fun LoadingAi(
                     horizontalAlignment = Alignment.Start
                 ) {
                     Text(
-                        text = "150+",
+                        text = "1,900,000+",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF06B6D4)
@@ -422,13 +392,13 @@ fun LoadingAi(
                     horizontalAlignment = Alignment.Start
                 ) {
                     Text(
-                        text = "${travelDays * 24}시간",
+                        text = "477",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF06B6D4)
                     )
                     Text(
-                        text = "예상 여행 시간",
+                        text = "전국 기차역 수",
                         fontSize = 12.sp,
                         color = Color(0xFF6B7280)
                     )

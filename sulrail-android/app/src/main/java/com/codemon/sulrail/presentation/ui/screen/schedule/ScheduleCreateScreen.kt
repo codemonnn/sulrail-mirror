@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
@@ -28,7 +29,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemon.sulrail.domain.entity.Region
-import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
 import com.codemon.sulrail.presentation.ui.component.CustomSingleDatePickerModal
 import com.codemon.sulrail.presentation.ui.component.LoadingAi
 import com.codemon.sulrail.presentation.ui.component.RegionBoxWithBottomSheet
@@ -110,7 +110,7 @@ fun ScheduleCreateScreen(
     // 로딩 중이거나 일정 생성 완료 후 네비게이션 대기 중일 때 LoadingAi 표시
     if (uiState.isLoading || uiState.isScheduleCreated) {
         LoadingAi(
-            estimatedTimeSeconds = if (isAiRecommendationMode) 120 else 30 // AI 모드: 2분, 일반 모드: 30초
+            estimatedTimeSeconds = if (isAiRecommendationMode) 300 else 60 // AI 모드: 5분, 일반 모드: 1분
         )
         return
     }
@@ -153,17 +153,29 @@ fun ScheduleCreateScreen(
                 )
             )
     ) {
-        // 상단 앱바
-        CenterAlignedAppBar(
-            title = if (isAiRecommendationMode) "AI 일정 생성하기" else "일정 생성하기",
-            onNavigationClick = {
-                if (currentStep > 0) {
-                    currentStep--
-                } else {
-                    onNavigateBack()
+        // 뒤로가기 버튼만 있는 상단바
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = {
+                    if (currentStep > 0) {
+                        currentStep--
+                    } else {
+                        onNavigateBack()
+                    }
                 }
+            ) {
+                Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Default.ArrowBack,
+                    contentDescription = "뒤로가기",
+                    tint = Color(0xFF374151)
+                )
             }
-        )
+        }
 
         // 진행률 표시
         ProgressIndicator(
@@ -194,7 +206,8 @@ fun ScheduleCreateScreen(
                         .fillMaxSize()
                         .padding(horizontal = 20.dp),
                     contentPadding = PaddingValues(bottom = 120.dp),
-                    verticalArrangement = Arrangement.spacedBy(24.dp)
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     item {
                         StepContent(
@@ -237,7 +250,7 @@ fun ScheduleCreateScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 16.dp),
+                    .padding(vertical = 16.dp),
                 horizontalArrangement = Arrangement.Center
             ) {
                 steps.forEachIndexed { index, _ ->
@@ -743,15 +756,6 @@ private fun ThemeCard(
                 textAlign = TextAlign.Center
             )
 
-            if (isSelected) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = colors.second,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
         }
     }
 }
@@ -836,15 +840,6 @@ private fun CompanionCard(
                 color = if (isSelected) Color(0xFF065F46) else Color(0xFF374151)
             )
 
-            if (isSelected) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = Color(0xFF10B981),
-                    modifier = Modifier.size(20.dp)
-                )
-            }
         }
     }
 }
@@ -923,14 +918,6 @@ private fun TravelStyleCard(
                 )
             }
 
-            if (isSelected) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    tint = colors.second,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
         }
     }
 }
