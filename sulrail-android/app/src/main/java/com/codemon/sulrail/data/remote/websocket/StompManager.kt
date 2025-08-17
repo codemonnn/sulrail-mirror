@@ -25,12 +25,22 @@ class StompManager @Inject constructor() {
     private var lifecycleDisposable: Disposable? = null
     private var sendDisposable: Disposable? = null
 
+    private var currentToken: String? = null
+
     fun connect(
         token: String,
         onConnected: () -> Unit,
         onError: (Throwable) -> Unit = {}
     ) {
-        if (stompClient?.isConnected == true) return
+        if (stompClient?.isConnected == true) {
+            if (currentToken == token) {
+                Log.d("STOMP", "이미 동일 토큰으로 연결됨. 재연결 생략")
+                return
+            } else {
+                Log.d("STOMP", "토큰 변경 감지 → 기존 연결 해제 후 재연결")
+                disconnect()
+            }
+        }
 
         val loggingInterceptor = HttpLoggingInterceptor { message ->
             Log.d("WEBSOCKET_HTTP", message)
@@ -54,10 +64,13 @@ class StompManager @Inject constructor() {
             okHttpClient
         )
 
+        lifecycleDisposable?.dispose()
         lifecycleDisposable = stompClient?.lifecycle()?.subscribe { event ->
             when (event.type) {
                 LifecycleEvent.Type.OPENED -> {
-                    Log.d("STOMP", "WebSocket 연결됨")
+                    currentToken = token
+                    Log.d("STOMP", "WebSocket 연결됨 (token hash=${token.take(10)})")
+                    onConnected()
                 }
                 LifecycleEvent.Type.ERROR -> {
                     Log.e("STOMP", "WebSocket 오류", event.exception)
@@ -65,6 +78,7 @@ class StompManager @Inject constructor() {
                 }
                 LifecycleEvent.Type.CLOSED -> {
                     Log.d("STOMP", "WebSocket 종료")
+                    currentToken = null
                 }
                 LifecycleEvent.Type.FAILED_SERVER_HEARTBEAT -> {
                     Log.e("STOMP", "서버 heartbeat 실패")
@@ -72,13 +86,7 @@ class StompManager @Inject constructor() {
             }
         }
 
-        Handler(Looper.getMainLooper()).postDelayed({
-            Log.d("STOMP", "fallback: onConnected() 호출")
-            onConnected()
-        }, 300)
-
         Log.d("STOMP", "WebSocket baseUrl: $wssUrl")
-
         stompClient?.connect(stompHeaders)
     }
 
@@ -94,6 +102,7 @@ class StompManager @Inject constructor() {
 
         stompClient?.disconnect()
         stompClient = null
+        currentToken = null
         Log.d("STOMP", "WebSocket 연결 해제됨")
     }
 
@@ -126,6 +135,7 @@ class StompManager @Inject constructor() {
 
                 topicDisposables[topicPath] = disposable
                 Log.d("STOMP", "구독 성공: $topicPath")
+
             } else {
                 if (attempt < maxRetries) {
                     Log.w("STOMP", "구독 재시도 ($attempt/$maxRetries)")
