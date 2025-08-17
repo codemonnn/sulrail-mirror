@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 
@@ -34,7 +35,7 @@ fun CenterAlignedAppBar(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp)
             )
         },
         navigationIcon = {
@@ -70,7 +71,7 @@ fun CenterAlignedAppBarWithOneAction(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp)
             )
         },
         navigationIcon = {
@@ -116,7 +117,7 @@ fun CenterAlignedAppBarWithTwoActions(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp)
             )
         },
         navigationIcon = {
@@ -161,7 +162,7 @@ fun CenterAlignedAppBarNoButtons(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp)
             )
         },
         navigationIcon = {},
@@ -184,7 +185,7 @@ fun CenterAlignedAppBarWithMenuOnly(
         title = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp)
             )
         },
         navigationIcon = {},
