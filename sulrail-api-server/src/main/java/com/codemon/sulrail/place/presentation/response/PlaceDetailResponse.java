@@ -1,15 +1,18 @@
 package com.codemon.sulrail.place.presentation.response;
 
 import com.codemon.sulrail.place.application.result.PlaceDetailResult;
+import com.codemon.sulrail.place.domain.Menu;
 
 import java.time.LocalTime;
+import java.util.List;
 
 public record PlaceDetailResponse(
         boolean success,
         Region region,
         PlaceCategory placeCategory,
         Place place,
-        Review review
+        Review review,
+        List<Menu> menus
 ) {
     public static PlaceDetailResponse from(PlaceDetailResult result) {
         return new PlaceDetailResponse(
@@ -17,7 +20,8 @@ public record PlaceDetailResponse(
                 Region.from(result.region()),
                 PlaceCategory.from(result.placeCategory()),
                 Place.from(result.place()),
-                Review.from(result.review())
+                Review.from(result.review()),
+                result.menus() == null ? List.of() : result.menus().stream().map(Menu::from).toList()
         );
     }
 
@@ -85,6 +89,15 @@ public record PlaceDetailResponse(
     ) {
         static Review from(PlaceDetailResult.ReviewResult result) {
             return new Review(result.reviewCount(), result.positiveRatio());
+        }
+    }
+
+    record Menu(
+        String name,
+        Integer pirce
+    ){
+        static Menu from(PlaceDetailResult.MenuResult result) {
+            return new Menu(result.name(), result.price());
         }
     }
 }

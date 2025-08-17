@@ -1,5 +1,6 @@
 package com.codemon.sulrail.place.application.result;
 
+import com.codemon.sulrail.place.domain.Menu;
 import com.codemon.sulrail.place.domain.Place;
 import com.codemon.sulrail.place.domain.PlaceFirstCategory;
 import com.codemon.sulrail.place.domain.PlaceSecondCategory;
@@ -13,9 +14,10 @@ public record PlaceDetailResult(
         RegionResult region,
         PlaceCategoryResult placeCategory,
         PlaceResult place,
-        ReviewResult review
+        ReviewResult review,
+        List<MenuResult> menus
 ) {
-    public static PlaceDetailResult of(Place place, List<Review> reviews, String imageUrl) {
+    public static PlaceDetailResult of(Place place, List<Review> reviews, String imageUrl,List<Menu> menus) {
         return new PlaceDetailResult(
                 RegionResult.from(place.getRegion()),
                 PlaceCategoryResult.of(
@@ -23,7 +25,8 @@ public record PlaceDetailResult(
                         place.getPlaceSecondCategory()
                 ),
                 PlaceResult.from(place, imageUrl),
-                ReviewResult.of(reviews)
+                ReviewResult.of(reviews),
+                menus == null ? List.of() : menus.stream().map(MenuResult::from).toList()
         );
     }
     public record RegionResult(
@@ -91,6 +94,18 @@ public record PlaceDetailResult(
                     : reviews.stream().filter(r -> r.getRating() > 3).count() / (double) reviews.size() * 100;
 
             return new ReviewResult(reviews.size(), positiveRatio);
+        }
+    }
+
+    public record MenuResult(
+        String name,
+        Integer price
+    ){
+        public static MenuResult from(Menu menu) {
+            return new MenuResult(
+                    menu.getName(),
+                    menu.getPrice()
+            );
         }
     }
 }
