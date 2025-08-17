@@ -94,7 +94,7 @@ public record PlaceDetailResponse(
 
     record Menu(
         String name,
-        Integer pirce
+        Integer price
     ){
         static Menu from(PlaceDetailResult.MenuResult result) {
             return new Menu(result.name(), result.price());
