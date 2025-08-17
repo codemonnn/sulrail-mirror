@@ -69,9 +69,8 @@ interface MateApi {
     ): MateRecruitmentPlansResponseDTO
 
     // 동행 메이트 평가
-    @POST("/user/{userId}/mate-review")
+    @POST("/mate/mate-review")
     suspend fun createMateReview(
-        @Path("userId") userId: Long,
         @Body request: MateReviewCreateRequestDTO
     ): CommonResponse
 

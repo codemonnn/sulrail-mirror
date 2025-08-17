@@ -403,6 +403,9 @@ fun MateReviewScreenPreview() {
         currentMateIndex = 0,
         selectedFeeling = ReviewFeeling.GOOD,
         reviewText = "정말 즐거운 여행이었어요!",
+        reviewDataMap = mapOf(
+            1L to ReviewData(ReviewFeeling.GOOD, "정말 즐거운 여행이었어요!")
+        ),
         isLoading = false,
         error = null,
         isReviewComplete = false,
