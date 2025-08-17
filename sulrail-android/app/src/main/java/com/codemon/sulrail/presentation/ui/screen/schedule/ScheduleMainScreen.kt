@@ -3,7 +3,6 @@ package com.codemon.sulrail.presentation.ui.screen.schedule
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -12,7 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -21,17 +19,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.codemon.sulrail.R
-import com.codemon.sulrail.domain.entity.schedule.AiRecommendedCourse
 import com.codemon.sulrail.domain.entity.schedule.ClosestSchedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleWithDetails
 import com.codemon.sulrail.domain.entity.schedule.checklist.TravelChecklist
 import com.codemon.sulrail.presentation.ui.component.LoadingIndicator
 import com.codemon.sulrail.presentation.ui.component.ToastMessage
 import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleCard
-import com.codemon.sulrail.presentation.ui.component.schedule.AiCourseCard
 import com.codemon.sulrail.presentation.ui.component.schedule.EmptyScheduleCard
 import com.codemon.sulrail.presentation.ui.component.schedule.ChecklistCard
 
@@ -69,7 +64,7 @@ fun ScheduleMainScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 80.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Hero Section - 그라디언트 인사말 섹션
                 item {
@@ -219,14 +214,14 @@ private fun AboutNailroPassSection() {
                     )
                     Text(
                         text = "About 내일로 패스권",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         color = Color(0xFF6A1B9A),
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             // 혜택 리스트
             Card(
@@ -265,165 +260,6 @@ private fun AboutNailroPassSection() {
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            // ADULT 요금제
-            Text(
-                text = "ADULT (연령제한 없음)",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF6A1B9A)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // 선택 3일권
-                Card(
-                    modifier = Modifier.weight(1f),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "선택 3일권",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "100,000원",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF6A1B9A),
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-
-                // 연속 7일권 (인기)
-                Card(
-                    modifier = Modifier.weight(1f),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF6A1B9A)),
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "연속 7일권",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                textAlign = TextAlign.Center
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "인기",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                modifier = Modifier
-                                    .background(
-                                        Color.White.copy(alpha = 0.3f),
-                                        RoundedCornerShape(8.dp)
-                                    )
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "110,000원",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            // YOUTH 요금제
-            Text(
-                text = "YOUTH (29세 이하)",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF6A1B9A)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // 선택 3일권
-                Card(
-                    modifier = Modifier.weight(1f),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "선택 3일권",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "70,000원",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF6A1B9A),
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-
-                // 연속 7일권
-                Card(
-                    modifier = Modifier.weight(1f),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    shape = RoundedCornerShape(12.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "연속 7일권",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "80,000원",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF6A1B9A),
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-            }
         }
     }
 }
@@ -495,7 +331,7 @@ private fun CurrentScheduleSection(
                     )
                     Text(
                         text = "내 여행 계획",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         color = Color(0xFF1565C0),
                         fontWeight = FontWeight.Bold
                     )
@@ -537,8 +373,6 @@ private fun CurrentScheduleSection(
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
@@ -579,7 +413,7 @@ private fun TravelChecklistSection(
                     )
                     Text(
                         text = "여행 준비 체크리스트",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         color = Color(0xFF2E7D32),
                         fontWeight = FontWeight.Bold
                     )
@@ -649,7 +483,7 @@ private fun ClosestScheduleSection(
                     )
                     Text(
                         text = "다가오는 일정",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium,
                         color = Color(0xFFE65100),
                         fontWeight = FontWeight.Bold
                     )
@@ -676,7 +510,7 @@ private fun ClosestScheduleSection(
                     when (val plan = closestSchedule.plan) {
                         is com.codemon.sulrail.domain.entity.schedule.plan.Plan.PlacePlan -> {
                             Text(
-                                text = "📍 ${plan.place.name}",
+                                text = "${plan.place.name}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface

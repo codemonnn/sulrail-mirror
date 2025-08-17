@@ -20,7 +20,8 @@ val errorContainerLight = Color(0xFFFF5C5C)
 val onErrorContainerLight = Color(0xFF62000C)
 
 //val backgroundLight = Color(0xFFF7FAFA)
-val backgroundLight = Color(0xFFF3F4F6)
+//val backgroundLight = Color(0xFFF3F4F6) // 원래 그레이 백그라운드 색상
+val backgroundLight = Color(0xFFF5F6FA) // 새로 추가한 색상
 val onBackgroundLight = Color(0xFF181C1D)
 
 //val surfaceLight = Color(0xFFFCF8F9)

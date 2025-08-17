@@ -86,7 +86,7 @@ fun ScheduleCard(
                             painter = painterResource(id = R.drawable.ic_delete_fill),
                             contentDescription = "삭제",
                             modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.error
+                            tint = Color.DarkGray
                         )
                     }
                 }
