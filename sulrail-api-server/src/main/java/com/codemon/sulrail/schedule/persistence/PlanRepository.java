@@ -92,4 +92,6 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
         ORDER BY p.date ASC, p.sequence ASC
     """)
     List<Plan> findAllByMateRecruitmentOrderByDateAscSequenceAsc(Schedule schedule, LocalDate startDate, LocalDate endDate, Double startSequence, Double endSequence);
+
+    List<Plan> findAllByScheduleAndDateEqualsAndIsDeletedIsFalse(Schedule schedule, LocalDate date);
 }
