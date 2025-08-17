@@ -20,30 +20,39 @@ object ScheduleDetailUiMapper {
 
     fun mapScheduleToItems(schedule: Schedule): List<ScheduleDetailItem> {
         val scheduleItems = mutableListOf<ScheduleDetailItem>()
-
-        schedule.plans?.forEachIndexed { index, plan ->
+        
+        schedule.plans?.forEachIndexed { listIndex, plan ->
             try {
                 val item = when (plan) {
-                    is Plan.PlacePlan -> mapPlacePlan(plan, index, schedule.startDate)
-                    is Plan.TrainPlan -> mapTrainPlan(plan, index, schedule.startDate)
-                    is Plan.CustomPlan -> mapCustomPlan(plan, index, schedule.startDate)
+                    is Plan.PlacePlan -> {
+                        mapPlacePlan(plan, schedule.startDate)
+                    }
+                    is Plan.TrainPlan -> {
+                        mapTrainPlan(plan, schedule.startDate)
+                    }
+                    is Plan.CustomPlan -> {
+                        mapCustomPlan(plan, schedule.startDate)
+                    }
                 }
                 scheduleItems.add(item)
             } catch (e: Exception) {
-                Log.e(TAG, "mapScheduleToItems: Error processing plan at index $index", e)
                 // 오류가 발생한 plan은 건너뛰고 계속 진행
             }
         }
 
+        scheduleItems.forEach { item ->
+            Log.d(TAG, "최종 아이템: title=${item.title}, sequence=${item.sequence}, dayIndex=${item.dayIndex}")
+        }
+        
         return scheduleItems
     }
 
-    private fun mapPlacePlan(plan: Plan.PlacePlan, index: Int, startDate: LocalDate): ScheduleDetailItem {
+    private fun mapPlacePlan(plan: Plan.PlacePlan, startDate: LocalDate): ScheduleDetailItem {
         Log.d(TAG, "mapPlacePlan: 장소 플랜 -> $plan")
         val placeType = mapPlaceCategory(plan.place.firstCategory)
 
         val uniqueId = if (plan.id == 0L) {
-            "${plan.place.placeId}_${index}_place".hashCode().toLong()
+            "${plan.place.placeId}_${plan.index}_place".hashCode().toLong()
         } else {
             plan. id
         }
@@ -55,7 +64,7 @@ object ScheduleDetailUiMapper {
             subtitle = "${plan.place.firstCategory} · ${plan.place.secondCategory}",
             address = plan.place.streetAddress,
             time = plan.startTime?.toString(),
-            sequence = index,
+            sequence = plan.index,
             dayIndex = calculateDayIndex(startDate, plan.date),
             latitude = plan.place.latitude,
             longitude = plan.place.longitude,
@@ -63,11 +72,11 @@ object ScheduleDetailUiMapper {
         )
     }
 
-    private fun mapTrainPlan(plan: Plan.TrainPlan, index: Int, startDate: LocalDate): ScheduleDetailItem {
+    private fun mapTrainPlan(plan: Plan.TrainPlan, startDate: LocalDate): ScheduleDetailItem {
         Log.d(TAG, "mapTrainPlan: 기차 플랜 -> $plan")
 
         val uniqueId = if (plan.id == 0L) {
-            "${plan.departureStation.stationId}_${plan.arrivalStation.stationId}_${index}_train".hashCode().toLong()
+            "${plan.departureStation.stationId}_${plan.arrivalStation.stationId}_${plan.index}_train".hashCode().toLong()
         } else {
             plan.id
         }
@@ -82,7 +91,7 @@ object ScheduleDetailUiMapper {
             } catch (e: Exception) {
                 ""
             },
-            sequence = index,
+            sequence = plan.index,
             dayIndex = calculateDayIndex(startDate, plan.date),
             trainInfo = TrainInfo(
                 trainNumber = plan.trainType,
@@ -107,11 +116,11 @@ object ScheduleDetailUiMapper {
         )
     }
 
-    private fun mapCustomPlan(plan: Plan.CustomPlan, index: Int, startDate: LocalDate): ScheduleDetailItem {
+    private fun mapCustomPlan(plan: Plan.CustomPlan, startDate: LocalDate): ScheduleDetailItem {
         Log.d(TAG, "mapCustomPlan: 커스텀 플랜 -> $plan")
 
         val uniqueId = if (plan.id == 0L) {
-            "${plan.title}_${plan.latitude}_${plan.longitude}_${index}_custom".hashCode().toLong()
+            "${plan.title}_${plan.latitude}_${plan.longitude}_${plan.index}_custom".hashCode().toLong()
         } else {
             plan.id
         }
@@ -124,7 +133,7 @@ object ScheduleDetailUiMapper {
             address = plan.address,
             description = plan.content,
             time = plan.startTime?.toString(),
-            sequence = index,
+            sequence = plan.index,
             dayIndex = calculateDayIndex(startDate, plan.date),
             latitude = plan.latitude,
             longitude = plan.longitude,
@@ -155,19 +164,17 @@ object ScheduleDetailUiMapper {
     /**
      * 동행 플랜을 ScheduleDetailItem으로 변환
      * @param plan 변환할 플랜
-     * @param index 인덱스 (sequence 용)
      * @param mateTitle 동행자 제목 (구분용)
      */
     fun convertPlanToScheduleDetailItem(
         plan: Plan,
-        index: Int,
         mateTitle: String
     ): ScheduleDetailItem? {
         return try {
             when (plan) {
                 is Plan.PlacePlan -> {
                     val uniqueId = if (plan.id == 0L) {
-                        "${plan.place.placeId}_${index}_companion_${mateTitle.hashCode()}".hashCode().toLong()
+                        "${plan.place.placeId}_${plan.index}_companion_${mateTitle.hashCode()}".hashCode().toLong()
                     } else {
                         plan.id
                     }
@@ -182,14 +189,14 @@ object ScheduleDetailUiMapper {
                         address = plan.place.streetAddress ?: plan.place.lotAddress,
                         latitude = plan.place.latitude,
                         longitude = plan.place.longitude,
-                        sequence = index + 1,
+                        sequence = plan.index,
                         isCompleted = false,
                         dayIndex = 0 // 동행 플랜은 현재 선택된 날짜에 해당
                     )
                 }
                 is Plan.TrainPlan -> {
                     val uniqueId = if (plan.id == 0L) {
-                        "${plan.departureStation.stationId}_${plan.arrivalStation.stationId}_${index}_companion_${mateTitle.hashCode()}".hashCode().toLong()
+                        "${plan.departureStation.stationId}_${plan.arrivalStation.stationId}_${plan.index}_companion_${mateTitle.hashCode()}".hashCode().toLong()
                     } else {
                         plan.id
                     }
@@ -205,7 +212,7 @@ object ScheduleDetailUiMapper {
                             ""
                         },
                         description = plan.trainType,
-                        sequence = index + 1,
+                        sequence = plan.index,
                         isCompleted = false,
                         trainInfo = TrainInfo(
                             trainType = plan.trainType,
@@ -232,7 +239,7 @@ object ScheduleDetailUiMapper {
                 }
                 is Plan.CustomPlan -> {
                     val uniqueId = if (plan.id == 0L) {
-                        "${plan.title}_${index}_companion_${mateTitle.hashCode()}".hashCode().toLong()
+                        "${plan.title}_${plan.index}_companion_${mateTitle.hashCode()}".hashCode().toLong()
                     } else {
                         plan.id
                     }
@@ -247,7 +254,7 @@ object ScheduleDetailUiMapper {
                         address = plan.address,
                         latitude = plan.latitude,
                         longitude = plan.longitude,
-                        sequence = index + 1,
+                        sequence = plan.index,
                         isCompleted = false,
                         dayIndex = 0 // 동행 플랜은 현재 선택된 날짜에 해당
                     )

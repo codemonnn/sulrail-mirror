@@ -46,6 +46,7 @@ import com.codemon.sulrail.presentation.ui.component.schedule.DateSelectorHeader
 import com.codemon.sulrail.presentation.ui.component.schedule.TicketInfo
 import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleTabRow
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.CameraPosition
 import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.rememberCameraPositionState
 
@@ -99,7 +100,11 @@ fun ScheduleDetailScreen(
     viewModel: ScheduleDetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val cameraPositionState = rememberCameraPositionState()
+    val cameraPositionState = rememberCameraPositionState {
+        // 남한 전체 보기 좌표로 명시적 초기화
+        val initialPosition = CameraPosition.fromLatLngZoom(LatLng(36.5, 127.5), 6f)
+        initialPosition
+    }
     val lazyListState = rememberLazyListState()
     val density = androidx.compose.ui.platform.LocalDensity.current
     val context = LocalContext.current
@@ -371,10 +376,6 @@ fun ScheduleDetailScreen(
         onDeleteClick = { viewModel.deleteSelectedItems() },
         onEditCompleteClick = { viewModel.completeEditMode() },
         onToggleItemSelection = { itemId -> viewModel.toggleItemSelection(itemId) },
-        onAddScheduleClick = { viewModel.toggleAddScheduleMenu() },
-        onScheduleAdjustClick = { viewModel.toggleScheduleAdjustMode() },
-        onMoveDayEarlier = { viewModel.moveDayEarlier() },
-        onMoveDayLater = { viewModel.moveDayLater() },
         onHideAddScheduleMenu = { viewModel.hideAddScheduleMenu() },
         onRecreateClick = { viewModel.recreateAiSchedule(scheduleId) }
     )
@@ -528,7 +529,7 @@ fun CollapsibleMapSection(
                 markers = uiState.markers,
                 routes = uiState.routes,
                 mapState = uiState.mapState,
-                cameraPositionState = rememberCameraPositionState(),
+                cameraPositionState = cameraPositionState,
                 shouldMaintainZoom = uiState.shouldMaintainZoom,
                 onMarkerClick = onMarkerClick,
                 onMapClick = onMapClick,
@@ -682,16 +683,17 @@ fun ScheduleItemListSection(
             key = { _, item -> item.id } // 이제 헤더는 음수 ID를 사용하므로 충돌하지 않음
         ) { index, item ->
             if (item.type == ScheduleItemType.COMPANION_HEADER) {
-                // 동행 그룹 헤더 렌더링
+                // 동행 그룹 헤더 렌더링 (마커 번호에 포함되지 않음)
                 CompanionGroupHeader(
                     title = item.title,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             } else {
                 // 일반 일정 아이템 렌더링
+                Log.d(TAG, "UI 렌더링: ${item.title}, sequence=${item.sequence}, 표시할 index=${item.sequence}")
                 ScheduleDetailItemCard(
                     item = item,
-                    index = item.sequence + 1, // sequence는 0부터 시작하므로 +1
+                    index = item.sequence, // API에서 받은 sequence를 그대로 사용 (이미 1부터 시작)
                     isSelected = uiState.selectedMarker?.id == item.id,
                     isLast = index == currentItems.size - 1,
                     // 동행 탭에서는 편집 모드 비활성화
@@ -823,10 +825,6 @@ private fun ScheduleDetailOverlay(
     onDeleteClick: () -> Unit,
     onEditCompleteClick: () -> Unit,
     onToggleItemSelection: (Long) -> Unit,
-    onAddScheduleClick: () -> Unit,
-    onScheduleAdjustClick: () -> Unit,
-    onMoveDayEarlier: () -> Unit,
-    onMoveDayLater: () -> Unit,
     onHideAddScheduleMenu: () -> Unit,
     onRecreateClick: () -> Unit
 ) {
@@ -835,19 +833,15 @@ private fun ScheduleDetailOverlay(
         if (uiState.currentTab == ScheduleTab.MY_TRAVEL) {
             BottomActionButtons(
                 modifier = Modifier.align(Alignment.BottomCenter),
-            uiState = uiState,
-            onAddPlaceClick = onNavigateToPlaceSearch,
-            onAddTrainClick = onNavigateToTrainPick,
-            onEditClick = onEditClick,
-            onSelectClick = onSelectClick,
-            onDeleteClick = onDeleteClick,
-            onEditCompleteClick = onEditCompleteClick,
-            onToggleItemSelection = onToggleItemSelection,
-            onAddScheduleClick = onAddScheduleClick,
-            onScheduleAdjustClick = onScheduleAdjustClick,
-            onMoveDayEarlier = onMoveDayEarlier,
-            onMoveDayLater = onMoveDayLater,
-            onRecreateClick = onRecreateClick
+                uiState = uiState,
+                onAddPlaceClick = onNavigateToPlaceSearch,
+                onAddTrainClick = onNavigateToTrainPick,
+                onEditClick = onEditClick,
+                onSelectClick = onSelectClick,
+                onDeleteClick = onDeleteClick,
+                onEditCompleteClick = onEditCompleteClick,
+                onToggleItemSelection = onToggleItemSelection,
+                onRecreateClick = onRecreateClick
             )
         }
         

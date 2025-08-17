@@ -380,7 +380,7 @@ private fun ScheduleItemIcon(
             }
             else -> {
                 Text(
-                    text = (index + 1).toString(),
+                    text = index.toString(),
                     color = MaterialTheme.colorScheme.onPrimary,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold

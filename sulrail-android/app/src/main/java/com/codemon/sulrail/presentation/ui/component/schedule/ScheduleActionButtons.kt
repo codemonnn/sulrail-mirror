@@ -24,10 +24,6 @@ fun BottomActionButtons(
     onDeleteClick: () -> Unit,
     onEditCompleteClick: () -> Unit,
     onToggleItemSelection: (Long) -> Unit,
-    onAddScheduleClick: () -> Unit = {},
-    onScheduleAdjustClick: () -> Unit = {},
-    onMoveDayEarlier: () -> Unit = {},
-    onMoveDayLater: () -> Unit = {},
     onRecreateClick: () -> Unit = {}
 ) {
     Surface(
@@ -52,22 +48,11 @@ fun BottomActionButtons(
                     hasSelectedItems = uiState.selectedItemsForEdit.isNotEmpty()
                 )
             }
-            uiState.isScheduleAdjustMode -> {
-                // 일정 조정 모드: "일정 당기기", "일정 미루기" 버튼
-                ScheduleAdjustModeButtons(
-                    onMoveDayEarlier = onMoveDayEarlier,
-                    onMoveDayLater = onMoveDayLater,
-                    onCompleteClick = onScheduleAdjustClick,
-                    canMoveEarlier = uiState.currentDayIndex > 0,
-                    canMoveLater = uiState.currentDayIndex < uiState.totalDays - 1,
-                    hasSelectedItem = uiState.selectedItemForAdjust != null
-                )
-            }
             uiState.isFromScheduleMain -> {
-                // ScheduleMain에서 온 경우: "일정추가", "일정조정", "편집" 버튼
+                // ScheduleMain에서 온 경우: "장소 추가", "기차 추가", "편집" 버튼
                 ScheduleMainModeButtons(
-                    onAddScheduleClick = onAddScheduleClick,
-                    onScheduleAdjustClick = onScheduleAdjustClick,
+                    onAddPlaceClick = onAddPlaceClick,
+                    onAddTrainClick = onAddTrainClick,
                     onEditClick = onEditClick
                 )
             }
@@ -249,30 +234,30 @@ private fun NormalModeButtons(
     }
 }
 
-// ScheduleMain에서 온 경우의 버튼들
+// ScheduleMain에서 온 경우의 버튼들 (일정조정 버튼 제거)
 @Composable
 private fun ScheduleMainModeButtons(
-    onAddScheduleClick: () -> Unit,
-    onScheduleAdjustClick: () -> Unit,
+    onAddPlaceClick: () -> Unit,
+    onAddTrainClick: () -> Unit,
     onEditClick: () -> Unit = {}
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Button(
-            onClick = onAddScheduleClick,
+            onClick = onAddPlaceClick,
             modifier = Modifier
                 .weight(1f)
                 .height(52.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary
+                containerColor = primaryLight
             )
         ) {
             Text(
-                text = "일정추가",
+                text = "장소 추가",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -280,16 +265,16 @@ private fun ScheduleMainModeButtons(
         }
         
         Button(
-            onClick = onScheduleAdjustClick,
+            onClick = onAddTrainClick,
             modifier = Modifier
                 .weight(1f)
                 .height(52.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary
+                containerColor = primaryLight
             )
         ) {
             Text(
-                text = "일정조정",
+                text = "기차 추가",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -314,74 +299,3 @@ private fun ScheduleMainModeButtons(
     }
 }
 
-// 일정 조정 모드의 버튼들
-@Composable
-private fun ScheduleAdjustModeButtons(
-    onMoveDayEarlier: () -> Unit,
-    onMoveDayLater: () -> Unit,
-    onCompleteClick: () -> Unit,
-    canMoveEarlier: Boolean,
-    canMoveLater: Boolean,
-    hasSelectedItem: Boolean = false
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Button(
-            onClick = onMoveDayEarlier,
-            enabled = hasSelectedItem && canMoveEarlier,
-            modifier = Modifier
-                .weight(1f)
-                .height(52.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-            )
-        ) {
-            Text(
-                text = "일정 당기기",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        
-        Button(
-            onClick = onMoveDayLater,
-            enabled = hasSelectedItem && canMoveLater,
-            modifier = Modifier
-                .weight(1f)
-                .height(52.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-            )
-        ) {
-            Text(
-                text = "일정 미루기",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
-        
-        IconButton(
-            onClick = onCompleteClick,
-            modifier = Modifier
-                .size(52.dp)
-                .background(
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
-                    shape = RoundedCornerShape(8.dp)
-                )
-        ) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = "완료",
-                tint = MaterialTheme.colorScheme.onSurface
-            )
-        }
-    }
-}

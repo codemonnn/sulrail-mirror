@@ -167,7 +167,7 @@ object ScheduleMapper {
             },
             index = index,
             distance = distance,
-            trainType = trainType ?: "Unknown",
+            trainType = trainType,
             departureStation = departureStation?.toEntity() ?: Station(
                 stationId = 0L,
                 name = "Unknown Station",
@@ -237,7 +237,7 @@ object ScheduleMapper {
                 id = 0L,
                 index = 0,
                 distance = null,
-                trainType = "Unknown",
+                trainType = "일반열차",
                 departureStation = Station(
                     stationId = 0L,
                     name = "Unknown Station",
