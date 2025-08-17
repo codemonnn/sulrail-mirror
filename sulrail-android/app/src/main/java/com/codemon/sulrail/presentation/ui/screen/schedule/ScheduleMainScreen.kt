@@ -424,7 +424,7 @@ private fun TravelChecklistSection(
                     ),
                     contentDescription = if (isExpanded) "접기" else "펼치기",
                     tint = Color(0xFF2E7D32),
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
             Spacer(modifier = Modifier.height(4.dp))
