@@ -11,11 +11,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
+import com.bumptech.glide.integration.compose.GlideImage
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.domain.entity.place.PlaceCategoryType
@@ -81,21 +84,13 @@ fun PlaceCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.Top
             ) {
-                // 이미지 (임시로 아이콘 사용)
-                Box(
+                // 이미지 (Glide 사용)
+                PlaceImageBox(
+                    imageUrl = imageUrl,
                     modifier = Modifier
                         .size(80.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.logo),
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
+                )
 
                 Column(
                     modifier = Modifier.weight(1f),
@@ -202,6 +197,48 @@ fun PlaceCard(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * 장소 이미지를 표시하는 Box 컴포넌트
+ * 이미지가 없거나 로딩 실패 시 로고를 플레이스홀더로 표시
+ */
+@OptIn(ExperimentalGlideComposeApi::class)
+@Composable
+private fun PlaceImageBox(
+    imageUrl: String?,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier) {
+        if (!imageUrl.isNullOrBlank()) {
+            // 이미지가 있는 경우 Glide로 로드
+            GlideImage(
+                model = imageUrl,
+                contentDescription = "장소 이미지",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            ) {
+                // 로딩 중이거나 실패했을 때 표시할 플레이스홀더
+                it.placeholder(R.drawable.logo)
+                    .error(R.drawable.logo)
+            }
+        } else {
+            // 이미지가 없는 경우 로고 표시
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.logo),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                )
             }
         }
     }
