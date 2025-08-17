@@ -1,5 +1,6 @@
 package com.codemon.sulrail.mate.presentation;
 
+import com.codemon.sulrail.mate.application.MateReviewService;
 import com.codemon.sulrail.mate.application.MateService;
 import com.codemon.sulrail.mate.application.command.AcceptApplicationCommand;
 import com.codemon.sulrail.mate.application.command.BookmarkMateCommand;
@@ -11,6 +12,7 @@ import com.codemon.sulrail.mate.application.result.CreateMateReviewResult;
 import com.codemon.sulrail.mate.application.result.MateDashboardResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentDetailResult;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentResult;
+import com.codemon.sulrail.mate.application.result.SearchRevieweeResult;
 import com.codemon.sulrail.mate.presentation.request.AcceptApplicationRequest;
 import com.codemon.sulrail.mate.presentation.request.ApplyMateRequest;
 import com.codemon.sulrail.mate.presentation.request.BookmarkMateRequest;
@@ -29,6 +31,7 @@ import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentDetai
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentPlanResponse;
 import com.codemon.sulrail.mate.presentation.response.SearchMateRecruitmentResponse;
 import com.codemon.sulrail.mate.application.result.SearchMateRecruitmentPlanResult;
+import com.codemon.sulrail.mate.presentation.response.SearchRevieweeResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
@@ -51,6 +54,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/mate")
 public class MateController {
     private final MateService mateService;
+    private final MateReviewService mateReviewService;
 
     @PostMapping
     public ResponseEntity<RecruitMateResponse> recruitMate(@RequestBody @Valid RecruitMateRequest request) {
@@ -137,10 +141,16 @@ public class MateController {
     }
 
     @PostMapping("/mate-review")
-    public ResponseEntity<CreateMateReviewResult> createMateReview(
-            @RequestBody @Valid CreateMateReviewRequest request
-    ) {
-        mateService.createReviews(request.toCommand());
+    public ResponseEntity<CreateMateReviewResult> createMateReview(@RequestBody @Valid CreateMateReviewRequest request) {
+        mateReviewService.createReviews(request.toCommand());
+
         return ResponseEntity.ok(new CreateMateReviewResult(true));
+    }
+
+    @GetMapping("/{mate-recruitment-id}/reviewee")
+    public ResponseEntity<SearchRevieweeResponse> createMateReview(@PathVariable("mate-recruitment-id") Long mateRecruitmentId) {
+        SearchRevieweeResult result = mateReviewService.searchRevieweeResult(mateRecruitmentId);
+
+        return ResponseEntity.ok(SearchRevieweeResponse.from(result));
     }
 }

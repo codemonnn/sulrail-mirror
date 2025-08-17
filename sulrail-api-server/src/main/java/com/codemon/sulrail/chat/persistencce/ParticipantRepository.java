@@ -57,6 +57,17 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
     @Query("""
         SELECT p
         FROM Participant p
+        JOIN ChatRoom mateChat ON p.chatRoom = mateChat
+        JOIN MateRecruitment mr ON mateChat.mateRecruitment = mr
+        WHERE p.member.id = :memberId
+        AND mateChat.mateRecruitment.id = :mateRecruitmentId AND mateChat.chatRoomType = 'MATE'
+        AND p.isLeft = FALSE
+    """)
+    Optional<Participant> findMateByMateRecruitmentIdAndMemberIdAndIsLeftFalse(Long mateRecruitmentId, Long memberId);
+
+    @Query("""
+        SELECT p
+        FROM Participant p
         JOIN FETCH p.chatRoom
         JOIN FETCH p.member
         WHERE p.chatRoom.mateRecruitment = :mateRecruitment
@@ -84,4 +95,20 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
         AND p.isLeft = false
     """)
     List<Participant> findAllByChatRoomAndIsLeftFalseWithMember(ChatRoom chatRoom);
+
+    @Query("""
+        SELECT p
+        FROM Participant p
+        JOIN FETCH p.member
+        WHERE p.chatRoom.mateRecruitment.id = :mateRecruitmentId
+        AND p.chatRoom.chatRoomType = 'MATE'
+        AND p.isLeft = FALSE
+        AND p.member.id != :reviewerMemberId
+        AND p.id NOT IN (
+            SELECT mr.reviewee.id
+            FROM MateReview mr
+            WHERE mr.reviewer.id = :reviewerMemberId
+        )
+    """)
+    List<Participant> findAllReviewees(Long mateRecruitmentId, Long reviewerMemberId);
 }

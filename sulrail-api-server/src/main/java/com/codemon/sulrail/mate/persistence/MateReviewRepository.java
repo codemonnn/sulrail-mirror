@@ -9,13 +9,4 @@ import java.util.Set;
 
 @Repository
 public interface MateReviewRepository extends JpaRepository<MateReview, Long> {
-    @Query("""
-        select mr.reviewee.id
-        from MateReview mr
-        where mr.reviewer.id = :reviewerId
-          and mr.reviewee.id in :revieweeIds
-          and mr.isDeleted = false
-    """)
-    Set<Long> findReviewedRevieweeIds(Long reviewerId, Set<Long> revieweeIds);
-
 }
