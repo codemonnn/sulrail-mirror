@@ -2,6 +2,7 @@ package com.codemon.sulrail.data.remote.api
 
 import com.codemon.sulrail.data.remote.dto.CommonResponse
 import com.codemon.sulrail.data.remote.dto.schedule.request.CustomPlanCreateRequestDTO
+import com.codemon.sulrail.data.remote.dto.schedule.request.MateScheduleCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanUpdateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlanSequenceUpdateRequestDTO
@@ -111,4 +112,11 @@ interface ScheduleApi {
     suspend fun confirmAiSchedule(
         @Body request: ScheduleAiConfirmedRequestDTO
     ): ScheduleAiConfirmedResponseDTO
+
+    // 내 스케줄에 동행 추가
+    @POST("/schedule/{schedule-id}/mate")
+    suspend fun createMateSchedule(
+        @Path("schedule-id") scheduleId: Long,
+        @Body request: MateScheduleCreateRequestDTO
+    ): CommonResponse
 }

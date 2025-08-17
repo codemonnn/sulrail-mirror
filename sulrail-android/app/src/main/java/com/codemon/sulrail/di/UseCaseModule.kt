@@ -17,6 +17,7 @@ import com.codemon.sulrail.domain.usecase.member.RegisterFcmTokenUseCase
 import com.codemon.sulrail.domain.usecase.region.GetRegionsUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreateAiScheduleUseCase
+import com.codemon.sulrail.domain.usecase.schedule.CreateMateScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeleteScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetSchedulesUseCase
@@ -93,6 +94,12 @@ object UseCaseModule {
     fun provideGetScheduleDetailUseCase(
         scheduleRepository: ScheduleRepository
     ): GetScheduleDetailUseCase = GetScheduleDetailUseCase(scheduleRepository)
+
+    @Provides
+    @Singleton
+    fun provideCreateMateScheduleUseCase(
+        scheduleRepository: ScheduleRepository
+    ): CreateMateScheduleUseCase = CreateMateScheduleUseCase(scheduleRepository)
 
     @Provides
     @Singleton
