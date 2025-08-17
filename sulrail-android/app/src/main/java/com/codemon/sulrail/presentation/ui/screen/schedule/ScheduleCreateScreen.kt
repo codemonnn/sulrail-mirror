@@ -57,7 +57,7 @@ fun ScheduleCreateScreen(
         listOf(
             ScheduleStep("title", "여행 제목", "✏️", "멋진 여행의 시작이에요!"),
             ScheduleStep("dates", "여행 기간", "📅", "언제 떠나시나요?"),
-            ScheduleStep("stations", "출발지/최종 도착지", "🚂", "어디서 출발하시나요?"),
+            ScheduleStep("stations", "출발지와 귀가지", "📍", "어디서 시작해서 어디로 돌아가시나요?"),
             ScheduleStep("regions", "여행 지역", "🗺️", "어떤 지역을 여행하시나요?"),
             ScheduleStep("themes", "선호 테마", "🎨", "어떤 테마를 좋아하시나요?"),
             ScheduleStep("companion", "동행자", "👥", "누구와 함께하시나요?"),
@@ -153,11 +153,11 @@ fun ScheduleCreateScreen(
                 )
             )
     ) {
-        // 뒤로가기 버튼만 있는 상단바
+        // 뒤로가기 버튼과 진행률 표시가 있는 상단바
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 4.dp),
+                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
@@ -175,14 +175,26 @@ fun ScheduleCreateScreen(
                     tint = Color(0xFF374151)
                 )
             }
+            
+            // 진행률 표시 (StepDots)
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                steps.forEachIndexed { index, _ ->
+                    StepDot(
+                        isActive = index == currentStep,
+                        isCompleted = index < currentStep,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
+            }
+            
+            // 오른쪽 공간 균형 맞추기 (뒤로가기 버튼과 동일한 크기)
+            Box(modifier = Modifier.size(48.dp))
         }
-
-        // 진행률 표시
-        ProgressIndicator(
-            current = currentStep,
-            total = steps.size,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
-        )
 
         // 메인 콘텐츠
         Box(
@@ -246,21 +258,6 @@ fun ScheduleCreateScreen(
 
         // 하단 버튼과 단계 표시
         Column {
-            // 단계 표시 점들
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 16.dp),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                steps.forEachIndexed { index, _ ->
-                    StepDot(
-                        isActive = index == currentStep,
-                        isCompleted = index < currentStep,
-                        modifier = Modifier.padding(horizontal = 4.dp)
-                    )
-                }
-            }
 
             // 다음 버튼
             Card(
@@ -283,14 +280,10 @@ fun ScheduleCreateScreen(
                     enabled = isStepComplete(),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp),
+                        .height(48.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isStepComplete()) {
-                            if (currentStep == steps.size - 1) {
-                                Color(0xFF10B981) // 초록색 (완료)
-                            } else {
-                                Color(0xFF06B6D4) // 청록색 (다음)
-                            }
+                            MaterialTheme.colorScheme.primary
                         } else {
                             Color(0xFFE5E7EB)
                         },
@@ -316,15 +309,9 @@ fun ScheduleCreateScreen(
                             )
                         } else {
                             Text(
-                                "다음",
+                                "다음으로",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Icon(
-                                imageVector = Icons.Default.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
@@ -500,7 +487,7 @@ private fun StationsStepContent(
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // 출발지 선택
         Text(
-            text = "출발지",
+            text = "여행을 어디서 출발할까요?",
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
             color = Color(0xFF374151)
@@ -522,7 +509,7 @@ private fun StationsStepContent(
 
         // 최종 도착지 선택
         Text(
-            text = "최종 도착지",
+            text = "여행이 끝난 후 어디로 갈 예정인가요?",
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
             color = Color(0xFF374151)
