@@ -8,6 +8,8 @@ services:
     networks:
       - codemon-bridge
     volumes:
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
       - sulrail-upload:/images
 
 volumes:
