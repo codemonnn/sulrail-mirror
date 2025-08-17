@@ -67,8 +67,16 @@ public class PlaceService {
                         PlaceRepository.PlaceImageProjection::getImgUrl,
                         (a, b) -> a
                 ));
+        List<ReviewRepository.PlaceReviewAgg> aggs =
+                reviewRepository.aggregateByPlaceIds(placeIds);
 
-        return SearchPlaceResult.of(po, imageUrlByPlaceId);
+        Map<Long, int[]> reviewAggByPlaceId = aggs.stream()
+                .collect(Collectors.toMap(
+                        ReviewRepository.PlaceReviewAgg::getPlaceId,
+                        a -> new int[]{ a.getTotal().intValue(), a.getPositive() == null ? 0 : a.getPositive().intValue() }
+                ));
+
+        return SearchPlaceResult.of(po, imageUrlByPlaceId, reviewAggByPlaceId);
     }
 
     public AllFirstCategoryResult getAllFirstCategories() {
