@@ -14,7 +14,6 @@ import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.mate.application.command.AcceptApplicationCommand;
 import com.codemon.sulrail.mate.application.command.BookmarkMateCommand;
 import com.codemon.sulrail.mate.application.command.CancelBookmarkCommand;
-import com.codemon.sulrail.mate.application.command.CreateMateReviewCommand;
 import com.codemon.sulrail.mate.application.command.EditMateRecruitmentCommand;
 import com.codemon.sulrail.mate.application.command.RecruitMateCommand;
 import com.codemon.sulrail.mate.application.command.SearchMateRecruitmentCommand;
@@ -25,11 +24,9 @@ import com.codemon.sulrail.mate.domain.Bookmark;
 import com.codemon.sulrail.mate.domain.BookmarkId;
 import com.codemon.sulrail.mate.domain.GenderFilter;
 import com.codemon.sulrail.mate.domain.MateRecruitment;
-import com.codemon.sulrail.mate.domain.MateReview;
 import com.codemon.sulrail.mate.persistence.BookmarkRepository;
 import com.codemon.sulrail.mate.persistence.MateQueryRepository;
 import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
-import com.codemon.sulrail.mate.persistence.MateReviewRepository;
 import com.codemon.sulrail.mate.persistence.po.MateRecruitmentPo;
 import com.codemon.sulrail.member.domain.Gender;
 import com.codemon.sulrail.member.domain.Member;
@@ -48,13 +45,8 @@ import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -291,11 +283,12 @@ public class MateService {
 
         Integer totalGuest = mateRecruitmentRepository.countGuest(requesterId);
         Integer totalHost = mateRecruitmentRepository.countHost(requesterId);
+        Integer application = participantRepository.countCurrentApplication(requesterId);
 
         Pageable topNPageable = PageRequest.of(0, 5);
         List<MateRecruitmentPo> recentPostings = mateRecruitmentRepository.findTopByOrderByCreatedAtDesc(member.getId(), member.getAge(), GenderFilter.valueOf(member.getGender().name()), topNPageable);
         List<MateRecruitmentPo> soonStartings = mateRecruitmentRepository.findTopByOrderByStartDateDesc(member.getId(), member.getAge(), GenderFilter.valueOf(member.getGender().name()), topNPageable);
 
-        return MateDashboardResult.of(totalGuest, totalHost, recentPostings, soonStartings);
+        return MateDashboardResult.of(totalGuest, totalHost, application, recentPostings, soonStartings);
     }
 }

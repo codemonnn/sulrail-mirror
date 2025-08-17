@@ -25,6 +25,21 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
 
     Boolean existsByChatRoomIdAndMemberIdAndIsLeftFalse(Long chatRoomId, Long memberId);
 
+    @Query("""
+        SELECT COUNT(*)
+        FROM Participant p
+        LEFT JOIN Participant mateParticipant ON (
+            p.member.id = mateParticipant.member.id
+            AND mateParticipant.chatRoom.chatRoomType = 'MATE'
+            AND mateParticipant.chatRoom.mateRecruitment = p.chatRoom.mateRecruitment
+        )
+        WHERE p.member.id = :memberId
+        AND p.chatRoom.chatRoomType = 'APPLY'
+        AND p.isLeft = FALSE
+        AND mateParticipant = NULL
+    """)
+    Integer countCurrentApplication(Long memberId);
+
     Optional<Participant> findByMemberIdAndChatRoomId(Long memberId, Long chatRoomId);
 
     @Query("""

@@ -9,13 +9,15 @@ import java.util.List;
 public record MateDashboardResult(
         Integer totalGuestCount,
         Integer totalHostCount,
+        Integer applicationCount,
         List<MateRecruitmentResult> closestDeadlineMates,
         List<MateRecruitmentResult> closestPostedMates
 ) {
-    public static MateDashboardResult of(Integer totalGuestCount, Integer totalHostCount, List<MateRecruitmentPo> closestDeadlines, List<MateRecruitmentPo> closestPosted) {
+    public static MateDashboardResult of(Integer totalGuestCount, Integer totalHostCount, Integer applicationCount, List<MateRecruitmentPo> closestDeadlines, List<MateRecruitmentPo> closestPosted) {
         return new MateDashboardResult(
                 totalGuestCount,
                 totalHostCount,
+                applicationCount,
                 closestDeadlines.stream().map(MateRecruitmentResult::from).toList(),
                 closestPosted.stream().map(MateRecruitmentResult::from).toList());
     }

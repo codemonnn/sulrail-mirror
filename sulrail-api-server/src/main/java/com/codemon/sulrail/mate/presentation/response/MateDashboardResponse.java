@@ -10,6 +10,7 @@ public record MateDashboardResponse(
         Boolean success,
         Integer totalGuestCount,
         Integer totalHostCount,
+        Integer applyChatCount,
         List<MateRecruitment> closestDeadlineMates,
         List<MateRecruitment> closestPostedMates
 ) {
@@ -18,6 +19,7 @@ public record MateDashboardResponse(
                 true,
                 result.totalGuestCount(),
                 result.totalHostCount(),
+                result.applicationCount(),
                 result.closestDeadlineMates().stream().map(MateRecruitment::from).toList(),
                 result.closestDeadlineMates().stream().map(MateRecruitment::from).toList()
         );
