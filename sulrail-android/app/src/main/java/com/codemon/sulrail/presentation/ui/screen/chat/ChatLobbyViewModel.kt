@@ -30,7 +30,8 @@ class ChatLobbyViewModel @Inject constructor(
         viewModelScope.launch {
             fcmEventManager.events.collect { e ->
                 if (e.type == "MESSAGE" && e.roomId != null) {
-                    applyIncomingMessage(e.roomId, e.content, e.sentAt)
+//                    applyIncomingMessage(e.roomId, e.content, e.sentAt)
+                    loadChatRooms()
                 }
             }
         }
