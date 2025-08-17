@@ -104,17 +104,21 @@ class ProfileMainViewModel @Inject constructor(
 
     fun logout() {
         viewModelScope.launch {
+            android.util.Log.d("ProfileMainViewModel", "logout() 호출됨")
             _uiState.value = _uiState.value.copy(isLogoutLoading = true, errorMessage = null)
 
             try {
+                android.util.Log.d("ProfileMainViewModel", "signOutUseCase 호출 시작")
                 signOutUseCase().fold(
                     onSuccess = {
+                        android.util.Log.d("ProfileMainViewModel", "로그아웃 성공")
                         _uiState.value = _uiState.value.copy(
                             isLogoutLoading = false,
                             isLoggedOut = true
                         )
                     },
                     onFailure = { error ->
+                        android.util.Log.e("ProfileMainViewModel", "로그아웃 실패: ${error.message}")
                         _uiState.value = _uiState.value.copy(
                             isLogoutLoading = false,
                             errorMessage = error.message ?: "로그아웃 중 오류가 발생했습니다."
@@ -122,6 +126,7 @@ class ProfileMainViewModel @Inject constructor(
                     }
                 )
             } catch (e: Exception) {
+                android.util.Log.e("ProfileMainViewModel", "로그아웃 예외: ${e.message}")
                 _uiState.value = _uiState.value.copy(
                     isLogoutLoading = false,
                     errorMessage = "로그아웃 중 오류가 발생했습니다."
