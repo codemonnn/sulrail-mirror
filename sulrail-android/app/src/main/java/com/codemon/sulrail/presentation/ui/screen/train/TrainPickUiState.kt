@@ -18,13 +18,16 @@ data class TrainPickUiState(
     val trainSchedules: List<TrainSchedule> = emptyList(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val pageNo: Int = 1,
-    val totalCount: Int = 0,
+    val size: Int? = null,
+    val lastDepPlanTime: String? = null,
+    val lastTrainNo: Int? = null,
     val isCreatingPlan: Boolean = false,
     val planCreationSuccess: Boolean = false,
     val planCreationError: String? = null,
     val showConfirmModal: Boolean = false,
-    val selectedTrain: TrainSchedule? = null
+    val selectedTrain: TrainSchedule? = null,
+    val isLoadingMore: Boolean = false,
+    val hasMorePages: Boolean = true
 ) {
     val formattedDateTime: String
         get() = DateTimeUtils.formatScheduleDateTime(depDate, selectedAmPm, selectedHour)

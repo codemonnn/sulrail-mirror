@@ -41,32 +41,60 @@ class TrainPickViewModel @Inject constructor(
     val uiState: StateFlow<TrainPickUiState> = _uiState.asStateFlow()
 
     init {
-        Log.d("TrainPickViewModel", "scheduleId: ${uiState.value.scheduleId}")
         loadTrainSchedules()
     }
 
-    private fun loadTrainSchedules() {
+    private fun loadTrainSchedules(isRefresh: Boolean = false) {
         val currentState = _uiState.value
         if (currentState.depPlaceCode.isEmpty() || currentState.arrPlaceCode.isEmpty() || currentState.depDate == null) {
             return
         }
 
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            if (isRefresh) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = true, 
+                    errorMessage = null,
+                    trainSchedules = emptyList(),
+                    size = null,
+                    lastDepPlanTime = null,
+                    lastTrainNo = null,
+                    hasMorePages = true
+                )
+            } else {
+                _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+            }
             
             val request = TrainScheduleGet(
                 depPlaceCode = currentState.depPlaceCode,
                 arrPlaceCode = currentState.arrPlaceCode,
                 depDate = currentState.depDate!!,
-                pageNo = currentState.pageNo
+                size = 300,
+                lastDepPlanTime = null,
+                lastTrainNo = null
+//                size = if (isRefresh) null else currentState.size,
+//                lastDepPlanTime = if (isRefresh) null else currentState.lastDepPlanTime,
+//                lastTrainNo = if (isRefresh) null else currentState.lastTrainNo
             )
             
             getTrainSchedulesUseCase(request).fold(
                 onSuccess = { scheduleInfo ->
+                    val updatedSchedules = if (isRefresh) {
+                        scheduleInfo.trainSchedule
+                    } else {
+                        currentState.trainSchedules + scheduleInfo.trainSchedule
+                    }
+                    
+                    val hasMore = scheduleInfo.hasNext
+                    val lastSchedule = updatedSchedules.lastOrNull()
+                    
                     _uiState.value = _uiState.value.copy(
-                        trainSchedules = scheduleInfo.trainSchedule,
-                        totalCount = scheduleInfo.totalCount,
-                        isLoading = false
+                        trainSchedules = updatedSchedules,
+                        size = if (isRefresh && scheduleInfo.trainSchedule.isNotEmpty()) scheduleInfo.trainSchedule.size else currentState.size,
+                        lastDepPlanTime = lastSchedule?.depPlanTime,
+                        lastTrainNo = lastSchedule?.trainNo,
+                        isLoading = false,
+                        hasMorePages = hasMore
                     )
                 },
                 onFailure = { throwable ->
@@ -139,8 +167,60 @@ class TrainPickViewModel @Inject constructor(
         }
     }
 
+    fun loadNextPage() {
+        val currentState = _uiState.value
+        
+        if (currentState.isLoading || currentState.isLoadingMore || !currentState.hasMorePages) {
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.value = currentState.copy(isLoadingMore = true)
+            
+            val request = TrainScheduleGet(
+                depPlaceCode = currentState.depPlaceCode,
+                arrPlaceCode = currentState.arrPlaceCode,
+                depDate = currentState.depDate!!,
+                size = currentState.size,
+                lastDepPlanTime = currentState.lastDepPlanTime,
+                lastTrainNo = currentState.lastTrainNo
+            )
+            
+            Log.d("TrainPickViewModel", "=== loadNextPage API Request Debug ===")
+            Log.d("TrainPickViewModel", "depPlaceCode: ${request.depPlaceCode}")
+            Log.d("TrainPickViewModel", "arrPlaceCode: ${request.arrPlaceCode}")
+            Log.d("TrainPickViewModel", "depDate: ${request.depDate}")
+            Log.d("TrainPickViewModel", "size: ${request.size}")
+            Log.d("TrainPickViewModel", "lastDepPlanTime: ${request.lastDepPlanTime}")
+            Log.d("TrainPickViewModel", "lastTrainNo: ${request.lastTrainNo}")
+            Log.d("TrainPickViewModel", "=====================================")
+            
+            getTrainSchedulesUseCase(request).fold(
+                onSuccess = { scheduleInfo ->
+                    val updatedSchedules = currentState.trainSchedules + scheduleInfo.trainSchedule
+                    val hasMore = scheduleInfo.hasNext
+                    val lastSchedule = updatedSchedules.lastOrNull()
+                    
+                    _uiState.value = _uiState.value.copy(
+                        trainSchedules = updatedSchedules,
+                        lastDepPlanTime = lastSchedule?.depPlanTime,
+                        lastTrainNo = lastSchedule?.trainNo,
+                        isLoadingMore = false,
+                        hasMorePages = hasMore
+                    )
+                },
+                onFailure = { throwable ->
+                    _uiState.value = _uiState.value.copy(
+                        isLoadingMore = false,
+                        errorMessage = throwable.message ?: "추가 열차 정보를 불러오는데 실패했습니다."
+                    )
+                }
+            )
+        }
+    }
+
     fun refreshTrainList() {
-        loadTrainSchedules()
+        loadTrainSchedules(isRefresh = true)
     }
     
     fun clearPlanCreationState() {

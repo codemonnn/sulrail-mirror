@@ -11,12 +11,6 @@ data class TrainScheduleGetResponseDTO(
     @SerializedName("route")
     val route: List<TrainRouteDTO>,
 
-    @SerializedName("totalCount")
-    val totalCount: Int,
-
-    @SerializedName("pageNo")
-    val pageNo: Int,
-
-    @SerializedName("numOfRows")
-    val numOfRows: Int
+    @SerializedName("hasNext")
+    val hasNext: Boolean
 )

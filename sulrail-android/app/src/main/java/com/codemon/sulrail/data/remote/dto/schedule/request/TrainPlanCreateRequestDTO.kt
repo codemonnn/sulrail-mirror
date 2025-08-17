@@ -6,7 +6,7 @@ data class TrainPlanCreateRequestDTO(
     @SerializedName("scheduleId")
     val scheduleId: Long,
 
-    @SerializedName("trainType")
+    @SerializedName("grade")
     val trainType: String,
 
     @SerializedName("startStationId")

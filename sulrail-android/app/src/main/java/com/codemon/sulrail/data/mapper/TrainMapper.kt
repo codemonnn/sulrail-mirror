@@ -17,7 +17,9 @@ object TrainMapper {
             depPlaceCode = depPlaceCode,
             arrPlaceCode = arrPlaceCode,
             depDate = depDate.toString(),
-            pageNo = pageNo
+            size = size,
+            lastDepPlanTime = lastDepPlanTime,
+            lastTrainNo = lastTrainNo
         )
     }
 
@@ -27,7 +29,9 @@ object TrainMapper {
         depPlaceCode.let { map["depPlaceCode"] = it }
         arrPlaceCode.let { map["arrPlaceCode"] = it }
         depDate.let { map["depDate"] = it }
-        pageNo.let { map["pageNo"] = it }
+        size?.let { map["size"] = it }
+        lastDepPlanTime?.let { map["lastDepPlanTime"] = it }
+        lastTrainNo?.let { map["lastTrainNo"] = it }
 
         return map
     }
@@ -55,9 +59,7 @@ object TrainMapper {
                     adultCharge = it.adultCharge
                 )
             },
-            totalCount = totalCount,
-            pageNo = pageNo,
-            numOfRows = numOfRows
+            hasNext = hasNext
         )
     }
 
