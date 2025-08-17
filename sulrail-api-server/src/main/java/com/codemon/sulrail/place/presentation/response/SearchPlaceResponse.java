@@ -27,7 +27,9 @@ public record SearchPlaceResponse(
             String firstCategoryName,
             String SecondCategoryName,
             String image,
-            Double relevanceScore
+            Double relevanceScore,
+            Integer reviewCount,
+            Double positiveRatio
     ) {
         public static Place from(SearchPlaceResult.PlaceResult result) {
             return new Place(
@@ -40,7 +42,9 @@ public record SearchPlaceResponse(
                     result.firstCategoryName(),
                     result.secondCategoryName(),
                     result.image(),
-                    result.relevanceScore()
+                    result.relevanceScore(),
+                    result.reviewCount(),
+                    result.positiveRatio()
             );
         }
     }
