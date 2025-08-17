@@ -54,7 +54,8 @@ import java.time.format.DateTimeFormatter
 fun MateCardList(
     recruitments: List<MateRecruitment>,
     onMateClick: (MateRecruitment) -> Unit,
-    onBookmarkClick: (Long) -> Unit
+    onBookmarkClick: (Long) -> Unit,
+    showBookmark: Boolean = true
 ) {
     LazyColumn(
         contentPadding = PaddingValues(12.dp),
@@ -64,7 +65,8 @@ fun MateCardList(
             MateCard(
                 recruitment = recruitment,
                 onClick = { onMateClick(recruitment) },
-                onBookmarkClick = { onBookmarkClick(recruitment.mateRecruitmentId) }
+                onBookmarkClick = { onBookmarkClick(recruitment.mateRecruitmentId) },
+                showBookmark = showBookmark
             )
         }
     }
@@ -77,7 +79,8 @@ fun MateCardList(
 fun MateCardHorizontalList(
     recruitments: List<MateRecruitment>,
     onMateClick: (MateRecruitment) -> Unit,
-    onBookmarkClick: (Long) -> Unit
+    onBookmarkClick: (Long) -> Unit,
+    showBookmark: Boolean = true
 ) {
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -87,6 +90,7 @@ fun MateCardHorizontalList(
                 recruitment = recruitment,
                 onClick = { onMateClick(recruitment) },
                 onBookmarkClick = { onBookmarkClick(recruitment.mateRecruitmentId) },
+                showBookmark = showBookmark,
                 modifier = Modifier.width(250.dp)
             )
         }
@@ -102,6 +106,7 @@ fun MateCard(
     recruitment: MateRecruitment,
     onClick: () -> Unit,
     onBookmarkClick: () -> Unit,
+    showBookmark: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val formatter = DateTimeFormatter.ofPattern("yyyy.MM.dd")
@@ -168,18 +173,29 @@ fun MateCard(
 //            }
             
             // 북마크 버튼 (우상단)
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(12.dp)
-                    .clickable { onBookmarkClick() }
-            ) {
-                Icon(
-                    painter = if (recruitment.bookmark) painterResource(R.drawable.ic_bookmark_fill) else painterResource(R.drawable.ic_bookmark_unfill),
-                    contentDescription = "북마크",
-                    tint = if (recruitment.bookmark) MaterialTheme.colorScheme.primary else Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
+            if (showBookmark) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                        .clickable { onBookmarkClick() }
+                ) {
+                    if (recruitment.bookmark) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_bookmark_fill),
+                            contentDescription = "북마크",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_bookmark_unfill),
+                            contentDescription = "북마크",
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
             }
             
             // 하단 정보
@@ -258,7 +274,8 @@ fun MateCardPreview() {
                     bookmark = false
                 ),
                 onClick = {},
-                onBookmarkClick = {}
+                onBookmarkClick = {},
+                showBookmark = true
             )
             
             // 여성 카드
@@ -276,7 +293,8 @@ fun MateCardPreview() {
                     bookmark = true
                 ),
                 onClick = {},
-                onBookmarkClick = {}
+                onBookmarkClick = {},
+                showBookmark = true
             )
             
             // 혼성 카드 (maxPeople null)
@@ -294,7 +312,8 @@ fun MateCardPreview() {
                     bookmark = false
                 ),
                 onClick = {},
-                onBookmarkClick = {}
+                onBookmarkClick = {},
+                showBookmark = true
             )
         }
     }
