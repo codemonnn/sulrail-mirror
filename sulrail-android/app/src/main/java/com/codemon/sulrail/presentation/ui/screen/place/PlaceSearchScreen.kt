@@ -97,7 +97,7 @@ fun PlaceSearchScreen(
                     )
                 }
             },
-            gesturesEnabled = true,
+            gesturesEnabled = false,
             modifier = modifier.fillMaxSize()
         ) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
