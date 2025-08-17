@@ -34,7 +34,7 @@ import androidx.navigation.NavController
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.codemon.sulrail.R
 import com.codemon.sulrail.domain.entity.chat.ChatMessage
-import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarWithTwoActions
+import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBarWithOneAction
 import com.codemon.sulrail.presentation.ui.component.NormalModal
 import com.codemon.sulrail.presentation.ui.component.RenameChatTitleModal
 import com.codemon.sulrail.presentation.viewmodel.UserDataViewModel
@@ -340,7 +340,7 @@ fun ChatRoomScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             Column ( modifier = Modifier.shadow(elevation = 2.dp) ) {
-                CenterAlignedAppBarWithTwoActions(
+                CenterAlignedAppBarWithOneAction(
                     title = uiState.title?.ifBlank { null } ?: "채팅방",
                     onNavigationClick = {
                         socketViewModel.unsubscribe(viewModel.chatRoomId)
@@ -353,12 +353,9 @@ fun ChatRoomScreen(
                             navController.popBackStack()
                         }
                     },
-                    firstActionIcon = R.drawable.ic_search_fill,
-                    onFirstActionClick = { /* TODO: 채팅 검색 */ },
-                    firstActionContentDescription = "검색",
-                    secondActionIcon = R.drawable.ic_menu_fill,
-                    onSecondActionClick = { showBottomSheet = true },
-                    secondActionContentDescription = "메뉴"
+                    actionIcon = R.drawable.ic_menu_fill,
+                    onActionClick = { showBottomSheet = true },
+                    actionContentDescription = "메뉴"
                 )
 
                 Row(
@@ -407,7 +404,7 @@ fun ChatRoomScreen(
 
                     Spacer(modifier = Modifier.width(12.dp))
 
-                    val dateFmt = DateTimeFormatter.ISO_DATE
+                    val dateFmt = DateTimeFormatter.ofPattern("yy.MM.dd")
                     val dateLine = remember(uiState.planStartDate, uiState.planEndDate) {
                         val s = uiState.planStartDate?.format(dateFmt)
                         val e = uiState.planEndDate?.format(dateFmt)
@@ -447,7 +444,7 @@ fun ChatRoomScreen(
                     val showReview  = isMate  && (uiState.planStartDate?.let { !today.isBefore(it) } == true) && (uiState.hasReviewed == false)
                     val buttonLabel: String? = when {
                         showAccept  -> "동행 수락"
-                        showAddPlan -> "내 계획에 추가하기"
+                        showAddPlan -> "내 계획에 추가"
                         showReview  -> "동행인 리뷰하기"
                         else        -> null
                     }
@@ -466,7 +463,7 @@ fun ChatRoomScreen(
                                         if (id != null) viewModel.acceptCompanion(id)
                                         else Log.w("ChatRoom", "상대 사용자 ID를 찾을 수 없습니다.")
                                     }
-                                    "내 계획에 추가하기" -> {
+                                    "내 계획에 추가" -> {
                                         val mateRecruitmentId = uiState.mateRecruitmentId
                                         if (mateRecruitmentId != null) {
                                             navController.navigate("chat_schedule_select/$mateRecruitmentId")
@@ -575,7 +572,13 @@ fun ChatRoomScreen(
                                 isMe = isMe,
                                 showProfile = showProfile,
                                 timeText = if (showTime) minuteTextOf(item) else null,
-                                profileUrl = if (isMe) null else uiState.participants[item.senderId]?.profile
+                                profileUrl = if (isMe) null else uiState.participants[item.senderId]?.profile,
+                                nickname = if (isMe) null else uiState.participants[item.senderId]?.nickname,
+                                onProfileClick = {
+                                    if (!isMe) {
+                                        navController.navigate("profile_detail/${item.senderId}")
+                                    }
+                                }
                             )
                             "JOIN" -> {
                                 val name = uiState.participants[item.senderId]?.nickname ?: item.senderId.toString()
@@ -719,7 +722,9 @@ fun ChatBubble(
     isMe: Boolean,
     showProfile: Boolean = true,
     timeText: String? = null,
-    profileUrl: String?
+    profileUrl: String?,
+    nickname: String? = null,
+    onProfileClick: () -> Unit = {}
 ) {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
 
@@ -729,32 +734,48 @@ fun ChatBubble(
         verticalAlignment = Alignment.Top
     ) {
         if (!isMe && showProfile) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape),
-                contentAlignment = Alignment.Center
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.width(52.dp)
             ) {
-                if (!profileUrl.isNullOrBlank()) {
-                    GlideImage(
-                        model = profileUrl,
-                        contentDescription = "채팅방 사진",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                        loading = placeholder(R.drawable.logo),
-                        failure = placeholder(R.drawable.logo)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.AccountCircle,
-                        contentDescription = "프로필 없음",
-                        tint = Color.LightGray
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .clickable { onProfileClick() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!profileUrl.isNullOrBlank()) {
+                        GlideImage(
+                            model = profileUrl,
+                            contentDescription = "채팅방 사진",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                            loading = placeholder(R.drawable.logo),
+                            failure = placeholder(R.drawable.logo)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.AccountCircle,
+                            contentDescription = "프로필 없음",
+                            tint = Color.LightGray
+                        )
+                    }
+                }
+                if (!nickname.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = nickname,
+                        fontSize = 10.sp,
+                        color = Color.Gray,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1
                     )
                 }
             }
             Spacer(modifier = Modifier.width(12.dp))
         } else if (!isMe) {
-            Spacer(modifier = Modifier.width(52.dp))
+            Spacer(modifier = Modifier.width(64.dp))
         }
 
         Row (verticalAlignment = Alignment.Bottom) {
