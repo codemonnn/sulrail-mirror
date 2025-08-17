@@ -1473,6 +1473,20 @@ class ScheduleDetailViewModel @Inject constructor(
     }
 
     /**
+     * Plan ID로부터 Place ID를 조회
+     * @param planId 조회할 plan ID
+     * @return Place ID 또는 null (PlacePlan이 아닌 경우)
+     */
+    fun getPlaceIdFromPlanId(planId: Long): Long? {
+        val schedule = _uiState.value.schedule ?: return null
+        val plan = schedule.plans?.find { it.id == planId } ?: return null
+        return when (plan) {
+            is com.codemon.sulrail.domain.entity.schedule.plan.Plan.PlacePlan -> plan.place.placeId
+            else -> null
+        }
+    }
+
+    /**
      * 특정 아이템을 다른 날로 이동
      */
     /**

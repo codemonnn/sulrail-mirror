@@ -367,7 +367,12 @@ fun ScheduleDetailScreen(
         },
         onNavigateToTrainPick = { onNavigateToTrainPick(uiState.schedule?.scheduleId ?: 0L) },
         onNavigateToTrainChange = onNavigateToTrainChange,
-        onNavigateToPlaceDetail = onNavigateToPlaceDetail,
+        onNavigateToPlaceDetail = { planId ->
+            val placeId = viewModel.getPlaceIdFromPlanId(planId)
+            if (placeId != null) {
+                onNavigateToPlaceDetail(placeId)
+            }
+        },
         onBottomSheetDismiss = { 
             showBottomSheet = false
             selectedItem = null

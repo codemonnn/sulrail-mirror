@@ -358,8 +358,8 @@ fun SulrailNavigation() {
                     onNavigateToTrainPick = { scheduleId ->
                         navController.navigate("train_add_method_select/${scheduleId}")
                     },
-                    onNavigateToTrainChange = {
-
+                    onNavigateToPlaceDetail = { placeId ->
+                        navController.navigate("place_detail/${placeId}")
                     }
                 )
             }
