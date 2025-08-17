@@ -2,12 +2,13 @@ package com.codemon.sulrail.presentation.ui.screen.train
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,6 +29,29 @@ fun TrainPickScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val listState = rememberLazyListState()
+    
+    LaunchedEffect(listState) {
+        snapshotFlow { 
+            val layoutInfo = listState.layoutInfo
+            val totalItemsCount = layoutInfo.totalItemsCount
+            val lastVisibleItemIndex = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+            lastVisibleItemIndex to totalItemsCount
+        }.collect { (lastVisibleItemIndex, totalItemsCount) ->
+            val currentState = viewModel.uiState.value
+            
+            val shouldLoadMore = currentState.trainSchedules.isNotEmpty() &&
+                currentState.hasMorePages &&
+                !currentState.isLoading &&
+                !currentState.isLoadingMore &&
+                lastVisibleItemIndex >= totalItemsCount - 3 &&
+                totalItemsCount > 0
+            
+            if (shouldLoadMore) {
+                viewModel.loadNextPage()
+            }
+        }
+    }
 
     LaunchedEffect(uiState.planCreationSuccess) {
         if (uiState.planCreationSuccess) {
@@ -148,9 +172,15 @@ fun TrainPickScreen(
                         
                         // 열차 리스트 - LazyColumn으로 스크롤 가능
                         LazyColumn(
+                            state = listState,
                             modifier = Modifier.fillMaxHeight()
                         ) {
-                            items(uiState.trainSchedules) { trainSchedule ->
+                            items(
+                                count = uiState.trainSchedules.size,
+                                key = { index -> uiState.trainSchedules[index].hashCode() }
+                            ) { index ->
+                                val trainSchedule = uiState.trainSchedules[index]
+                                
                                 TrainScheduleItem(
                                     trainSchedule = trainSchedule,
                                     onSelectTrain = { viewModel.showTrainConfirmModal(trainSchedule) },
@@ -158,11 +188,28 @@ fun TrainPickScreen(
                                 )
                                 
                                 // 마지막 아이템이 아닌 경우 구분선 추가
-                                if (uiState.trainSchedules.indexOf(trainSchedule) < uiState.trainSchedules.size - 1) {
+                                if (index < uiState.trainSchedules.size - 1) {
                                     HorizontalDivider(
                                         modifier = Modifier.padding(horizontal = 16.dp),
                                         color = Color(0xFFE0E0E0)
                                     )
+                                }
+                            }
+                            
+                            // 더 많은 페이지가 있고 로딩 중일 때 로딩 인디케이터 표시
+                            if (uiState.isLoadingMore) {
+                                item {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(24.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -216,11 +263,12 @@ fun TrainScheduleItem(
             // 출발/도착 시간 정보
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 // 출발 시각
                 Column(
-                    horizontalAlignment = Alignment.Start
+                    horizontalAlignment = Alignment.Start,
+                    modifier = Modifier.weight(1f)
                 ) {
                     Text(
                         text = "출발",
@@ -239,12 +287,13 @@ fun TrainScheduleItem(
                     text = "→",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp)
+                    modifier = Modifier.padding(end = 12.dp)
                 )
                 
                 // 도착 시각
                 Column(
-                    horizontalAlignment = Alignment.Start
+                    horizontalAlignment = Alignment.Start,
+                    modifier = Modifier.weight(1f)
                 ) {
                     Text(
                         text = "도착",
@@ -260,7 +309,7 @@ fun TrainScheduleItem(
             }
         }
 
-        Spacer(modifier = Modifier.width(50.dp))
+        Spacer(modifier = Modifier.width(16.dp))
 
         TextButton(
             onClick = onSelectTrain,

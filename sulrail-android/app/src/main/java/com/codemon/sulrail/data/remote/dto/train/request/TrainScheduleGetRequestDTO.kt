@@ -13,6 +13,12 @@ data class TrainScheduleGetRequestDTO(
     @SerializedName("depDate")
     val depDate: String,
 
-    @SerializedName("pageNo")
-    val pageNo: Int
+    @SerializedName("size")
+    val size: Int?,
+
+    @SerializedName("lastDepPlanTime")
+    val lastDepPlanTime: String?,
+
+    @SerializedName("lastTrainNo")
+    val lastTrainNo: Int?
 )
