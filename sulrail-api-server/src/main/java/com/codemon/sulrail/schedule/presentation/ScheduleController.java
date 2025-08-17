@@ -86,7 +86,7 @@ public class ScheduleController {
     }
 
     @GetMapping("/{schedule-id}")
-    public ResponseEntity<SearchScheduleDetailResponse> searchSheduleDetail(@PathVariable("schedule-id") Long scheduleId) {
+    public ResponseEntity<SearchScheduleDetailResponse> searchScheduleDetail(@PathVariable("schedule-id") Long scheduleId) {
         SearchScheduleDetailResult result = scheduleService.searchScheduleDetail(scheduleId);
 
         return ResponseEntity.ok(SearchScheduleDetailResponse.from(result));
