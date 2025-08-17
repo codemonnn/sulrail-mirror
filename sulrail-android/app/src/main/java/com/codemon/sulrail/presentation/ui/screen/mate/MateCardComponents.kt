@@ -225,7 +225,7 @@ fun MateCard(
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
-                        text = "${recruitment.leftSeat}/${recruitment.maxPeople}",
+                        text = "${recruitment.maxPeople - recruitment.leftSeat}/${recruitment.maxPeople}",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White
                     )
