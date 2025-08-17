@@ -5,6 +5,7 @@ import com.codemon.sulrail.data.mapper.MateMapper.toEntity
 import com.codemon.sulrail.data.mapper.MateMapper.toMateRecruitmentCreateDTO
 import com.codemon.sulrail.data.mapper.MateMapper.toMateRecruitmentUpdateDTO
 import com.codemon.sulrail.data.mapper.MateMapper.toQueryMap
+import com.codemon.sulrail.data.mapper.MemberMapper.toEntity
 import com.codemon.sulrail.data.mapper.ScheduleMapper.toEntity
 import com.codemon.sulrail.data.remote.api.MateApi
 import com.codemon.sulrail.data.remote.dto.mate.request.BookmarkCreateRequestDTO
@@ -14,6 +15,7 @@ import com.codemon.sulrail.domain.entity.mate.MateRecruitmentDetail
 import com.codemon.sulrail.domain.entity.mate.MateRecruitmentSearchFilter
 import com.codemon.sulrail.domain.entity.mate.MateRecruitment
 import com.codemon.sulrail.domain.entity.mate.MateReview
+import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.domain.entity.schedule.plan.Plan
 import com.codemon.sulrail.domain.repository.MateRepository
 import javax.inject.Inject
@@ -164,6 +166,19 @@ class MateRepositoryImpl @Inject constructor(
             }
         } catch (e: Exception) {
             Result.failure(Exception("동행 플랜 목록을 불러오는 중 오류가 발생했습니다: ${e.message}"))
+        }
+    }
+
+    override suspend fun getMateReviewee(mateRecruitmentId: Long): Result<List<BasicMember>> {
+        return try {
+            val response = mateApi.getMateReviewee(mateRecruitmentId)
+            if (response.success) {
+                Result.success(response.reviewees.map { it.toEntity() })
+            } else {
+                Result.failure(Exception("리뷰할 동행인 목록을 불러올 수 없습니다."))
+            }
+        } catch (e: Exception) {
+            Result.failure(Exception("리뷰할 동행인 목록을 불러오는 중 오류가 발생했습니다: ${e.message}"))
         }
     }
 }

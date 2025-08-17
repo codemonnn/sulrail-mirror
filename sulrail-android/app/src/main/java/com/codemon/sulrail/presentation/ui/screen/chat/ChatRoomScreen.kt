@@ -472,7 +472,12 @@ fun ChatRoomScreen(
                                             navController.navigate("chat_schedule_select/$mateRecruitmentId")
                                         }
                                     }
-                                    "동행인 리뷰하기" -> viewModel.markReviewedCompanion()
+                                    "동행인 리뷰하기" -> {
+                                        val mateRecruitmentId = uiState.mateRecruitmentId
+                                        if (mateRecruitmentId != null) {
+                                            navController.navigate("mate_review/$mateRecruitmentId")
+                                        }
+                                    }
                                 }
                             },
                             shape = RoundedCornerShape(8.dp),
