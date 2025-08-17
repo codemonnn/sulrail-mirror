@@ -87,6 +87,8 @@ private fun CalendarGrid(
     selectedDate: LocalDate?,
     onDateSelected: (LocalDate) -> Unit
 ) {
+    val today = LocalDate.now()
+    val maxSelectableDate = today.plusDays(6)
     val firstDayOfMonth = yearMonth.atDay(1)
     val lastDayOfMonth = yearMonth.atEndOfMonth()
     val days = mutableListOf<LocalDate>()
@@ -107,6 +109,9 @@ private fun CalendarGrid(
         items(days) { date ->
             val isSelected = date == selectedDate
             val isCurrentMonth = date.month == yearMonth.month
+            val isSelectable = isCurrentMonth && date >= today && date <= maxSelectableDate
+            val isDisabled = date < today || date > maxSelectableDate
+            
             Box(
                 modifier = Modifier
                     .aspectRatio(1f)
@@ -115,12 +120,16 @@ private fun CalendarGrid(
                         color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                         shape = CircleShape
                     )
-                    .clickable(enabled = isCurrentMonth) { onDateSelected(date) },
+                    .clickable(enabled = isSelectable) { onDateSelected(date) },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = date.dayOfMonth.toString(),
-                    color = if (isCurrentMonth) Color.Unspecified else Color.Gray,
+                    color = when {
+                        !isCurrentMonth -> Color.Gray
+                        isDisabled -> Color.LightGray
+                        else -> Color.Unspecified
+                    },
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                 )
             }
