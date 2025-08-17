@@ -10,6 +10,7 @@ import com.codemon.sulrail.schedule.application.command.UpdatePlanSequenceComman
 import com.codemon.sulrail.schedule.application.result.CreateCustomPlanResult;
 import com.codemon.sulrail.schedule.application.result.CreatePlacePlanResult;
 import com.codemon.sulrail.schedule.application.result.CreateTrainPlanResult;
+import com.codemon.sulrail.schedule.application.result.SearchClosestPlanResult;
 import com.codemon.sulrail.schedule.presentation.request.CreateCustomPlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreatePlacePlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.CreateTrainPlanRequest;
@@ -18,6 +19,7 @@ import com.codemon.sulrail.schedule.presentation.request.UpdatePlacePlanRequest;
 import com.codemon.sulrail.schedule.presentation.request.UpdatePlanSequenceRequest;
 import com.codemon.sulrail.schedule.presentation.response.CreatePlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.DeletePlanResponse;
+import com.codemon.sulrail.schedule.presentation.response.SearchClosestPlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.UpdateCustomPlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.UpdatePlacePlanResponse;
 import com.codemon.sulrail.schedule.presentation.response.UpdatePlanSequenceResponse;
@@ -27,6 +29,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -73,6 +76,13 @@ public class PlanController {
         CreateTrainPlanResult result = planService.createTrainPlan(command);
 
         return ResponseEntity.ok(CreatePlanResponse.from(result));
+    }
+
+    @GetMapping("/closest")
+    public ResponseEntity<SearchClosestPlanResponse> searchClosestPlan() {
+        SearchClosestPlanResult result = planService.searchClosestPlan();
+
+        return ResponseEntity.ok(SearchClosestPlanResponse.from(result));
     }
 
     @PatchMapping("/place")

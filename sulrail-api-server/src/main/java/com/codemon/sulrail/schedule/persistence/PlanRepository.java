@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,6 +30,16 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
     Optional<Double> findMaxSequenceByScheduleIdAndDate(Long scheduleId, LocalDate date);
 
     Optional<Plan> findByIdAndIsDeletedFalse(Long id);
+
+    @Query("""
+        SELECT p
+        FROM Plan p
+        WHERE p.schedule.owner.id = :memberId
+        AND ((p.date = :date AND p.startTime > :time) OR (p.date > :date))
+        ORDER BY p.date asc, p.startTime asc
+        LIMIT 1
+    """)
+    Optional<Plan> findClosestByScheduleOwnerAndDateTime(Long memberId, LocalDate date, LocalTime time);
 
     @Query("""
         SELECT  p.sequence AS sequence
