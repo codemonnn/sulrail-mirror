@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailUiState
 
 @Composable
 fun MateRecruitmentPlansScreen(
@@ -102,15 +103,17 @@ fun MateRecruitmentPlansScreen(
                     }
                 },
                 onMapClick = { /* 지도 클릭 */ },
-                onMapStateChange = { /* 지도 상태 변경 */ }
+                onMapStateChange = { /* 지도 상태 변경 */ },
+                onSelectTab = {},
+                onClearCompanionError = {}
             )
         }
     }
 }
 
 // MateRecruitmentPlansUiState를 ScheduleDetailUiState로 변환하는 확장 함수
-private fun MateRecruitmentPlansUiState.toScheduleDetailUiState() = 
-    com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailUiState(
+private fun MateRecruitmentPlansUiState.toScheduleDetailUiState() =
+    ScheduleDetailUiState(
         isLoading = this.isLoading,
         schedule = null,
         scheduleTitle = "",
