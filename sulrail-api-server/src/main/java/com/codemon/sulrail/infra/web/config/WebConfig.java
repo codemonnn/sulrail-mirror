@@ -23,7 +23,11 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/auth/**")
                 .addPathPatterns("/user/**")
                 .addPathPatterns("/mate/**")
-                .addPathPatterns("/chat/**");
+                .addPathPatterns("/chat/**")
+                .addPathPatterns("/region/**")
+                .addPathPatterns("/schedule/**")
+                .addPathPatterns("/train/**")
+                .addPathPatterns("/place/**");
     }
 
     @Override
