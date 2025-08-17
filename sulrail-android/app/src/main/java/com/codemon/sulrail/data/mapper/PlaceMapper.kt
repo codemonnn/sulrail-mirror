@@ -9,6 +9,7 @@ import com.codemon.sulrail.data.remote.dto.place.response.PlaceGetResponseDTO
 import com.codemon.sulrail.data.remote.dto.place.response.PlaceReviewGetResponseDTO
 import com.codemon.sulrail.domain.entity.place.PlaceCategory
 import com.codemon.sulrail.domain.entity.place.PlaceDetail
+import com.codemon.sulrail.domain.entity.place.PlaceMenu
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
 import com.codemon.sulrail.domain.entity.place.Review
 import com.codemon.sulrail.domain.entity.place.ReviewSearchFilter
@@ -20,7 +21,7 @@ object PlaceMapper {
     fun PlaceDetailGetResponseDTO.toEntity(): PlaceDetail {
         return PlaceDetail(
             placeId = place.placeId,
-            category = placeCategory.name,
+            category = placeCategory.placeFirstCategoryName,
             name = place.name,
             image = place.image,
             streetAddress = place.streetAddress,
@@ -28,7 +29,13 @@ object PlaceMapper {
             startTime = place.startTime,
             endTime = place.endTime,
             latitude = place.latitude,
-            longitude = place.longitude
+            longitude = place.longitude,
+            menus = menus?.map { menu ->
+                PlaceMenu(
+                    name = menu.name,
+                    price = menu.price
+                )
+            }
         )
     }
 
@@ -77,8 +84,8 @@ object PlaceMapper {
     fun PlaceCategoryGetResponseDTO.toEntity(): List<PlaceCategory> {
         return categories.map { category ->
             PlaceCategory(
-                placeCategoryId = category.placeCategoryId,
-                name = category.name
+                placeCategoryId = category.placeFirstCategoryId,
+                name = category.placeFirstCategoryName
             )
         }
     }

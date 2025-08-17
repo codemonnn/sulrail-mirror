@@ -23,6 +23,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,13 +55,18 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
 import com.bumptech.glide.integration.compose.placeholder
 import com.codemon.sulrail.R
+import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.presentation.ui.component.CenterAlignedAppBar
+import com.codemon.sulrail.domain.entity.place.Review
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.LocalDateTime
 
 /**
  * 장소 상세보기 화면
@@ -172,57 +179,23 @@ fun PlaceDetailScreen(
                 ) {
                     // 가격 정보 섹션
                     item {
-                        val menuItemsToShow = if (uiState.showAllMenus) {
-                            uiState.menuItems
-                        } else {
-                            uiState.menuItems.take(uiState.maxMenuItemsToShow)
-                        }
-                        val shouldShowMoreButton = uiState.menuItems.size > uiState.maxMenuItemsToShow && !uiState.showAllMenus
-
-                        SectionCard(
-                            title = "메뉴",
-                            showMoreButton = shouldShowMoreButton,
-                            onShowMoreClick = viewModel::toggleShowAllMenus,
-                            content = {
-                                Column {
-                                    menuItemsToShow.forEach { menuItem ->
-                                        MenuItemRow(
-                                            menuName = menuItem.name,
-                                            price = menuItem.price
-                                        )
-                                    }
-                                }
-                            }
+                        MenuSection(
+                            menuItems = uiState.menuItems,
+                            showAllMenus = uiState.showAllMenus,
+                            maxMenuItemsToShow = uiState.maxMenuItemsToShow,
+                            onShowMoreClick = viewModel::toggleShowAllMenus
                         )
                     }
 
                     // 리뷰 섹션
                     item {
-                        val reviewsToShow = if (uiState.showAllReviews) {
-                            uiState.reviews
-                        } else {
-                            uiState.reviews.take(uiState.maxReviewsToShow)
-                        }
-                        val shouldShowMoreButton = uiState.reviews.size > uiState.maxReviewsToShow && !uiState.showAllReviews
-
-                        SectionCard(
-                            title = "리뷰 ${uiState.reviewCount}",
-                            showMoreButton = shouldShowMoreButton,
+                        ReviewSection(
+                            reviews = uiState.reviews,
+                            reviewCount = uiState.reviewCount,
+                            showAllReviews = uiState.showAllReviews,
+                            maxReviewsToShow = uiState.maxReviewsToShow,
                             onShowMoreClick = viewModel::toggleShowAllReviews,
-                            content = {
-                                Column {
-                                    reviewsToShow.forEach { review ->
-                                        ReviewItemRow(
-                                            userName = review.reviewer.nickname,
-                                            rating = review.rating.toFloat(),
-                                            content = review.content,
-                                            date = review.createdAt.toLocalDate().toString(),
-                                            images = review.images,
-                                            isVerified = review.isVerified
-                                        )
-                                    }
-                                }
-                            }
+                            onReviewLikeClick = viewModel::toggleReviewRecommend
                         )
                     }
                 }
@@ -378,6 +351,9 @@ fun ReviewItemRow(
     date: String,
     images: List<String> = emptyList(),
     isVerified: Boolean = false,
+    likeCount: Int = 0,
+    isLiked: Boolean = false,
+    onLikeClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedImageIndex by remember { mutableStateOf<Int?>(null) }
@@ -475,6 +451,27 @@ fun ReviewItemRow(
             color = MaterialTheme.colorScheme.onSurface,
             lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
         )
+        
+        Spacer(modifier = Modifier.height(8.dp))
+        
+        // 좋아요 버튼
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.clickable { onLikeClick() }
+        ) {
+            Icon(
+                imageVector = if (isLiked) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp,
+                contentDescription = "좋아요",
+                tint = if (isLiked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = likeCount.toString(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
     
     // 이미지 확대 보기 Dialog
@@ -587,5 +584,259 @@ fun ImageViewerDialog(
                 }
             }
         }
+    }
+}
+
+/**
+ * 메뉴 섹션
+ */
+@Composable
+fun MenuSection(
+    menuItems: List<MenuItem>,
+    showAllMenus: Boolean,
+    maxMenuItemsToShow: Int,
+    onShowMoreClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val menuItemsToShow = if (showAllMenus) {
+        menuItems
+    } else {
+        menuItems.take(maxMenuItemsToShow)
+    }
+    val shouldShowMoreButton = menuItems.size > maxMenuItemsToShow && !showAllMenus
+
+    SectionCard(
+        title = "메뉴",
+        showMoreButton = shouldShowMoreButton,
+        onShowMoreClick = onShowMoreClick,
+        content = {
+            if (menuItems.isEmpty()) {
+                Text(
+                    text = "가격 정보가 없습니다.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 16.dp)
+                )
+            } else {
+                Column {
+                    menuItemsToShow.forEach { menuItem ->
+                        MenuItemRow(
+                            menuName = menuItem.name,
+                            price = menuItem.price
+                        )
+                    }
+                }
+            }
+        },
+        modifier = modifier
+    )
+}
+
+/**
+ * 리뷰 섹션
+ */
+@Composable
+fun ReviewSection(
+    reviews: List<Review>,
+    reviewCount: Int,
+    showAllReviews: Boolean,
+    maxReviewsToShow: Int,
+    onShowMoreClick: () -> Unit,
+    onReviewLikeClick: (Long) -> Unit = {},
+    modifier: Modifier = Modifier
+) {
+    val reviewsToShow = if (showAllReviews) {
+        reviews
+    } else {
+        reviews.take(maxReviewsToShow)
+    }
+    val shouldShowMoreButton = reviews.size > maxReviewsToShow && !showAllReviews
+
+    SectionCard(
+        title = "리뷰 $reviewCount",
+        showMoreButton = shouldShowMoreButton,
+        onShowMoreClick = onShowMoreClick,
+        content = {
+            if (reviews.isEmpty()) {
+                Text(
+                    text = "등록된 리뷰가 없습니다.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 16.dp)
+                )
+            } else {
+                Column {
+                    reviewsToShow.forEach { review ->
+                        ReviewItemRow(
+                            userName = review.reviewer.nickname,
+                            rating = review.rating.toFloat(),
+                            content = review.content,
+                            date = review.startDate.toString(),
+                            images = review.images,
+                            isVerified = review.isVerified,
+                            likeCount = review.likeCount,
+                            isLiked = review.isLiked,
+                            onLikeClick = { onReviewLikeClick(review.reviewId) }
+                        )
+                    }
+                }
+            }
+        },
+        modifier = modifier
+    )
+}
+
+// Preview 섹션
+@Preview(name = "메뉴 섹션 - 데이터 있음", showBackground = true)
+@Composable
+fun MenuSectionWithDataPreview() {
+    MaterialTheme {
+        MenuSection(
+            menuItems = listOf(
+                MenuItem("로제마라샹궈", 35000),
+                MenuItem("마라전골", 32000),
+                MenuItem("음료", 2000),
+                MenuItem("토마토달걀볶음", 13000),
+                MenuItem("김치찌개", 8000),
+                MenuItem("된장찌개", 7500),
+                MenuItem("부대찌개", 9000),
+                MenuItem("비빔밥", 8500),
+                MenuItem("불고기", 12000)
+            ),
+            showAllMenus = false,
+            maxMenuItemsToShow = 5,
+            onShowMoreClick = {}
+        )
+    }
+}
+
+@Preview(name = "메뉴 섹션 - 데이터 없음", showBackground = true)
+@Composable
+fun MenuSectionEmptyPreview() {
+    MaterialTheme {
+        MenuSection(
+            menuItems = emptyList(),
+            showAllMenus = false,
+            maxMenuItemsToShow = 5,
+            onShowMoreClick = {}
+        )
+    }
+}
+
+@Preview(name = "리뷰 섹션 - 데이터 있음", showBackground = true)
+@Composable
+fun ReviewSectionWithDataPreview() {
+    MaterialTheme {
+        ReviewSection(
+            reviews = listOf(
+                Review(
+                    reviewId = 1,
+                    content = "맛있어요! 마라샹궈가 정말 맛있고 매운맛도 적당합니다.",
+                    rating = 5,
+                    startDate = LocalDate.now(),
+                    images = emptyList(),
+                    isVerified = true,
+                    createdAt = LocalDateTime.now(),
+                    likeCount = 12,
+                    isLiked = true,
+                    reviewer = BasicMember(
+                        id = 1,
+                        nickname = "김철수",
+                        profile = ""
+                    )
+                ),
+                Review(
+                    reviewId = 2,
+                    content = "분위기도 좋고 서비스도 친절해요.",
+                    rating = 4,
+                    startDate = LocalDate.now().minusDays(1),
+                    createdAt = LocalDateTime.now().minusDays(1),
+                    images = emptyList(),
+                    isVerified = false,
+                    likeCount = 5,
+                    isLiked = false,
+                    reviewer = BasicMember(
+                        id = 2,
+                        nickname = "이영희",
+                        profile = null
+                    )
+                )
+            ),
+            reviewCount = 2,
+            showAllReviews = false,
+            maxReviewsToShow = 5,
+            onShowMoreClick = {},
+            onReviewLikeClick = {}
+        )
+    }
+}
+
+@Preview(name = "리뷰 섹션 - 데이터 없음", showBackground = true)
+@Composable
+fun ReviewSectionEmptyPreview() {
+    MaterialTheme {
+        ReviewSection(
+            reviews = emptyList(),
+            reviewCount = 0,
+            showAllReviews = false,
+            maxReviewsToShow = 5,
+            onShowMoreClick = {},
+            onReviewLikeClick = {}
+        )
+    }
+}
+
+@Preview(name = "장소 헤더 카드", showBackground = true)
+@Composable
+fun PlaceHeaderCardPreview() {
+    MaterialTheme {
+        PlaceHeaderCard(
+            image = "",
+            placeName = "나눌터",
+            category = "백반/한정식",
+            address = "전라남도 순천시 팔마1길 4",
+            isLiked = false,
+            likeCount = 127,
+            onLikeClick = {}
+        )
+    }
+}
+
+@Preview(name = "메뉴 아이템 행", showBackground = true)
+@Composable
+fun MenuItemRowPreview() {
+    MaterialTheme {
+        Column {
+            MenuItemRow(
+                menuName = "로제마라샹궈",
+                price = 35000
+            )
+            MenuItemRow(
+                menuName = "마라전골",
+                price = 32000
+            )
+            MenuItemRow(
+                menuName = "음료",
+                price = 2000
+            )
+        }
+    }
+}
+
+@Preview(name = "리뷰 아이템 행", showBackground = true)
+@Composable
+fun ReviewItemRowPreview() {
+    MaterialTheme {
+        ReviewItemRow(
+            userName = "김철수",
+            rating = 5f,
+            content = "맛있어요! 마라샹궈가 정말 맛있고 매운맛도 적당합니다. 분위기도 좋고 서비스도 친절해요.",
+            date = "2024-01-15",
+            images = emptyList(),
+            isVerified = true,
+            likeCount = 12,
+            isLiked = true,
+            onLikeClick = {}
+        )
     }
 }

@@ -71,4 +71,30 @@ class PlaceRepositoryImpl @Inject constructor(
             Result.failure(e)
         }
     }
+
+    override suspend fun recommendReview(reviewId: Long): Result<Unit> {
+        return try {
+            val response = placeApi.recommendReview(reviewId)
+            if (response.success) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("리뷰에 추천에 실패했습니다."))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun deleteRecommendReview(reviewId: Long): Result<Unit> {
+        return try {
+            val response = placeApi.deleteRecommendReview(reviewId)
+            if (response.success) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception("리뷰에 추천 취소에 실패했습니다."))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }
