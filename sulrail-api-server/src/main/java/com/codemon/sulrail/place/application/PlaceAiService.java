@@ -141,7 +141,7 @@ public class PlaceAiService {
                         (a, b) -> a
                 ));
 
-        return RecommendPlaceResult.from(recommendedPlaces, imageUrlByPlaceId);
+        return RecommendPlaceResult.of(recommendedPlaces, imageUrlByPlaceId);
     }
 
     public record Category(String first, List<String> seconds) {}

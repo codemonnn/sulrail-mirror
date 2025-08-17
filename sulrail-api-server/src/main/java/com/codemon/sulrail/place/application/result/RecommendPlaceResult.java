@@ -8,9 +8,9 @@ import java.util.Map;
 public record RecommendPlaceResult (
         List<RecommendResult> recommends
 ) {
-    public static RecommendPlaceResult from(Map<String, List<Place>> recommends, Map<Long, String> imageUrlByPlaceId) {
+    public static RecommendPlaceResult of(Map<String, List<Place>> recommends, Map<Long, String> imageUrlByPlaceId) {
         List<RecommendResult> recommendResults = recommends.entrySet().stream()
-                .map(entry -> RecommendResult.from(entry.getKey(), entry.getValue(), imageUrlByPlaceId))
+                .map(entry -> RecommendResult.of(entry.getKey(), entry.getValue(), imageUrlByPlaceId))
                 .toList();
         return new RecommendPlaceResult(recommendResults);
     }
@@ -19,9 +19,9 @@ public record RecommendPlaceResult (
             String category,
             List<PlaceResult> places
     ) {
-        public static RecommendResult from(String category, List<Place> places, Map<Long, String> imageUrlByPlaceId) {
+        public static RecommendResult of(String category, List<Place> places, Map<Long, String> imageUrlByPlaceId) {
             List<PlaceResult> placeResults = places.stream()
-                    .map(place -> PlaceResult.from(place, imageUrlByPlaceId.get(place.getId())))
+                    .map(place -> PlaceResult.of(place, imageUrlByPlaceId.get(place.getId())))
                     .toList();
             return new RecommendResult(category, placeResults);
         }
@@ -38,7 +38,7 @@ public record RecommendPlaceResult (
             String secondCategoryName,
             String image
     ) {
-        public static PlaceResult from(Place place, String imageUrl) {
+        public static PlaceResult of(Place place, String imageUrl) {
             return new PlaceResult(
                     place.getId(),
                     place.getName(),
