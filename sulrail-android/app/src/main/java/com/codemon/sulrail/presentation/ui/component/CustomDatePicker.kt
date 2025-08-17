@@ -304,9 +304,14 @@ private fun CalendarDay(
     isEndDate: Boolean,
     onClick: () -> Unit
 ) {
+    val today = LocalDate.now()
+    val isPastDate = date.isBefore(today)
+    val isClickable = isCurrentMonth && !isPastDate
+    
     // 상태 변경 시에만 색상/모양 재계산
     val textColor = when {
         isSelected -> MaterialTheme.colorScheme.onPrimary
+        isPastDate -> Color.LightGray
         !isCurrentMonth -> MaterialTheme.colorScheme.onSurfaceVariant
         else -> MaterialTheme.colorScheme.onSurface
     }
@@ -341,7 +346,7 @@ private fun CalendarDay(
             .height(40.dp)
             .fillMaxWidth()
             .background(color = backgroundColor, shape = backgroundShape)
-            .clickable { onClick() },
+            .clickable(enabled = isClickable) { onClick() },
         contentAlignment = Alignment.Center
     ) {
         // 시작일/종료일은 원형 배경으로 강조
