@@ -41,11 +41,8 @@ fun ProfileMainScreen(
     val uiState by viewModel.uiState.collectAsState()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        ProfileMainScreenContent(navController, uiState)
+        ProfileMainScreenContent(navController, uiState, viewModel)
     }
-    
-    // 로그아웃 섹션 (ViewModel 필요하므로 여기서 처리)
-    LogoutSection(navController, uiState, viewModel)
 
     // 에러 처리
     uiState.errorMessage?.let { message ->
@@ -546,7 +543,8 @@ private fun UserProfileSectionPreview() {
 @Composable
 private fun ProfileMainScreenContent(
     navController: NavController,
-    uiState: ProfileMainUiState
+    uiState: ProfileMainUiState,
+    viewModel: ProfileMainViewModel
 ) {
     Column (
         modifier = Modifier
@@ -565,7 +563,7 @@ private fun ProfileMainScreenContent(
         Spacer(modifier = Modifier.height(12.dp))
         ReviewSection()
         Spacer(modifier = Modifier.height(12.dp))
-        LogoutSectionPreview()
+        LogoutSection(navController, uiState, viewModel)
         Spacer(modifier = Modifier.height(24.dp))
     }
 }
@@ -591,9 +589,13 @@ private fun LogoutSectionPreview() {
 @Composable
 private fun ProfileMainScreenPreview() {
     SulrailTheme {
-        ProfileMainScreenContent(
-            navController = rememberNavController(),
-            uiState = ProfileMainUiState(
+        Column (
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .verticalScroll(rememberScrollState())
+        ) {
+            ProfileGreetingSection(ProfileMainUiState(
                 userId = 1L,
                 memberInfo = MemberInfo(
                     userName = "김여행",
@@ -610,7 +612,36 @@ private fun ProfileMainScreenPreview() {
                         UserReview(content = "또 가고 싶어요", rating = 4)
                     )
                 )
+            ))
+            Spacer(modifier = Modifier.height(12.dp))
+            UserProfileSection(
+                navController = rememberNavController(),
+                uiState = ProfileMainUiState(
+                    userId = 1L,
+                    memberInfo = MemberInfo(
+                        userName = "김여행",
+                        phone = "010-1234-5678",
+                        profile = "",
+                        nickname = "여행러버",
+                        gender = "FEMALE",
+                        birthDate = "1990-01-01",
+                        introduction = "여행을 좋아하는 사람입니다!",
+                        mbti = "ENFP",
+                        sulrailSpeed = 150.0,
+                        userReviews = listOf(
+                            UserReview(content = "좋은 여행이었습니다!", rating = 5),
+                            UserReview(content = "또 가고 싶어요", rating = 4)
+                        )
+                    )
+                )
             )
-        )
+            Spacer(modifier = Modifier.height(12.dp))
+            StampSection()
+            Spacer(modifier = Modifier.height(12.dp))
+            ReviewSection()
+            Spacer(modifier = Modifier.height(12.dp))
+            LogoutSectionPreview()
+            Spacer(modifier = Modifier.height(24.dp))
+        }
     }
 }
