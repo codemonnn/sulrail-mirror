@@ -5,11 +5,12 @@ import com.codemon.sulrail.place.application.result.RecommendPlaceResult;
 import java.util.List;
 
 public record RecommendPlaceResponse(
+        Boolean success,
         List<Recommend> recommends
 ) {
     public static RecommendPlaceResponse from(RecommendPlaceResult result) {
         List<Recommend> recommends = result.recommends().stream().map(Recommend::from).toList();
-        return new RecommendPlaceResponse(recommends);
+        return new RecommendPlaceResponse(true, recommends);
     }
 
     public record Recommend(
