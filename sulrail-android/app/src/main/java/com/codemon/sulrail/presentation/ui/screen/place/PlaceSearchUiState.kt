@@ -6,6 +6,7 @@ import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.domain.entity.place.PlaceCategoryType
 import com.codemon.sulrail.domain.entity.place.PlaceCategory
 import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
+import com.codemon.sulrail.domain.entity.region.Region
 
 /**
  * PlaceSearch 화면의 UI 상태를 관리하는 데이터 클래스
@@ -25,6 +26,11 @@ data class PlaceSearchUiState(
     val focusedPlaceIndex: Int = 0,
     val hasSearched: Boolean = false,
     val isLoadingMore: Boolean = false,
-    val hasMore: Boolean = true
+    val hasMore: Boolean = true,
+    // 지역 필터링 관련
+    val region: Region? = null,
+    val selectedRegionCode: String? = null,
+    val selectedRegionName: String? = null,
+    val isLoadingRegions: Boolean = false
 )
 

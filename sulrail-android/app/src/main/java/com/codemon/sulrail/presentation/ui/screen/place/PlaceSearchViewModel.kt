@@ -13,6 +13,7 @@ import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
 import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.domain.usecase.place.GetPlaceListUseCase
 import com.codemon.sulrail.domain.usecase.place.GetPlaceCategoriesUseCase
+import com.codemon.sulrail.domain.usecase.region.GetRegionsUseCase
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
 import com.codemon.sulrail.domain.entity.place.PlaceCategoryType
 import com.codemon.sulrail.presentation.util.PlaceUiMapper
@@ -22,7 +23,8 @@ import javax.inject.Inject
 class PlaceSearchViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val getPlaceListUseCase: GetPlaceListUseCase,
-    private val getPlaceCategoriesUseCase: GetPlaceCategoriesUseCase
+    private val getPlaceCategoriesUseCase: GetPlaceCategoriesUseCase,
+    private val getRegionsUseCase: GetRegionsUseCase
 ) : ViewModel() {
     
     private val _uiState = MutableStateFlow(PlaceSearchUiState())
@@ -30,6 +32,7 @@ class PlaceSearchViewModel @Inject constructor(
     
     init {
         loadCategories()
+        loadRegions()
     }
     
     /**
@@ -44,6 +47,26 @@ class PlaceSearchViewModel @Inject constructor(
                 .onFailure { exception ->
                     android.util.Log.e("PlaceSearchViewModel", "Failed to load categories: ${exception.message}", exception)
                     // 카테고리 로드 실패는 UI에 에러로 표시하지 않고 로그만 남김
+                }
+        }
+    }
+    
+    /**
+     * 지역 목록 로드
+     */
+    private fun loadRegions() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoadingRegions = true)
+            getRegionsUseCase()
+                .onSuccess { region ->
+                    _uiState.value = _uiState.value.copy(
+                        region = region,
+                        isLoadingRegions = false
+                    )
+                }
+                .onFailure { exception ->
+                    android.util.Log.e("PlaceSearchViewModel", "Failed to load regions: ${exception.message}", exception)
+                    _uiState.value = _uiState.value.copy(isLoadingRegions = false)
                 }
         }
     }
@@ -70,8 +93,11 @@ class PlaceSearchViewModel @Inject constructor(
             try {
                 val filter = PlaceSearchFilter(
                     keyword = query,
-                    size = 20,
-                    firstCategoryId = getSelectedCategoryId()
+                    firstCategoryId = getSelectedCategoryId(),
+                    regionCode = _uiState.value.selectedRegionCode,
+                    pageSize = 20,
+                    lastRelevanceScore = null,
+                    lastPlaceId = null
                 )
                 
                 android.util.Log.d("PlaceSearchViewModel", "Calling getPlaceListUseCase with filter: $filter")
@@ -196,8 +222,10 @@ class PlaceSearchViewModel @Inject constructor(
                 
                 val filter = PlaceSearchFilter(
                     keyword = currentState.searchText,
-                    size = 20,
                     firstCategoryId = getSelectedCategoryId(),
+                    regionCode = currentState.selectedRegionCode,
+                    pageSize = 20,
+                    lastRelevanceScore = null,
                     lastPlaceId = lastPlaceId
                 )
                 
@@ -227,6 +255,36 @@ class PlaceSearchViewModel @Inject constructor(
                     errorMessage = e.message ?: "더 불러오기 중 오류가 발생했습니다."
                 )
             }
+        }
+    }
+    
+    /**
+     * 지역 선택
+     */
+    fun selectRegion(regionCode: String, regionName: String) {
+        _uiState.value = _uiState.value.copy(
+            selectedRegionCode = regionCode,
+            selectedRegionName = regionName
+        )
+        
+        // 지역 변경 시 재검색
+        if (_uiState.value.searchText.isNotBlank()) {
+            searchPlaces(_uiState.value.searchText)
+        }
+    }
+    
+    /**
+     * 지역 필터 초기화
+     */
+    fun clearRegionFilter() {
+        _uiState.value = _uiState.value.copy(
+            selectedRegionCode = null,
+            selectedRegionName = null
+        )
+        
+        // 지역 필터 해제 시 재검색
+        if (_uiState.value.searchText.isNotBlank()) {
+            searchPlaces(_uiState.value.searchText)
         }
     }
 }

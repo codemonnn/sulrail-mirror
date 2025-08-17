@@ -44,7 +44,8 @@ object PlaceMapper {
                 startTime = null,
                 endTime = null,
                 latitude = place.latitude ?: 0.0,
-                longitude = place.longitude ?: 0.0
+                longitude = place.longitude ?: 0.0,
+                relevanceScore = place.relevanceScore
             )
         }
     }
@@ -53,8 +54,9 @@ object PlaceMapper {
         return PlaceSearchRequestDTO(
             keyword = keyword,
             firstCategoryId = firstCategoryId,
-            code = code,
-            size = size,
+            regionCode = regionCode,
+            pageSize = pageSize,
+            lastRelevanceScore = lastRelevanceScore,
             lastPlaceId = lastPlaceId
         )
     }
@@ -64,8 +66,9 @@ object PlaceMapper {
 
         keyword.let { map["keyword"] = it }
         firstCategoryId?.let { map["firstCategoryId"] = it }
-        code?.let { map["code"] = it }
-        size?.let { map["size"] = it }
+        regionCode?.let { map["regionCode"] = it }
+        pageSize?.let { map["pageSize"] = it }
+        lastRelevanceScore?.let { map["lastRelevanceScore"] = it }
         lastPlaceId?.let { map["lastPlaceId"] = it }
 
         return map

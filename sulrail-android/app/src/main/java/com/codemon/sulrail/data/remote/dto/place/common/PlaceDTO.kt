@@ -29,5 +29,8 @@ data class PlaceDTO(
     val firstCategory: String,
 
     @SerializedName("SecondCategoryName")
-    val secondCategory: String
+    val secondCategory: String,
+
+    @SerializedName("relevanceScore")
+    val relevanceScore: Double
 )
