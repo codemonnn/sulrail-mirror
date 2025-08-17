@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,7 +41,7 @@ fun ChecklistCard(
                 text = getCategoryTitle(category),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = Color(0xFF2E7D32)
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -76,7 +77,8 @@ private fun ChecklistItem(
             checked = item.isCompleted,
             onCheckedChange = onToggle,
             colors = CheckboxDefaults.colors(
-                checkedColor = MaterialTheme.colorScheme.primary,
+                checkedColor = Color(0xFF2E7D32),
+                checkmarkColor = Color.White,
                 uncheckedColor = MaterialTheme.colorScheme.outline
             )
         )

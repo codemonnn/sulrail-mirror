@@ -16,6 +16,7 @@ import com.codemon.sulrail.data.remote.dto.schedule.response.CustomPlanCreateRes
 import com.codemon.sulrail.data.remote.dto.schedule.response.PlacePlanCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiConfirmedResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiRecreateResponseDTO
+import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleClosestPlanResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleCreateResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleDetailResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleGuestGetResponseDTO
@@ -128,4 +129,7 @@ interface ScheduleApi {
         @Path("schedule-id") scheduleId: Long,
         @Query("date") date: String
     ): ScheduleGuestGetResponseDTO
+
+    @GET("/schedule/plan/closest")
+    suspend fun getClosestSchedule(): ScheduleClosestPlanResponseDTO
 }

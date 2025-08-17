@@ -8,6 +8,7 @@ import com.codemon.sulrail.data.remote.api.ScheduleApi
 import com.codemon.sulrail.data.remote.dto.schedule.request.MateScheduleCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiRecreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleAiConfirmedRequestDTO
+import com.codemon.sulrail.domain.entity.schedule.ClosestSchedule
 import com.codemon.sulrail.domain.entity.schedule.MateScheduleCreate
 import com.codemon.sulrail.domain.entity.mate.MateGuest
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
@@ -209,6 +210,20 @@ class ScheduleRepositoryImpl @Inject constructor(
             val response = scheduleApi.getScheduleGuest(scheduleGuest.scheduleId, dateString)
             Result.success(response.mates.map { it.toEntity() })
         } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getClosestSchedule(): Result<ClosestSchedule?> {
+        return try {
+            val response = scheduleApi.getClosestSchedule()
+            if (response.success) {
+                Result.success(response.toEntity())
+            } else {
+                Result.success(null)
+            }
+        } catch (e: Exception) {
+            Log.e("ScheduleRepositoryImpl", "getClosestSchedule error", e)
             Result.failure(e)
         }
     }

@@ -1,5 +1,6 @@
 package com.codemon.sulrail.domain.repository
 
+import com.codemon.sulrail.domain.entity.schedule.ClosestSchedule
 import com.codemon.sulrail.domain.entity.schedule.MateScheduleCreate
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
@@ -30,6 +31,7 @@ interface ScheduleRepository {
     suspend fun confirmAiSchedule(aiCreatedId: String): Result<Long>
     suspend fun createMateSchedule(mateScheduleCreate: MateScheduleCreate): Result<Unit>
     suspend fun getScheduleGuest(scheduleGuest: ScheduleGuest): Result<List<com.codemon.sulrail.domain.entity.mate.MateGuest>>
+    suspend fun getClosestSchedule(): Result<ClosestSchedule?>
     
     // TODO: 나중에 실제 AI 추천 API 연결 시 구현
     // suspend fun getAiRecommendedCourses(): Result<List<AiRecommendedCourse>>
