@@ -233,7 +233,7 @@ fun PlaceHeaderCard(
             GlideImage(
                 model = image,
                 contentDescription = "장소 이미지",
-                contentScale = ContentScale.Fit,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
                 loading = placeholder(R.drawable.logo),
                 failure = placeholder(R.drawable.logo)
@@ -343,9 +343,11 @@ fun MenuItemRow(
 /**
  * 리뷰 아이템 행
  */
+@OptIn(ExperimentalGlideComposeApi::class)
 @Composable
 fun ReviewItemRow(
     userName: String,
+    userProfile: String? = null,
     rating: Float,
     content: String,
     date: String,
@@ -354,9 +356,9 @@ fun ReviewItemRow(
     likeCount: Int = 0,
     isLiked: Boolean = false,
     onLikeClick: () -> Unit = {},
+    onImageClick: (List<String>, Int) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
-    var selectedImageIndex by remember { mutableStateOf<Int?>(null) }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -372,11 +374,34 @@ fun ReviewItemRow(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = userName.take(1),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                if (userProfile != null && userProfile.isNotEmpty()) {
+                    GlideImage(
+                        model = userProfile,
+                        contentDescription = "프로필 이미지",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                        loading = placeholder {
+                            Text(
+                                text = userName.take(1),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        },
+                        failure = placeholder {
+                            Text(
+                                text = userName.take(1),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
+                    )
+                } else {
+                    Text(
+                        text = userName.take(1),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
             }
             
             Spacer(modifier = Modifier.width(12.dp))
@@ -430,13 +455,15 @@ fun ReviewItemRow(
                             .size(100.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .clickable { selectedImageIndex = index }
+                            .clickable { onImageClick(images, index) }
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.logo),
+                        GlideImage(
+                            model = imageUrl,
                             contentDescription = "리뷰 이미지",
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
+                            loading = placeholder(R.drawable.logo),
+                            failure = placeholder(R.drawable.logo)
                         )
                     }
                 }
@@ -473,20 +500,12 @@ fun ReviewItemRow(
             )
         }
     }
-    
-    // 이미지 확대 보기 Dialog
-    selectedImageIndex?.let { index ->
-        ImageViewerDialog(
-            images = images,
-            initialIndex = index,
-            onDismiss = { selectedImageIndex = null }
-        )
-    }
 }
 
 /**
  * 이미지 확대 보기 Dialog
  */
+@OptIn(ExperimentalGlideComposeApi::class)
 @Composable
 fun ImageViewerDialog(
     images: List<String>,
@@ -520,11 +539,13 @@ fun ImageViewerDialog(
                     .clickable { /* 이미지 클릭 시 Dialog 닫히지 않도록 */ },
                 contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.logo),
+                GlideImage(
+                    model = images[currentIndex],
                     contentDescription = "확대된 리뷰 이미지 ${currentIndex + 1}",
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    loading = placeholder(R.drawable.logo),
+                    failure = placeholder(R.drawable.logo)
                 )
                 
             }
@@ -665,10 +686,13 @@ fun ReviewSection(
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
             } else {
+                var selectedImageInfo by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
+                
                 Column {
                     reviewsToShow.forEach { review ->
                         ReviewItemRow(
                             userName = review.reviewer.nickname,
+                            userProfile = review.reviewer.profile,
                             rating = review.rating.toFloat(),
                             content = review.content,
                             date = review.startDate.toString(),
@@ -676,9 +700,21 @@ fun ReviewSection(
                             isVerified = review.isVerified,
                             likeCount = review.likeCount,
                             isLiked = review.isLiked,
-                            onLikeClick = { onReviewLikeClick(review.reviewId) }
+                            onLikeClick = { onReviewLikeClick(review.reviewId) },
+                            onImageClick = { images, index -> 
+                                selectedImageInfo = Pair(images, index)
+                            }
                         )
                     }
+                }
+                
+                // 이미지 확대 보기 Dialog
+                selectedImageInfo?.let { (images, index) ->
+                    ImageViewerDialog(
+                        images = images,
+                        initialIndex = index,
+                        onDismiss = { selectedImageInfo = null }
+                    )
                 }
             }
         },
@@ -829,6 +865,7 @@ fun ReviewItemRowPreview() {
     MaterialTheme {
         ReviewItemRow(
             userName = "김철수",
+            userProfile = null,
             rating = 5f,
             content = "맛있어요! 마라샹궈가 정말 맛있고 매운맛도 적당합니다. 분위기도 좋고 서비스도 친절해요.",
             date = "2024-01-15",
@@ -836,7 +873,8 @@ fun ReviewItemRowPreview() {
             isVerified = true,
             likeCount = 12,
             isLiked = true,
-            onLikeClick = {}
+            onLikeClick = {},
+            onImageClick = { _, _ -> }
         )
     }
 }
