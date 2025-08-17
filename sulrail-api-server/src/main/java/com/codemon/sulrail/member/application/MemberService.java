@@ -20,7 +20,6 @@ import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.domain.UsernameIdempotentKey;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.member.persistence.UsernameIdempotentKeyRepository;
-import com.codemon.sulrail.member.application.result.WithdrawMemberResult;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
