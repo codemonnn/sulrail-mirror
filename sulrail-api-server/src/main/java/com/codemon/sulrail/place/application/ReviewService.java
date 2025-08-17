@@ -7,8 +7,10 @@ import com.codemon.sulrail.exception.code.ScheduleErrorCode;
 import com.codemon.sulrail.infra.file.application.FileStore;
 import com.codemon.sulrail.infra.file.application.command.UploadFileCommand;
 import com.codemon.sulrail.infra.file.domain.FileType;
+import com.codemon.sulrail.infra.qdrant.util.VectorUtil;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
+import com.codemon.sulrail.member.util.VMemberManager;
 import com.codemon.sulrail.place.application.command.CreatePlaceReviewCommand;
 import com.codemon.sulrail.place.application.command.ReviewRecommendCommand;
 import com.codemon.sulrail.place.application.command.ReviewRecommendDeleteCommand;
@@ -29,11 +31,14 @@ import com.codemon.sulrail.place.persistence.ReviewQueryRepository;
 import com.codemon.sulrail.place.persistence.ReviewRecommendRepository;
 import com.codemon.sulrail.place.persistence.ReviewRepository;
 import com.codemon.sulrail.place.util.AddressMatcher;
+import com.codemon.sulrail.place.util.VPlaceManager;
 import com.codemon.sulrail.schedule.domain.Schedule;
 import com.codemon.sulrail.schedule.persistence.ScheduleRepository;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;
+import com.google.common.primitives.Floats;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
@@ -58,10 +63,15 @@ public class ReviewService {
     private final ScheduleRepository scheduleRepository;
     private final PlaceRepository placeRepository;
     private final MemberRepository memberRepository;
+
     private final FileStore fileStore;
     private final AddressMatcher addressMatcher;
     private final MenuService menuService;
     private final ReviewRecommendRepository reviewRecommendRepository;
+
+    private final VMemberManager vMemberManager;
+    private final EmbeddingModel embeddingModel;
+    private final VPlaceManager vPlaceManager;
 
     public CreatePlaceReviewResult createPlaceReview(CreatePlaceReviewCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
@@ -117,6 +127,12 @@ public class ReviewService {
 
             }
         }
+
+        // 멤버 및 플레이스 벡터 업데이트
+        List<Float> reviewVector = Floats.asList(embeddingModel.embed(command.content()));
+
+        vMemberManager.updateTextVector(requesterId, reviewVector);
+        vPlaceManager.updateTextVector(command.placeId(), reviewVector);
 
         return CreatePlaceReviewResult.of(isVerified, reason);
     }
