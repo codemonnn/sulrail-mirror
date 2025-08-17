@@ -1,11 +1,16 @@
 package com.codemon.sulrail.mate.application;
 
+import com.codemon.sulrail.chat.domain.Participant;
+import com.codemon.sulrail.chat.persistencce.ParticipantRepository;
 import com.codemon.sulrail.exception.SulrailException;
 import com.codemon.sulrail.exception.code.AuthErrorCode;
 import com.codemon.sulrail.exception.code.MateErrorCode;
 import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.mate.application.command.CreateMateReviewCommand;
+import com.codemon.sulrail.mate.application.result.SearchRevieweeResult;
+import com.codemon.sulrail.mate.domain.MateRecruitment;
 import com.codemon.sulrail.mate.domain.MateReview;
+import com.codemon.sulrail.mate.persistence.MateRecruitmentRepository;
 import com.codemon.sulrail.mate.persistence.MateReviewRepository;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
@@ -28,6 +33,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class MateReviewService {
+    private final MateRecruitmentRepository mateRecruitmentRepository;
+    private final ParticipantRepository participantRepository;
     private final MateReviewRepository mateReviewRepository;
     private final MemberRepository memberRepository;
 
@@ -65,6 +72,24 @@ public class MateReviewService {
         }
 
         mateReviewRepository.saveAll(entities);
+    }
+
+    @Transactional(readOnly = true)
+    public SearchRevieweeResult searchRevieweeResult(Long mateRecruitmentId) {
+        Long requesterId = UserPrincipalUtil.getId()
+                .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        MateRecruitment mateRecruitment = mateRecruitmentRepository.findByIdAndIsDeletedFalse(mateRecruitmentId)
+                .orElseThrow(() -> new SulrailException(MateErrorCode.NOT_FOUND_RECRUITMENT_ID, mateRecruitmentId.toString()));
+
+        Boolean isParticipant = participantRepository.existMateByMateRecruitmentIdAndMemberIdAndIsLeftFalse(mateRecruitment.getId(), requesterId);
+        if (!isParticipant) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_NOT_PARTICIPANT);
+        }
+
+        List<Participant> participants = participantRepository.findAllReviewees(mateRecruitmentId, requesterId);
+
+        return SearchRevieweeResult.from(participants);
     }
 
     /**
