@@ -139,17 +139,15 @@ public class TrainPlanAggregator {
         LocalDateTime curr = start;
         List<TrainRoutePair> candidateRoutes = new ArrayList<>();
         for (List<StationPair> stationPairs : stationPairsList) {
-            boolean useFilter = true;
             LocalDateTime startThreshold = LocalDateTime.MIN;
             for (StationPair stationPair : stationPairs) {
                 Station dep = stationPair.dep;
                 Station arr = stationPair.arr;
 
-                List<TrainRoute> trainRoutes = getRoutes(dep.getCode(), arr.getCode(), curr.toLocalDate(), startThreshold, useFilter);
+                List<TrainRoute> trainRoutes = getRoutes(dep.getCode(), arr.getCode(), curr.toLocalDate(), startThreshold);
                 if (trainRoutes.isEmpty()) {
-                    trainRoutes = getRoutes(dep.getCode(), arr.getCode(), curr.toLocalDate().plusDays(1), startThreshold, useFilter);
+                    trainRoutes = getRoutes(dep.getCode(), arr.getCode(), curr.toLocalDate().plusDays(1), startThreshold);
                 }
-                useFilter = false;
 
                 final LocalDateTime referenceTime = curr;
                 trainRoutes.sort(Comparator.comparing(r ->
@@ -191,7 +189,7 @@ public class TrainPlanAggregator {
         return trainGradeName.toLowerCase().contains("ktx");
     }
 
-    private List<TrainRoute> getRoutes(String depStationCode, String arrStationCode, LocalDate date, LocalDateTime threshold, boolean useFilter) {
+    private List<TrainRoute> getRoutes(String depStationCode, String arrStationCode, LocalDate date, LocalDateTime threshold) {
         GetTrainRoutesCommand command = new GetTrainRoutesCommand(
                 depStationCode,
                 arrStationCode,
@@ -205,37 +203,7 @@ public class TrainPlanAggregator {
                 .map(r -> TrainRoute.of(r, depStationCode, arrStationCode))
                 .filter(r -> threshold.isBefore(r.depPlanTime()));
 
-        if (useFilter) {
-            routeStream = routeStream.filter(this::routeFilter);
-        }
-
         return routeStream.collect(Collectors.toList());
-    }
-
-    private boolean routeFilter(TrainRoute trainRoute) {
-        List<TimePair> allowDepTimes = List.of(
-                new TimePair(LocalTime.of(13, 30), LocalTime.of(14,0)),
-                new TimePair(LocalTime.of(19, 30), LocalTime.of(20, 30))
-        );
-        List<TimePair> allowArrTimes = List.of(
-                new TimePair(LocalTime.of(10, 30), LocalTime.of(11, 30)),
-                new TimePair(LocalTime.of(16, 30), LocalTime.of(17, 30))
-        );
-
-        LocalTime depTime = trainRoute.depPlanTime().toLocalTime();
-        LocalTime arrTime = trainRoute.arrPlanTime().toLocalTime();
-
-        for (TimePair timePair : allowDepTimes) {
-            if (timePair.inRange(depTime)) {
-                return true;
-            }
-        }
-        for (TimePair timePair : allowArrTimes) {
-            if (timePair.inRange(arrTime)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private record TimePair(
