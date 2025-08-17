@@ -10,7 +10,7 @@ public record MateDashboardResponse(
         Boolean success,
         Integer totalGuestCount,
         Integer totalHostCount,
-        Integer applicationCount,
+        Integer applyChatCount,
         List<MateRecruitment> closestDeadlineMates,
         List<MateRecruitment> closestPostedMates
 ) {
