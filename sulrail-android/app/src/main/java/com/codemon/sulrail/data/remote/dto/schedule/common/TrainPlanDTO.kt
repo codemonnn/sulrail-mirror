@@ -7,7 +7,7 @@ data class TrainPlanDTO(
     val id: Long?,
 
     @SerializedName("trainType")
-    val trainType: String?,
+    val trainType: String,
 
     @SerializedName("departureStation")
     val departureStation: StationDTO?,

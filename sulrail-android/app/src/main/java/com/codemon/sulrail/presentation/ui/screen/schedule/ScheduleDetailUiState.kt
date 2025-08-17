@@ -20,8 +20,8 @@ data class ScheduleDetailUiState(
     val routes: List<TravelRoute> = emptyList(),
     val mapState: MapState = MapState(
         cameraPosition = CameraPosition.fromLatLngZoom(
-            LatLng(35.1796, 129.0756), // 부산 기본 좌표
-            10f
+            LatLng(36.5, 127.5), // 남한 전체 보기 좌표
+            6f // 더 넓은 지역이 보이도록 줌 레벨 조정
         )
     ),
     val selectedMarker: TravelMarker? = null,

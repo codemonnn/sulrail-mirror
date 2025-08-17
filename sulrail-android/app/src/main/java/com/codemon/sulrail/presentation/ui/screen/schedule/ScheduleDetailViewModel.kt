@@ -322,7 +322,7 @@ class ScheduleDetailViewModel @Inject constructor(
         val currentState = _uiState.value
         val updatedAllItems = updater(currentState.allScheduleItems)
         
-        // 단일 소스에서 모든 파생 데이터 생성
+        // 단일 소스에서 모든 파생 데이터 생성 (API에서 받은 index를 그대로 사용)
         val updatedScheduleItemsByDay = updatedAllItems.groupBy { it.dayIndex }
         val updatedCurrentDayItems = updatedScheduleItemsByDay[currentState.currentDayIndex] ?: emptyList()
         val updatedMarkers = createMarkersFromScheduleItems(updatedCurrentDayItems)
@@ -349,13 +349,13 @@ class ScheduleDetailViewModel @Inject constructor(
         // Mapper를 통해 데이터 변환
         val scheduleItems = ScheduleDetailUiMapper.mapScheduleToItems(schedule)
 
-        // UI 상태 업데이트
+        // UI 상태 업데이트 - 날짜별로 그룹화 (API에서 받은 index를 그대로 사용)
         val scheduleItemsByDay = scheduleItems.groupBy { it.dayIndex }
         val currentDayItems = scheduleItemsByDay[maintainDayIndex] ?: emptyList()
         val markers = createMarkersFromScheduleItems(currentDayItems)
         val routes = createRoutesFromMarkers(markers)
 
-        // 빈 상태일 때 남한 전체를 보여주는 지도 상태 설정
+        // 빈 상태일 때 서울 중심을 보여주는 지도 상태 설정
         val defaultMapState = if (markers.isEmpty()) {
             MapState(
                 showMarkers = true,
@@ -363,8 +363,8 @@ class ScheduleDetailViewModel @Inject constructor(
                 selectedMarkerId = null,
                 markerTypeFilter = null,
                 cameraPosition = CameraPosition.fromLatLngZoom(
-                    LatLng(36.5, 127.5), // 남한 전체 보기
-                    7f
+                    LatLng(36.5, 127.5), // 남한 전체 보기 좌표
+                    6f // 더 넓은 지역이 보이도록 줄임 레벨 조정
                 )
             )
         } else {
@@ -582,7 +582,7 @@ class ScheduleDetailViewModel @Inject constructor(
             // scheduleItemsByDay도 최신 상태로 업데이트
             val updatedItemsByDay = currentState.allScheduleItems.groupBy { it.dayIndex }
 
-            // 빈 페이지일 때 남한 전체 보기로 지도 상태 설정
+            // 빈 페이지일 때 서울 중심 보기로 지도 상태 설정
             val mapState = if (markers.isEmpty()) {
                 MapState(
                     showMarkers = true,
@@ -590,8 +590,8 @@ class ScheduleDetailViewModel @Inject constructor(
                     selectedMarkerId = null,
                     markerTypeFilter = null,
                     cameraPosition = CameraPosition.fromLatLngZoom(
-                        LatLng(36.5, 127.5), // 남한 전체 보기
-                        7f
+                        LatLng(36.5, 127.5), // 남한 전체 보기 좌표
+                        6f // 더 넓은 지역이 보이도록 줄임 레벨 조정
                     )
                 )
             } else {
@@ -1648,8 +1648,8 @@ class ScheduleDetailViewModel @Inject constructor(
             val plans = mate.plans ?: return@mapNotNull null
             if (plans.isEmpty()) return@mapNotNull null
             
-            val scheduleItems = plans.mapIndexedNotNull { index, plan ->
-                ScheduleDetailUiMapper.convertPlanToScheduleDetailItem(plan, index, mate.title)
+            val scheduleItems = plans.mapNotNull { plan ->
+                ScheduleDetailUiMapper.convertPlanToScheduleDetailItem(plan, mate.title)
             }
             
             if (scheduleItems.isNotEmpty()) {

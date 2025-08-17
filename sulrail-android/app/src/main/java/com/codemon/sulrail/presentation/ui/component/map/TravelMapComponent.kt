@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.codemon.sulrail.presentation.theme.primaryLight
+import android.util.Log
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.*
 import com.google.maps.android.compose.*
@@ -63,7 +64,7 @@ fun TravelMapComponent(
     routes: List<TravelRoute> = emptyList(),
     initialCameraPosition: CameraPosition = CameraPosition.fromLatLngZoom(
         LatLng(36.5, 127.5), // 남한 전체 보기 좌표
-        7f
+        6f // 더 넓은 지역이 보이도록 줄임 레벨 조정
     ),
     mapState: MapState = MapState(cameraPosition = initialCameraPosition),
     cameraPositionState: CameraPositionState = rememberCameraPositionState(),
@@ -75,6 +76,13 @@ fun TravelMapComponent(
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     val density = LocalDensity.current
+    
+    // mapState.cameraPosition을 cameraPositionState에 반영
+    LaunchedEffect(mapState.cameraPosition) {
+        if (mapState.cameraPosition.target.latitude != 0.0 || mapState.cameraPosition.target.longitude != 0.0) {
+            cameraPositionState.position = mapState.cameraPosition
+        }
+    }
 
     // 자동 지도 범위 조정 (zoom 유지 모드가 아닐 때만)
     LaunchedEffect(markers, shouldMaintainZoom) {
