@@ -3,7 +3,11 @@ package com.codemon.sulrail.presentation.ui.component
 import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
+import androidx.compose.ui.draw.shadow
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,16 +31,12 @@ data class BottomNavItem(
     val titleRes: Int,
     val icon: Int,
     val hasNotification: Boolean = false,
-    val notificationCount: Int = 0
+    val notificationCount: Int = 0,
+    val isAddButton: Boolean = false
 )
 
 // 네비게이션 아이템들 정의
 val bottomNavItems = listOf(
-    BottomNavItem(
-        route = "home",
-        titleRes = R.string.bottom_nav_home,
-        icon = R.drawable.ic_home_unfill
-    ),
     BottomNavItem(
         route = "schedule",
         titleRes = R.string.bottom_nav_schedule,
@@ -45,12 +45,18 @@ val bottomNavItems = listOf(
     BottomNavItem(
         route = "mate",
         titleRes = R.string.bottom_nav_mate,
-        icon = R.drawable.ic_group_unfill
+        icon = R.drawable.ic_group_fill
+    ),
+    BottomNavItem(
+        route = "schedule_method_select",
+        titleRes = R.string.bottom_nav_add_schedule,
+        icon = R.drawable.ic_add_fill,
+        isAddButton = true
     ),
     BottomNavItem(
         route = "chat",
         titleRes = R.string.bottom_nav_chat,
-        icon = R.drawable.ic_chat_unfill,
+        icon = R.drawable.ic_chat_fill,
         hasNotification = true,
         notificationCount = 1
     ),
@@ -79,9 +85,11 @@ fun SulrailBottomNavigation(
     }
 
     Column(modifier = modifier) {
-        HorizontalDivider(
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.outline
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
         )
         NavigationBar(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -92,39 +100,64 @@ fun SulrailBottomNavigation(
 
             NavigationBarItem(
                 icon = {
-                    Box(
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(id = item.icon),
-                            contentDescription = stringResource(id = item.titleRes),
-                            modifier = Modifier.size(24.dp)
-                        )
+                    if (item.isAddButton) {
+                        // + 버튼 특별 디자인 - 강조된 원형 버튼
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .shadow(
+                                    elevation = 2.dp,
+                                    shape = CircleShape
+                                )
+                                .background(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = CircleShape
+                                )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = stringResource(id = item.titleRes),
+                                modifier = Modifier.size(28.dp),
+                                tint = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+                    } else {
+                        // 일반 아이템들
+                        Box(
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(id = item.icon),
+                                contentDescription = stringResource(id = item.titleRes),
+                                modifier = Modifier.size(24.dp)
+                            )
 
-                        // 알림 배지
-                        if (item.hasNotification && item.notificationCount > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .offset(x = 10.dp, y = (-10).dp)
-                                    .size(16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Card(
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.error
-                                    ),
-                                    shape = CircleShape,
-                                    modifier = Modifier.size(16.dp)
+                            // 알림 배지
+                            if (item.hasNotification && item.notificationCount > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .offset(x = 10.dp, y = (-10).dp)
+                                        .size(16.dp),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Box(
-                                        contentAlignment = Alignment.Center,
-                                        modifier = Modifier.fillMaxSize()
+                                    Card(
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = MaterialTheme.colorScheme.error
+                                        ),
+                                        shape = CircleShape,
+                                        modifier = Modifier.size(16.dp)
                                     ) {
-                                        Text(
-                                            text = if (item.notificationCount > 99) "99+" else item.notificationCount.toString(),
-                                            color = MaterialTheme.colorScheme.onError,
-                                            style = MaterialTheme.typography.bodySmall
-                                        )
+                                        Box(
+                                            contentAlignment = Alignment.Center,
+                                            modifier = Modifier.fillMaxSize()
+                                        ) {
+                                            Text(
+                                                text = if (item.notificationCount > 99) "99+" else item.notificationCount.toString(),
+                                                color = MaterialTheme.colorScheme.onError,
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -132,14 +165,19 @@ fun SulrailBottomNavigation(
                     }
                 },
                 label = {
-                    Text(
-                        text = stringResource(id = item.titleRes),
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    if (!item.isAddButton) {
+                        Text(
+                            text = stringResource(id = item.titleRes),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                 },
-                selected = isSelected,
+                selected = isSelected && !item.isAddButton,
                 onClick = {
-                    if (currentRoute != item.route) {
+                    if (item.isAddButton) {
+                        // + 버튼은 ScheduleMethodSelectScreen으로 이동
+                        navController.navigate("schedule_method_select")
+                    } else if (currentRoute != item.route) {
                         navController.navigate(item.route) {
                             popUpTo(navController.graph.startDestinationId) {
                                 saveState = true
@@ -162,17 +200,13 @@ fun SulrailBottomNavigation(
     }
 }
 
-// Preview용 Bottom Navigation (NavController 없이)
+// Preview용 Bottom Navigation
 @Composable
 fun SulrailBottomNavigationPreview(
     modifier: Modifier = Modifier,
     selectedRoute: String = "home",
 ) {
     Column(modifier = modifier) {
-        HorizontalDivider(
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.outline
-        )
         NavigationBar(
             containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp
@@ -182,39 +216,62 @@ fun SulrailBottomNavigationPreview(
 
             NavigationBarItem(
                 icon = {
-                    Box(
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(id = item.icon),
-                            contentDescription = stringResource(id = item.titleRes),
-                            modifier = Modifier.size(24.dp)
-                        )
+                    if (item.isAddButton) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .shadow(
+                                    elevation = 2.dp,
+                                    shape = CircleShape
+                                )
+                                .background(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = CircleShape
+                                )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = stringResource(id = item.titleRes),
+                                modifier = Modifier.size(28.dp),
+                                tint = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
+                    } else {
+                        Box(
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(id = item.icon),
+                                contentDescription = stringResource(id = item.titleRes),
+                                modifier = Modifier.size(24.dp)
+                            )
 
-                        // 알림 배지
-                        if (item.hasNotification && item.notificationCount > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .offset(x = 10.dp, y = (-10).dp)
-                                    .size(16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Card(
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.error
-                                    ),
-                                    shape = CircleShape,
-                                    modifier = Modifier.size(16.dp)
+                            // 알림 배지
+                            if (item.hasNotification && item.notificationCount > 0) {
+                                Box(
+                                    modifier = Modifier
+                                        .offset(x = 10.dp, y = (-10).dp)
+                                        .size(16.dp),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Box(
-                                        contentAlignment = Alignment.Center,
-                                        modifier = Modifier.fillMaxSize()
+                                    Card(
+                                        colors = CardDefaults.cardColors(
+                                            containerColor = MaterialTheme.colorScheme.error
+                                        ),
+                                        shape = CircleShape,
+                                        modifier = Modifier.size(16.dp)
                                     ) {
-                                        Text(
-                                            text = if (item.notificationCount > 9) "9+" else item.notificationCount.toString(),
-                                            color = MaterialTheme.colorScheme.onError,
-                                            style = MaterialTheme.typography.bodySmall
-                                        )
+                                        Box(
+                                            contentAlignment = Alignment.Center,
+                                            modifier = Modifier.fillMaxSize()
+                                        ) {
+                                            Text(
+                                                text = if (item.notificationCount > 9) "9+" else item.notificationCount.toString(),
+                                                color = MaterialTheme.colorScheme.onError,
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -222,12 +279,14 @@ fun SulrailBottomNavigationPreview(
                     }
                 },
                 label = {
-                    Text(
-                        text = stringResource(id = item.titleRes),
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    if (!item.isAddButton) {
+                        Text(
+                            text = stringResource(id = item.titleRes),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                 },
-                selected = isSelected,
+                selected = isSelected && !item.isAddButton,
                 onClick = { /* Preview에서는 동작하지 않음 */ },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -243,18 +302,9 @@ fun SulrailBottomNavigationPreview(
 }
 
 // Preview들
-@Preview(showBackground = true, name = "홈 선택됨")
-@Composable
-fun SulrailBottomNavigationPreview1() {
-    SulrailTheme {
-        SulrailBottomNavigationPreview(selectedRoute = "home")
-    }
-}
-
-// Preview들
 @Preview(showBackground = true, name = "여행 선택됨")
 @Composable
-fun SulrailBottomNavigationPreview2() {
+fun SulrailBottomNavigationPreview1() {
     SulrailTheme {
         SulrailBottomNavigationPreview(selectedRoute = "schedule")
     }
@@ -263,9 +313,18 @@ fun SulrailBottomNavigationPreview2() {
 // Preview들
 @Preview(showBackground = true, name = "동행 선택됨")
 @Composable
-fun SulrailBottomNavigationPreview3() {
+fun SulrailBottomNavigationPreview2() {
     SulrailTheme {
         SulrailBottomNavigationPreview(selectedRoute = "mate")
+    }
+}
+
+// Preview들
+@Preview(showBackground = true, name = "+ 버튼 강조")
+@Composable
+fun SulrailBottomNavigationPreview3() {
+    SulrailTheme {
+        SulrailBottomNavigationPreview(selectedRoute = "schedule_method_select")
     }
 }
 
@@ -283,59 +342,5 @@ fun SulrailBottomNavigationPreview4() {
 fun SulrailBottomNavigationPreview5() {
     SulrailTheme {
         SulrailBottomNavigationPreview(selectedRoute = "profile")
-    }
-}
-
-@Composable
-fun MainScreen(
-    navController: NavController
-) {
-    val chatLobbyVM: ChatLobbyViewModel = hiltViewModel()
-    val lobbyState by chatLobbyVM.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(lobbyState.totalUnreadCount) {
-        Log.d("MainScreen", "MainScreen - totalUnreadCount=${lobbyState.totalUnreadCount}")
-    }
-
-    Scaffold(
-        bottomBar = {
-            SulrailBottomNavigation(
-                navController = navController,
-                chatUnreadCount = lobbyState.totalUnreadCount
-            )
-        }
-    ) { paddingValues ->
-        // 메인 컨텐츠 영역
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentAlignment = Alignment.Center
-        ) {
-            val navBackStackEntry by navController.currentBackStackEntryAsState()
-            val currentRoute = navBackStackEntry?.destination?.route
-
-            Text(
-                text = when (currentRoute) {
-                    "home" -> "홈 화면"
-                    "schedule" -> "여행 화면"
-                    "mate" -> "동행 화면"
-                    "chat" -> "채팅 화면"
-                    "profile" -> "마이페이지 화면"
-                    else -> "알 수 없는 화면"
-                },
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true, name = "전체 메인 스크린")
-@Composable
-fun MainScreenPreview() {
-    SulrailTheme {
-        val navController = rememberNavController()
-        MainScreen(navController = navController)
     }
 }

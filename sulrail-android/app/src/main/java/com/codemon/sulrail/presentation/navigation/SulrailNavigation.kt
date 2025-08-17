@@ -1,6 +1,5 @@
 package com.codemon.sulrail.presentation.navigation
 
-import android.util.Log
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,7 +31,6 @@ import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.presentation.ui.screen.auth.LoginScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatRoomScreen
-import com.codemon.sulrail.presentation.ui.screen.auth.LogoutScreen
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatLobbyViewModel
 import com.codemon.sulrail.presentation.ui.screen.chat.ChatScheduleSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.mate.MateScheduleSelectScreen
@@ -40,6 +38,7 @@ import com.codemon.sulrail.presentation.ui.screen.mate.MateReviewScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMainScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleCreateScreen
 import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailScreen
+import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleMethodSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PlaceSearchScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainPickScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainSelectScreen
@@ -57,7 +56,6 @@ import com.codemon.sulrail.presentation.ui.screen.train.TrainAddMethodSelectScre
 import com.codemon.sulrail.presentation.ui.screen.train.TrainAiRecommendationScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainRecommendationResultScreen
 import com.codemon.sulrail.presentation.viewmodel.UserDataViewModel
-import kotlinx.coroutines.delay
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.time.LocalDate
@@ -143,7 +141,7 @@ fun SulrailNavigation() {
     }
 
     val tabScreens = listOf(
-        Screen.Home.route, Screen.Schedule.route, Screen.Mate.route,
+        Screen.Schedule.route, Screen.Mate.route,
         Screen.Chat.route, Screen.Profile.route
     )
 
@@ -173,7 +171,7 @@ fun SulrailNavigation() {
             composable(Screen.Login.route) {
                 LoginScreen(
                     onNavigateToHome = {
-                        navController.navigate(Screen.Home.route) {
+                        navController.navigate(Screen.Schedule.route) {
                             popUpTo(Screen.Login.route) { inclusive = true }
                         }
                     },
@@ -187,7 +185,17 @@ fun SulrailNavigation() {
                     onNavigateBack = { navController.popBackStack() })
             }
 
-            composable(Screen.Home.route) { HomeScreen() }
+            composable(Screen.ScheduleMethodSelect.route) { 
+                ScheduleMethodSelectScreen(
+                    onAiRecommendationClick = {
+                        navController.navigate("schedule_create/true")
+                    },
+                    onManualPlanningClick = {
+                        navController.navigate("schedule_create/false")
+                    }
+                )
+            }
+
             composable(Screen.Schedule.route) { ScheduleScreen() }
             composable(Screen.Mate.route) { MateScreen(navController) }
 
@@ -636,38 +644,14 @@ sealed class Screen(val route: String) {
     data object Login : Screen("login")
     data object Signup : Screen("signup")
     data object Logout : Screen("logout")
-    data object Home : Screen("home")
     data object Schedule : Screen("schedule")
     data object Mate : Screen("mate")
+    data object ScheduleMethodSelect : Screen("schedule_method_select")
     data object Chat : Screen("chat")
     data object Profile : Screen("profile")
 }
 
 // 각 화면 컴포저블들
-@Composable
-fun HomeScreen() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = "설레일",
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = "특별한 기차 여행을 계획해보세요",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
 @Composable
 fun ScheduleScreen() {
     Box(
