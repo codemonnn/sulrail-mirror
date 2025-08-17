@@ -76,7 +76,7 @@ fun TrainRecommendationResultScreen(
             Scaffold(
                 topBar = {
                     CenterAlignedAppBar(
-                        title = "기차 추천 결과",
+                        title = "설레일 기차 추천",
                         onNavigationClick = onNavigateBack
                     )
                 },

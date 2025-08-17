@@ -49,7 +49,7 @@ fun TrainAiRecommendationScreen(
     Scaffold(
         topBar = {
             CenterAlignedAppBar(
-                title = "기차 추천",
+                title = "설레일 기차 추천",
                 onNavigationClick = onNavigateBack
             )
         },
