@@ -16,15 +16,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush.Companion.verticalGradient
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
+import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
+import com.bumptech.glide.integration.compose.GlideImage
 import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.ui.component.ErrorMessage
-// import com.codemon.sulrail.presentation.ui.component.SulrailSpeedSection // 삭제
+import com.codemon.sulrail.domain.entity.member.MemberInfo
+import com.codemon.sulrail.domain.entity.member.UserReview
+import com.codemon.sulrail.presentation.theme.SulrailTheme
 
 @Composable
 fun ProfileMainScreen(
@@ -33,30 +40,12 @@ fun ProfileMainScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Column (
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-    ) {
-        ProfileGreetingSection(navController, uiState)
-        Spacer(modifier = Modifier.height(16.dp))
-        UserProfileSection(
-            navController,
-            uiState,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        // SulrailSpeedSection(
-        //     sulrailSpeed = uiState.memberInfo.sulrailSpeed,
-        //     modifier = Modifier.padding(horizontal = 16.dp)
-        // )
-        // Spacer(modifier = Modifier.height(16.dp))
-        LogoutSection(
-            navController,
-            uiState,
-            viewModel
-        )
+    Box(modifier = Modifier.fillMaxSize()) {
+        ProfileMainScreenContent(navController, uiState)
     }
+    
+    // 로그아웃 섹션 (ViewModel 필요하므로 여기서 처리)
+    LogoutSection(navController, uiState, viewModel)
 
     // 에러 처리
     uiState.errorMessage?.let { message ->
@@ -68,7 +57,7 @@ fun ProfileMainScreen(
 }
 
 @Composable
-private fun ProfileGreetingSection(navController: NavController, uistate: ProfileMainUiState) {
+private fun ProfileGreetingSection(uistate: ProfileMainUiState) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -96,12 +85,10 @@ private fun ProfileGreetingSection(navController: NavController, uistate: Profil
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "오늘 새로운 여행을 떠나볼까요?",
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onPrimary
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
             )
-
         }
-
     }
 }
 
@@ -125,7 +112,7 @@ private fun UserProfileSection(
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
             Column(
                 modifier = Modifier.padding(20.dp)
@@ -134,20 +121,11 @@ private fun UserProfileSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // 프로필 이미지
-                    Box(
-                        modifier = Modifier
-                            .size(60.dp)
-                            .clip(CircleShape)
-                            .background(Color.Gray),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = uiState.memberInfo.nickname.firstOrNull()?.toString() ?: "?",
-                            color = Color.White,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    ProfileImage(
+                        imageUrl = uiState.memberInfo.profile,
+                        nickname = uiState.memberInfo.nickname,
+                        size = 60.dp
+                    )
                     Spacer(modifier = Modifier.width(16.dp))
                     // 프로필 정보
                     Column(
@@ -168,7 +146,11 @@ private fun UserProfileSection(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = uiState.memberInfo.gender,
+                                text = when(uiState.memberInfo.gender){
+                                    "MALE" -> "남성"
+                                    "FEMALE" -> "여성"
+                                    else -> "성별 정보 없음"
+                                },
                                 fontSize = 14.sp,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -308,6 +290,133 @@ private fun UserProfileSection(
     }
 }
 
+@OptIn(ExperimentalGlideComposeApi::class)
+@Composable
+private fun ProfileImage(
+    imageUrl: String?,
+    nickname: String,
+    size: androidx.compose.ui.unit.Dp
+) {
+    if (!imageUrl.isNullOrEmpty()) {
+        GlideImage(
+            model = imageUrl,
+            contentDescription = "프로필 이미지",
+            modifier = Modifier
+                .size(size)
+                .clip(CircleShape),
+            contentScale = ContentScale.Crop
+        ) {
+            it.error(R.drawable.logo)
+                .placeholder(R.drawable.logo)
+        }
+    } else {
+        Box(
+            modifier = Modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(Color.Gray),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = nickname.firstOrNull()?.toString() ?: "?",
+                color = Color.White,
+                fontSize = (size.value * 0.4).sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
+private fun StampSection() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(text = "🎫", fontSize = 20.sp, modifier = Modifier.padding(end = 8.dp))
+                    Text(
+                        text = "여행하며 수집한 스탬프를 확인해보세요",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "여행 스탬프 컨텐츠가 여기에 표시됩니다.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewSection() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            shape = RoundedCornerShape(18.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(text = "📝", fontSize = 20.sp, modifier = Modifier.padding(end = 8.dp))
+                        Text(
+                            text = "방문지에 대한 리뷰를 남겨주세요",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "다른 여행자들에게 도움이 되는 후기를 공유해보세요",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text(
+                    text = "작성할 리뷰 목록이 여기에 표시됩니다",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
 
 @Composable
 private fun LogoutSection(
@@ -328,35 +437,180 @@ private fun LogoutSection(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Button(
-            onClick = {
-                viewModel.logout()
-            },
-            enabled = !uiState.isLogoutLoading,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error,
-                contentColor = MaterialTheme.colorScheme.onError
-            ),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            if (uiState.isLogoutLoading) {
+        if (uiState.isLogoutLoading) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 CircularProgressIndicator(
-                    color = MaterialTheme.colorScheme.onError,
-                    modifier = Modifier.size(20.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(16.dp),
                     strokeWidth = 2.dp
                 )
-            } else {
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "로그아웃",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    text = "로그아웃 중...",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        } else {
+            Text(
+                text = "로그아웃",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.clickable(
+                    enabled = !uiState.isLogoutLoading
+                ) {
+                    viewModel.logout()
+                }
+            )
         }
+    }
+}
+
+// ==================== PREVIEW FUNCTIONS ====================
+
+@Preview(showBackground = true)
+@Composable
+private fun StampSectionPreview() {
+    SulrailTheme {
+        StampSection()
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ReviewSectionPreview() {
+    SulrailTheme {
+        ReviewSection()
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun ProfileGreetingSectionPreview() {
+    SulrailTheme {
+        ProfileGreetingSection(
+            ProfileMainUiState(
+                memberInfo = MemberInfo(
+                    userName = "김여행",
+                    phone = "010-1234-5678",
+                    profile = "",
+                    nickname = "여행러버",
+                    gender = "FEMALE",
+                    birthDate = "1990-01-01",
+                    introduction = "여행을 좋아하는 사람입니다!",
+                    mbti = "ENFP",
+                    sulrailSpeed = 150.0,
+                    userReviews = listOf(
+                        UserReview(content = "좋은 여행이었습니다!", rating = 5),
+                        UserReview(content = "또 가고 싶어요", rating = 4)
+                    )
+                )
+            )
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun UserProfileSectionPreview() {
+    SulrailTheme {
+        UserProfileSection(
+            navController = rememberNavController(),
+            uiState = ProfileMainUiState(
+                userId = 1L,
+                memberInfo = MemberInfo(
+                    userName = "김여행",
+                    phone = "010-1234-5678",
+                    profile = "",
+                    nickname = "여행러버",
+                    gender = "FEMALE",
+                    birthDate = "1990-01-01",
+                    introduction = "여행을 좋아하는 사람입니다!",
+                    mbti = "ENFP",
+                    sulrailSpeed = 150.0,
+                    userReviews = listOf(
+                        UserReview(content = "좋은 여행이었습니다!", rating = 5),
+                        UserReview(content = "또 가고 싶어요", rating = 4)
+                    )
+                )
+            )
+        )
+    }
+}
+
+@Composable
+private fun ProfileMainScreenContent(
+    navController: NavController,
+    uiState: ProfileMainUiState
+) {
+    Column (
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+    ) {
+        ProfileGreetingSection(uiState)
+        Spacer(modifier = Modifier.height(12.dp))
+        UserProfileSection(
+            navController,
+            uiState,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        StampSection()
+        Spacer(modifier = Modifier.height(12.dp))
+        ReviewSection()
+        Spacer(modifier = Modifier.height(12.dp))
+        LogoutSectionPreview()
+        Spacer(modifier = Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun LogoutSectionPreview() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "로그아웃",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.clickable { /* Preview - no action */ }
+        )
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun ProfileMainScreenPreview() {
+    SulrailTheme {
+        ProfileMainScreenContent(
+            navController = rememberNavController(),
+            uiState = ProfileMainUiState(
+                userId = 1L,
+                memberInfo = MemberInfo(
+                    userName = "김여행",
+                    phone = "010-1234-5678",
+                    profile = "",
+                    nickname = "여행러버",
+                    gender = "FEMALE",
+                    birthDate = "1990-01-01",
+                    introduction = "여행을 좋아하는 사람입니다!",
+                    mbti = "ENFP",
+                    sulrailSpeed = 150.0,
+                    userReviews = listOf(
+                        UserReview(content = "좋은 여행이었습니다!", rating = 5),
+                        UserReview(content = "또 가고 싶어요", rating = 4)
+                    )
+                )
+            )
+        )
     }
 }
