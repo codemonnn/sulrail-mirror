@@ -239,7 +239,7 @@ fun PlaceHeaderCard(
                 failure = placeholder(R.drawable.logo)
             )
         }
-        
+
         // 장소 정보 영역
         Row(
             modifier = Modifier
@@ -303,9 +303,9 @@ fun SectionCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
-        
+
         Spacer(modifier = Modifier.height(16.dp))
-        
+
         content()
     }
 }
@@ -374,38 +374,18 @@ fun ReviewItemRow(
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center
             ) {
-                if (userProfile != null && userProfile.isNotEmpty()) {
-                    GlideImage(
-                        model = userProfile,
-                        contentDescription = "프로필 이미지",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize(),
-                        loading = placeholder {
-                            Text(
-                                text = userName.take(1),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        },
-                        failure = placeholder {
-                            Text(
-                                text = userName.take(1),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    )
-                } else {
-                    Text(
-                        text = userName.take(1),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
+                GlideImage(
+                    model = userProfile,
+                    contentDescription = "프로필 이미지",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                    loading = placeholder(R.drawable.logo),
+                    failure = placeholder(R.drawable.logo)
+                )
             }
-            
+
             Spacer(modifier = Modifier.width(12.dp))
-            
+
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -441,7 +421,7 @@ fun ReviewItemRow(
                 }
             }
         }
-        
+
         // 리뷰 이미지들 (있는 경우)
         if (images.isNotEmpty()) {
             Spacer(modifier = Modifier.height(12.dp))
@@ -478,9 +458,9 @@ fun ReviewItemRow(
             color = MaterialTheme.colorScheme.onSurface,
             lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
         )
-        
+
         Spacer(modifier = Modifier.height(8.dp))
-        
+
         // 좋아요 버튼
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -513,7 +493,7 @@ fun ImageViewerDialog(
     onDismiss: () -> Unit
 ) {
     var currentIndex by remember { mutableStateOf(initialIndex) }
-    
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -547,9 +527,9 @@ fun ImageViewerDialog(
                     loading = placeholder(R.drawable.logo),
                     failure = placeholder(R.drawable.logo)
                 )
-                
+
             }
-            
+
             // 이미지 개수가 여러 개인 경우 좌우 화살표 버튼
             if (images.size > 1) {
                 Row(
@@ -579,7 +559,7 @@ fun ImageViewerDialog(
                     } else {
                         Spacer(modifier = Modifier.size(48.dp))
                     }
-                    
+
                     // 다음 버튼
                     if (currentIndex < images.size - 1) {
                         Box(
@@ -687,7 +667,7 @@ fun ReviewSection(
                 )
             } else {
                 var selectedImageInfo by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
-                
+
                 Column {
                     reviewsToShow.forEach { review ->
                         ReviewItemRow(
@@ -701,13 +681,13 @@ fun ReviewSection(
                             likeCount = review.likeCount,
                             isLiked = review.isLiked,
                             onLikeClick = { onReviewLikeClick(review.reviewId) },
-                            onImageClick = { images, index -> 
+                            onImageClick = { images, index ->
                                 selectedImageInfo = Pair(images, index)
                             }
                         )
                     }
                 }
-                
+
                 // 이미지 확대 보기 Dialog
                 selectedImageInfo?.let { (images, index) ->
                     ImageViewerDialog(
