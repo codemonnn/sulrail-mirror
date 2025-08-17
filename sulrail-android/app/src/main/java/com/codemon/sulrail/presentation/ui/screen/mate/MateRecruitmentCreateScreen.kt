@@ -468,7 +468,7 @@ fun AgeRangeSection(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = if(minAge == 20 && maxAge == 60) "연령 무관" else "${minAge}세 ~ ${maxAge}세",
+                    text = if(minAge == 20 && maxAge == 60) "연령 무관" else "${minAge}세 ~ ${if (maxAge == 60) "60세+" else "${maxAge}세"}",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.secondary,
                     fontWeight = FontWeight.Bold,
