@@ -26,6 +26,6 @@ public class VPlaceManager {
         List<Float> newTextVector = VectorUtil.mergeVectorsByRatio(vPlace.getTextVector(), textVector, ORIGIN_RATIO, UPDATE_RATIO);
         vPlace.updateTextVector(newTextVector);
 
-        vPlaceRepository.saveVectorOnly(vPlace);
+        vPlaceRepository.save(vPlace);
     }
 }

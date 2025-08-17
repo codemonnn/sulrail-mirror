@@ -57,6 +57,6 @@ public class VMemberManager {
         List<Float> newTextVector = VectorUtil.mergeVectorsByRatio(vMember.getTextVector(), textVector, ORIGIN_RATIO, UPDATE_RATIO);
         vMember.updateTextVector(newTextVector);
 
-        vMemberRepository.saveVectorOnly(vMember);
+        vMemberRepository.save(vMember);
     }
 }
