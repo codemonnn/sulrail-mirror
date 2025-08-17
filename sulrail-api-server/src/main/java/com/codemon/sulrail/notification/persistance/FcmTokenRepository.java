@@ -40,4 +40,6 @@ public interface FcmTokenRepository extends JpaRepository<FcmToken, Long> {
         AND fcm.member.isDeleted = false
     """)
     List<FcmToken> findAllByChatRoom(Long chatRoomId);
+
+    void deleteAllByMemberId(Long memberId);
 }
