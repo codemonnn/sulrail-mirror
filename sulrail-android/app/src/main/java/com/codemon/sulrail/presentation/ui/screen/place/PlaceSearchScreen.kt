@@ -6,25 +6,34 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemon.sulrail.R
@@ -38,10 +47,12 @@ import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.presentation.ui.component.map.MarkerType
 import com.codemon.sulrail.presentation.ui.component.PlaceCard
 import com.codemon.sulrail.presentation.ui.component.CategoryFilterTabs
+import com.codemon.sulrail.presentation.ui.component.RegionBoxWithBottomSheet
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.CameraUpdateFactory
+import kotlinx.coroutines.launch
 
 @Composable
 fun PlaceSearchScreen(
@@ -59,6 +70,8 @@ fun PlaceSearchScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val cameraPositionState = rememberCameraPositionState()
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val coroutineScope = rememberCoroutineScope()
 
     // 지도 데이터가 전달되면 ViewModel에 설정
     LaunchedEffect(mapState, markers, routes) {
@@ -67,7 +80,28 @@ fun PlaceSearchScreen(
         }
     }
 
-    PlaceSearchContent(
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    PlaceFilterDrawer(
+                        uiState = uiState,
+                        onRegionSelected = viewModel::selectRegion,
+                        onClearRegionFilter = viewModel::clearRegionFilter,
+                        onCloseDrawer = {
+                            coroutineScope.launch {
+                                drawerState.close()
+                            }
+                        }
+                    )
+                }
+            },
+            gesturesEnabled = true,
+            modifier = modifier.fillMaxSize()
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                PlaceSearchContent(
         uiState = uiState,
         onSearchTextChange = viewModel::updateSearchText,
         onSearchClick = viewModel::searchPlaces,
@@ -83,9 +117,15 @@ fun PlaceSearchScreen(
         onMapStateChange = viewModel::updateMapState,
         onFocusedPlaceChange = viewModel::setFocusedPlace,
         onLoadMore = viewModel::loadMorePlaces,
+        onFilterClick = {
+            coroutineScope.launch { drawerState.open() }
+        },
         cameraPositionState = cameraPositionState,
-        modifier = modifier
+        modifier = Modifier.fillMaxSize()
     )
+            }
+        }
+    }
 }
 
 @Composable
@@ -94,6 +134,7 @@ fun PlaceSearchBar(
     onSearchTextChange: (String) -> Unit,
     onBackClick: () -> Unit,
     onSearchClick: () -> Unit,
+    onFilterClick: () -> Unit = {},
     placeholder: String = stringResource(R.string.search_placeholder),
     modifier: Modifier = Modifier
 ) {
@@ -163,6 +204,18 @@ fun PlaceSearchBar(
         }
         
         IconButton(
+            onClick = onFilterClick,
+            modifier = Modifier.size(40.dp)
+        ) {
+            Icon(
+                imageVector = ImageVector.vectorResource(R.drawable.ic_filter_fill),
+                contentDescription = "필터",
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+        
+        IconButton(
             onClick = {
                 onSearchClick()
                 keyboardController?.hide()
@@ -194,6 +247,7 @@ internal fun PlaceSearchContent(
     onMapStateChange: (MapState) -> Unit,
     onFocusedPlaceChange: (Int) -> Unit,
     onLoadMore: () -> Unit,
+    onFilterClick: () -> Unit = {},
     cameraPositionState: com.google.maps.android.compose.CameraPositionState,
     modifier: Modifier = Modifier
 ) {
@@ -267,6 +321,7 @@ internal fun PlaceSearchContent(
                 onSearchTextChange = onSearchTextChange,
                 onBackClick = onBackClick,
                 onSearchClick = { onSearchClick(uiState.searchText) },
+                onFilterClick = onFilterClick,
                 placeholder = stringResource(R.string.search_placeholder),
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
             )
@@ -526,6 +581,7 @@ fun PlaceSearchContentPreview() {
             onMapStateChange = {},
             onFocusedPlaceChange = {},
             onLoadMore = {},
+            onFilterClick = {},
             cameraPositionState = cameraPositionState
         )
     }
@@ -540,5 +596,154 @@ fun EmptyPlaceSearchContentPreview() {
                 // 나만의 장소 추가 버튼 클릭시 동작
             }
         )
+    }
+}
+
+@Composable
+fun PlaceFilterDrawer(
+    uiState: PlaceSearchUiState,
+    onRegionSelected: (String, String) -> Unit,
+    onClearRegionFilter: () -> Unit,
+    onCloseDrawer: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .width(320.dp)
+            .fillMaxHeight(),
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(top = 20.dp, start = 20.dp, end = 20.dp)
+        ) {
+            // 헤더
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "장소 검색 필터",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                
+                IconButton(onClick = onCloseDrawer) {
+                    Icon(
+                        imageVector = ImageVector.vectorResource(R.drawable.ic_back_fill),
+                        contentDescription = "닫기",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .graphicsLayer(rotationZ = 180f)
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            // 여행 지역
+            Text(
+                text = "여행 지역",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium
+            )
+            
+            Spacer(modifier = Modifier.height(12.dp))
+            
+            if (uiState.isLoadingRegions) {
+                Text(
+                    text = "지역 정보를 불러오는 중...",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                // 선택된 지역 표시 (단일 선택) - Chip 형태
+                if (uiState.selectedRegionName != null) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp)
+                    ) {
+                        SelectedRegionChip(
+                            text = uiState.selectedRegionName!!,
+                            onRemove = onClearRegionFilter
+                        )
+                    }
+                }
+                
+                // 지역 선택 박스 (BottomSheet 방식) - 단일 선택
+                uiState.region?.let { region ->
+                    RegionBoxWithBottomSheet(
+                        selectedRegions = if (uiState.selectedRegionName != null) listOf(uiState.selectedRegionName!!) else emptyList(),
+                        region = region,
+                        onRegionSelected = { regionCode, regionName ->
+                            onRegionSelected(regionCode, regionName)
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+            
+            Spacer(modifier = Modifier.height(16.dp))
+            
+            // 적용 버튼
+            Button(
+                onClick = onCloseDrawer,
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = "적용",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+            
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+/**
+ * X 버튼이 있는 선택된 지역 칩
+ */
+@Composable
+fun SelectedRegionChip(
+    text: String,
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.primary)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White
+            )
+            IconButton(
+                onClick = onRemove,
+                modifier = Modifier.size(20.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "제거",
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
     }
 }

@@ -10,11 +10,14 @@ data class PlaceSearchRequestDTO(
     @SerializedName("firstCategoryId")
     val firstCategoryId: Long?,
 
-    @SerializedName("code")
-    val code: String?,
+    @SerializedName("regionCode")
+    val regionCode: String?,
 
-    @SerializedName("size")
-    val size: Short?,
+    @SerializedName("pageSize")
+    val pageSize: Int?,
+
+    @SerializedName("lastRelevanceScore")
+    val lastRelevanceScore: Double?,
 
     @SerializedName("lastPlaceId")
     val lastPlaceId: Long?

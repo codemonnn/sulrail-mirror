@@ -10,5 +10,6 @@ data class PlaceDetail(
     val startTime: String?,
     val endTime: String?,
     val latitude: Double,
-    val longitude: Double
+    val longitude: Double,
+    val relevanceScore: Double = 0.0
 )
