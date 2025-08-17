@@ -42,16 +42,19 @@ public class MateReviewService {
     public void createReviews(CreateMateReviewCommand command) {
         Long reviewerId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
+
+        Participant participant = participantRepository.findMateByMateRecruitmentIdAndMemberIdAndIsLeftFalse(command.mateRecruitmentId(), reviewerId)
+                .orElseThrow(() -> new SulrailException(MateErrorCode.FORBIDDEN_NOT_PARTICIPANT));
+        if (participant.getDoneReview()) {
+            throw new SulrailException(MateErrorCode.FORBIDDEN_DONE_MATE_REVIEW);
+        }
+
         Member reviewer = memberRepository.getReferenceById(reviewerId);
 
         Set<Long> revieweeIds = command.mateReview().stream()
                 .map(CreateMateReviewCommand.MateReview::revieweeId)
                 .collect(Collectors.toSet());
 
-        Set<Long> already = mateReviewRepository.findReviewedRevieweeIds(reviewerId, revieweeIds);
-        if (!already.isEmpty()) {
-            throw new SulrailException(MateErrorCode.FORBIDDEN_DUPLICATE_REVIEW_ALREADY_EXISTS);
-        }
         Map<Long, Member> revieweeMap = memberRepository.findAllById(revieweeIds).stream()
                 .collect(Collectors.toMap(Member::getId, Function.identity()));
 
