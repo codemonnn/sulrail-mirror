@@ -36,7 +36,8 @@ data class LoadingStep(
 
 @Composable
 fun LoadingAi(
-    estimatedTimeSeconds: Int = 60 // 기본 60초 예상
+    estimatedTimeSeconds: Int = 300, // 기본 5분(300초) 예상
+    travelDays: Int = 1 // 여행 일수 (기본 1일)
 ) {
     val loadingSteps = listOf(
         LoadingStep(
@@ -89,12 +90,25 @@ fun LoadingAi(
         currentStep = loadingSteps.size - 1
     }
 
-    // Progress animation - 실제 시간 기반
+    // Progress animation - 처음 90초는 빠르게, 이후는 천천히
     LaunchedEffect(estimatedTimeSeconds) {
+        val fastPhaseSeconds = 90 // 처음 90초
+        val fastPhaseProgress = 95 // 90초에 95%까지
+        
         while (elapsedTimeSeconds < estimatedTimeSeconds) {
             delay(1000) // 1초마다 업데이트
             elapsedTimeSeconds++
-            progress = ((elapsedTimeSeconds.toFloat() / estimatedTimeSeconds) * 100).toInt().coerceAtMost(95)
+            
+            progress = if (elapsedTimeSeconds <= fastPhaseSeconds) {
+                // 처음 90초: 빠르게 95%까지
+                ((elapsedTimeSeconds.toFloat() / fastPhaseSeconds) * fastPhaseProgress).toInt()
+            } else {
+                // 90초 이후: 천천히 95%에서 99%까지
+                val remainingTime = estimatedTimeSeconds - fastPhaseSeconds
+                val remainingProgress = 99 - fastPhaseProgress
+                val elapsed = elapsedTimeSeconds - fastPhaseSeconds
+                (fastPhaseProgress + ((elapsed.toFloat() / remainingTime) * remainingProgress)).toInt().coerceAtMost(99)
+            }
         }
     }
 
@@ -408,7 +422,7 @@ fun LoadingAi(
                     horizontalAlignment = Alignment.Start
                 ) {
                     Text(
-                        text = "24시간",
+                        text = "${travelDays * 24}시간",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFF06B6D4)
