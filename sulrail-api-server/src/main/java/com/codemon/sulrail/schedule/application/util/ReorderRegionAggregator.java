@@ -34,8 +34,14 @@ public class ReorderRegionAggregator {
     private final TrainApiService trainApiService;
 
     public List<String> reorderRegionCodes(List<String> regionCodes) {
+        // 중복 regionCode 를 다르게 식별하기 위하여 식별 정보 추가
+        List<String> taggedRegionCodes = new ArrayList<>();
+        for (char key = 0; key < regionCodes.size(); key++) {
+            taggedRegionCodes.add(regionCodes.get(key) + Character.toString(key));
+        }
+
         // 각 지역에 속해 있거나 가장 가까운 기차역 정보를 로드
-        Map<String, List<Station>> regionToStationMap = createRegionToStations(regionCodes);
+        Map<String, List<Station>> regionToStationMap = createRegionToStations(taggedRegionCodes);
 
         // 기차역 간 최소 소요시간 맵 생성
         List<Station> stations = regionToStationMap.values().stream().flatMap(List::stream).toList();
@@ -46,15 +52,15 @@ public class ReorderRegionAggregator {
         Map<String, Map<String, Long>> regionAdjMap = createRegionAdjMap(regionToStationMap, stationAdjMap);
 
         // TSP 알고리즘을 활용한 지역 방문 순서 계산
-        List<String> reorderedRegionCodes = tspRegionCodes(regionAdjMap);
+        List<String> reorderedRegionCodes = tspTaggedRegionCodes(regionAdjMap, taggedRegionCodes).stream().map(this::codeUntagging).toList();
 
         return reorderedRegionCodes;
     }
 
-    private List<String> tspRegionCodes(Map<String, Map<String, Long>> regionAdjMap) {
+    private List<String> tspTaggedRegionCodes(Map<String, Map<String, Long>> regionAdjMap, List<String> taggedRegionCodes) {
         Map<Integer, String> toCode = new HashMap<>();
         int idx = 0;
-        for (String regionCode : regionAdjMap.keySet()) {
+        for (String regionCode : taggedRegionCodes) {
             toCode.put(idx++, regionCode);
         }
 
@@ -142,15 +148,15 @@ public class ReorderRegionAggregator {
         return regionAdjMap;
     }
 
-    private Map<String, List<Station>> createRegionToStations(List<String> regionCodes) {
+    private Map<String, List<Station>> createRegionToStations(List<String> taggedRegionCodes) {
         Map<String, List<Station>> regionToStationMap = new HashMap<>();
-        for (String regionCode : regionCodes) {
-            List<Station> stations = stationRepository.findAllByRegionCode(regionCode);
+        for (String taggedRegionCode : taggedRegionCodes) {
+            List<Station> stations = stationRepository.findAllByRegionCode(codeUntagging(taggedRegionCode));
             if (stations.isEmpty()) {
-                Station station = stationRepository.findNearestByRegionCode(regionCode);
-                regionToStationMap.put(regionCode, List.of(station));
+                Station station = stationRepository.findNearestByRegionCode(codeUntagging(taggedRegionCode));
+                regionToStationMap.put(taggedRegionCode, List.of(station));
             } else {
-                regionToStationMap.put(regionCode, stations);
+                regionToStationMap.put(taggedRegionCode, stations);
             }
         }
 
@@ -249,5 +255,9 @@ public class ReorderRegionAggregator {
 
         stationAdjacencyRepository.save(saInfo);
         return saInfo;
+    }
+
+    private String codeUntagging(String regionCode) {
+        return regionCode.substring(0, regionCode.length() - 1);
     }
 }
