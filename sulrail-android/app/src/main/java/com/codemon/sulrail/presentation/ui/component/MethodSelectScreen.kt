@@ -1,5 +1,6 @@
 package com.codemon.sulrail.presentation.ui.component
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -13,9 +14,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.codemon.sulrail.R
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.theme.primaryLight
 
@@ -133,12 +136,20 @@ private fun MethodSelectSection(
                         .padding(20.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(40.dp),
-                        tint = iconColor
-                    )
+                    if (icon == Icons.Default.AutoAwesome) {
+                        Image(
+                            painter = painterResource(id = R.drawable.logo_only),
+                            contentDescription = null,
+                            modifier = Modifier.size(40.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                            modifier = Modifier.size(40.dp),
+                            tint = iconColor
+                        )
+                    }
                 }
             }
 

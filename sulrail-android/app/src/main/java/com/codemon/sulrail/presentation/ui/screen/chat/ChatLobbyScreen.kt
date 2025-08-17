@@ -92,7 +92,7 @@ fun ChatLobbyScreen(
         Column(
             modifier = Modifier
                 .background(Color.White)
-                .padding(innerPadding)
+                .padding(top = innerPadding.calculateTopPadding())
                 .fillMaxSize()
                 .padding(horizontal = 16.dp)
         ) {

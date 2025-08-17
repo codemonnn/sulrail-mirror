@@ -75,15 +75,7 @@ fun LoginScreen(
         }
     }
 
-    // 에러 메시지 표시
-    uiState.errorMessage?.let { errorMessage ->
-        LaunchedEffect(errorMessage) {
-            // 에러 스낵바나 다이얼로그 표시 가능
-            // 여기서는 콘솔 로그로 대체
-            println("Login Error: $errorMessage")
-            viewModel.clearError()
-        }
-    }
+    // 에러 메시지는 LoginForm에서 처리
 
     Column(
         modifier = Modifier
@@ -122,17 +114,18 @@ fun LoginScreen(
                 password = password,
                 isPasswordVisible = isPasswordVisible,
                 rememberMe = rememberMe,
-                isLoading = uiState.isLoading, // 로딩 상태 전달
+                isLoading = uiState.isLoading,
+                errorMessage = uiState.errorMessage,
                 onUsernameChange = { username = it },
                 onPasswordChange = { password = it },
                 onPasswordVisibilityToggle = { isPasswordVisible = !isPasswordVisible },
                 onRememberMeChange = { rememberMe = it },
                 onLoginClick = {
-                    // ViewModel의 로그인 함수 호출
                     viewModel.basicLogin(username, password)
                 },
                 onSignupClick = onNavigateToSignup,
-                onForgotPasswordClick = { /* TODO */ }
+                onForgotPasswordClick = { /* TODO */ },
+                onErrorDismiss = { viewModel.clearError() }
             )
         }
     }
@@ -145,14 +138,16 @@ private fun LoginForm(
     password: String,
     isPasswordVisible: Boolean,
     rememberMe: Boolean,
-    isLoading: Boolean, // 로딩 상태 추가
+    isLoading: Boolean,
+    errorMessage: String?,
     onUsernameChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onPasswordVisibilityToggle: () -> Unit,
     onRememberMeChange: (Boolean) -> Unit,
     onLoginClick: () -> Unit,
     onSignupClick: () -> Unit,
-    onForgotPasswordClick: () -> Unit
+    onForgotPasswordClick: () -> Unit,
+    onErrorDismiss: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth()
@@ -240,7 +235,44 @@ private fun LoginForm(
             )
         }
 
-        Spacer(modifier = Modifier.height(30.dp))
+        // 에러 메시지 표시
+        errorMessage?.let { error ->
+            Spacer(modifier = Modifier.height(16.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.errorContainer
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "비밀번호를 다시 확인해주세요",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = onErrorDismiss,
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Text(
+                            text = "✕",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
 
         // 로그인 버튼
         Button(

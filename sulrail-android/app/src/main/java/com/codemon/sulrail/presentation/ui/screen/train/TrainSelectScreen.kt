@@ -39,7 +39,7 @@ fun TrainSelectScreen(
     Scaffold(
         topBar = {
             CenterAlignedAppBar(
-                title = "기차 추가",
+                title = "기차역 조회",
                 onNavigationClick = onNavigateBack
             )
         },
