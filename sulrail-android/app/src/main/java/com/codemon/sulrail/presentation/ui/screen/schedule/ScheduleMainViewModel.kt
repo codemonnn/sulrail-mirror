@@ -9,6 +9,7 @@ import com.codemon.sulrail.domain.usecase.schedule.GetTravelChecklistUseCase
 import com.codemon.sulrail.domain.usecase.schedule.UpdateChecklistItemUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetSchedulesUseCase
 import com.codemon.sulrail.domain.usecase.schedule.DeleteScheduleUseCase
+import com.codemon.sulrail.domain.usecase.schedule.GetClosestScheduleUseCase
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.entity.schedule.ScheduleWithDetails
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,6 +27,7 @@ class ScheduleMainViewModel @Inject constructor(
     private val updateChecklistItemUseCase: UpdateChecklistItemUseCase,
     private val getSchedulesUseCase: GetSchedulesUseCase,
     private val deleteScheduleUseCase: DeleteScheduleUseCase,
+    private val getClosestScheduleUseCase: GetClosestScheduleUseCase,
     private val userDataManager: UserDataManager
 
 ) : ViewModel() {
@@ -77,11 +79,25 @@ class ScheduleMainViewModel @Inject constructor(
                 Log.d(TAG, "loadScheduleData: Converted ${currentSchedules.size} schedules for UI")
 
 
+                // 가장 가까운 일정 조회
+                val closestScheduleResult = getClosestScheduleUseCase()
+                val closestSchedule = closestScheduleResult.getOrNull()
+                
+                closestScheduleResult.fold(
+                    onSuccess = { schedule ->
+                        Log.d(TAG, "loadScheduleData: Successfully loaded closest schedule: $schedule")
+                    },
+                    onFailure = { error ->
+                        Log.d(TAG, "Failed to load closest schedule: ${error.message}")
+                    }
+                )
+
                 // 체크리스트는 로컬에서 즉시 가져오기
                 val checklist = getTravelChecklistUseCase()
 
                 _uiState.update { it.copy(
                     currentSchedules = currentSchedules,
+                    closestSchedule = closestSchedule,
                     travelChecklist = checklist,
                     isLoading = false
                 ) }

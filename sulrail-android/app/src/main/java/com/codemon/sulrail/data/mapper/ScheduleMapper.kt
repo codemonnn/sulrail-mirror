@@ -10,6 +10,7 @@ import com.codemon.sulrail.data.remote.dto.schedule.common.ScheduleDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.ScheduleRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleDetailResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleAiCreateResponseDTO
+import com.codemon.sulrail.data.remote.dto.schedule.response.ScheduleClosestPlanResponseDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanCreateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.PlacePlanUpdateRequestDTO
 import com.codemon.sulrail.data.remote.dto.schedule.request.TrainPlanCreateRequestDTO
@@ -24,6 +25,7 @@ import com.codemon.sulrail.data.remote.dto.schedule.response.RegionDTO
 import com.codemon.sulrail.domain.entity.mate.MateGuest
 import com.codemon.sulrail.domain.entity.member.BasicMember
 import com.codemon.sulrail.domain.entity.schedule.BasicRegion
+import com.codemon.sulrail.domain.entity.schedule.ClosestSchedule
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleAiCreate
@@ -314,6 +316,14 @@ object ScheduleMapper {
                 try { it.toEntity() } catch (e: Exception) { null }
             } ?: emptyList()
         )
+
+    fun ScheduleClosestPlanResponseDTO.toEntity(): ClosestSchedule? {
+        return plan?.let { 
+            ClosestSchedule(
+                plan = it.toEntity()
+            )
+        }
+    }
 
     // Entity to DTO 변환 함수들
     fun ScheduleCreate.toDTO(): ScheduleCreateRequestDTO =
