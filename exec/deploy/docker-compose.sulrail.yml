@@ -1,0 +1,9 @@
+
+volumes:
+  sulrail-upload:
+    name: sulrail-upload
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./volumes/sulrail_upload

@@ -1,0 +1,16 @@
+
+networks:
+  codemon-bridge:
+    name: codemon-bridge
+    driver: bridge
+
+services:
+  codemon-jenkins:
+    container_name: codemon-jenkins
+    image:          jenkins-docker:latest
+    ports:
+      - 8080:8080
+    restart:        always
+    volumes:
+      - ./jenkins/jenkins-data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
