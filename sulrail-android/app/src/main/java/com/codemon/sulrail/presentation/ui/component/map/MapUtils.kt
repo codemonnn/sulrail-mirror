@@ -26,7 +26,11 @@ object MapUtils {
             // 마커가 하나만 있을 때는 특정 줌 레벨로 이동
             if (markers.size == 1) {
                 val update = CameraUpdateFactory.newLatLngZoom(markers[0].position, 15f)
-                cameraPositionState.animate(update)
+                try {
+                    cameraPositionState.animate(update)
+                } catch (e: Exception) {
+                    android.util.Log.w("MapUtils", "Camera animation failed", e)
+                }
                 return
             }
             
@@ -41,12 +45,20 @@ object MapUtils {
                 .build()
             
             val update = CameraUpdateFactory.newLatLngBounds(adjustedBounds, safePadding)
-            cameraPositionState.animate(update)
+            try {
+                cameraPositionState.animate(update)
+            } catch (e: Exception) {
+                android.util.Log.w("MapUtils", "Camera bounds animation failed", e)
+            }
         } catch (e: Exception) {
             // 오류 발생 시 첫 번째 마커 위치로 이동
             if (markers.isNotEmpty()) {
                 val update = CameraUpdateFactory.newLatLngZoom(markers[0].position, 12f)
-                cameraPositionState.animate(update)
+                try {
+                    cameraPositionState.animate(update)
+                } catch (e: Exception) {
+                    android.util.Log.w("MapUtils", "Fallback camera animation failed", e)
+                }
             }
         }
     }
@@ -58,7 +70,11 @@ object MapUtils {
         zoom: Float = 15f
     ) {
         val update = CameraUpdateFactory.newLatLngZoom(position, zoom)
-        cameraPositionState.animate(update)
+        try {
+            cameraPositionState.animate(update)
+        } catch (e: Exception) {
+            android.util.Log.w("MapUtils", "Move to location animation failed", e)
+        }
     }
 
     // 경로 생성 (실제로는 Google Directions API 사용)

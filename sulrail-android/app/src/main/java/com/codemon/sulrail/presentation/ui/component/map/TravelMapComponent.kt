@@ -80,7 +80,15 @@ fun TravelMapComponent(
     // mapState.cameraPosition을 cameraPositionState에 반영
     LaunchedEffect(mapState.cameraPosition) {
         if (mapState.cameraPosition.target.latitude != 0.0 || mapState.cameraPosition.target.longitude != 0.0) {
-            cameraPositionState.position = mapState.cameraPosition
+            try {
+                // 기존 애니메이션이 있다면 중지하고 새 위치로 이동
+                cameraPositionState.move(
+                    update = com.google.android.gms.maps.CameraUpdateFactory.newCameraPosition(mapState.cameraPosition)
+                )
+            } catch (e: Exception) {
+                // 애니메이션 충돌 시 무시하고 계속 진행
+                android.util.Log.w("TravelMapComponent", "Camera animation conflict ignored", e)
+            }
         }
     }
 

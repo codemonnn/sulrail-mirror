@@ -111,7 +111,10 @@ fun ScheduleDetailScreen(
 
     // AI 재생성 중이거나 AI 모드에서 처음 로딩 중일 때 LoadingAi 표시
     if (uiState.isAiRecreating || (uiState.isFromAiRecommendation && uiState.isLoading && uiState.allScheduleItems.isEmpty())) {
-        LoadingAi(estimatedTimeSeconds = 45) // AI 생성/재생성은 약 45초 예상
+        LoadingAi(
+            estimatedTimeSeconds = 300, // AI 생성/재생성은 약 5분 예상
+            travelDays = uiState.totalDays
+        )
         return
     }
     
