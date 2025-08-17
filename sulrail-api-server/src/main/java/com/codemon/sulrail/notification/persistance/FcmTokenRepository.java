@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface FcmTokenRepository extends JpaRepository<FcmToken, Long> {
     @Query("""
-        SELECT fcm
+        SELECT DISTINCT fcm
         FROM Schedule sc
         JOIN Member m on sc.owner = m
         JOIN FcmToken fcm on fcm.member = m
@@ -21,7 +21,7 @@ public interface FcmTokenRepository extends JpaRepository<FcmToken, Long> {
     List<FcmToken> findAllByScheduleStartAtAndIsDeletedFalse(LocalDate day);
 
     @Query("""
-        SELECT fcm
+        SELECT DISTINCT fcm
         FROM Schedule sc
         JOIN Member m on sc.owner = m
         JOIN FcmToken fcm on fcm.member = m
@@ -31,7 +31,7 @@ public interface FcmTokenRepository extends JpaRepository<FcmToken, Long> {
     List<FcmToken> findAllByScheduleEndAtAndIsDeletedFalse(LocalDate day);
 
     @Query("""
-        SELECT fcm
+        SELECT DISTINCT fcm
         FROM ChatRoom ch
         JOIN Participant p on p.chatRoom = ch
         JOIN FcmToken fcm on fcm.member = p.member
@@ -40,4 +40,6 @@ public interface FcmTokenRepository extends JpaRepository<FcmToken, Long> {
         AND fcm.member.isDeleted = false
     """)
     List<FcmToken> findAllByChatRoom(Long chatRoomId);
+
+    void deleteAllByMemberId(Long memberId);
 }

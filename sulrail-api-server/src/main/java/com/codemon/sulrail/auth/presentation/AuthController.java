@@ -65,7 +65,13 @@ public class AuthController {
     }
 
     @PostMapping("/auth/sign-out")
-    public ResponseEntity<SignOutResponse> signOut() {
+    public ResponseEntity<SignOutResponse> signOut(HttpServletRequest request) {
+        String accessToken = CookieManager.getCookieValue(accessTokenName, request)
+                .orElse(null);
+        String refreshToken = CookieManager.getCookieValue(refreshTokenName, request)
+                .orElse(null);
+
+        authService.signOut(accessToken, refreshToken);
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, cookieManager.delete(accessTokenName).toString())

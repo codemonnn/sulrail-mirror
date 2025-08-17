@@ -18,6 +18,7 @@ import com.codemon.sulrail.exception.code.MemberErrorCode;
 import com.codemon.sulrail.infra.messaging.application.MessageSender;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
+import com.codemon.sulrail.notification.persistance.FcmTokenRepository;
 import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.application.dto.CustomUserDetails;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
@@ -43,6 +44,7 @@ public class AuthService {
     private final MemberRepository memberRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final BlackAccessTokenRepository blackAccessTokenRepository;
+    private final FcmTokenRepository fcmTokenRepository;
 
     @Transactional
     public IssueCodeResult issueVerificationCode(String receiverPhone) {
@@ -103,8 +105,12 @@ public class AuthService {
         Long requesterId = UserPrincipalUtil.getId()
                 .orElseThrow(() -> new SulrailException(AuthErrorCode.UNAUTHORIZED_USER_PRINCIPAL));
 
+        if (accessToken == null) {
+            throw new SulrailException(AuthErrorCode.UNAUTHORIZED_USER);
+        }
         blackAccessTokenRepository.save(new BlackAccessToken(accessToken, requesterId));
         refreshTokenRepository.deleteById(refreshToken);
+        fcmTokenRepository.deleteAllByMemberId(requesterId);
     }
 
     private Long validateRefreshToken(String refreshToken) {
