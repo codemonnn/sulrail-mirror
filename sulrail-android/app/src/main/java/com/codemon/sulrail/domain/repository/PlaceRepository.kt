@@ -11,4 +11,6 @@ interface PlaceRepository {
     suspend fun getPlaces(filter: PlaceSearchFilter): Result<List<PlaceDetail>>
     suspend fun getPlaceCategories(): Result<List<PlaceCategory>>
     suspend fun getPlaceReviews(filter: ReviewSearchFilter): Result<List<Review>>
+    suspend fun recommendReview(reviewId: Long): Result<Unit>
+    suspend fun deleteRecommendReview(reviewId: Long): Result<Unit>
 }

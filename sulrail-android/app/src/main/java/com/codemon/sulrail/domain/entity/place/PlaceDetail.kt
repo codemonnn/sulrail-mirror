@@ -11,5 +11,6 @@ data class PlaceDetail(
     val endTime: String?,
     val latitude: Double,
     val longitude: Double,
-    val relevanceScore: Double = 0.0
+    val relevanceScore: Double = 0.0,
+    val menus: List<PlaceMenu>? = null
 )

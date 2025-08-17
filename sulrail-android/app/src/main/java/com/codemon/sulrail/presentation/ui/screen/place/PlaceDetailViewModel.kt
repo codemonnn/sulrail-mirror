@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.domain.entity.place.ReviewSearchFilter
 import com.codemon.sulrail.domain.usecase.place.GetPlaceDetailUseCase
 import com.codemon.sulrail.domain.usecase.place.GetPlaceReviewUseCase
+import com.codemon.sulrail.domain.usecase.place.RecommendReview
+import com.codemon.sulrail.domain.usecase.place.DeleteRecommendReview
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +20,8 @@ import javax.inject.Inject
 class PlaceDetailViewModel @Inject constructor(
     private val getPlaceDetailUseCase: GetPlaceDetailUseCase,
     private val getPlaceReviewUseCase: GetPlaceReviewUseCase,
+    private val recommendReview: RecommendReview,
+    private val deleteRecommendReview: DeleteRecommendReview,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     
@@ -27,31 +31,10 @@ class PlaceDetailViewModel @Inject constructor(
     val uiState: StateFlow<PlaceDetailUiState> = _uiState.asStateFlow()
     
     init {
-        initializeDummyData()
         loadPlaceDetail()
         loadPlaceReviews()
     }
     
-    private fun initializeDummyData() {
-        val dummyMenuItems = listOf(
-            MenuItem("김치찌개", 8000),
-            MenuItem("된장찌개", 7500),
-            MenuItem("부대찌개", 9000),
-            MenuItem("비빔밥", 8500),
-            MenuItem("불고기", 12000),
-            MenuItem("제육볶음", 10000),
-            MenuItem("생선구이", 11000),
-            MenuItem("닭갈비", 10500),
-            MenuItem("냉면", 7000),
-            MenuItem("칼국수", 6500)
-        )
-        
-        _uiState.value = _uiState.value.copy(
-            menuItems = dummyMenuItems,
-            averageRating = 4.5f,
-            likeCount = 127
-        )
-    }
     
     private fun loadPlaceDetail() {
         viewModelScope.launch {
@@ -63,9 +46,14 @@ class PlaceDetailViewModel @Inject constructor(
             try {
                 getPlaceDetailUseCase(uiState.value.placeId).fold(
                     onSuccess = { placeDetail ->
+                        val menuItems = placeDetail.menus?.map { menu ->
+                            MenuItem(menu.name, menu.price)
+                        } ?: emptyList()
+                        
                         _uiState.value = _uiState.value.copy(
                             isLoading = false,
-                            placeDetail = placeDetail
+                            placeDetail = placeDetail,
+                            menuItems = menuItems
                         )
                     },
                     onFailure = { throwable ->
@@ -178,5 +166,60 @@ class PlaceDetailViewModel @Inject constructor(
     
     fun clearReviewError() {
         _uiState.value = _uiState.value.copy(reviewsErrorMessage = null)
+    }
+    
+    fun toggleReviewRecommend(reviewId: Long) {
+        viewModelScope.launch {
+            try {
+                val currentReviews = _uiState.value.reviews.toMutableList()
+                val reviewIndex = currentReviews.indexOfFirst { it.reviewId == reviewId }
+                
+                if (reviewIndex == -1) return@launch
+                
+                val currentReview = currentReviews[reviewIndex]
+                val isCurrentlyLiked = currentReview.isLiked
+                
+                // 낙관적 업데이트 - UI 먼저 변경
+                val updatedReview = currentReview.copy(
+                    isLiked = !isCurrentlyLiked,
+                    likeCount = if (isCurrentlyLiked) {
+                        (currentReview.likeCount - 1).coerceAtLeast(0)
+                    } else {
+                        currentReview.likeCount + 1
+                    }
+                )
+                currentReviews[reviewIndex] = updatedReview
+                
+                _uiState.value = _uiState.value.copy(reviews = currentReviews)
+                
+                // API 호출
+                val result = if (isCurrentlyLiked) {
+                    deleteRecommendReview(reviewId)
+                } else {
+                    recommendReview(reviewId)
+                }
+                
+                result.fold(
+                    onSuccess = {
+                        // 성공 시에는 이미 UI가 업데이트되어 있으므로 추가 작업 없음
+                        Log.d("리뷰 추천", "리뷰 추천 상태 변경 성공: reviewId=$reviewId, isLiked=${!isCurrentlyLiked}")
+                    },
+                    onFailure = { throwable ->
+                        // 실패 시 원래 상태로 롤백
+                        currentReviews[reviewIndex] = currentReview
+                        _uiState.value = _uiState.value.copy(
+                            reviews = currentReviews,
+                            errorMessage = "리뷰 추천 처리 중 오류가 발생했습니다."
+                        )
+                        Log.e("리뷰 추천", "리뷰 추천 실패: ${throwable.message}")
+                    }
+                )
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "리뷰 추천 처리 중 오류가 발생했습니다."
+                )
+                Log.e("리뷰 추천", "리뷰 추천 예외: ${e.message}")
+            }
+        }
     }
 }
