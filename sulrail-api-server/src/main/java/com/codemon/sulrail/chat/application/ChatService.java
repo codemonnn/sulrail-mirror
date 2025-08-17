@@ -196,6 +196,11 @@ public class ChatService {
         return count > 999 ? 999 : count;
     }
 
+    @Transactional(readOnly = true)
+    public Integer countApplication() {
+
+    }
+
     @Transactional
     public void editChatRoom(EditChatRoomCommand command) {
         Long requesterId = UserPrincipalUtil.getId()
@@ -228,9 +233,10 @@ public class ChatService {
     }
 
     @Transactional
-    public boolean subscribe(String subscriptionId,  Long memberId, Long chatRoomId) {
+    public boolean subscribe(String subscriptionId, Long memberId, Long chatRoomId) {
         Boolean existing = participantRepository.existsByChatRoomIdAndMemberIdAndIsLeftFalse(chatRoomId, memberId);
         if (!existing) {
+            log.info("존재하지 않는 참가자의 구독 요청: subs={} member={} chatRoom={}", subscriptionId, memberId, chatRoomId);
             return false;
         }
 
