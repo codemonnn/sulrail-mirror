@@ -59,6 +59,8 @@ public class StompChannelInterceptor implements ChannelInterceptor {
 
             Boolean success = chatService.subscribe(subscriptionId, memberId, roomId);
 
+            log.info("STOMP 구독 실패");
+
             return success ? message : null;
         }
 
@@ -66,6 +68,8 @@ public class StompChannelInterceptor implements ChannelInterceptor {
             String subscriptionId = accessor.getSubscriptionId();
 
             chatService.visit(subscriptionId);
+
+            log.info("STOMP 구독 해제");
 
             return message;
         }
