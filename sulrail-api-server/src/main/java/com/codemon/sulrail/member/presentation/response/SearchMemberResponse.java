@@ -15,7 +15,7 @@ public record SearchMemberResponse(
         LocalDate birthDate,
         String introduction,
         String mbti,
-        Double sulrailSpeed,
+        Integer sulrailSpeed,
         List<MateReview> mateReviews
 ) {
     public record MateReview(
@@ -38,7 +38,7 @@ public record SearchMemberResponse(
                 result.birthDate(),
                 result.introduction(),
                 result.mbti(),
-                result.sulrailSpeed(),
+                result.sulrailSpeed().intValue(),
                 result.mateReviews().stream().map(MateReview::from).toList()
         );
     }
