@@ -24,7 +24,7 @@ import com.codemon.sulrail.presentation.util.DateTimeUtils
 @Composable
 fun TrainPickScreen(
     onNavigateBack: () -> Unit = {},
-    onNavigateToScheduleDetail: () -> Unit = {},
+    onNavigateToScheduleDetail: (Long) -> Unit = {},
     viewModel: TrainPickViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -56,7 +56,7 @@ fun TrainPickScreen(
     LaunchedEffect(uiState.planCreationSuccess) {
         if (uiState.planCreationSuccess) {
             viewModel.clearPlanCreationState()
-            onNavigateToScheduleDetail()
+            onNavigateToScheduleDetail(uiState.scheduleId)
         }
     }
 
