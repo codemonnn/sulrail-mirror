@@ -108,7 +108,7 @@ public class PlaceAiService {
         for (String categoryName : recommendBase.keySet()) {
             Collections.shuffle(candidateCoordinate);
             List<VPlace> vPlaces = new ArrayList<>();
-            for (int i=0; i<Math.min(3, candidateCoordinate.size()); i++) {
+            for (int i=0; i<Math.min(1, candidateCoordinate.size()); i++) {
                 Coordinate coordinate = candidateCoordinate.get(i);
                 Category category = recommendBase.get(categoryName);
                 SearchVPlaceCommand svpCommand = SearchVPlaceCommand.builder()
