@@ -65,16 +65,10 @@ class TrainRecommendationResultViewModel @Inject constructor(
         
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isCreatingPlan = true, errorMessage = null)
-
-            val trainType = if (selectedRecommendation.trainGradeName.contains("KTX", ignoreCase = true)) {
-                "KTX"
-            } else {
-                "GENERAL"
-            }
             
             val trainPlanCreate = TrainPlanCreate(
                 scheduleId = _uiState.value.scheduleId,
-                trainType = trainType,
+                trainType = selectedRecommendation.trainGradeName,
                 startStationId = selectedRecommendation.depStationId,
                 endStationId = selectedRecommendation.arrStationId,
                 departTime = selectedRecommendation.depPlanTime,

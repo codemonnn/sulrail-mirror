@@ -133,15 +133,9 @@ class TrainPickViewModel @Inject constructor(
                 planCreationSuccess = false
             )
             
-            val trainType = if (selectedTrain.trainGradeName.contains("KTX", ignoreCase = true)) {
-                "KTX"
-            } else {
-                "GENERAL"
-            }
-            
             val trainPlanCreate = TrainPlanCreate(
                 scheduleId = _uiState.value.scheduleId,
-                trainType = trainType,
+                trainType = selectedTrain.trainGradeName,
                 startStationId = _uiState.value.startStationId,
                 endStationId = _uiState.value.endStationId,
                 departTime = selectedTrain.depPlanTime,

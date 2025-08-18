@@ -503,11 +503,10 @@ fun SulrailNavigation() {
                     onNavigateBack = {
                         navController.popBackStack()
                     },
-                    onNavigateToScheduleDetail = {
-                        navController.popBackStack(
-                            "schedule_detail/{scheduleId}",
-                            inclusive = false
-                        )
+                    onNavigateToScheduleDetail = { scheduleId ->
+                        navController.navigate("schedule_detail/${scheduleId}?reload=${System.currentTimeMillis()}") {
+                            popUpTo("train_ai_recommendation_result") { inclusive = true }
+                        }
                     }
                 )
             }
