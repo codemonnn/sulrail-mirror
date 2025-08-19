@@ -29,6 +29,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.presentation.theme.primaryLight
 import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
+import com.codemon.sulrail.presentation.model.ScheduleDetailItem
+import com.codemon.sulrail.presentation.model.ScheduleDetailUiState
+import com.codemon.sulrail.presentation.model.ScheduleItemType
+import com.codemon.sulrail.presentation.model.ScheduleTab
 import com.codemon.sulrail.presentation.ui.component.map.TravelMapComponent
 import com.codemon.sulrail.presentation.ui.component.SectionTitle
 import com.codemon.sulrail.presentation.ui.component.LoadingIndicator
@@ -56,7 +60,7 @@ private const val TAG = "ScheduleDetailScreen"
  * 스케줄 상세 화면 메인 Composable
  * 여행 일정의 상세 정보를 표시하고 편집할 수 있는 화면
  * 지도, 일정 목록, 편집 기능, Bottom Sheet 등을 포함
- * 
+ *
  * @param scheduleId 표시할 스케줄의 고유 ID
  * @param scheduleTitle 스케줄 제목 (Navigation에서 전달)
  * @param isFromAiRecommendation AI 추천에서 왔는지 여부 (AI 선택 모드 활성화)

@@ -9,9 +9,9 @@ import com.codemon.sulrail.presentation.ui.component.map.MapState
 import com.codemon.sulrail.presentation.ui.component.map.MarkerType
 import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
 import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleItemType
-import com.codemon.sulrail.presentation.ui.screen.schedule.TrainInfo
+import com.codemon.sulrail.presentation.model.ScheduleDetailItem
+import com.codemon.sulrail.presentation.model.ScheduleItemType
+import com.codemon.sulrail.presentation.model.TrainInfo
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.Duration
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
@@ -257,7 +258,7 @@ class MateRecruitmentPlansViewModel @Inject constructor(
                     trainType = plan.trainType,
                     departureTime = plan.departureTime.format(DateTimeFormatter.ofPattern("HH:mm")),
                     arrivalTime = plan.arrivalTime.format(DateTimeFormatter.ofPattern("HH:mm")),
-                    duration = "${java.time.Duration.between(plan.departureTime, plan.arrivalTime).toMinutes()}분"
+                    duration = "${Duration.between(plan.departureTime, plan.arrivalTime).toMinutes()}분"
                 ),
                 dayIndex = dayIndex
             )

@@ -1,7 +1,7 @@
 package com.codemon.sulrail.presentation.ui.screen.mate
 
 import com.codemon.sulrail.domain.entity.schedule.Schedule
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem
+import com.codemon.sulrail.presentation.model.ScheduleDetailItem
 
 data class MatePlanSelectUiState(
     val isLoading: Boolean = false,

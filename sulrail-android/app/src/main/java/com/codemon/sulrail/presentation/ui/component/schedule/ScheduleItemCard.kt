@@ -22,9 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.codemon.sulrail.presentation.theme.primaryLight
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleItemType
-import com.codemon.sulrail.presentation.ui.screen.schedule.TrainInfo
+import com.codemon.sulrail.presentation.model.ScheduleDetailItem
+import com.codemon.sulrail.presentation.model.ScheduleItemType
 
 private const val TAG = "ScheduleItemCard"
 /**

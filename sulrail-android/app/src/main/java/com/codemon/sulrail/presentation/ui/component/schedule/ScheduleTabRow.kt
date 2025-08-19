@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleTab
+import com.codemon.sulrail.presentation.model.ScheduleTab
 
 /**
  * "내 여행" / "동행" 탭을 표시하는 컴포넌트

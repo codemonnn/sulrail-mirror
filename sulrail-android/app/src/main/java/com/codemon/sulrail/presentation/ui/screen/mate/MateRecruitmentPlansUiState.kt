@@ -4,7 +4,7 @@ import com.codemon.sulrail.domain.entity.schedule.plan.Plan
 import com.codemon.sulrail.presentation.ui.component.map.MapState
 import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
 import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem
+import com.codemon.sulrail.presentation.model.ScheduleDetailItem
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import java.time.LocalDate

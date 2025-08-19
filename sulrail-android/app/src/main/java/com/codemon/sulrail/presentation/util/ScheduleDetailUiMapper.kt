@@ -3,9 +3,10 @@ package com.codemon.sulrail.presentation.util
 import android.util.Log
 import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.plan.Plan
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleItemType
-import com.codemon.sulrail.presentation.ui.screen.schedule.TrainInfo
+import com.codemon.sulrail.presentation.model.ScheduleDetailItem
+import com.codemon.sulrail.presentation.model.ScheduleItemType
+import com.codemon.sulrail.presentation.model.TrainInfo
+import java.time.Duration
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -106,7 +107,7 @@ object ScheduleDetailUiMapper {
                     "Unknown"
                 },
                 duration = try {
-                    "${java.time.Duration.between(plan.departureTime, plan.arrivalTime).toMinutes()}분"
+                    "${Duration.between(plan.departureTime, plan.arrivalTime).toMinutes()}분"
                 } catch (e: Exception) {
                     "Unknown"
                 },
@@ -227,7 +228,7 @@ object ScheduleDetailUiMapper {
                                 ""
                             },
                             duration = try {
-                                "${java.time.Duration.between(plan.departureTime, plan.arrivalTime).toMinutes()}분"
+                                "${Duration.between(plan.departureTime, plan.arrivalTime).toMinutes()}분"
                             } catch (e: Exception) {
                                 ""
                             },

@@ -17,7 +17,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailUiState
+import com.codemon.sulrail.presentation.model.ScheduleDetailUiState
 
 @Composable
 fun MateRecruitmentPlansScreen(

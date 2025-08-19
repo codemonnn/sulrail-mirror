@@ -51,7 +51,7 @@ import com.codemon.sulrail.presentation.ui.screen.place.PlaceDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.place.PersonalPlaceScreen
 import com.codemon.sulrail.presentation.ui.screen.profile.ProfileDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.profile.ProfileMainScreen
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem
+import com.codemon.sulrail.presentation.model.ScheduleDetailItem
 import com.codemon.sulrail.presentation.ui.screen.train.TrainAddMethodSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainAiRecommendationScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainRecommendationResultScreen

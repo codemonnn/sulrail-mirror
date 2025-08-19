@@ -35,6 +35,11 @@ import com.codemon.sulrail.presentation.util.ScheduleDetailUiMapper
 import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
 import com.codemon.sulrail.domain.entity.schedule.ScheduleGuest
 import com.codemon.sulrail.domain.entity.mate.MateGuest
+import com.codemon.sulrail.presentation.model.DayInfo
+import com.codemon.sulrail.presentation.model.ScheduleDetailItem
+import com.codemon.sulrail.presentation.model.ScheduleDetailUiState
+import com.codemon.sulrail.presentation.model.ScheduleItemType
+import com.codemon.sulrail.presentation.model.ScheduleTab
 
 private const val TAG = "ScheduleDetailViewModel"
 @HiltViewModel
