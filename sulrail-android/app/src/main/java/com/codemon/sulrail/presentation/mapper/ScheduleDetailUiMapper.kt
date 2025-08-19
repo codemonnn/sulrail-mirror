@@ -1,4 +1,4 @@
-package com.codemon.sulrail.presentation.util
+package com.codemon.sulrail.presentation.mapper
 
 import android.util.Log
 import com.codemon.sulrail.domain.entity.schedule.Schedule

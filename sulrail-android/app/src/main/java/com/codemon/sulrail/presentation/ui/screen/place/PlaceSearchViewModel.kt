@@ -16,7 +16,7 @@ import com.codemon.sulrail.domain.usecase.place.GetPlaceCategoriesUseCase
 import com.codemon.sulrail.domain.usecase.region.GetRegionsUseCase
 import com.codemon.sulrail.domain.entity.place.PlaceSearchFilter
 import com.codemon.sulrail.domain.entity.place.PlaceCategoryType
-import com.codemon.sulrail.presentation.util.PlaceUiMapper
+import com.codemon.sulrail.presentation.mapper.PlaceUiMapper
 import javax.inject.Inject
 
 @HiltViewModel

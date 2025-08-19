@@ -31,7 +31,7 @@ import com.codemon.sulrail.domain.usecase.schedule.GetScheduleGuestUseCase
 import com.codemon.sulrail.domain.entity.schedule.plan.PlanSequenceUpdate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanCreate
 import com.codemon.sulrail.domain.entity.schedule.plan.PlacePlanUpdate
-import com.codemon.sulrail.presentation.util.ScheduleDetailUiMapper
+import com.codemon.sulrail.presentation.mapper.ScheduleDetailUiMapper
 import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
 import com.codemon.sulrail.domain.entity.schedule.ScheduleGuest
 import com.codemon.sulrail.domain.entity.mate.MateGuest
