@@ -18,6 +18,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import com.codemon.sulrail.presentation.model.ScheduleDetailUiState
+import com.codemon.sulrail.presentation.model.ScheduleMapInteractionCallbacks
+import com.codemon.sulrail.presentation.model.ScheduleListInteractionCallbacks
+import com.codemon.sulrail.presentation.model.ScheduleDateTabCallbacks
 
 @Composable
 fun MateRecruitmentPlansScreen(
@@ -74,6 +77,35 @@ fun MateRecruitmentPlansScreen(
                 modifier = Modifier.align(Alignment.Center)
             )
         } else {
+            // 콜백 객체들 생성
+            val mapInteractionCallbacks = ScheduleMapInteractionCallbacks(
+                onToggleMapExpanded = { /* 지도 확장 */ },
+                onMarkerClick = { marker ->
+                    viewModel.selectMarker(marker.id)
+                    val planIndex = uiState.scheduleItems.indexOfFirst { it.id == marker.id }
+                    if (planIndex != -1) {
+                        viewModel.updateFocusedPlanIndex(planIndex)
+                    }
+                },
+                onMapClick = { /* 지도 클릭 */ },
+                onMapStateChange = { /* 지도 상태 변경 */ }
+            )
+            
+            val listInteractionCallbacks = ScheduleListInteractionCallbacks(
+                onItemClick = { /* 아이템 클릭 */ },
+                onToggleCompletion = { /* 완료 토글 */ },
+                onToggleEditSelection = { /* 편집 선택 */ },
+                onDragStart = { /* 드래그 시작 */ },
+                onDragEnd = { _, _ -> /* 드래그 종료 */ },
+                onDrag = { /* 드래그 중 */ }
+            )
+            
+            val dateTabCallbacks = ScheduleDateTabCallbacks(
+                onSelectDay = { dayIndex -> viewModel.selectDate(dayIndex) },
+                onSelectTab = {},
+                onClearCompanionError = {}
+            )
+
             // ScheduleDetailContent 직접 사용
             ScheduleDetailContent(
                 uiState = uiState.toScheduleDetailUiState(),
@@ -86,26 +118,9 @@ fun MateRecruitmentPlansScreen(
                 draggedIndex = -1,
                 dragOffset = Offset.Zero,
                 targetIndex = -1,
-                onNavigateBack = onNavigateBack,
-                onItemClick = { /* 아이템 클릭 */ },
-                onToggleCompletion = { /* 완료 토글 */ },
-                onToggleEditSelection = { /* 편집 선택 */ },
-                onDragStart = { /* 드래그 시작 */ },
-                onDragEnd = { _, _ -> /* 드래그 종료 */ },
-                onDrag = { /* 드래그 중 */ },
-                onSelectDay = { dayIndex -> viewModel.selectDate(dayIndex) },
-                onToggleMapExpanded = { /* 지도 확장 */ },
-                onMarkerClick = { marker ->
-                    viewModel.selectMarker(marker.id)
-                    val planIndex = uiState.scheduleItems.indexOfFirst { it.id == marker.id }
-                    if (planIndex != -1) {
-                        viewModel.updateFocusedPlanIndex(planIndex)
-                    }
-                },
-                onMapClick = { /* 지도 클릭 */ },
-                onMapStateChange = { /* 지도 상태 변경 */ },
-                onSelectTab = {},
-                onClearCompanionError = {}
+                mapInteractionCallbacks = mapInteractionCallbacks,
+                listInteractionCallbacks = listInteractionCallbacks,
+                dateTabCallbacks = dateTabCallbacks
             )
         }
     }

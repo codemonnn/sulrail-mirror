@@ -53,6 +53,7 @@ class ScheduleDetailViewModel @Inject constructor(
     private val recreateAiScheduleUseCase: RecreateAiScheduleUseCase,
     private val confirmAiScheduleUseCase: ConfirmAiScheduleUseCase,
     private val getScheduleGuestUseCase: GetScheduleGuestUseCase
+    // 나중에 의존성 주입으로 변경 예정: private val uiMapper: ScheduleDetailUiMapper
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ScheduleDetailUiState())

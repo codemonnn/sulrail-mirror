@@ -52,6 +52,10 @@ import com.codemon.sulrail.presentation.ui.screen.place.PersonalPlaceScreen
 import com.codemon.sulrail.presentation.ui.screen.profile.ProfileDetailScreen
 import com.codemon.sulrail.presentation.ui.screen.profile.ProfileMainScreen
 import com.codemon.sulrail.presentation.model.ScheduleDetailItem
+import com.codemon.sulrail.presentation.model.ScheduleNavigationCallbacks
+import com.codemon.sulrail.presentation.model.ScheduleDetailConfig
+import com.codemon.sulrail.presentation.model.SchedulePlaceSelectionState
+import com.codemon.sulrail.presentation.model.ScheduleDataPreservation
 import com.codemon.sulrail.presentation.ui.screen.train.TrainAddMethodSelectScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainAiRecommendationScreen
 import com.codemon.sulrail.presentation.ui.screen.train.TrainRecommendationResultScreen
@@ -302,65 +306,73 @@ fun SulrailNavigation() {
                     }
                 }
                 ScheduleDetailScreen(
-                    scheduleId = scheduleId,
-                    scheduleTitle = title,
-                    isFromAiRecommendation = isFromAi,
-                    isFromScheduleMain = isFromScheduleMain,
-                    reloadTimestamp = reloadTimestamp,
-                    selectedPlace = selectedPlaceForSchedule?.first,
-                    selectedPlaceTimestamp = selectedPlaceForSchedule?.second ?: 0L,
-                    customPlanCreatedTimestamp = customPlanCreated,
-                    returnToDayIndex = returnToDayIndex,
-                    preservedScheduleData = preservedScheduleData,
-                    onDataPreserved = { scheduleData ->
-                        // AI 모드가 아닐 때만 데이터 보존
-                        if (!isFromAi && scheduleData.isNotEmpty()) {
-                            preservedScheduleData = scheduleData
-                        }
-                    },
-                    onPlaceAdded = {
-                        // 상태를 초기화하지 않음 - 누적 추가를 위해
-                        // selectedPlaceForSchedule = null  // 이 줄을 주석 처리
-                    },
-                    onCustomPlanAdded = {
-                        customPlanCreated = 0L // 타임스탬프 초기화
-                    },
-                    onNavigateBack = {
-                        // 전체 상태 초기화
-                        selectedPlaceForSchedule = null
-                        customPlanCreated = 0L
-                        preservedScheduleData = null
-                        returnToDayIndex = 0
-                        placeSearchMapState = null
-                        placeSearchMarkers = emptyList()
-                        placeSearchRoutes = emptyList()
-                        currentScheduleId = ""
+                    config = ScheduleDetailConfig(
+                        scheduleId = scheduleId,
+                        scheduleTitle = title,
+                        isFromAiRecommendation = isFromAi,
+                        isFromScheduleMain = isFromScheduleMain,
+                        reloadTimestamp = reloadTimestamp
+                    ),
+                    navigationCallbacks = ScheduleNavigationCallbacks(
+                        onNavigateBack = {
+                            // 전체 상태 초기화
+                            selectedPlaceForSchedule = null
+                            customPlanCreated = 0L
+                            preservedScheduleData = null
+                            returnToDayIndex = 0
+                            placeSearchMapState = null
+                            placeSearchMarkers = emptyList()
+                            placeSearchRoutes = emptyList()
+                            currentScheduleId = ""
 
-                        // ScheduleMain으로 이동
-                        navController.navigate("schedule") {
-                            popUpTo("schedule_detail/{scheduleId}") { inclusive = true }
-                            launchSingleTop = true
-                        }
-                    },
-                    onNavigateToPlaceSearch = { mapState, markers, routes, currentDay, schedule ->
-                        // 지도 데이터와 현재 day 정보 저장
-                        placeSearchMapState = mapState
-                        placeSearchMarkers = markers
-                        placeSearchRoutes = routes
-                        returnToDayIndex = currentDay
+                            // ScheduleMain으로 이동
+                            navController.navigate("schedule") {
+                                popUpTo("schedule_detail/{scheduleId}") { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        },
+                        onNavigateToPlaceSearch = { mapState, markers, routes, currentDay, schedule ->
+                            // 지도 데이터와 현재 day 정보 저장
+                            placeSearchMapState = mapState
+                            placeSearchMarkers = markers
+                            placeSearchRoutes = routes
+                            returnToDayIndex = currentDay
 
-                        // schedule과 currentDay를 사용해서 현재 날짜 계산
-                        val currentDate =
-                            schedule?.startDate?.plusDays(currentDay.toLong())?.toString()
-                                ?: LocalDate.now().toString()
-                        navController.navigate("place_search/${scheduleId}/${currentDate}/${currentDay}")
-                    },
-                    onNavigateToTrainPick = { scheduleId ->
-                        navController.navigate("train_add_method_select/${scheduleId}")
-                    },
-                    onNavigateToPlaceDetail = { placeId ->
-                        navController.navigate("place_detail/${placeId}")
-                    }
+                            // schedule과 currentDay를 사용해서 현재 날짜 계산
+                            val currentDate =
+                                schedule?.startDate?.plusDays(currentDay.toLong())?.toString()
+                                    ?: LocalDate.now().toString()
+                            navController.navigate("place_search/${scheduleId}/${currentDate}/${currentDay}")
+                        },
+                        onNavigateToTrainPick = { scheduleId ->
+                            navController.navigate("train_add_method_select/${scheduleId}")
+                        },
+                        onNavigateToPlaceDetail = { placeId ->
+                            navController.navigate("place_detail/${placeId}")
+                        }
+                    ),
+                    placeSelectionState = SchedulePlaceSelectionState(
+                        selectedPlace = selectedPlaceForSchedule?.first,
+                        selectedPlaceTimestamp = selectedPlaceForSchedule?.second ?: 0L,
+                        customPlanCreatedTimestamp = customPlanCreated,
+                        returnToDayIndex = returnToDayIndex
+                    ),
+                    dataPreservation = ScheduleDataPreservation(
+                        preservedScheduleData = preservedScheduleData,
+                        onDataPreserved = { scheduleData ->
+                            // AI 모드가 아닐 때만 데이터 보존
+                            if (!isFromAi && scheduleData.isNotEmpty()) {
+                                preservedScheduleData = scheduleData
+                            }
+                        },
+                        onPlaceAdded = {
+                            // 상태를 초기화하지 않음 - 누적 추가를 위해
+                            // selectedPlaceForSchedule = null  // 이 줄을 주석 처리
+                        },
+                        onCustomPlanAdded = {
+                            customPlanCreated = 0L // 타임스탬프 초기화
+                        }
+                    )
                 )
             }
             composable(

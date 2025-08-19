@@ -33,6 +33,13 @@ import com.codemon.sulrail.presentation.model.ScheduleDetailItem
 import com.codemon.sulrail.presentation.model.ScheduleDetailUiState
 import com.codemon.sulrail.presentation.model.ScheduleItemType
 import com.codemon.sulrail.presentation.model.ScheduleTab
+import com.codemon.sulrail.presentation.model.ScheduleNavigationCallbacks
+import com.codemon.sulrail.presentation.model.ScheduleDetailConfig
+import com.codemon.sulrail.presentation.model.SchedulePlaceSelectionState
+import com.codemon.sulrail.presentation.model.ScheduleDataPreservation
+import com.codemon.sulrail.presentation.model.ScheduleMapInteractionCallbacks
+import com.codemon.sulrail.presentation.model.ScheduleListInteractionCallbacks
+import com.codemon.sulrail.presentation.model.ScheduleDateTabCallbacks
 import com.codemon.sulrail.presentation.ui.component.map.TravelMapComponent
 import com.codemon.sulrail.presentation.ui.component.SectionTitle
 import com.codemon.sulrail.presentation.ui.component.LoadingIndicator
@@ -61,48 +68,44 @@ private const val TAG = "ScheduleDetailScreen"
  * 여행 일정의 상세 정보를 표시하고 편집할 수 있는 화면
  * 지도, 일정 목록, 편집 기능, Bottom Sheet 등을 포함
  *
- * @param scheduleId 표시할 스케줄의 고유 ID
- * @param scheduleTitle 스케줄 제목 (Navigation에서 전달)
- * @param isFromAiRecommendation AI 추천에서 왔는지 여부 (AI 선택 모드 활성화)
- * @param isFromScheduleMain ScheduleMain에서 왔는지 여부 (백 네비게이션 처리)
- * @param onNavigateBack 뒤로 가기 버튼 클릭 시 호출되는 콜백
- * @param onNavigateToPlaceDetail 장소 상세 화면으로 이동하는 콜백 (placeId 전달)
- * @param onNavigateToPlaceSearch 장소 검색 화면으로 이동하는 콜백 (지도 상태, 마커, 경로, 현재 날짜, 스케줄 전달)
- * @param onNavigateToTrainPick 기차 선택 화면으로 이동하는 콜백 (scheduleId 전달)
- * @param onNavigateToTrainChange 기차 변경 화면으로 이동하는 콜백
- * @param selectedPlace PlaceSearch에서 선택된 장소 정보 (추가할 장소)
- * @param selectedPlaceTimestamp 장소 선택 타임스탬프 (변경 감지용)
- * @param customPlanCreatedTimestamp 커스텀 플랜 생성 타임스탬프 (변경 감지용)
- * @param returnToDayIndex PlaceSearch에서 돌아올 날짜 인덱스
- * @param onPlaceAdded 장소 추가 완료 시 호출되는 콜백
- * @param onCustomPlanAdded 커스텀 플랜 추가 완료 시 호출되는 콜백
- * @param preservedScheduleData Navigation에서 보존된 스케줄 데이터
- * @param onDataPreserved 스케줄 데이터 보존을 위한 콜백
+ * @param config 스케줄 설정 관련 매개변수 그룹
+ * @param navigationCallbacks 네비게이션 관련 콜백 그룹
+ * @param placeSelectionState 장소/플랜 선택 상태 그룹
+ * @param dataPreservation 데이터 보존 관련 매개변수 그룹
  * @param viewModel 스케줄 상세 화면의 ViewModel
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleDetailScreen(
-    scheduleId: String = "",
-    scheduleTitle: String = "",
-    isFromAiRecommendation: Boolean = false,
-    isFromScheduleMain: Boolean = false,
-    reloadTimestamp: Long = 0L,
-    onNavigateBack: () -> Unit = {},
-    onNavigateToPlaceDetail: (Long) -> Unit = {},
-    onNavigateToPlaceSearch: (mapState: MapState?, markers: List<TravelMarker>, routes: List<TravelRoute>, currentDay: Int, schedule: Schedule?) -> Unit = { _, _, _, _, _ -> },
-    onNavigateToTrainPick: (scheduleId: Long) -> Unit,
-    onNavigateToTrainChange: () -> Unit = {},
-    selectedPlace: PlaceCardDetail? = null,
-    selectedPlaceTimestamp: Long = 0L,
-    customPlanCreatedTimestamp: Long = 0L,
-    returnToDayIndex: Int = -1,
-    onPlaceAdded: () -> Unit = {},
-    onCustomPlanAdded: () -> Unit = {},
-    preservedScheduleData: List<ScheduleDetailItem>? = null,
-    onDataPreserved: (List<ScheduleDetailItem>) -> Unit = {},
+    config: ScheduleDetailConfig = ScheduleDetailConfig(),
+    navigationCallbacks: ScheduleNavigationCallbacks = ScheduleNavigationCallbacks(),
+    placeSelectionState: SchedulePlaceSelectionState = SchedulePlaceSelectionState(),
+    dataPreservation: ScheduleDataPreservation = ScheduleDataPreservation(),
     viewModel: ScheduleDetailViewModel = hiltViewModel()
 ) {
+    // 매개변수 객체에서 개별 변수 추출
+    val scheduleId = config.scheduleId
+    val scheduleTitle = config.scheduleTitle
+    val isFromAiRecommendation = config.isFromAiRecommendation
+    val isFromScheduleMain = config.isFromScheduleMain
+    val reloadTimestamp = config.reloadTimestamp
+    
+    val onNavigateBack = navigationCallbacks.onNavigateBack
+    val onNavigateToPlaceDetail = navigationCallbacks.onNavigateToPlaceDetail
+    val onNavigateToPlaceSearch = navigationCallbacks.onNavigateToPlaceSearch
+    val onNavigateToTrainPick = navigationCallbacks.onNavigateToTrainPick
+    val onNavigateToTrainChange = navigationCallbacks.onNavigateToTrainChange
+    
+    val selectedPlace = placeSelectionState.selectedPlace
+    val selectedPlaceTimestamp = placeSelectionState.selectedPlaceTimestamp
+    val customPlanCreatedTimestamp = placeSelectionState.customPlanCreatedTimestamp
+    val returnToDayIndex = placeSelectionState.returnToDayIndex
+    
+    val preservedScheduleData = dataPreservation.preservedScheduleData
+    val onDataPreserved = dataPreservation.onDataPreserved
+    val onPlaceAdded = dataPreservation.onPlaceAdded
+    val onCustomPlanAdded = dataPreservation.onCustomPlanAdded
+    
     val uiState by viewModel.uiState.collectAsState()
     val cameraPositionState = rememberCameraPositionState {
         // 남한 전체 보기 좌표로 명시적 초기화
@@ -228,18 +231,15 @@ fun ScheduleDetailScreen(
         onErrorCleared = { viewModel.clearError() }
     )
 
-    ScheduleDetailContent(
-        uiState = uiState,
-        cameraPositionState = cameraPositionState,
-        lazyListState = lazyListState,
-        nestedScrollConnection = nestedScrollConnection,
-        maxMapHeight = maxMapHeight,
-        scrollOffset = scrollOffset,
-        headerHeight = headerHeight,
-        draggedIndex = draggedIndex,
-        dragOffset = dragOffset,
-        targetIndex = targetIndex,
-        onNavigateBack = onNavigateBack,
+    // 콜백 객체들 생성
+    val mapInteractionCallbacks = ScheduleMapInteractionCallbacks(
+        onToggleMapExpanded = { viewModel.toggleMapExpanded() },
+        onMarkerClick = { marker -> viewModel.selectMarker(marker.id, cameraPositionState) },
+        onMapClick = { latLng -> viewModel.onMapClick(latLng) },
+        onMapStateChange = { newState -> viewModel.updateMapState(newState) }
+    )
+    
+    val listInteractionCallbacks = ScheduleListInteractionCallbacks(
         onItemClick = { item ->
             if (uiState.isEditMode && !uiState.isScheduleAdjustMode) {
                 viewModel.toggleItemSelection(item.id)
@@ -351,14 +351,29 @@ fun ScheduleDetailScreen(
             } else {
                 Log.d(TAG, "draggedIndex가 -1이므로 드래그 처리하지 않음")
             }
-        },
+        }
+    )
+    
+    val dateTabCallbacks = ScheduleDateTabCallbacks(
         onSelectDay = { dayIndex -> viewModel.selectDay(dayIndex) },
-        onToggleMapExpanded = { viewModel.toggleMapExpanded() },
-        onMarkerClick = { marker -> viewModel.selectMarker(marker.id, cameraPositionState) },
-        onMapClick = { latLng -> viewModel.onMapClick(latLng) },
-        onMapStateChange = { newState -> viewModel.updateMapState(newState) },
         onSelectTab = { tab -> viewModel.selectTab(tab) },
         onClearCompanionError = { viewModel.clearCompanionError() }
+    )
+
+    ScheduleDetailContent(
+        uiState = uiState,
+        cameraPositionState = cameraPositionState,
+        lazyListState = lazyListState,
+        nestedScrollConnection = nestedScrollConnection,
+        maxMapHeight = maxMapHeight,
+        scrollOffset = scrollOffset,
+        headerHeight = headerHeight,
+        draggedIndex = draggedIndex,
+        dragOffset = dragOffset,
+        targetIndex = targetIndex,
+        mapInteractionCallbacks = mapInteractionCallbacks,
+        listInteractionCallbacks = listInteractionCallbacks,
+        dateTabCallbacks = dateTabCallbacks
     )
 
     ScheduleDetailOverlay(
@@ -433,20 +448,9 @@ fun ScheduleDetailContent(
     draggedIndex: Int,
     dragOffset: Offset,
     targetIndex: Int,
-    onNavigateBack: () -> Unit,
-    onItemClick: (ScheduleDetailItem) -> Unit,
-    onToggleCompletion: (Long) -> Unit,
-    onToggleEditSelection: (Long) -> Unit,
-    onDragStart: (Int) -> Unit,
-    onDragEnd: (Int, Int) -> Unit,
-    onDrag: (Offset) -> Unit,
-    onSelectDay: (Int) -> Unit,
-    onToggleMapExpanded: () -> Unit,
-    onMarkerClick: (TravelMarker) -> Unit,
-    onMapClick: (LatLng) -> Unit,
-    onMapStateChange: (MapState) -> Unit,
-    onSelectTab: (ScheduleTab) -> Unit,
-    onClearCompanionError: () -> Unit
+    mapInteractionCallbacks: ScheduleMapInteractionCallbacks,
+    listInteractionCallbacks: ScheduleListInteractionCallbacks,
+    dateTabCallbacks: ScheduleDateTabCallbacks
 ) {
     Box(
         modifier = Modifier
@@ -467,12 +471,8 @@ fun ScheduleDetailContent(
                     maxMapHeight = maxMapHeight,
                     scrollOffset = scrollOffset,
                     headerHeight = headerHeight,
-                    onToggleMapExpanded = onToggleMapExpanded,
-                    onMarkerClick = onMarkerClick,
-                    onMapClick = onMapClick,
-                    onMapStateChange = onMapStateChange,
-                    onSelectDay = onSelectDay,
-                    onSelectTab = onSelectTab
+                    mapInteractionCallbacks = mapInteractionCallbacks,
+                    dateTabCallbacks = dateTabCallbacks
                 )
 
                 ScheduleItemListSection(
@@ -484,13 +484,8 @@ fun ScheduleDetailContent(
                     draggedIndex = draggedIndex,
                     dragOffset = dragOffset,
                     targetIndex = targetIndex,
-                    onItemClick = onItemClick,
-                    onToggleCompletion = onToggleCompletion,
-                    onToggleEditSelection = onToggleEditSelection,
-                    onDragStart = onDragStart,
-                    onDragEnd = onDragEnd,
-                    onDrag = onDrag,
-                    onClearCompanionError = onClearCompanionError
+                    listInteractionCallbacks = listInteractionCallbacks,
+                    dateTabCallbacks = dateTabCallbacks
                 )
             }
         }
@@ -519,12 +514,8 @@ fun CollapsibleMapSection(
     maxMapHeight: Dp,
     scrollOffset: Dp,
     headerHeight: Dp,
-    onToggleMapExpanded: () -> Unit,
-    onMarkerClick: (TravelMarker) -> Unit,
-    onMapClick: (LatLng) -> Unit,
-    onMapStateChange: (MapState) -> Unit,
-    onSelectDay: (Int) -> Unit,
-    onSelectTab: (ScheduleTab) -> Unit
+    mapInteractionCallbacks: ScheduleMapInteractionCallbacks,
+    dateTabCallbacks: ScheduleDateTabCallbacks
 ) {
     // 지도 (콜랩싱 효과 적용)
     val mapHeight = (maxMapHeight - scrollOffset).coerceAtLeast(0.dp)
@@ -537,15 +528,15 @@ fun CollapsibleMapSection(
             TravelMapComponent(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clickable { onToggleMapExpanded() },
+                    .clickable { mapInteractionCallbacks.onToggleMapExpanded() },
                 markers = uiState.markers,
                 routes = uiState.routes,
                 mapState = uiState.mapState,
                 cameraPositionState = cameraPositionState,
                 shouldMaintainZoom = uiState.shouldMaintainZoom,
-                onMarkerClick = onMarkerClick,
-                onMapClick = onMapClick,
-                onMapStateChange = onMapStateChange
+                onMarkerClick = mapInteractionCallbacks.onMarkerClick,
+                onMapClick = mapInteractionCallbacks.onMapClick,
+                onMapStateChange = mapInteractionCallbacks.onMapStateChange
             )
         }
     }
@@ -563,12 +554,12 @@ fun CollapsibleMapSection(
             currentDayIndex = uiState.currentDayIndex,
             onPreviousDay = {
                 if (uiState.currentDayIndex > 0) {
-                    onSelectDay(uiState.currentDayIndex - 1)
+                    dateTabCallbacks.onSelectDay(uiState.currentDayIndex - 1)
                 }
             },
             onNextDay = {
                 if (uiState.currentDayIndex < uiState.totalDays - 1) {
-                    onSelectDay(uiState.currentDayIndex + 1)
+                    dateTabCallbacks.onSelectDay(uiState.currentDayIndex + 1)
                 }
             }
         )
@@ -577,7 +568,7 @@ fun CollapsibleMapSection(
     // 탭 섹션 (날짜 선택기 바로 아래)
     ScheduleTabRow(
         currentTab = uiState.currentTab,
-        onTabSelected = onSelectTab,
+        onTabSelected = dateTabCallbacks.onSelectTab,
         modifier = Modifier
             .zIndex(1f)
             .padding(top = 12.dp)
@@ -612,13 +603,8 @@ fun ScheduleItemListSection(
     draggedIndex: Int,
     dragOffset: Offset,
     targetIndex: Int,
-    onItemClick: (ScheduleDetailItem) -> Unit,
-    onToggleCompletion: (Long) -> Unit,
-    onToggleEditSelection: (Long) -> Unit,
-    onDragStart: (Int) -> Unit,
-    onDragEnd: (Int, Int) -> Unit,
-    onDrag: (Offset) -> Unit,
-    onClearCompanionError: () -> Unit
+    listInteractionCallbacks: ScheduleListInteractionCallbacks,
+    dateTabCallbacks: ScheduleDateTabCallbacks
 ) {
     LazyColumn(
         state = lazyListState,
@@ -679,7 +665,7 @@ fun ScheduleItemListSection(
             if (uiState.currentTab == ScheduleTab.COMPANION) {
                 ErrorMessage(
                     errorMessage = uiState.companionErrorMessage,
-                    onErrorCleared = onClearCompanionError
+                    onErrorCleared = dateTabCallbacks.onClearCompanionError
                 )
             }
         }
@@ -717,13 +703,13 @@ fun ScheduleItemListSection(
                     selectedItemForAdjust = if (uiState.currentTab == ScheduleTab.COMPANION) null else uiState.selectedItemForAdjust,
                     targetIndex = if (uiState.currentTab == ScheduleTab.COMPANION) -1 else targetIndex,
                     draggedIndex = if (uiState.currentTab == ScheduleTab.COMPANION) -1 else draggedIndex,
-                    onClick = { onItemClick(item) },
+                    onClick = { listInteractionCallbacks.onItemClick(item) },
                     // 동행 탭에서는 완료 토글 비활성화
-                    onToggleCompletion = { if (uiState.currentTab == ScheduleTab.MY_TRAVEL) onToggleCompletion(item.id) },
-                    onToggleEditSelection = { if (uiState.currentTab == ScheduleTab.MY_TRAVEL) onToggleEditSelection(item.id) },
-                    onDragStart = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) onDragStart else { _ -> },
-                    onDragEnd = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) onDragEnd else { _, _ -> },
-                    onDrag = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) onDrag else { _ -> }
+                    onToggleCompletion = { if (uiState.currentTab == ScheduleTab.MY_TRAVEL) listInteractionCallbacks.onToggleCompletion(item.id) },
+                    onToggleEditSelection = { if (uiState.currentTab == ScheduleTab.MY_TRAVEL) listInteractionCallbacks.onToggleEditSelection(item.id) },
+                    onDragStart = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) listInteractionCallbacks.onDragStart else { _ -> },
+                    onDragEnd = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) listInteractionCallbacks.onDragEnd else { _, _ -> },
+                    onDrag = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) listInteractionCallbacks.onDrag else { _ -> }
                 )
             }
             // 헤더 아이템이 아니고 마지막 아이템이 아닌 경우에만 연결선 표시
