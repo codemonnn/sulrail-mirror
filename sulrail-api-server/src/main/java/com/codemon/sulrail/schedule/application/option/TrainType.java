@@ -16,6 +16,7 @@ public enum TrainType {
     ITX_MU("ITX-마음"),
     MGHH("무궁화호"),
     NRR("누리로"),
+    SRT("SRT"),
     UNKNOWN("UNKNOWN");
 
     private final String grade;
