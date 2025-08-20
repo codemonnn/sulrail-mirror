@@ -1,4 +1,4 @@
-package com.codemon.sulrail.security.util;
+package com.codemon.sulrail.infra.web.util;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;

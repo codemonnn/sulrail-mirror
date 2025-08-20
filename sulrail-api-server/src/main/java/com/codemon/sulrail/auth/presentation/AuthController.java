@@ -10,7 +10,7 @@ import com.codemon.sulrail.auth.presentation.response.IssueCodeResponse;
 import com.codemon.sulrail.auth.presentation.response.ReissueTokenResponse;
 import com.codemon.sulrail.auth.presentation.response.SignOutResponse;
 import com.codemon.sulrail.auth.presentation.response.VerifyCodeResponse;
-import com.codemon.sulrail.security.util.CookieManager;
+import com.codemon.sulrail.infra.web.util.CookieManager;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
