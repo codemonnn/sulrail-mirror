@@ -1,4 +1,4 @@
-package com.codemon.sulrail.security.application;
+package com.codemon.sulrail.auth.util;
 
 import com.codemon.sulrail.security.application.dto.CustomUserDetails;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
@@ -6,7 +6,7 @@ import com.codemon.sulrail.security.application.dto.JwtType;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Jwts;
 import javax.crypto.SecretKey;
@@ -14,7 +14,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.sql.Date;
 
-@Service
+@Component
 public class JwtService {
     private final SecretKey accessSecret;
     private final SecretKey refreshSecret;
