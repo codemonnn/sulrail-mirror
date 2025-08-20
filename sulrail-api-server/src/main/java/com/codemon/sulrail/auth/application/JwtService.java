@@ -1,4 +1,4 @@
-package com.codemon.sulrail.security.application;
+package com.codemon.sulrail.auth.application;
 
 import com.codemon.sulrail.security.application.dto.CustomUserDetails;
 import com.codemon.sulrail.security.application.dto.JwtStatus;

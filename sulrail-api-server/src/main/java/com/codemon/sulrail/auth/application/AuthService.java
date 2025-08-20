@@ -19,7 +19,6 @@ import com.codemon.sulrail.infra.messaging.application.MessageSender;
 import com.codemon.sulrail.member.domain.Member;
 import com.codemon.sulrail.member.persistence.MemberRepository;
 import com.codemon.sulrail.notification.persistance.FcmTokenRepository;
-import com.codemon.sulrail.security.application.JwtService;
 import com.codemon.sulrail.security.application.dto.CustomUserDetails;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
 import com.codemon.sulrail.security.application.dto.JwtType;

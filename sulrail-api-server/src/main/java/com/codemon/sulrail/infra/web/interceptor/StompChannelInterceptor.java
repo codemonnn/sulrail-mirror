@@ -2,7 +2,7 @@ package com.codemon.sulrail.infra.web.interceptor;
 
 import com.codemon.sulrail.auth.persistence.BlackAccessTokenRepository;
 import com.codemon.sulrail.chat.application.ChatService;
-import com.codemon.sulrail.security.application.JwtService;
+import com.codemon.sulrail.auth.application.JwtService;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
 import com.codemon.sulrail.security.application.dto.JwtType;
 import com.codemon.sulrail.security.config.CustomAuthenticationToken;
