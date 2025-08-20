@@ -1,0 +1,64 @@
+package com.codemon.sulrail.feature.place.persistence;
+
+import com.codemon.sulrail.feature.place.domain.Place;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface PlaceRepository extends JpaRepository<Place, Long> {
+    @Query(value = """
+        WITH ranked_reviews AS (
+          SELECT
+            r.review_id,
+            r.place_id,          
+            r.created_at,
+            COALESCE(r.like_count, 0) AS like_cnt,
+            ROW_NUMBER() OVER (
+              PARTITION BY r.place_id
+              ORDER BY COALESCE(r.like_count, 0) DESC,
+                       r.created_at DESC,
+                       r.review_id ASC
+            ) AS review_rn
+          FROM review r
+          WHERE r.is_deleted = 0
+            AND r.place_id IN (:placeIds)
+        ),
+        ranked_place_images AS (
+          SELECT
+            rr.place_id,
+            ri.review_id,
+            ri.review_image_id AS image_id,
+            ri.sequence        AS img_seq,
+            ri.url             AS img_url,
+            ROW_NUMBER() OVER (
+              PARTITION BY rr.place_id
+              ORDER BY rr.review_rn ASC, ri.sequence ASC, ri.review_image_id ASC
+            ) AS place_img_rn
+          FROM ranked_reviews rr
+          JOIN review_image ri
+            ON ri.review_id = rr.review_id
+           AND ri.is_deleted = 0
+        )
+        SELECT
+          place_id,
+          review_id,
+          image_id,
+          img_seq,
+          img_url
+        FROM ranked_place_images
+        WHERE place_img_rn = 1;
+        """, nativeQuery = true)
+    List<PlaceImageProjection> findRepresentativeImagesByPlaceIds(@Param("placeIds") List<Long> placeIds);
+
+    interface PlaceImageProjection {
+        Long getPlaceId();
+        Long getReviewId();
+        Long getImageId();
+        Short getImgSeq();
+        String getImgUrl();
+    }
+}

@@ -1,7 +1,7 @@
 package com.codemon.sulrail.infra.firebase.application;
 
 import com.codemon.sulrail.infra.firebase.application.dto.SendMessageCommand;
-import com.codemon.sulrail.notification.domain.NotificationType;
+import com.codemon.sulrail.feature.notification.domain.NotificationType;
 import com.google.firebase.messaging.BatchResponse;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.FirebaseMessagingException;

@@ -1,8 +1,8 @@
 package com.codemon.sulrail.security.handler;
 
-import com.codemon.sulrail.auth.domain.RefreshToken;
-import com.codemon.sulrail.auth.persistence.RefreshTokenRepository;
-import com.codemon.sulrail.auth.util.JwtService;
+import com.codemon.sulrail.feature.auth.domain.RefreshToken;
+import com.codemon.sulrail.feature.auth.persistence.RefreshTokenRepository;
+import com.codemon.sulrail.feature.auth.util.JwtService;
 import com.codemon.sulrail.security.application.dto.CustomUserDetails;
 import com.codemon.sulrail.infra.web.util.CookieManager;
 import com.codemon.sulrail.security.util.UserPrincipalUtil;

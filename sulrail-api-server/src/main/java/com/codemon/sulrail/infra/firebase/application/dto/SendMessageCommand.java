@@ -1,7 +1,7 @@
 package com.codemon.sulrail.infra.firebase.application.dto;
 
-import com.codemon.sulrail.notification.domain.FcmToken;
-import com.codemon.sulrail.notification.domain.NotificationType;
+import com.codemon.sulrail.feature.notification.domain.FcmToken;
+import com.codemon.sulrail.feature.notification.domain.NotificationType;
 
 import java.util.List;
 import java.util.Map;
