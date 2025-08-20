@@ -1,7 +1,7 @@
 package com.codemon.sulrail.security.filter;
 
-import com.codemon.sulrail.auth.persistence.BlackAccessTokenRepository;
-import com.codemon.sulrail.security.application.JwtService;
+import com.codemon.sulrail.feature.auth.persistence.BlackAccessTokenRepository;
+import com.codemon.sulrail.feature.auth.util.JwtService;
 import com.codemon.sulrail.security.handler.CustomFailureHandler;
 import com.codemon.sulrail.security.handler.CustomSuccessHandler;
 import org.springframework.beans.factory.annotation.Autowired;
