@@ -1,0 +1,48 @@
+node {
+  def IMAGE_NAME = "codemon-sulrail-api"
+  def IMAGE_TAG  = "latest"
+
+  stage('Checkout') {
+    checkout scm
+  }
+  
+  dir('sulrail-api-server') {
+
+    stage('Clean Up Docker Container And Image') {
+      sh 'docker-compose down'
+      sh 'docker image rm codemon-sulrail-api || true'
+    }
+
+    stage('Generate .env file') {
+      withCredentials([file(credentialsId: 'sulrail-env-file', variable: 'ENV_FILE')]) {
+        sh '''
+          rm -f .env
+          cp "$ENV_FILE" .env
+        '''
+      }
+    }
+    
+    stage('Gradle Build') {
+      sh 'chmod +x gradlew'
+      sh './gradlew clean build -x test'
+    }
+
+    stage('Docker Build') {
+      sh """
+        docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+      """
+    }
+
+    stage('Deploy API Server') {
+      sh """
+        docker-compose -f docker-compose.yml down
+        docker-compose -f docker-compose.yml up -d
+      """
+    }
+
+  }
+
+  stage('Clean Up') {
+    echo '✅ Scripted pipeline completed.'
+  }
+}

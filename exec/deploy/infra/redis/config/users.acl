@@ -1,0 +1,3 @@
+user default off
+
+user {아이디} on >{비밀번호} ~* +@all

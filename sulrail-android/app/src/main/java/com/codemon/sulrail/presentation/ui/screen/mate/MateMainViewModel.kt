@@ -1,0 +1,96 @@
+package com.codemon.sulrail.presentation.ui.screen.mate
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.codemon.sulrail.domain.usecase.mate.CreateBookmarkUseCase
+import com.codemon.sulrail.domain.usecase.mate.DeleteBookmarkUseCase
+import com.codemon.sulrail.domain.usecase.mate.GetMateDashBoardUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class MateViewModel @Inject constructor(
+    private val getMateDashBoardUseCase: GetMateDashBoardUseCase,
+    private val createBookmarkUseCase: CreateBookmarkUseCase,
+    private val deleteBookmarkUseCase: DeleteBookmarkUseCase
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(MateMainUiState())
+    val uiState: StateFlow<MateMainUiState> = _uiState.asStateFlow()
+
+    init {
+        loadMateDashBoard()
+    }
+
+    // 에러 메시지 초기화
+    fun clearError() {
+        _uiState.value = _uiState.value.copy(errorMessage = null)
+    }
+
+    // 대시보드 로드
+    fun loadMateDashBoard() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
+
+            getMateDashBoardUseCase()
+                .onSuccess { dashBoard ->
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        dashBoard = dashBoard,
+                        recruitments = dashBoard.closestPostedMates
+                    )
+                }
+                .onFailure { error ->
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        errorMessage = error.message ?: "대시보드를 불러오는 중 오류가 발생했습니다."
+                    )
+                }
+        }
+    }
+
+    // 북마크 토글
+    fun toggleBookmark(recruitmentId: Long) {
+        val currentRecruitment = _uiState.value.recruitments.find { it.mateRecruitmentId == recruitmentId }
+        if (currentRecruitment == null) return
+
+        viewModelScope.launch {
+            if (currentRecruitment.bookmark) {
+                deleteBookmarkUseCase(recruitmentId)
+                    .onSuccess {
+                        updateBookmarkStatus(recruitmentId, false)
+                    }
+                    .onFailure {
+                        _uiState.value = _uiState.value.copy(
+                            errorMessage = "북마크 제거 중 오류가 발생했습니다."
+                        )
+                    }
+            } else {
+                createBookmarkUseCase(recruitmentId)
+                    .onSuccess {
+                        updateBookmarkStatus(recruitmentId, true)
+                    }
+                    .onFailure {
+                        _uiState.value = _uiState.value.copy(
+                            errorMessage = "북마크 추가 중 오류가 발생했습니다."
+                        )
+                    }
+            }
+        }
+    }
+
+    private fun updateBookmarkStatus(recruitmentId: Long, isBookmarked: Boolean) {
+        val updatedRecruitments = _uiState.value.recruitments.map { recruitment ->
+            if (recruitment.mateRecruitmentId == recruitmentId) {
+                recruitment.copy(bookmark = isBookmarked)
+            } else {
+                recruitment
+            }
+        }
+        _uiState.value = _uiState.value.copy(recruitments = updatedRecruitments)
+    }
+}

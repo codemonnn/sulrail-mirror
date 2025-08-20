@@ -1,0 +1,910 @@
+package com.codemon.sulrail.presentation.ui.screen.schedule
+
+import android.util.Log
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.codemon.sulrail.domain.entity.Region
+import com.codemon.sulrail.presentation.ui.component.CustomSingleDatePickerModal
+import com.codemon.sulrail.presentation.ui.component.LoadingAi
+import com.codemon.sulrail.presentation.ui.component.RegionBoxWithBottomSheet
+import com.codemon.sulrail.presentation.ui.component.schedule.ProgressIndicator
+import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleStep
+import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleTitleInput
+import com.codemon.sulrail.presentation.ui.component.schedule.StepDot
+import com.codemon.sulrail.presentation.ui.component.schedule.StepHeader
+import com.codemon.sulrail.presentation.ui.component.schedule.DateCard
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+@Composable
+fun ScheduleCreateScreen(
+    onNavigateBack: () -> Unit,
+    onNavigateToScheduleDetail: (String, String) -> Unit = { _, _ -> },
+    isAiRecommendationMode: Boolean = false,
+    viewModel: ScheduleCreateViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var currentStep by remember { mutableIntStateOf(0) }
+    var showStepAnimation by remember { mutableStateOf(false) }
+
+    // 단계별 정의 (AI 모드에 따라 다름)
+    val steps = if (isAiRecommendationMode) {
+        listOf(
+            ScheduleStep("title", "여행 제목", "✏️", "멋진 여행의 시작이에요!"),
+            ScheduleStep("dates", "여행 기간", "📅", "언제 떠나시나요?"),
+            ScheduleStep("stations", "출발지와 귀가지", "📍", "어디서 시작해서 어디로 돌아가시나요?"),
+            ScheduleStep("regions", "여행 지역", "🗺️", "어떤 지역을 여행하시나요?"),
+            ScheduleStep("themes", "선호 테마", "🎨", "어떤 테마를 좋아하시나요?"),
+            ScheduleStep("companion", "동행자", "👥", "누구와 함께하시나요?"),
+            ScheduleStep("style", "여행 스타일", "⚡", "어떤 여행 스타일이신가요?")
+        )
+    } else {
+        // 직접 일정 생성 모드일 때는 기본 정보만 (출발지/도착지 제거)
+        listOf(
+            ScheduleStep("title", "여행 제목", "✏️", "멋진 여행의 시작이에요!"),
+            ScheduleStep("dates", "여행 기간", "📅", "언제 떠나시나요?")
+        )
+    }
+
+    LaunchedEffect(isAiRecommendationMode) {
+        viewModel.setAiRecommendationMode(isAiRecommendationMode)
+    }
+
+    // 에러 메시지 처리
+    uiState.errorMessage?.let { errorMessage ->
+        LaunchedEffect(errorMessage) {
+            // 에러 메시지를 3초 후에 자동으로 제거
+            kotlinx.coroutines.delay(3000)
+            viewModel.clearErrorMessage()
+        }
+    }
+
+    // 일정 생성 성공 시 이동
+    LaunchedEffect(uiState.isScheduleCreated) {
+        if (uiState.isScheduleCreated) {
+            // 상태 플래그를 먼저 리셋하여 재진입 방지
+            viewModel.resetScheduleCreatedFlag()
+            
+            val aiScheduleId = uiState.createdAiScheduleId
+            val scheduleId = uiState.createdScheduleId
+            
+            if (isAiRecommendationMode && !aiScheduleId.isNullOrEmpty()) {
+                // AI 모드 - aiCreatedId 전달
+                Log.d("ScheduleCreate", "Navigating to AI schedule detail: $aiScheduleId")
+                onNavigateToScheduleDetail(aiScheduleId, uiState.title)
+            } else if (!isAiRecommendationMode && scheduleId != null) {
+                // 일반 모드 - scheduleId 전달
+                Log.d("ScheduleCreate", "Navigating to regular schedule detail: $scheduleId")
+                onNavigateToScheduleDetail(scheduleId.toString(), uiState.title)
+            } else {
+                Log.e("ScheduleCreate", "Navigation failed - invalid state: AI=$isAiRecommendationMode, aiId=$aiScheduleId, scheduleId=$scheduleId")
+            }
+        }
+    }
+
+    // 로딩 중이거나 일정 생성 완료 후 네비게이션 대기 중일 때 LoadingAi 표시
+    if (uiState.isLoading || uiState.isScheduleCreated) {
+        LoadingAi(
+            estimatedTimeSeconds = if (isAiRecommendationMode) 300 else 60 // AI 모드: 5분, 일반 모드: 1분
+        )
+        return
+    }
+
+    // 단계 완료 여부 확인
+    fun isStepComplete(): Boolean {
+        return when (steps[currentStep].id) {
+            "title" -> uiState.title.isNotBlank()
+            "dates" -> uiState.startDate != null && uiState.endDate != null && uiState.isValidPeriod
+            "stations" -> uiState.departureRegion != null && uiState.arrivalRegion != null
+            "regions" -> uiState.selectedRegions.isNotEmpty()
+            "themes" -> uiState.selectedTheme != null
+            "companion" -> true // 기본값이 있으므로 항상 완료
+            "style" -> true // 기본값이 있으므로 항상 완료
+            else -> false
+        }
+    }
+
+    // 다음 단계로 이동
+    suspend fun nextStep() {
+        if (currentStep < steps.size - 1) {
+            showStepAnimation = true
+            delay(300)
+            currentStep++
+            showStepAnimation = false
+        } else {
+            viewModel.createSchedule()
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        Color(0xFFF8FAFC),
+                        Color.White
+                    )
+                )
+            )
+    ) {
+        // 뒤로가기 버튼과 진행률 표시가 있는 상단바
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = {
+                    if (currentStep > 0) {
+                        currentStep--
+                    } else {
+                        onNavigateBack()
+                    }
+                }
+            ) {
+                Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Default.ArrowBack,
+                    contentDescription = "뒤로가기",
+                    tint = Color(0xFF374151)
+                )
+            }
+            
+            // 진행률 표시 (StepDots)
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                steps.forEachIndexed { index, _ ->
+                    StepDot(
+                        isActive = index == currentStep,
+                        isCompleted = index < currentStep,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
+            }
+            
+            // 오른쪽 공간 균형 맞추기 (뒤로가기 버튼과 동일한 크기)
+            Box(modifier = Modifier.size(48.dp))
+        }
+
+        // 메인 콘텐츠
+        Box(
+            modifier = Modifier.weight(1f)
+        ) {
+            AnimatedContent(
+                targetState = currentStep,
+                transitionSpec = {
+                    slideInHorizontally(
+                        initialOffsetX = { it },
+                        animationSpec = tween(300)
+                    ) togetherWith slideOutHorizontally(
+                        targetOffsetX = { -it },
+                        animationSpec = tween(300)
+                    )
+                },
+                label = "step_transition"
+            ) { step ->
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp),
+                    contentPadding = PaddingValues(bottom = 120.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    item {
+                        StepContent(
+                            step = steps[step],
+                            uiState = uiState,
+                            viewModel = viewModel,
+                            showAnimation = showStepAnimation,
+                            isAiRecommendationMode = isAiRecommendationMode
+                        )
+                    }
+                }
+            }
+        }
+
+        // 에러 메시지 표시
+        uiState.errorMessage?.let { errorMessage ->
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFFFEE2E2)
+                ),
+                border = BorderStroke(1.dp, Color(0xFFDC2626))
+            ) {
+                Text(
+                    text = errorMessage,
+                    modifier = Modifier.padding(16.dp),
+                    color = Color(0xFFDC2626),
+                    fontSize = 14.sp
+                )
+            }
+            
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        // 하단 버튼과 단계 표시
+        Column {
+
+            // 다음 버튼
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                )
+            ) {
+                val coroutineScope = rememberCoroutineScope()
+
+                Button(
+                    onClick = {
+                        coroutineScope.launch {
+                            nextStep()
+                        }
+                    },
+                    enabled = isStepComplete(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isStepComplete()) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            Color(0xFFE5E7EB)
+                        },
+                        contentColor = if (isStepComplete()) Color.White else Color(0xFF9CA3AF)
+                    ),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        if (currentStep == steps.size - 1) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                if (isAiRecommendationMode) "AI 일정 생성하기" else "여행 일정 생성하기",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        } else {
+                            Text(
+                                "다음으로",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+
+}
+
+
+@Composable
+private fun StepContent(
+    step: ScheduleStep,
+    uiState: ScheduleCreateUiState,
+    viewModel: ScheduleCreateViewModel,
+    showAnimation: Boolean,
+    isAiRecommendationMode: Boolean = true
+) {
+    val scale by animateFloatAsState(
+        targetValue = if (showAnimation) 1.05f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
+    )
+
+    Column(
+        modifier = Modifier
+            .scale(scale)
+            .fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        StepHeader(
+            title = step.title,
+            description = step.description,
+            emoji = step.emoji
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        when (step.id) {
+            "title" -> TitleStepContent(uiState, viewModel)
+            "dates" -> DatesStepContent(uiState, viewModel)
+            "stations" -> if (isAiRecommendationMode) StationsStepContent(uiState, viewModel) else Unit
+            "regions" -> if (isAiRecommendationMode) RegionsStepContent(uiState, viewModel) else Unit
+            "themes" -> if (isAiRecommendationMode) ThemesStepContent(uiState, viewModel) else Unit
+            "companion" -> if (isAiRecommendationMode) CompanionStepContent(uiState, viewModel) else Unit
+            "style" -> if (isAiRecommendationMode) StyleStepContent(uiState, viewModel) else Unit
+        }
+    }
+}
+
+// 각 단계별 콘텐츠 컴포저블들은 기존 코드를 재사용하되 토스 스타일로 수정
+
+@Composable
+private fun TitleStepContent(
+    uiState: ScheduleCreateUiState,
+    viewModel: ScheduleCreateViewModel
+) {
+    ScheduleTitleInput(
+        title = uiState.title,
+        onTitleChange = viewModel::updateTitle
+    )
+}
+
+@Composable
+private fun DatesStepContent(
+    uiState: ScheduleCreateUiState,
+    viewModel: ScheduleCreateViewModel
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        DateCard(
+            label = "출발일",
+            date = uiState.startDate,
+            onClick = { viewModel.showStartDatePicker() },
+            modifier = Modifier.weight(1f)
+        )
+
+        DateCard(
+            label = "최종 도착일",
+            date = uiState.endDate,
+            onClick = { viewModel.showEndDatePicker() },
+            modifier = Modifier.weight(1f)
+        )
+    }
+
+    // 출발일 선택 다이얼로그 - CustomSingleDatePicker 사용
+    CustomSingleDatePickerModal(
+        isVisible = uiState.isStartDatePickerVisible,
+        onDismiss = { viewModel.hideStartDatePicker() },
+        onDateSelected = { date ->
+            println("Screen - 출발일 CustomSingleDatePicker에서 선택됨: $date")
+            viewModel.updateStartDate(date)
+        },
+        selectedDate = uiState.startDate,
+        minDate = java.time.LocalDate.now()
+    )
+
+    // 도착일 선택 다이얼로그 - CustomSingleDatePicker 사용
+    CustomSingleDatePickerModal(
+        isVisible = uiState.isEndDatePickerVisible,
+        onDismiss = { viewModel.hideEndDatePicker() },
+        onDateSelected = { date ->
+            println("Screen - 도착일 CustomSingleDatePicker에서 선택됨: $date")
+            viewModel.updateEndDate(date)
+        },
+        selectedDate = uiState.endDate,
+        minDate = uiState.startDate ?: java.time.LocalDate.now()
+    )
+}
+
+
+
+
+@Composable
+private fun RegionsStepContent(
+    uiState: ScheduleCreateUiState,
+    viewModel: ScheduleCreateViewModel
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(
+            text = "여행하고 싶은 지역을 선택해주세요",
+            fontSize = 16.sp,
+            color = Color(0xFF6B7280)
+        )
+
+        // 지역 선택 박스 (BottomSheet 방식)
+        RegionBoxWithBottomSheet(
+            selectedRegions = uiState.selectedRegions.map { region ->
+                if (region.sggName.isNotBlank() && 
+                    !region.sdName.contains("특별시") &&
+                    !region.sdName.contains("광역시") &&
+                    !region.sdName.contains("특별자치시") &&
+                    !region.sdName.contains("특별자치도")) {
+                    "${region.sdName} ${region.sggName}"
+                } else {
+                    region.sdName
+                }
+            },
+            region = uiState.regions,
+            onRegionSelected = { regionCode, regionName ->
+                // regionCode를 사용해서 Region 객체를 찾아 추가
+                val region = findRegionByCode(uiState.regions, regionCode, regionName)
+                region?.let { viewModel.toggleRegionSelection(it) }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        // 선택된 지역들 표시
+        if (uiState.selectedRegions.isNotEmpty()) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(uiState.selectedRegions) { region ->
+                    RegionTag(
+                        region = region,
+                        onRemove = { viewModel.toggleRegionSelection(region) }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StationsStepContent(
+    uiState: ScheduleCreateUiState,
+    viewModel: ScheduleCreateViewModel
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // 출발지 선택
+        Text(
+            text = "여행을 어디서 출발할까요?",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Color(0xFF374151)
+        )
+        
+        RegionBoxWithBottomSheet(
+            selectedRegions = uiState.departureRegion?.let { 
+                listOf(if (it.sggName.isNotBlank()) "${it.sdName} ${it.sggName}".trim() else it.sdName)
+            } ?: emptyList(),
+            region = uiState.regions,
+            onRegionSelected = { regionCode, regionName ->
+                val region = findRegionByCode(uiState.regions, regionCode, regionName)
+                region?.let { viewModel.updateDepartureRegion(it) }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // 최종 도착지 선택
+        Text(
+            text = "여행이 끝난 후 어디로 갈 예정인가요?",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = Color(0xFF374151)
+        )
+        
+        RegionBoxWithBottomSheet(
+            selectedRegions = uiState.arrivalRegion?.let { 
+                listOf(if (it.sggName.isNotBlank()) "${it.sdName} ${it.sggName}".trim() else it.sdName)
+            } ?: emptyList(),
+            region = uiState.regions,
+            onRegionSelected = { regionCode, regionName ->
+                val region = findRegionByCode(uiState.regions, regionCode, regionName)
+                region?.let { viewModel.updateArrivalRegion(it) }
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+// Helper function to find Region by code
+private fun findRegionByCode(regions: com.codemon.sulrail.domain.entity.region.Region?, code: String, name: String): Region? {
+    regions?.sds?.forEach { sido ->
+        sido.sggs?.forEach { sigungu ->
+            if (sigungu.sggCode == code) {
+                return Region(
+                    regionId = sigungu.sggCode.toLongOrNull() ?: 0L,
+                    sdName = sido.sdName,
+                    sggName = sigungu.sggName,
+                    umdName = "",
+                    code = sigungu.sggCode
+                )
+            }
+        }
+        // 시도 단위 선택인 경우
+        if (sido.sdCode == code) {
+            return Region(
+                regionId = sido.sdCode.toLongOrNull() ?: 0L,
+                sdName = sido.sdName,
+                sggName = "",
+                umdName = "",
+                code = sido.sdCode
+            )
+        }
+    }
+    return null
+}
+
+@Composable
+private fun RegionTag(
+    region: Region,
+    onRemove: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = Color(0xFFECFDF5),
+        border = BorderStroke(1.dp, Color(0xFF10B981))
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val displayText = if (region.sggName.isNotBlank() &&
+                !region.sdName.contains("특별시") &&
+                !region.sdName.contains("광역시") &&
+                !region.sdName.contains("특별자치시") &&
+                !region.sdName.contains("특별자치도")) {
+                region.sggName
+            } else {
+                region.sdName
+            }
+
+            Text(
+                text = displayText,
+                color = Color(0xFF065F46),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = "제거",
+                modifier = Modifier
+                    .size(16.dp)
+                    .clickable { onRemove() },
+                tint = Color(0xFF10B981)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SelectableRegionCard(
+    region: Region,
+    isSelected: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.clickable { onToggle() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSelected) {
+                Color(0xFFFEF3C7)
+            } else {
+                Color.White
+            }
+        ),
+        border = BorderStroke(
+            2.dp,
+            if (isSelected) Color(0xFFF59E0B) else Color(0xFFE5E7EB)
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "🏞️",
+                fontSize = 32.sp
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = region.sdName,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = if (isSelected) Color(0xFF92400E) else Color(0xFF374151)
+            )
+
+            if (region.sggName.isNotBlank()) {
+                Text(
+                    text = region.sggName,
+                    fontSize = 12.sp,
+                    color = Color(0xFF6B7280),
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+
+            if (isSelected) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = Color(0xFFF59E0B),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemesStepContent(
+    uiState: ScheduleCreateUiState,
+    viewModel: ScheduleCreateViewModel
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        TravelTheme.values().toList().chunked(2).forEach { themePair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                themePair.forEach { theme ->
+                    ThemeCard(
+                        theme = theme,
+                        isSelected = uiState.selectedTheme == theme,
+                        onToggle = { viewModel.selectTheme(theme) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                if (themePair.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ThemeCard(
+    theme: TravelTheme,
+    isSelected: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = when (theme) {
+        TravelTheme.CULTURE_HISTORY -> Pair(Color(0xFFFEE2E2), Color(0xFFDC2626))
+        TravelTheme.NATURE_HEALING -> Pair(Color(0xFFECFDF5), Color(0xFF10B981))
+        TravelTheme.ALCOHOL -> Pair(Color(0xFFFEF3C7), Color(0xFFF59E0B))
+        TravelTheme.PHOTO_SPOT -> Pair(Color(0xFFFED7AA), Color(0xFFEA580C))
+        TravelTheme.FESTIVAL_ACTIVITY -> Pair(Color(0xFFDDD6FE), Color(0xFF7C3AED))
+    }
+
+    Card(
+        modifier = modifier.clickable { onToggle() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSelected) colors.first else Color.White
+        ),
+        border = BorderStroke(
+            2.dp,
+            if (isSelected) colors.second else Color(0xFFE5E7EB)
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = theme.icon,
+                fontSize = 32.sp
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = theme.displayName,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (isSelected) colors.second else Color(0xFF374151),
+                textAlign = TextAlign.Center
+            )
+
+        }
+    }
+}
+
+@Composable
+private fun CompanionStepContent(
+    uiState: ScheduleCreateUiState,
+    viewModel: ScheduleCreateViewModel
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        CompanionType.values().toList().chunked(2).forEach { companionPair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                companionPair.forEach { companion ->
+                    CompanionCard(
+                        companionType = companion,
+                        isSelected = uiState.selectedCompanionType == companion,
+                        onSelect = { viewModel.updateCompanionType(companion) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                if (companionPair.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompanionCard(
+    companionType: CompanionType,
+    isSelected: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val emoji = when (companionType) {
+        CompanionType.ALONE -> "🧘‍♀️"
+        CompanionType.FRIEND -> "👫"
+        CompanionType.FAMILY -> "👨‍👩‍👧‍👦"
+        CompanionType.COUPLE -> "💑"
+        CompanionType.CHILDREN -> "👶"
+    }
+
+    Card(
+        modifier = modifier.clickable { onSelect() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSelected) {
+                Color(0xFFECFDF5)
+            } else {
+                Color.White
+            }
+        ),
+        border = BorderStroke(
+            2.dp,
+            if (isSelected) Color(0xFF10B981) else Color(0xFFE5E7EB)
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = emoji,
+                fontSize = 40.sp
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Text(
+                text = companionType.displayName,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (isSelected) Color(0xFF065F46) else Color(0xFF374151)
+            )
+
+        }
+    }
+}
+
+@Composable
+private fun StyleStepContent(
+    uiState: ScheduleCreateUiState,
+    viewModel: ScheduleCreateViewModel
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        TravelStyle.values().forEach { style ->
+            TravelStyleCard(
+                style = style,
+                isSelected = uiState.selectedTravelStyle == style,
+                onSelect = { viewModel.updateTravelStyle(style) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun TravelStyleCard(
+    style: TravelStyle,
+    isSelected: Boolean,
+    onSelect: () -> Unit
+) {
+    val colors = when (style) {
+        TravelStyle.FAST -> Pair(Color(0xFFFEF3C7), Color(0xFFF59E0B))
+        TravelStyle.SLOW -> Pair(Color(0xFFFCE7F3), Color(0xFFEC4899))
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onSelect() },
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isSelected) colors.first else Color.White
+        ),
+        border = BorderStroke(
+            2.dp,
+            if (isSelected) colors.second else Color(0xFFE5E7EB)
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = style.icon,
+                fontSize = 48.sp,
+                modifier = Modifier.padding(end = 20.dp)
+            )
+
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = style.displayName,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isSelected) colors.second else Color(0xFF1F2937)
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = style.description,
+                    fontSize = 14.sp,
+                    color = Color(0xFF6B7280),
+                    lineHeight = 20.sp
+                )
+            }
+
+        }
+    }
+}

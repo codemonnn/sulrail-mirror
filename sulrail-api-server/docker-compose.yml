@@ -1,0 +1,21 @@
+services:
+  codemon-sulrail-api:
+    container_name:   codemon-sulrail-api
+    image:            codemon-sulrail-api:latest
+    restart: always
+    env_file:
+      - .env
+    networks:
+      - codemon-bridge
+    volumes:
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+      - sulrail-upload:/images
+
+volumes:
+  sulrail-upload:
+    external: true
+
+networks:
+  codemon-bridge:
+    external: true

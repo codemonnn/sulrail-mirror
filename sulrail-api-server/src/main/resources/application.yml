@@ -1,3 +1,102 @@
 spring:
   application:
     name: sulrail
+  datasource:
+    url: ${MYSQL_URL}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${MYSQL_USERNAME}
+    password: ${MYSQL_PASSWORD}
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    show-sql: true
+    properties:
+      hibernate:
+        format-sql: true
+        dialect: com.codemon.sulrail.infra.data.config.CustomMySQLDialect
+    hibernate:
+      ddl-auto: update
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+
+  ai:
+    openai:
+      base-url: ${OPEN_AI_BASE_URL}
+      api-key: ${OPEN_AI_API_KEY}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.1
+          top-p: 1.0
+          presence-penalty: 0.0
+          frequency-penalty: 0.0
+      embedding:
+        options:
+          model: text-embedding-3-small
+          dimensions: 512
+          encoding-format: float
+
+message:
+  sender: ${COOL_SMS_SENDER}
+  key: ${COOL_SMS_KEY}
+  secret: ${COOL_SMS_SECRET}
+  domain: ${COOL_SMS_DOMAIN}
+
+file:
+  path:
+    image: ${IMAGE_DIR}
+    profile: ${PROFILE_DIR}
+    default-profile: ${FULL_PROFILE_DIR}default.jpg
+    review: ${REVIEW_DIR}
+  full_path:
+    profile: ${FULL_PROFILE_DIR}
+    review: ${FULL_REVIEW_DIR}
+
+jwt:
+  access:
+    expire: ${ACCESS_EXPIRE}
+    secret: ${ACCESS_SECRET}
+    header: ${ACCESS_NAME}
+  refresh:
+    expire: ${REFRESH_EXPIRE}
+    secret: ${REFRESH_SECRET}
+    header: ${REFRESH_NAME}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  use-fqn: true
+
+domain: i13d105.p.ssafy.io
+
+logging:
+  level:
+    org:
+      springframework:
+        security: DEBUG
+      hibernate:
+        sql: DEBUG
+        type:
+          descriptor:
+            sql: trace
+
+qdrant:
+  host: ${QDRANT_HOST}
+  port: ${QDRANT_PORT}
+  key: ${QDRANT_API_KEY}
+
+external:
+  api:
+    train-url: "http://apis.data.go.kr/1613000/TrainInfoService/getStrtpntAlocFndTrainInfo"
+    key: ${TRAIN_API_KEY}
+
+kakao:
+  rest-key: ${KAKAO_REST_KEY}
