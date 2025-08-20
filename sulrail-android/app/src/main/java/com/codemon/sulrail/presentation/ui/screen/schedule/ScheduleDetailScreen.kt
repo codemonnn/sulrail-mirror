@@ -26,9 +26,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.presentation.theme.primaryLight
-import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
 import com.codemon.sulrail.presentation.model.ScheduleDetailItem
 import com.codemon.sulrail.presentation.model.ScheduleDetailUiState
 import com.codemon.sulrail.presentation.model.ScheduleItemType
@@ -40,14 +38,14 @@ import com.codemon.sulrail.presentation.model.ScheduleDataPreservation
 import com.codemon.sulrail.presentation.model.ScheduleMapInteractionCallbacks
 import com.codemon.sulrail.presentation.model.ScheduleListInteractionCallbacks
 import com.codemon.sulrail.presentation.model.ScheduleDateTabCallbacks
+import com.codemon.sulrail.presentation.model.ScheduleDetailBottomSheetCallbacks
+import com.codemon.sulrail.presentation.model.ScheduleDetailActionCallbacks
+import com.codemon.sulrail.presentation.model.ScheduleDetailOverlayState
 import com.codemon.sulrail.presentation.ui.component.map.TravelMapComponent
 import com.codemon.sulrail.presentation.ui.component.SectionTitle
 import com.codemon.sulrail.presentation.ui.component.LoadingIndicator
 import com.codemon.sulrail.presentation.ui.component.ErrorMessage
 import com.codemon.sulrail.presentation.ui.component.LoadingAi
-import com.codemon.sulrail.presentation.ui.component.map.MapState
-import com.codemon.sulrail.presentation.ui.component.map.TravelMarker
-import com.codemon.sulrail.presentation.ui.component.map.TravelRoute
 import com.codemon.sulrail.presentation.ui.component.schedule.PlaceDetailBottomSheet
 import com.codemon.sulrail.presentation.ui.component.schedule.TrainDetailBottomSheet
 import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleDetailItemCard
@@ -85,36 +83,32 @@ fun ScheduleDetailScreen(
 ) {
     // 매개변수 객체에서 개별 변수 추출
     val scheduleId = config.scheduleId
-    val scheduleTitle = config.scheduleTitle
-    val isFromAiRecommendation = config.isFromAiRecommendation
-    val isFromScheduleMain = config.isFromScheduleMain
+
     val reloadTimestamp = config.reloadTimestamp
-    
-    val onNavigateBack = navigationCallbacks.onNavigateBack
-    val onNavigateToPlaceDetail = navigationCallbacks.onNavigateToPlaceDetail
-    val onNavigateToPlaceSearch = navigationCallbacks.onNavigateToPlaceSearch
-    val onNavigateToTrainPick = navigationCallbacks.onNavigateToTrainPick
-    val onNavigateToTrainChange = navigationCallbacks.onNavigateToTrainChange
-    
     val selectedPlace = placeSelectionState.selectedPlace
     val selectedPlaceTimestamp = placeSelectionState.selectedPlaceTimestamp
     val customPlanCreatedTimestamp = placeSelectionState.customPlanCreatedTimestamp
     val returnToDayIndex = placeSelectionState.returnToDayIndex
-    
     val preservedScheduleData = dataPreservation.preservedScheduleData
+
+    val isFromAiRecommendation = config.isFromAiRecommendation
+    val isFromScheduleMain = config.isFromScheduleMain
+
+    val onNavigateBack = navigationCallbacks.onNavigateBack
     val onDataPreserved = dataPreservation.onDataPreserved
     val onPlaceAdded = dataPreservation.onPlaceAdded
     val onCustomPlanAdded = dataPreservation.onCustomPlanAdded
     
     val uiState by viewModel.uiState.collectAsState()
+    val lazyListState = rememberLazyListState()
+
     val cameraPositionState = rememberCameraPositionState {
-        // 남한 전체 보기 좌표로 명시적 초기화
+        // 지도 초기 좌표 -> 남한
         val initialPosition = CameraPosition.fromLatLngZoom(LatLng(36.5, 127.5), 6f)
         initialPosition
     }
-    val lazyListState = rememberLazyListState()
+
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val context = LocalContext.current
 
     // AI 재생성 중이거나 AI 모드에서 처음 로딩 중일 때 LoadingAi 표시
     if (uiState.isAiRecreating || (uiState.isFromAiRecommendation && uiState.isLoading && uiState.allScheduleItems.isEmpty())) {
@@ -136,23 +130,12 @@ fun ScheduleDetailScreen(
     var targetIndex by remember { mutableIntStateOf(-1) } // 현재 드롭할 위치
     var originalItemsOrder by remember { mutableStateOf(emptyList<ScheduleDetailItem>()) } // 드래그 시작 시점의 원본 순서
     
-    // 데이터 변경 시 드래그 상태 초기화
-    LaunchedEffect(uiState.allScheduleItems) {
-        if (draggedIndex != -1) {
-            draggedIndex = -1
-            dragOffset = Offset.Zero
-            targetIndex = -1
-            originalItemsOrder = emptyList()
-        }
-    }
-    
     // Bottom Sheet 상태
     var showBottomSheet by remember { mutableStateOf(false) }
     var selectedItem by remember { mutableStateOf<ScheduleDetailItem?>(null) }
     
     // 콜랩싱 스크롤 상태
     val maxMapHeight = 200.dp
-    val minMapHeight = 0.dp
     val headerHeight = 60.dp
     
     var scrollOffset by remember { mutableStateOf(0.dp) }
@@ -176,6 +159,16 @@ fun ScheduleDetailScreen(
                     else -> Offset.Zero
                 }
             }
+        }
+    }
+
+    // 데이터 변경 시 드래그 상태 초기화
+    LaunchedEffect(uiState.allScheduleItems) {
+        if (draggedIndex != -1) {
+            draggedIndex = -1
+            dragOffset = Offset.Zero
+            targetIndex = -1
+            originalItemsOrder = emptyList()
         }
     }
 
@@ -238,7 +231,7 @@ fun ScheduleDetailScreen(
         onMapClick = { latLng -> viewModel.onMapClick(latLng) },
         onMapStateChange = { newState -> viewModel.updateMapState(newState) }
     )
-    
+
     val listInteractionCallbacks = ScheduleListInteractionCallbacks(
         onItemClick = { item ->
             if (uiState.isEditMode && !uiState.isScheduleAdjustMode) {
@@ -260,13 +253,13 @@ fun ScheduleDetailScreen(
             Log.d(TAG, "시작 인덱스: $startIndex")
             Log.d(TAG, "전체 아이템 수: ${uiState.scheduleItems.size}")
             Log.d(TAG, "현재 아이템들: ${uiState.scheduleItems.map { it.title }}")
-            
+
             // 드래그 시작 시점의 상태 저장
             draggedIndex = startIndex
             targetIndex = startIndex
             dragOffset = Offset.Zero
             originalItemsOrder = uiState.scheduleItems.toList() // 원본 순서 보존
-            
+
             Log.d(TAG, "드래그 상태 설정 완료: draggedIndex=$draggedIndex, targetIndex=$targetIndex")
             Log.d(TAG, "원본 순서 저장: ${originalItemsOrder.map { it.title }}")
         },
@@ -275,27 +268,27 @@ fun ScheduleDetailScreen(
             Log.d(TAG, "최종 from: $fromIndex, target: $targetIndex")
             Log.d(TAG, "최종 dragOffset: $dragOffset")
             Log.d(TAG, "원본 순서: ${originalItemsOrder.map { it.title }}")
-            
+
             // 실제로 이동이 발생한 경우에만 moveItem 호출
-            val shouldMove = fromIndex != targetIndex && 
-                           fromIndex != -1 && 
-                           targetIndex != -1 && 
-                           fromIndex in 0 until originalItemsOrder.size && 
+            val shouldMove = fromIndex != targetIndex &&
+                           fromIndex != -1 &&
+                           targetIndex != -1 &&
+                           fromIndex in 0 until originalItemsOrder.size &&
                            targetIndex in 0 until originalItemsOrder.size
-                           
+
             Log.d(TAG, "이동 여부: $shouldMove")
-            
+
             if (shouldMove) {
                 Log.d(TAG, "*** 실제 이동 발생 - 원본 기준으로 moveItem 호출 ***")
                 Log.d(TAG, "드롭 시점에만 실제 순서 변경")
-                
+
                 // 원본 리스트 기준으로 최종 이동 처리
                 viewModel.moveItem(fromIndex, targetIndex)
             } else {
                 Log.d(TAG, "이동 없음 - 아무 작업 안함")
                 // 이동이 없으면 아무것도 하지 않음 (UI는 현재 상태 유지)
             }
-            
+
             // 드래그 상태 초기화
             Log.d(TAG, "드래그 상태 초기화")
             draggedIndex = -1
@@ -308,43 +301,43 @@ fun ScheduleDetailScreen(
             Log.d(TAG, "draggedIndex: $draggedIndex")
             Log.d(TAG, "dragAmount: $dragAmount")
             Log.d(TAG, "현재 dragOffset: $dragOffset")
-            
+
             if (draggedIndex != -1) {
                 dragOffset = dragOffset + dragAmount
                 Log.d(TAG, "새로운 dragOffset: $dragOffset")
-                
+
                 with(density) {
                     val itemHeight = 120.dp.toPx()
-                    
+
                     // 드래그 중에는 UI 업데이트만 하고 실제 순서 변경은 하지 않음
                     val totalOffset = dragOffset.y
                     val positionChangeCount = (totalOffset / itemHeight).toInt()
-                    
+
                     // targetIndex는 원본 리스트 기준으로 계산 (드래그된 아이템 제거 고려)
                     var newTargetIndex = draggedIndex + positionChangeCount
-                    
+
                     // 아래로 드래그할 때는 드래그된 아이템이 제거되므로 인덱스 조정 필요
                     if (newTargetIndex > draggedIndex) {
                         newTargetIndex = kotlin.math.min(newTargetIndex, originalItemsOrder.size - 1)
                     } else {
                         newTargetIndex = kotlin.math.max(newTargetIndex, 0)
                     }
-                    
+
                     val clampedTargetIndex = newTargetIndex.coerceIn(0, originalItemsOrder.size - 1)
-                    
+
                     Log.d(TAG, "totalOffset: $totalOffset, positionChangeCount: $positionChangeCount")
                     Log.d(TAG, "draggedIndex: $draggedIndex → newTargetIndex: $newTargetIndex")
                     Log.d(TAG, "clampedTargetIndex: $clampedTargetIndex")
                     Log.d(TAG, "현재 targetIndex: $targetIndex")
-                    
+
                     // targetIndex가 변경될 때만 UI 업데이트
                     if (targetIndex != clampedTargetIndex) {
                         val previousTargetIndex = targetIndex
                         targetIndex = clampedTargetIndex
-                        
+
                         Log.d(TAG, "*** targetIndex 변경: $previousTargetIndex → $targetIndex ***")
                         Log.d(TAG, "드래그 중이므로 UI만 업데이트")
-                        
+
                         // 드래그 중에는 실제 데이터 변경 없이 드롭존만 표시
                     }
                 }
@@ -353,11 +346,37 @@ fun ScheduleDetailScreen(
             }
         }
     )
-    
+
     val dateTabCallbacks = ScheduleDateTabCallbacks(
         onSelectDay = { dayIndex -> viewModel.selectDay(dayIndex) },
         onSelectTab = { tab -> viewModel.selectTab(tab) },
         onClearCompanionError = { viewModel.clearCompanionError() }
+    )
+
+    val bottomSheetCallbacks = ScheduleDetailBottomSheetCallbacks(
+        onBottomSheetDismiss = {
+            showBottomSheet = false
+            selectedItem = null
+        },
+        onItemDelete = { item -> viewModel.deleteSingleItem(item.id) },
+        onTimeUpdate = { planId, newTime -> viewModel.updatePlacePlanTime(planId, newTime.toString()) },
+        onNavigateToTrainChange = navigationCallbacks.onNavigateToTrainChange,
+        onNavigateToPlaceDetail = { planId ->
+            val placeId = viewModel.getPlaceIdFromPlanId(planId)
+            if (placeId != null) {
+                navigationCallbacks.onNavigateToPlaceDetail(placeId)
+            }
+        }
+    )
+
+    val actionCallbacks = ScheduleDetailActionCallbacks(
+        onEditClick = { viewModel.toggleEditMode() },
+        onSelectClick = { viewModel.onAiSelectionConfirmed(scheduleId) },
+        onDeleteClick = { viewModel.deleteSelectedItems() },
+        onEditCompleteClick = { viewModel.completeEditMode() },
+        onToggleItemSelection = { itemId -> viewModel.toggleItemSelection(itemId) },
+        onHideAddScheduleMenu = { viewModel.hideAddScheduleMenu() },
+        onRecreateClick = { viewModel.recreateAiSchedule(scheduleId) }
     )
 
     ScheduleDetailContent(
@@ -376,35 +395,21 @@ fun ScheduleDetailScreen(
         dateTabCallbacks = dateTabCallbacks
     )
 
-    ScheduleDetailOverlay(
-        uiState = uiState,
-        scheduleId = scheduleId,
+    // Overlay 콜백 객체들 생성
+    val overlayState = ScheduleDetailOverlayState(
         showBottomSheet = showBottomSheet,
         selectedItem = selectedItem,
-        onNavigateToPlaceSearch = { 
-            onNavigateToPlaceSearch(uiState.mapState, uiState.markers, uiState.routes, uiState.currentDayIndex, uiState.schedule)
-        },
-        onNavigateToTrainPick = { onNavigateToTrainPick(uiState.schedule?.scheduleId ?: 0L) },
-        onNavigateToTrainChange = onNavigateToTrainChange,
-        onNavigateToPlaceDetail = { planId ->
-            val placeId = viewModel.getPlaceIdFromPlanId(planId)
-            if (placeId != null) {
-                onNavigateToPlaceDetail(placeId)
-            }
-        },
-        onBottomSheetDismiss = { 
-            showBottomSheet = false
-            selectedItem = null
-        },
-        onItemDelete = { item -> viewModel.deleteSingleItem(item.id) },
-        onTimeUpdate = { planId, newTime -> viewModel.updatePlacePlanTime(planId, newTime.toString()) },
-        onEditClick = { viewModel.toggleEditMode() },
-        onSelectClick = { viewModel.onAiSelectionConfirmed(scheduleId) },
-        onDeleteClick = { viewModel.deleteSelectedItems() },
-        onEditCompleteClick = { viewModel.completeEditMode() },
-        onToggleItemSelection = { itemId -> viewModel.toggleItemSelection(itemId) },
-        onHideAddScheduleMenu = { viewModel.hideAddScheduleMenu() },
-        onRecreateClick = { viewModel.recreateAiSchedule(scheduleId) }
+        scheduleId = scheduleId
+    )
+    
+
+    
+    ScheduleDetailOverlay(
+        uiState = uiState,
+        overlayState = overlayState,
+        navigationCallbacks = navigationCallbacks,
+        bottomSheetCallbacks = bottomSheetCallbacks,
+        actionCallbacks = actionCallbacks
     )
 }
 
@@ -418,23 +423,14 @@ fun ScheduleDetailScreen(
  * @param lazyListState 일정 목록 스크롤 상태
  * @param nestedScrollConnection 지도와 리스트 간 중첩 스크롤 연결
  * @param maxMapHeight 지도의 최대 높이
- * @param mapOffsetHeight 지도의 현재 오프셋 높이 (콜랩싱)
- * @param headerOffsetHeight 헤더의 현재 오프셋 높이 (콜랩싱)
+ * @param scrollOffset 현재 스크롤 오프셋 (콜랩싱용)
+ * @param headerHeight 헤더의 높이
  * @param draggedIndex 현재 드래그 중인 아이템의 인덱스
  * @param dragOffset 드래그 오프셋 거리
  * @param targetIndex 드래그 목표 위치 인덱스
- * @param onNavigateBack 뒤로 가기 클릭 콜백
- * @param onItemClick 일정 아이템 클릭 콜백
- * @param onToggleCompletion 아이템 완료 상태 토글 콜백
- * @param onToggleEditSelection 편집 모드에서 아이템 선택 토글 콜백
- * @param onDragStart 드래그 시작 콜백
- * @param onDragEnd 드래그 종료 콜백 (원래 위치, 새 위치)
- * @param onDrag 드래그 중 콜백 (드래그 오프셋)
- * @param onSelectDay 날짜 선택 콜백
- * @param onToggleMapExpanded 지도 확장/축소 토글 콜백
- * @param onMarkerClick 지도 마커 클릭 콜백
- * @param onMapClick 지도 클릭 콜백
- * @param onMapStateChange 지도 상태 변경 콜백
+ * @param mapInteractionCallbacks 지도 상호작용 관련 콜백 그룹
+ * @param listInteractionCallbacks 리스트 상호작용 관련 콜백 그룹
+ * @param dateTabCallbacks 날짜/탭 선택 관련 콜백 그룹
  */
 @Composable
 fun ScheduleDetailContent(
@@ -499,13 +495,10 @@ fun ScheduleDetailContent(
  * @param uiState 화면의 UI 상태 정보
  * @param cameraPositionState 지도 카메라 위치 상태
  * @param maxMapHeight 지도의 최대 높이
- * @param mapOffsetHeight 지도의 현재 오프셋 높이 (스크롤에 따라 변경)
- * @param headerOffsetHeight 헤더의 현재 오프셋 높이 (스크롤에 따라 변경)
- * @param onToggleMapExpanded 지도 확장/축소 토글 콜백
- * @param onMarkerClick 지도 마커 클릭 콜백
- * @param onMapClick 지도 빈 영역 클릭 콜백
- * @param onMapStateChange 지도 상태 변경 콜백 (줌, 카메라 이동 등)
- * @param onSelectDay 날짜 선택 콜백
+ * @param scrollOffset 현재 스크롤 오프셋 (지도 크기 조절용)
+ * @param headerHeight 헤더의 높이
+ * @param mapInteractionCallbacks 지도 상호작용 관련 콜백 그룹
+ * @param dateTabCallbacks 날짜/탭 선택 관련 콜백 그룹
  */
 @Composable
 fun CollapsibleMapSection(
@@ -582,16 +575,14 @@ fun CollapsibleMapSection(
  * 
  * @param uiState 화면의 UI 상태 정보
  * @param lazyListState 리스트 스크롤 상태
- * @param headerOffsetHeight 헤더 오프셋 높이 (스크롤 연동)
+ * @param scrollOffset 현재 스크롤 오프셋
+ * @param maxMapHeight 지도의 최대 높이
+ * @param headerHeight 헤더의 높이
  * @param draggedIndex 현재 드래그 중인 아이템의 인덱스
  * @param dragOffset 드래그 오프셋 거리
  * @param targetIndex 드래그 목표 위치 인덱스
- * @param onItemClick 아이템 클릭 콜백 (Bottom Sheet 표시)
- * @param onToggleCompletion 아이템 완료 상태 토글 콜백
- * @param onToggleEditSelection 편집 모드에서 아이템 선택 토글 콜백
- * @param onDragStart 드래그 시작 콜백
- * @param onDragEnd 드래그 종료 콜백 (원래 인덱스, 새 인덱스)
- * @param onDrag 드래그 중 콜백 (오프셋 변화)
+ * @param listInteractionCallbacks 리스트 상호작용 관련 콜백 그룹
+ * @param dateTabCallbacks 날짜/탭 선택 관련 콜백 그룹
  */
 @Composable
 fun ScheduleItemListSection(
@@ -784,62 +775,42 @@ fun ScheduleItemListSection(
  * 메인 콘텐츠 위에 떠있는 UI 요소들을 담당
  * 
  * @param uiState 화면의 UI 상태 정보
- * @param scheduleId 현재 스케줄 ID
- * @param showBottomSheet Bottom Sheet 표시 여부
- * @param selectedItem Bottom Sheet에 표시할 선택된 아이템
- * @param onNavigateToPlaceSearch 장소 검색 화면으로 이동 콜백
- * @param onNavigateToTrainPick 기차 선택 화면으로 이동 콜백
- * @param onNavigateToTrainChange 기차 변경 화면으로 이동 콜백
- * @param onNavigateToPlaceDetail 장소 상세 화면으로 이동 콜백
- * @param onBottomSheetDismiss Bottom Sheet 닫기 콜백
- * @param onItemDelete 아이템 삭제 콜백
- * @param onTimeUpdate 시간 업데이트 콜백 (planId, newTime)
- * @param onEditClick 편집 버튼 클릭 콜백
- * @param onSelectClick AI 선택 확정 버튼 클릭 콜백
- * @param onDeleteClick 선택된 아이템들 삭제 버튼 클릭 콜백
- * @param onEditCompleteClick 편집 완료 버튼 클릭 콜백
- * @param onToggleItemSelection 아이템 선택 토글 콜백
- * @param onAddScheduleClick 일정 추가 버튼 클릭 콜백
- * @param onScheduleAdjustClick 일정 조정 버튼 클릭 콜백
- * @param onMoveDayEarlier 이전 날짜로 이동 콜백
- * @param onMoveDayLater 다음 날짜로 이동 콜백
- * @param onHideAddScheduleMenu 일정 추가 메뉴 숨기기 콜백
+ * @param overlayState 오버레이 상태 정보 (scheduleId, showBottomSheet, selectedItem)
+ * @param navigationCallbacks 네비게이션 관련 콜백 그룹
+ * @param bottomSheetCallbacks 바퇀시트 관련 콜백 그룹
+ * @param actionCallbacks 액션 버튼 관련 콜백 그룹
  */
 @Composable 
 private fun ScheduleDetailOverlay(
     uiState: ScheduleDetailUiState,
-    scheduleId: String,
-    showBottomSheet: Boolean,
-    selectedItem: ScheduleDetailItem?,
-    onNavigateToPlaceSearch: () -> Unit,
-    onNavigateToTrainPick: () -> Unit,
-    onNavigateToTrainChange: () -> Unit,
-    onNavigateToPlaceDetail: (Long) -> Unit,
-    onBottomSheetDismiss: () -> Unit,
-    onItemDelete: (ScheduleDetailItem) -> Unit,
-    onTimeUpdate: (Long, String) -> Unit,
-    onEditClick: () -> Unit,
-    onSelectClick: () -> Unit,
-    onDeleteClick: () -> Unit,
-    onEditCompleteClick: () -> Unit,
-    onToggleItemSelection: (Long) -> Unit,
-    onHideAddScheduleMenu: () -> Unit,
-    onRecreateClick: () -> Unit
+    overlayState: ScheduleDetailOverlayState,
+    navigationCallbacks: ScheduleNavigationCallbacks,
+    bottomSheetCallbacks: ScheduleDetailBottomSheetCallbacks,
+    actionCallbacks: ScheduleDetailActionCallbacks
 ) {
+    // 매개변수 객체에서 개별 변수 추출
+    val scheduleId = overlayState.scheduleId
+    val showBottomSheet = overlayState.showBottomSheet
+    val selectedItem = overlayState.selectedItem
+    
     Box(modifier = Modifier.fillMaxSize()) {
         // 하단 고정 버튼들 (내 여행 탭에서만 표시)
         if (uiState.currentTab == ScheduleTab.MY_TRAVEL) {
             BottomActionButtons(
                 modifier = Modifier.align(Alignment.BottomCenter),
                 uiState = uiState,
-                onAddPlaceClick = onNavigateToPlaceSearch,
-                onAddTrainClick = onNavigateToTrainPick,
-                onEditClick = onEditClick,
-                onSelectClick = onSelectClick,
-                onDeleteClick = onDeleteClick,
-                onEditCompleteClick = onEditCompleteClick,
-                onToggleItemSelection = onToggleItemSelection,
-                onRecreateClick = onRecreateClick
+                onAddPlaceClick = {
+                    navigationCallbacks.onNavigateToPlaceSearch(uiState.mapState, uiState.markers, uiState.routes, uiState.currentDayIndex, uiState.schedule)
+                },
+                onAddTrainClick = {
+                    navigationCallbacks.onNavigateToTrainPick(uiState.schedule?.scheduleId ?: 0L)
+                },
+                onEditClick = actionCallbacks.onEditClick,
+                onSelectClick = actionCallbacks.onSelectClick,
+                onDeleteClick = actionCallbacks.onDeleteClick,
+                onEditCompleteClick = actionCallbacks.onEditCompleteClick,
+                onToggleItemSelection = actionCallbacks.onToggleItemSelection,
+                onRecreateClick = actionCallbacks.onRecreateClick
             )
         }
         
@@ -847,27 +818,22 @@ private fun ScheduleDetailOverlay(
         if (uiState.showAddScheduleMenu && uiState.currentTab == ScheduleTab.MY_TRAVEL) {
             AddScheduleContextMenu(
                 onAddPlaceClick = {
-                    onHideAddScheduleMenu()
-                    onNavigateToPlaceSearch()
+                    actionCallbacks.onHideAddScheduleMenu()
+                    navigationCallbacks.onNavigateToPlaceSearch(uiState.mapState, uiState.markers, uiState.routes, uiState.currentDayIndex, uiState.schedule)
                 },
                 onAddTrainClick = {
-                    onHideAddScheduleMenu()
-                    onNavigateToTrainPick()
+                    actionCallbacks.onHideAddScheduleMenu()
+                    navigationCallbacks.onNavigateToTrainPick(uiState.schedule?.scheduleId ?: 0L)
                 },
-                onDismiss = onHideAddScheduleMenu
+                onDismiss = actionCallbacks.onHideAddScheduleMenu
             )
         }
     }
     
     // Bottom Sheet 처리
     BottomSheetHandler(
-        showBottomSheet = showBottomSheet,
-        selectedItem = selectedItem,
-        onDismiss = onBottomSheetDismiss,
-        onNavigateToTrainChange = onNavigateToTrainChange,
-        onNavigateToPlaceDetail = onNavigateToPlaceDetail,
-        onItemDelete = onItemDelete,
-        onTimeUpdate = onTimeUpdate
+        overlayState = overlayState,
+        bottomSheetCallbacks = bottomSheetCallbacks
     )
 }
 
@@ -876,24 +842,23 @@ private fun ScheduleDetailOverlay(
  * 선택된 아이템 타입에 따라 적절한 Bottom Sheet를 표시
  * (기차 정보 Bottom Sheet 또는 장소 정보 Bottom Sheet)
  * 
- * @param showBottomSheet Bottom Sheet 표시 여부
- * @param selectedItem 상세 정보를 표시할 선택된 아이템
- * @param onDismiss Bottom Sheet 닫기 콜백
- * @param onNavigateToTrainChange 기차 변경 화면으로 이동 콜백
- * @param onNavigateToPlaceDetail 장소 상세 화면으로 이동 콜백
- * @param onItemDelete 아이템 삭제 콜백
- * @param onTimeUpdate 시간 업데이트 콜백 (planId, newTime)
+ * @param overlayState 오버레이 상태 정보 (showBottomSheet, selectedItem)
+ * @param bottomSheetCallbacks 바퇀시트 관련 콜백 그룹
  */
 @Composable
 private fun BottomSheetHandler(
-    showBottomSheet: Boolean,
-    selectedItem: ScheduleDetailItem?,
-    onDismiss: () -> Unit,
-    onNavigateToTrainChange: () -> Unit,
-    onNavigateToPlaceDetail: (Long) -> Unit,
-    onItemDelete: (ScheduleDetailItem) -> Unit,
-    onTimeUpdate: (Long, String) -> Unit
+    overlayState: ScheduleDetailOverlayState,
+    bottomSheetCallbacks: ScheduleDetailBottomSheetCallbacks
 ) {
+    // 매개변수 객체에서 개별 변수 추출
+    val showBottomSheet = overlayState.showBottomSheet
+    val selectedItem = overlayState.selectedItem
+    val onDismiss = bottomSheetCallbacks.onBottomSheetDismiss
+    val onNavigateToTrainChange = bottomSheetCallbacks.onNavigateToTrainChange
+    val onNavigateToPlaceDetail = bottomSheetCallbacks.onNavigateToPlaceDetail
+    val onItemDelete = bottomSheetCallbacks.onItemDelete
+    val onTimeUpdate = bottomSheetCallbacks.onTimeUpdate
+    
     if (showBottomSheet && selectedItem != null) {
         val item = selectedItem
         
