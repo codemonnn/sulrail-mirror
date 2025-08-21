@@ -61,7 +61,7 @@ public class StompChannelInterceptor implements ChannelInterceptor {
 
             Boolean success = chatService.subscribe(subscriptionId, memberId, roomId);
             if (success) {
-                chatStreamService.
+                chatStreamService.subscribe(roomId);
             }
 
             log.info("STOMP 구독 실패");
