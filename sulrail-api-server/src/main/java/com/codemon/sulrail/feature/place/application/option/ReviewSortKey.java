@@ -1,6 +1,6 @@
 package com.codemon.sulrail.feature.place.application.option;
 
-import com.codemon.sulrail.place.domain.QReview;
+import com.codemon.sulrail.feature.place.domain.QReview;
 import com.querydsl.core.types.OrderSpecifier;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

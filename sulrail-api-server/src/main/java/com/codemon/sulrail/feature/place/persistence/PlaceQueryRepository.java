@@ -2,9 +2,9 @@ package com.codemon.sulrail.feature.place.persistence;
 
 import com.codemon.sulrail.feature.place.domain.ReviewImage;
 import com.codemon.sulrail.feature.place.persistence.po.SearchPlacePo;
-import com.codemon.sulrail.place.domain.QPlaceWithMetadata;
-import com.codemon.sulrail.place.domain.QReview;
-import com.codemon.sulrail.place.domain.QReviewImage;
+import com.codemon.sulrail.feature.place.domain.QPlaceWithMetadata;
+import com.codemon.sulrail.feature.place.domain.QReview;
+import com.codemon.sulrail.feature.place.domain.QReviewImage;
 
 import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;

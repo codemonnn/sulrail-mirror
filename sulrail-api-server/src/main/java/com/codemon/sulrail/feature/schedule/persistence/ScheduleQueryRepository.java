@@ -1,12 +1,12 @@
 package com.codemon.sulrail.feature.schedule.persistence;
 
 import com.codemon.sulrail.feature.member.domain.Member;
-import com.codemon.sulrail.place.domain.QPlace;
-import com.codemon.sulrail.region.domain.QRegion;
+import com.codemon.sulrail.feature.place.domain.QPlace;
+import com.codemon.sulrail.feature.region.domain.QRegion;
 import com.codemon.sulrail.feature.schedule.application.command.SearchScheduleCommand;
 import com.codemon.sulrail.feature.schedule.application.option.ScheduleSort;
-import com.codemon.sulrail.schedule.domain.QPlacePlan;
-import com.codemon.sulrail.schedule.domain.QSchedule;
+import com.codemon.sulrail.feature.schedule.domain.QPlacePlan;
+import com.codemon.sulrail.feature.schedule.domain.QSchedule;
 import com.codemon.sulrail.feature.schedule.domain.Schedule;
 import com.querydsl.core.Tuple;
 import com.querydsl.core.types.Projections;
