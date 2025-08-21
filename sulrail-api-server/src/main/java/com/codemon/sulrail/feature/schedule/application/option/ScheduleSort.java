@@ -1,6 +1,6 @@
 package com.codemon.sulrail.feature.schedule.application.option;
 
-import com.codemon.sulrail.schedule.domain.QSchedule;
+import com.codemon.sulrail.feature.schedule.domain.QSchedule;
 import com.querydsl.core.types.OrderSpecifier;
 import lombok.AccessLevel;
 import lombok.Getter;

@@ -1,6 +1,6 @@
 package com.codemon.sulrail.feature.mate.application.option;
 
-import com.codemon.sulrail.mate.domain.QMateRecruitment;
+import com.codemon.sulrail.feature.mate.domain.QMateRecruitment;
 import com.querydsl.core.types.OrderSpecifier;
 import lombok.AccessLevel;
 import lombok.Getter;

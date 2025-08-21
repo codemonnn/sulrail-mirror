@@ -2,7 +2,7 @@ package com.codemon.sulrail.feature.place.persistence;
 
 import com.codemon.sulrail.feature.place.application.option.ReviewSortKey;
 import com.codemon.sulrail.feature.place.domain.Review;
-import com.codemon.sulrail.place.domain.QReview;
+import com.codemon.sulrail.feature.place.domain.QReview;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
