@@ -1,11 +1,12 @@
 package com.codemon.sulrail.feature.chat.application;
 
 import com.codemon.sulrail.feature.chat.presentation.dto.ChatMessageEvent;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.RedisSystemException;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.stream.Consumer;
 import org.springframework.data.redis.connection.stream.ObjectRecord;
 import org.springframework.data.redis.connection.stream.ReadOffset;
@@ -25,16 +26,13 @@ import java.util.concurrent.ConcurrentHashMap;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class ChatStreamService {
+    private final RedisConnectionFactory redisConnectionFactory;
     private final StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessageEvent>> chatStreamMessageListenerContainer;
     private final Map<String, Subscription> subscriptions = new ConcurrentHashMap<>();
     private final RedisTemplate<String, String> redisTemplate;
-    private final ObjectMapper objectMapper;
 
     @Value("${chat.room.prefix}")
     private String roomPrefix;
-
-    @Value("${chat.consumer.group.name}")
-    private String consumerGroupName;
 
     public void subscribe(Long roomId) {
         String streamKey = streamKey(roomId);
@@ -45,17 +43,34 @@ public class ChatStreamService {
 
         Subscription subscription;
         try {
+            createConsumerGroupIfNotExists(streamKey);
             subscription = chatStreamMessageListenerContainer.receive(
-                    Consumer.from(consumerGroupName, InetAddress.getLocalHost().getHostName()),
+                    Consumer.from(streamKey, InetAddress.getLocalHost().getHostName()),
                     StreamOffset.create(streamKey, ReadOffset.lastConsumed()),
                     new ChatMessageEventListener(streamKey, redisTemplate)
             );
         } catch (UnknownHostException e) {
             throw new RuntimeException(e);
         }
-        subscriptions.put(streamKey, subscription);
 
-        chatStreamMessageListenerContainer.start();
+        Subscription raceCheck = subscriptions.putIfAbsent(streamKey, subscription);
+        if (raceCheck != null) {
+            subscription.cancel();
+        }
+    }
+
+    private void createConsumerGroupIfNotExists(String streamKey){
+        try {
+            try {
+                redisConnectionFactory.getConnection().streamCommands()
+                        .xGroupCreate(streamKey.getBytes(), streamKey, ReadOffset.from("0-0"), true);
+            } catch (RedisSystemException exception) {
+                log.warn(exception.getCause().getMessage());
+            }
+        }
+        catch (RedisSystemException ex){
+            log.error(ex.getMessage());
+        }
     }
 
     private String streamKey(Long chatRoomId) {
