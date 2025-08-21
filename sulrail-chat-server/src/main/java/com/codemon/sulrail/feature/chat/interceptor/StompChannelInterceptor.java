@@ -1,4 +1,4 @@
-package com.codemon.sulrail.feature.chat.interceptor;//package com.codemon.sulrail.infra.web.interceptor;
+package com.codemon.sulrail.feature.chat.interceptor;
 
 import com.codemon.sulrail.feature.auth.persistence.BlackAccessTokenRepository;
 import com.codemon.sulrail.feature.auth.util.JwtService;

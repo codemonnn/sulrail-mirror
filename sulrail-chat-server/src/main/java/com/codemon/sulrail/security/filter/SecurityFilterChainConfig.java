@@ -18,7 +18,7 @@ import java.util.List;
 
 @Configuration
 public class SecurityFilterChainConfig {
-    private static final List<String> publicUrls = List.of();
+    private static final List<String> publicUrls = List.of("");
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
