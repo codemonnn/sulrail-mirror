@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface RegionRepository extends JpaRepository<Region, Long> {
     @Query("""
-        SELECT new com.codemon.sulrail.region.persistence.po.SggPo(
+        SELECT new com.codemon.sulrail.feature.region.persistence.po.SggPo(
             CASE
                 WHEN SUBSTRING(r.code, 1, 2) IN ('11', '26', '27', '28', '29', '30', '31', '36') THEN SUBSTRING(r.code, 1, 2)
                 ELSE SUBSTRING(r.code, 1, 5)

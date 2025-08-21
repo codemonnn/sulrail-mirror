@@ -50,7 +50,7 @@ public interface MateRecruitmentRepository extends JpaRepository<MateRecruitment
     Integer countHost(Long memberId);
 
     @Query("""
-        SELECT new com.codemon.sulrail.mate.persistence.po.MateRecruitmentPo(mr, (b IS NOT NULL))
+        SELECT new com.codemon.sulrail.feature.mate.persistence.po.MateRecruitmentPo(mr, (b IS NOT NULL))
         FROM MateRecruitment mr
         LEFT JOIN Bookmark b on (b.id.mateRecruitmentId = mr.id AND b.id.memberId = :requesterId)
         JOIN FETCH mr.startPlan
@@ -63,7 +63,7 @@ public interface MateRecruitmentRepository extends JpaRepository<MateRecruitment
     List<MateRecruitmentPo> findTopByOrderByCreatedAtDesc(Long requesterId, Integer requesterAge, GenderFilter requesterGender, Pageable pageable);
 
     @Query("""
-        SELECT new com.codemon.sulrail.mate.persistence.po.MateRecruitmentPo(mr, (b IS NOT NULL))
+        SELECT new com.codemon.sulrail.feature.mate.persistence.po.MateRecruitmentPo(mr, (b IS NOT NULL))
         FROM MateRecruitment mr
         LEFT JOIN Bookmark b on (b.id.mateRecruitmentId = mr.id AND b.id.memberId = :requesterId)
         JOIN FETCH mr.startPlan
