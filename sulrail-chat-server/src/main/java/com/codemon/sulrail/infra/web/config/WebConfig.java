@@ -21,20 +21,7 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(loggingInterceptor)
                 .addPathPatterns("/auth/**")
-                .addPathPatterns("/user/**")
-                .addPathPatterns("/mate/**")
-                .addPathPatterns("/chat/**")
-                .addPathPatterns("/region/**")
-                .addPathPatterns("/schedule/**")
-                .addPathPatterns("/train/**")
-                .addPathPatterns("/place/**");
-    }
-
-    @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/images/**")
-                .addResourceLocations("file:" + imageDirectory)
-                .setCachePeriod(3600);
+                .addPathPatterns("/chat/**");
     }
 
     @Override

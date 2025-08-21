@@ -2,8 +2,6 @@ package com.codemon.sulrail.security.filter;
 
 import com.codemon.sulrail.feature.auth.persistence.BlackAccessTokenRepository;
 import com.codemon.sulrail.feature.auth.util.JwtService;
-import com.codemon.sulrail.security.handler.CustomFailureHandler;
-import com.codemon.sulrail.security.handler.CustomSuccessHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -13,7 +11,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -21,26 +18,14 @@ import java.util.List;
 
 @Configuration
 public class SecurityFilterChainConfig {
-    private static final List<String> publicUrls = List.of(
-            "/auth/verify-code", "/auth/issue-code", "/private/auth/verify-code",
-            "/auth/token/reissue", "/auth/sign-in/basic",
-            "/user/nickname/uniqueness", "/user/sign-up", "/user/username/uniqueness",
-            "/region", "/error"
-    );
+    private static final List<String> publicUrls = List.of();
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    private final UserDetailsService userDetailsService;
-    private final CustomSuccessHandler customSuccessHandler;
-    private final CustomFailureHandler customFailureHandler;
 
     @Autowired
     public SecurityFilterChainConfig(JwtService jwtService, @Value("${jwt.access.header}") String accessName,
-                                     UserDetailsService userDetailsService, BlackAccessTokenRepository blackAccessTokenRepository,
-                                     CustomSuccessHandler customSuccessHandler, CustomFailureHandler customFailureHandler) {
+                                     BlackAccessTokenRepository blackAccessTokenRepository) {
         this.jwtAuthenticationFilter = new JwtAuthenticationFilter(jwtService, accessName, blackAccessTokenRepository);
-        this.userDetailsService = userDetailsService;
-        this.customSuccessHandler = customSuccessHandler;
-        this.customFailureHandler = customFailureHandler;
     }
 
     @Bean
@@ -52,13 +37,6 @@ public class SecurityFilterChainConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sessionManagement ->
                         sessionManagement.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-
-        http
-                .formLogin((formLogin) -> formLogin
-                        .failureHandler(customFailureHandler)
-                        .successHandler(customSuccessHandler)
-                        .loginProcessingUrl("/auth/sign-in/basic")
-                ).userDetailsService(userDetailsService);
 
         return http.build();
     }
@@ -83,8 +61,7 @@ public class SecurityFilterChainConfig {
                 "/api-docs/**",
                 "/swagger-ui/**",
                 "/swagger-ui.html",
-                "/ws-connect",
-                "/images/**"
+                "/ws-connect"
         );
     }
 }
