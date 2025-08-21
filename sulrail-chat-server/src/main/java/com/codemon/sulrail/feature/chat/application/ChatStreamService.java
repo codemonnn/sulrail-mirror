@@ -1,36 +1,64 @@
 package com.codemon.sulrail.feature.chat.application;
 
 import com.codemon.sulrail.feature.chat.presentation.dto.ChatMessageEvent;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.connection.stream.Consumer;
 import org.springframework.data.redis.connection.stream.ObjectRecord;
-import org.springframework.data.redis.connection.stream.RecordId;
-import org.springframework.data.redis.connection.stream.StreamRecords;
+import org.springframework.data.redis.connection.stream.ReadOffset;
+import org.springframework.data.redis.connection.stream.StreamOffset;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.stereotype.Component;
+import org.springframework.data.redis.stream.StreamMessageListenerContainer;
+import org.springframework.data.redis.stream.Subscription;
+import org.springframework.stereotype.Service;
 
-import java.util.Objects;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
-@Component
+
+@Service
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
-public class ChatStreamProducer {
+public class ChatStreamService {
+    private final StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessageEvent>> chatStreamMessageListenerContainer;
+    private final Map<String, Subscription> subscriptions = new ConcurrentHashMap<>();
     private final RedisTemplate<String, String> redisTemplate;
+    private final ObjectMapper objectMapper;
 
-    public ChatMessageEvent produce(String streamKey, ChatMessageEvent event) {
-        ObjectRecord<String, ChatMessageEvent> record = StreamRecords.newRecord()
-                .ofObject(event)
-                .withStreamKey(streamKey);
+    @Value("${chat.room.prefix}")
+    private String roomPrefix;
 
-        RecordId recordId = redisTemplate.opsForStream()
-                .add(record);
+    @Value("${chat.consumer.group.name}")
+    private String consumerGroupName;
 
-        if (Objects.isNull(recordId)) {
-            log.info("error sending event: {}", event);
+    public void subscribe(Long roomId) {
+        String streamKey = streamKey(roomId);
+
+        if (subscriptions.containsKey(streamKey)) {
+            return;
         }
 
+        Subscription subscription;
+        try {
+            subscription = chatStreamMessageListenerContainer.receive(
+                    Consumer.from(consumerGroupName, InetAddress.getLocalHost().getHostName()),
+                    StreamOffset.create(streamKey, ReadOffset.lastConsumed()),
+                    new ChatMessageEventListener(streamKey, redisTemplate)
+            );
+        } catch (UnknownHostException e) {
+            throw new RuntimeException(e);
+        }
+        subscriptions.put(streamKey, subscription);
 
+        chatStreamMessageListenerContainer.start();
     }
 
+    private String streamKey(Long chatRoomId) {
+        return roomPrefix + chatRoomId;
+    }
 }
