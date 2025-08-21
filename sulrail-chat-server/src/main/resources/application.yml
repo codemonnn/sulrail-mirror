@@ -48,3 +48,10 @@ logging:
         type:
           descriptor:
             sql: trace
+
+chat:
+  room:
+    prefix: "chat:room:"
+  consumer:
+    group:
+      name: chat-room
