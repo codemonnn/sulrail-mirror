@@ -35,7 +35,7 @@ public class ChatStreamService {
     private String roomPrefix;
 
     public void subscribe(Long roomId) {
-        String streamKey = streamKey(roomId);
+        String streamKey = createStreamKey(roomId);
 
         if (subscriptions.containsKey(streamKey)) {
             return;
@@ -73,7 +73,7 @@ public class ChatStreamService {
         }
     }
 
-    private String streamKey(Long chatRoomId) {
+    private String createStreamKey(Long chatRoomId) {
         return roomPrefix + chatRoomId;
     }
 }
