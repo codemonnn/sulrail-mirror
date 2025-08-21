@@ -53,6 +53,7 @@ public class ChatStreamService {
             throw new RuntimeException(e);
         }
 
+        // TODO: redis stream container 에서 구독 정보를 따로 관리할 수 있는 것이 확인된다면 subscriptions를 없애주세요.
         Subscription raceCheck = subscriptions.putIfAbsent(streamKey, subscription);
         if (raceCheck != null) {
             subscription.cancel();
