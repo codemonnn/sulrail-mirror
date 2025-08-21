@@ -63,7 +63,7 @@ object ScheduleDetailUiMapper {
             type = placeType,
             title = plan.place.name,
             subtitle = "${plan.place.firstCategory} · ${plan.place.secondCategory}",
-            address = plan.place.streetAddress,
+            address = plan.place.streetAddress ?: plan.place.lotAddress,
             time = plan.startTime?.toString(),
             sequence = plan.index,
             dayIndex = calculateDayIndex(startDate, plan.date),
