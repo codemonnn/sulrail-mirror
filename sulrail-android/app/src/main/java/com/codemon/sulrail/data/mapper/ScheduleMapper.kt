@@ -286,8 +286,8 @@ object ScheduleMapper {
             name = name ?: "Unknown Place",
             firstCategory = firstCategory ?: "Unknown",
             secondCategory = secondCategory ?: "Unknown",
-            streetAddress = streetAddress ?: "",
-            lotAddress = lotAddress ?: "",
+            streetAddress = streetAddress,
+            lotAddress = lotAddress,
             latitude = latitude ?: 0.0,
             longitude = longitude ?: 0.0
         )

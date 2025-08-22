@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -29,10 +28,13 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.codemon.sulrail.domain.entity.Region
+import com.codemon.sulrail.presentation.model.CompanionType
+import com.codemon.sulrail.presentation.model.ScheduleCreateUiState
+import com.codemon.sulrail.presentation.model.TravelStyle
+import com.codemon.sulrail.presentation.model.TravelTheme
 import com.codemon.sulrail.presentation.ui.component.CustomSingleDatePickerModal
 import com.codemon.sulrail.presentation.ui.component.LoadingAi
 import com.codemon.sulrail.presentation.ui.component.RegionBoxWithBottomSheet
-import com.codemon.sulrail.presentation.ui.component.schedule.ProgressIndicator
 import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleStep
 import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleTitleInput
 import com.codemon.sulrail.presentation.ui.component.schedule.StepDot

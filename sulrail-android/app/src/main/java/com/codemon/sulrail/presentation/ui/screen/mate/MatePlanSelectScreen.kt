@@ -19,8 +19,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.codemon.sulrail.presentation.theme.SulrailTheme
 import com.codemon.sulrail.presentation.ui.component.LoadingIndicator
 import com.codemon.sulrail.presentation.ui.component.schedule.ScheduleDetailItemCard
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleItemType
+import com.codemon.sulrail.presentation.model.ScheduleDetailItem
+import com.codemon.sulrail.presentation.model.ScheduleItemType
 
 enum class HighlightType {
     NONE,   // 선택되지 않음

@@ -4,12 +4,15 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.domain.entity.Region
-import com.codemon.sulrail.domain.entity.schedule.Schedule
 import com.codemon.sulrail.domain.entity.schedule.ScheduleCreate
 import com.codemon.sulrail.domain.entity.schedule.ScheduleAiCreate
 import com.codemon.sulrail.domain.usecase.schedule.CreateScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.CreateAiScheduleUseCase
 import com.codemon.sulrail.domain.usecase.region.GetRegionsUseCase
+import com.codemon.sulrail.presentation.model.CompanionType
+import com.codemon.sulrail.presentation.model.ScheduleCreateUiState
+import com.codemon.sulrail.presentation.model.TravelStyle
+import com.codemon.sulrail.presentation.model.TravelTheme
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

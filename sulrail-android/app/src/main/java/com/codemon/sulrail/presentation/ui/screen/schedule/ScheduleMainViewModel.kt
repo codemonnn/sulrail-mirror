@@ -12,6 +12,7 @@ import com.codemon.sulrail.domain.usecase.schedule.DeleteScheduleUseCase
 import com.codemon.sulrail.domain.usecase.schedule.GetClosestScheduleUseCase
 import com.codemon.sulrail.domain.entity.schedule.ScheduleSearchFilter
 import com.codemon.sulrail.domain.entity.schedule.ScheduleWithDetails
+import com.codemon.sulrail.presentation.model.ScheduleMainUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow

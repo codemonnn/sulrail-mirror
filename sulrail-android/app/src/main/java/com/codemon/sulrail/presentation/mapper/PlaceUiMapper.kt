@@ -1,8 +1,8 @@
-package com.codemon.sulrail.presentation.util
+package com.codemon.sulrail.presentation.mapper
 
 import com.codemon.sulrail.domain.entity.place.PlaceCardDetail
-import com.codemon.sulrail.domain.entity.place.PlaceDetail
 import com.codemon.sulrail.domain.entity.place.PlaceCategoryType
+import com.codemon.sulrail.domain.entity.place.PlaceDetail
 import com.google.android.gms.maps.model.LatLng
 
 /**
@@ -10,14 +10,14 @@ import com.google.android.gms.maps.model.LatLng
  * Clean Architecture의 Presentation Layer에서 Domain Entity를 UI Model로 변환
  */
 object PlaceUiMapper {
-    
+
     /**
      * PlaceDetail을 UI용 PlaceCardDetail로 변환
      */
     fun mapToUiModel(placeDetail: PlaceDetail): PlaceCardDetail {
         return PlaceCardDetail(
             placeDetail = placeDetail,
-            categoryType = PlaceCategoryType.fromString(placeDetail.category),
+            categoryType = PlaceCategoryType.Companion.fromString(placeDetail.category),
             displayAddress = placeDetail.streetAddress ?: placeDetail.lotAddress ?: "",
             position = LatLng(placeDetail.latitude, placeDetail.longitude),
             tags = listOf(placeDetail.category),
@@ -25,14 +25,14 @@ object PlaceUiMapper {
             // rating과 reviewCnt는 현재 주석처리되어 있음
         )
     }
-    
+
     /**
      * PlaceDetail 리스트를 PlaceCardDetail 리스트로 변환
      */
     fun mapToUiModelList(placeDetails: List<PlaceDetail>): List<PlaceCardDetail> {
         return placeDetails.map { mapToUiModel(it) }
     }
-    
+
     /**
      * 운영시간 포맷팅
      */

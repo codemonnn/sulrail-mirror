@@ -1,8 +1,7 @@
-package com.codemon.sulrail.presentation.ui.screen.schedule
+package com.codemon.sulrail.presentation.model
 
 import com.codemon.sulrail.domain.entity.Region
 import com.codemon.sulrail.domain.entity.region.Region as RegionEntity
-import com.codemon.sulrail.domain.entity.schedule.Schedule
 import java.time.LocalDate
 
 data class ScheduleCreateUiState(

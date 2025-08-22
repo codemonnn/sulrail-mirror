@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.codemon.sulrail.presentation.theme.primaryLight
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailUiState
+import com.codemon.sulrail.presentation.model.ScheduleDetailUiState
 
 @Composable
 fun BottomActionButtons(

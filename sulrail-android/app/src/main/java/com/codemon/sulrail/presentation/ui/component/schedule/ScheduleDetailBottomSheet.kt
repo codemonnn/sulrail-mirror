@@ -391,7 +391,7 @@ fun PlaceDetailBottomSheet(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrainDetailBottomSheet(
-    trainName: String,
+    trainRoute: String?,
     departureStation: String,
     arrivalStation: String,
     departureTime: String,
@@ -438,7 +438,7 @@ fun TrainDetailBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = trainName,
+                    text = trainRoute ?: "",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -678,7 +678,7 @@ fun ScheduleDetailBottomSheetPreview() {
         // 기차 상세 Bottom Sheet
         if (showTrainSheet) {
             TrainDetailBottomSheet(
-                trainName = "서울-부산",
+                trainRoute = "서울-부산",
                 departureStation = "서울역",
                 arrivalStation = "부산역",
                 departureTime = "19:54",

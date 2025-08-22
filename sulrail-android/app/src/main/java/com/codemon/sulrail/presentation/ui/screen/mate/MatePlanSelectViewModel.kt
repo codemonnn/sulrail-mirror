@@ -5,8 +5,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.codemon.sulrail.domain.usecase.schedule.GetScheduleDetailUseCase
-import com.codemon.sulrail.presentation.ui.screen.schedule.ScheduleDetailItem
-import com.codemon.sulrail.presentation.util.ScheduleDetailUiMapper
+import com.codemon.sulrail.presentation.model.ScheduleDetailItem
+import com.codemon.sulrail.presentation.mapper.ScheduleDetailUiMapper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
