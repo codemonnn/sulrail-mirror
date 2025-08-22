@@ -1,7 +1,7 @@
 package com.codemon.sulrail.security.application.dto;
 
 
-import com.codemon.sulrail.feature.member.domain.Member;
+import com.codemon.sulrail.auth.domain.Member;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

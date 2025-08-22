@@ -1,7 +1,7 @@
 package com.codemon.sulrail.security.filter;
 
-import com.codemon.sulrail.feature.auth.persistence.BlackAccessTokenRepository;
-import com.codemon.sulrail.feature.auth.util.JwtService;
+import com.codemon.sulrail.auth.persistence.BlackAccessTokenRepository;
+import com.codemon.sulrail.auth.util.JwtService;
 import com.codemon.sulrail.infra.web.util.CookieManager;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
 import com.codemon.sulrail.security.application.dto.JwtType;
