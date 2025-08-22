@@ -1,7 +1,14 @@
 package com.codemon.sulrail.feature.chat.application;
 
+import com.codemon.sulrail.external.messaging.application.EventProducer;
+import com.codemon.sulrail.external.messaging.application.result.ProduceEventResult;
+import com.codemon.sulrail.feature.chat.domain.ChatMessage;
+import com.codemon.sulrail.feature.chat.domain.ChatRoom;
+import com.codemon.sulrail.feature.chat.domain.MessageType;
 import com.codemon.sulrail.feature.chat.domain.Participant;
 import com.codemon.sulrail.feature.chat.domain.Subscription;
+import com.codemon.sulrail.feature.chat.persistence.ChatMessageRepository;
+import com.codemon.sulrail.feature.chat.persistence.ChatRoomRepository;
 import com.codemon.sulrail.feature.chat.persistence.ParticipantRepository;
 import com.codemon.sulrail.feature.chat.persistence.SubscriptionRepository;
 import lombok.AccessLevel;
@@ -16,8 +23,11 @@ import java.util.Optional;
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class ChatService {
+    private final EventProducer eventProducer;
     private final ParticipantRepository participantRepository;
     private final SubscriptionRepository subscriptionRepository;
+    private final ChatMessageRepository chatMessageRepository;
+    private final ChatRoomRepository chatRoomRepository;
 
     @Transactional
     public boolean subscribe(String subscriptionId, Long memberId, Long chatRoomId) {
@@ -29,6 +39,27 @@ public class ChatService {
 
         Subscription subscription = new Subscription(subscriptionId, memberId, chatRoomId);
         subscriptionRepository.save(subscription);
+
+        return true;
+    }
+
+    public boolean sendChatMessage(Long roomId, Long senderId, String content) {
+        ProduceEventResult result = eventProducer.produceChatMessageEvent(roomId, senderId, content);
+        log.info("ChatMessageEvent produced: {}", result);
+
+        ChatMessage chatMessage = ChatMessage.builder()
+                .type(MessageType.CHAT)
+                .chatRoomId(roomId)
+                .senderId(senderId)
+                .content(content)
+                .sentAt(result.sentAt())
+                .sequence(result.sequence())
+                .build();
+        chatMessageRepository.save(chatMessage);
+
+        ChatRoom chatRoom = chatRoomRepository.findById(roomId).orElse(new ChatRoom(roomId));
+        chatRoom.receiveLastMessage(chatMessage.getContent(), chatMessage.getSentAt());
+        chatRoomRepository.save(chatRoom);
 
         return true;
     }
@@ -52,5 +83,4 @@ public class ChatService {
 
         return true;
     }
-
 }

@@ -1,6 +1,6 @@
 package com.codemon.sulrail.feature.chat.application;
 
-import com.codemon.sulrail.feature.chat.presentation.dto.ChatMessageEvent;
+import com.codemon.sulrail.external.messaging.application.event.ChatMessageEvent;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.connection.stream.ObjectRecord;
