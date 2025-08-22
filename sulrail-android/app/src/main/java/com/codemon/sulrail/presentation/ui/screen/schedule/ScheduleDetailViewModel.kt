@@ -1258,22 +1258,36 @@ class ScheduleDetailViewModel @Inject constructor(
         Log.d(TAG, "=== moveItem 시작 ===")
         Log.d(TAG, "moveItem: 즉시 순서 변경 및 서버 반영 - from=$fromIndex to=$toIndex")
         
-        if (fromIndex == toIndex) {
-            Log.d(TAG, "moveItem: 이동 없음")
-            return
-        }
-
         val currentState = _uiState.value
         val items = currentState.scheduleItems.toMutableList()
         
         Log.d(TAG, "moveItem: 현재 편집모드: ${currentState.isEditMode}")
+        Log.d(TAG, "moveItem: 현재 아이템 개수: ${items.size}")
         Log.d(TAG, "moveItem: 이동 전 순서: ${items.mapIndexed { i, item -> "$i: ${item.title}" }}")
         Log.d(TAG, "moveItem: 이동 전 UI 순서: ${currentState.scheduleItems.map { "${it.title}(seq:${it.sequence})" }}")
 
-        // 유효성 검사
-        if (fromIndex !in items.indices || toIndex !in items.indices) {
-            Log.d(TAG, "moveItem: 유효하지 않은 인덱스 - 무시")
-            return
+        // 강화된 유효성 검사
+        when {
+            fromIndex == toIndex -> {
+                Log.d(TAG, "moveItem: 이동 없음 (fromIndex == toIndex)")
+                return
+            }
+            items.isEmpty() -> {
+                Log.w(TAG, "moveItem: 아이템 리스트가 비어있음")
+                return
+            }
+            fromIndex !in items.indices -> {
+                Log.e(TAG, "moveItem: 유효하지 않은 fromIndex=$fromIndex (아이템 개수: ${items.size})")
+                return
+            }
+            toIndex !in items.indices -> {
+                Log.e(TAG, "moveItem: 유효하지 않은 toIndex=$toIndex (아이템 개수: ${items.size})")
+                return
+            }
+            fromIndex < 0 || toIndex < 0 -> {
+                Log.e(TAG, "moveItem: 음수 인덱스 - fromIndex=$fromIndex, toIndex=$toIndex")
+                return
+            }
         }
 
         // 실제 아이템 이동
@@ -1282,18 +1296,19 @@ class ScheduleDetailViewModel @Inject constructor(
         
         Log.d(TAG, "moveItem: 이동 후 순서: ${items.mapIndexed { i, item -> "$i: ${item.title}" }}")
 
-        // 현재 날짜의 아이템들을 새 순서로 업데이트 (sequence도 함께)
+        // 현재 날짜의 아이템들을 새 순서로 업데이트 (sequence도 함께) - 1부터 시작
         val reorderedDayItems = items.mapIndexed { index, item ->
             item.copy(sequence = index + 1)
         }
         
-        // allScheduleItems에서 현재 날짜 아이템들을 교체하여 일관성 유지
-        val updatedAllItems = currentState.allScheduleItems.map { item ->
-            if (item.dayIndex == currentState.currentDayIndex) {
-                // 새로운 순서의 아이템으로 교체
-                reorderedDayItems.find { it.id == item.id } ?: item
-            } else {
-                item
+        // allScheduleItems에서 현재 날짜 아이템들을 정확히 교체
+        val updatedAllItems = currentState.allScheduleItems.toMutableList()
+        
+        // 현재 날짜의 아이템들을 새로운 순서로 교체
+        reorderedDayItems.forEachIndexed { newIndex, reorderedItem ->
+            val allItemsIndex = updatedAllItems.indexOfFirst { it.id == reorderedItem.id }
+            if (allItemsIndex != -1) {
+                updatedAllItems[allItemsIndex] = reorderedItem
             }
         }
         
@@ -1326,27 +1341,32 @@ class ScheduleDetailViewModel @Inject constructor(
             try {
                 Log.d(TAG, "moveItem: 서버에 순서 변경 API 요청 시작")
                 
-                // anchor와 direction 계산
+                // anchor와 direction 계산 - 더 정확한 로직
                 val (anchorItem, direction) = when {
-                    // 뒤에 아이템이 있으면 그 아이템 기준 PREV
+                    // 아이템이 하나만 있는 경우 - API 호출 불필요
+                    reorderedDayItems.size <= 1 -> {
+                        Log.d(TAG, "moveItem: 아이템이 1개 이하이므로 순서 변경 불필요")
+                        null to ""
+                    }
+                    // 가장 끝으로 이동한 경우 - 바로 앞 아이템 기준 NEXT
+                    toIndex == reorderedDayItems.size - 1 && toIndex > 0 -> {
+                        reorderedDayItems[toIndex - 1] to "NEXT"
+                    }
+                    // 다른 위치로 이동한 경우 - 바로 뒤 아이템 기준 PREV  
                     toIndex < reorderedDayItems.size - 1 -> {
                         reorderedDayItems[toIndex + 1] to "PREV"
                     }
-                    // 맨 끝으로 이동한 경우 앞 아이템 기준 NEXT
-                    toIndex > 0 -> {
-                        reorderedDayItems[toIndex - 1] to "NEXT"
-                    }
                     // 맨 첫 번째로 이동한 경우 (다음 아이템이 있을 때)
+                    toIndex == 0 && reorderedDayItems.size > 1 -> {
+                        reorderedDayItems[1] to "PREV"
+                    }
                     else -> {
-                        if (reorderedDayItems.size > 1) {
-                            reorderedDayItems[1] to "PREV"
-                        } else {
-                            null to ""
-                        }
+                        Log.w(TAG, "moveItem: 예상치 못한 상황 - 아이템 개수: ${reorderedDayItems.size}, toIndex: $toIndex")
+                        null to ""
                     }
                 }
                 
-                if (anchorItem != null) {
+                if (anchorItem != null && direction.isNotEmpty()) {
                     Log.d(TAG, "moveItem: ${movedItem.title} → ${anchorItem.title} $direction")
                     
                     val planSequenceUpdate = PlanSequenceUpdate(
@@ -1371,7 +1391,7 @@ class ScheduleDetailViewModel @Inject constructor(
                         }
                     )
                 } else {
-                    Log.d(TAG, "moveItem: anchor 아이템이 없어 API 호출 생략")
+                    Log.d(TAG, "moveItem: anchor 계산 결과가 유효하지 않아 API 호출 생략 (anchorItem: $anchorItem, direction: '$direction')")
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "moveItem: 예외 발생 - ${e.message}")
@@ -1397,10 +1417,28 @@ class ScheduleDetailViewModel @Inject constructor(
         Log.d(TAG, "현재 아이템 개수: ${items.size}")
         Log.d(TAG, "이동 전 순서: ${items.mapIndexed { i, item -> "$i: ${item.title}" }}")
 
-        // 유효성 검사
-        if (fromIndex !in items.indices || toIndex !in items.indices || fromIndex == toIndex) {
-            Log.d(TAG, "유효하지 않은 인덱스 또는 같은 위치 - 무시")
-            return
+        // 강화된 유효성 검사
+        when {
+            fromIndex == toIndex -> {
+                Log.d(TAG, "previewMoveItem: 이동 없음 (fromIndex == toIndex)")
+                return
+            }
+            items.isEmpty() -> {
+                Log.w(TAG, "previewMoveItem: 아이템 리스트가 비어있음")
+                return
+            }
+            fromIndex !in items.indices -> {
+                Log.e(TAG, "previewMoveItem: 유효하지 않은 fromIndex=$fromIndex (아이템 개수: ${items.size})")
+                return
+            }
+            toIndex !in items.indices -> {
+                Log.e(TAG, "previewMoveItem: 유효하지 않은 toIndex=$toIndex (아이템 개수: ${items.size})")
+                return
+            }
+            fromIndex < 0 || toIndex < 0 -> {
+                Log.e(TAG, "previewMoveItem: 음수 인덱스 - fromIndex=$fromIndex, toIndex=$toIndex")
+                return
+            }
         }
 
         // 정확한 이동 로직 - 드래그된 아이템을 제거한 후 새로운 위치에 삽입

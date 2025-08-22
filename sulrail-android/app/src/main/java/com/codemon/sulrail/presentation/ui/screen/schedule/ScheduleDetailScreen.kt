@@ -290,22 +290,19 @@ fun ScheduleDetailScreen(
                     val totalOffset = dragOffset.y
                     val positionChangeCount = (totalOffset / itemHeight).toInt()
 
-                    // targetIndex는 원본 리스트 기준으로 계산 (드래그된 아이템 제거 고려)
-                    var newTargetIndex = draggedIndex + positionChangeCount
-
-                    // 아래로 드래그할 때는 드래그된 아이템이 제거되므로 인덱스 조정 필요
-                    if (newTargetIndex > draggedIndex) {
-                        newTargetIndex = kotlin.math.min(newTargetIndex, originalItemsOrder.size - 1)
-                    } else {
-                        newTargetIndex = kotlin.math.max(newTargetIndex, 0)
-                    }
-
-                    val clampedTargetIndex = newTargetIndex.coerceIn(0, originalItemsOrder.size - 1)
+                    // targetIndex 계산 - 단순화된 정확한 로직
+                    val newTargetIndex = (draggedIndex + positionChangeCount).coerceIn(0, originalItemsOrder.size - 1)
+                    
+                    // 이제 clampedTargetIndex 대신 newTargetIndex 직접 사용
+                    val clampedTargetIndex = newTargetIndex
+                    
+                    Log.d(TAG, "드래그 계산: draggedIndex=$draggedIndex, positionChangeCount=$positionChangeCount, newTargetIndex=$newTargetIndex, clampedTargetIndex=$clampedTargetIndex")
 
                     // targetIndex가 변경될 때만 UI 업데이트
                     if (targetIndex != clampedTargetIndex) {
                         val previousTargetIndex = targetIndex
                         targetIndex = clampedTargetIndex
+                        Log.d(TAG, "targetIndex 변경: $previousTargetIndex -> $targetIndex")
                     }
                 }
             } else {
@@ -646,7 +643,7 @@ fun ScheduleItemListSection(
                 // 일반 일정 아이템 렌더링
                 ScheduleDetailItemCard(
                     item = item,
-                    index = item.sequence, // API에서 받은 sequence를 그대로 사용 (이미 1부터 시작)
+                    index = index, // 드래그 로직을 위해 리스트 인덱스 사용
                     isSelected = uiState.selectedMarker?.id == item.id,
                     isLast = index == currentItems.size - 1,
                     // 동행 탭에서는 편집 모드 비활성화
@@ -662,8 +659,8 @@ fun ScheduleItemListSection(
                     // 동행 탭에서는 완료 토글 비활성화
                     onToggleCompletion = { if (uiState.currentTab == ScheduleTab.MY_TRAVEL) listInteractionCallbacks.onToggleCompletion(item.id) },
                     onToggleEditSelection = { if (uiState.currentTab == ScheduleTab.MY_TRAVEL) listInteractionCallbacks.onToggleEditSelection(item.id) },
-                    onDragStart = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) listInteractionCallbacks.onDragStart else { _ -> },
-                    onDragEnd = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) listInteractionCallbacks.onDragEnd else { _, _ -> },
+                    onDragStart = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) { _ -> listInteractionCallbacks.onDragStart(index) } else { _ -> },
+                    onDragEnd = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) { _, _ -> listInteractionCallbacks.onDragEnd(index, index) } else { _, _ -> },
                     onDrag = if (uiState.currentTab == ScheduleTab.MY_TRAVEL) listInteractionCallbacks.onDrag else { _ -> }
                 )
             }

@@ -69,11 +69,27 @@ fun ScheduleDetailItemCard(
     onDragEnd: (Int, Int) -> Unit = { _, _ -> },
     onDrag: (Offset) -> Unit = {}
 ) {
-    val isDropZone = draggedIndex != -1 && targetIndex == index && draggedIndex != index
+    // 드롭 존 로직 - 드래그 방향별 올바른 위치 계산
+    val isDropZoneAbove = when {
+        draggedIndex == -1 || draggedIndex == index -> false
+        draggedIndex > targetIndex -> {
+            // 위로 드래그: 정상 로직 (기존과 동일)
+            targetIndex == index
+        }
+        draggedIndex < targetIndex -> {
+            // 아래로 드래그: targetIndex + 1 위치에 드롭존 표시 (한 칸 아래로 조정)
+            targetIndex + 1 == index
+        }
+        else -> false
+    }
+    
+    // 아래쪽 드롭존은 사용하지 않음
+    val isDropZoneBelow = false
+    
     
     Column {
         // 드롭 존 표시 (위쪽)
-        if (isDropZone && draggedIndex > index) {
+        if (isDropZoneAbove) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -155,7 +171,7 @@ fun ScheduleDetailItemCard(
                             // 일반 모드: 순서 번호/아이콘
                             ScheduleItemIcon(
                                 item = item,
-                                index = index,
+                                index = item.sequence, // 화면 표시용으로는 sequence 사용
                                 isSelected = isSelected,
                                 isCompleted = item.isCompleted
                             )
@@ -191,12 +207,6 @@ fun ScheduleDetailItemCard(
                                 )
                             }
                         }
-                        Log.d(TAG, "ScheduleDetailItemCard: ${item.trainInfo}")
-
-                        // 기차 정보
-//                        item.trainInfo?.let { trainInfo ->
-//                            TrainInfoChip(trainInfo = trainInfo)
-//                        }
 
                         // 시간과 거리 정보
                         Row(
@@ -296,7 +306,7 @@ fun ScheduleDetailItemCard(
         }
 
         // 드롭 존 표시 (아래쪽)
-        if (isDropZone && draggedIndex < index) {
+        if (isDropZoneBelow) {
             Spacer(modifier = Modifier.height(8.dp))
             Box(
                 modifier = Modifier
