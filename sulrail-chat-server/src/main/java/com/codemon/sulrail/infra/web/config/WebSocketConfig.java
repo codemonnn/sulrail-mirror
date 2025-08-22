@@ -1,6 +1,6 @@
 package com.codemon.sulrail.infra.web.config;
 
-import com.codemon.sulrail.feature.chat.interceptor.StompChannelInterceptor;
+import com.codemon.sulrail.chat.interceptor.StompChannelInterceptor;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
