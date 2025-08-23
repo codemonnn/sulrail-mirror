@@ -1,14 +1,14 @@
 package com.codemon.sulrail.chat.application;
 
 import com.codemon.sulrail.chat.persistence.ParticipantRepository;
-import com.codemon.sulrail.chat.persistence.SubscriptionRepository;
+import com.codemon.sulrail.chat.persistence.StompSubscriptionRepository;
 import com.codemon.sulrail.bridge.chat.ChatProducer;
 import com.codemon.sulrail.bridge.chat.result.ProduceResult;
 import com.codemon.sulrail.chat.domain.ChatMessage;
 import com.codemon.sulrail.chat.domain.ChatRoom;
 import com.codemon.sulrail.chat.domain.MessageType;
 import com.codemon.sulrail.chat.domain.Participant;
-import com.codemon.sulrail.chat.domain.Subscription;
+import com.codemon.sulrail.chat.domain.StompSubscription;
 import com.codemon.sulrail.chat.persistence.ChatMessageRepository;
 import com.codemon.sulrail.chat.persistence.ChatRoomRepository;
 import lombok.AccessLevel;
@@ -25,7 +25,7 @@ import java.util.Optional;
 public class ChatService {
     private final ChatProducer chatProducer;
     private final ParticipantRepository participantRepository;
-    private final SubscriptionRepository subscriptionRepository;
+    private final StompSubscriptionRepository stompSubscriptionRepository;
     private final ChatMessageRepository chatMessageRepository;
     private final ChatRoomRepository chatRoomRepository;
 
@@ -37,8 +37,8 @@ public class ChatService {
             return false;
         }
 
-        Subscription subscription = new Subscription(subscriptionId, memberId, chatRoomId);
-        subscriptionRepository.save(subscription);
+        StompSubscription stompSubscription = new StompSubscription(subscriptionId, memberId, chatRoomId);
+        stompSubscriptionRepository.save(stompSubscription);
 
         return true;
     }
@@ -66,20 +66,20 @@ public class ChatService {
 
     @Transactional
     public boolean visit(String subscriptionId) {
-        Optional<Subscription> optionalSubscription = subscriptionRepository.findById(subscriptionId);
+        Optional<StompSubscription> optionalSubscription = stompSubscriptionRepository.findById(subscriptionId);
         if (optionalSubscription.isEmpty()) {
             return false;
         }
-        Subscription subscription = optionalSubscription.get();
+        StompSubscription stompSubscription = optionalSubscription.get();
 
-        Optional<Participant> optionalParticipant = participantRepository.findByMemberIdAndChatRoomId(subscription.getMemberId(), subscription.getChatRoomId());
+        Optional<Participant> optionalParticipant = participantRepository.findByMemberIdAndChatRoomId(stompSubscription.getMemberId(), stompSubscription.getChatRoomId());
         if (optionalParticipant.isEmpty()) {
             return false;
         }
         Participant participant = optionalParticipant.get();
 
         participant.visit();
-        subscriptionRepository.delete(subscription);
+        stompSubscriptionRepository.delete(stompSubscription);
 
         return true;
     }
