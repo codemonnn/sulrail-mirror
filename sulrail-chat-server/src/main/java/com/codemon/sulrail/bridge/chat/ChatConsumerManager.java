@@ -60,6 +60,15 @@ public class ChatConsumerManager {
         }
     }
 
+    public void unsubscribe(Long roomId) {
+        String streamKey = createStreamKey(roomId);
+
+        subscriptions.computeIfPresent(streamKey, (key, subscription) -> {
+            subscription.cancel();
+            return null;
+        });
+    }
+
     private void createConsumerGroupIfNotExists(String streamKey){
         try {
             try {
