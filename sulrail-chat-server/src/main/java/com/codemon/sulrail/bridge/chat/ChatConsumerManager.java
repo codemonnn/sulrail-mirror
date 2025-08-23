@@ -1,8 +1,6 @@
 package com.codemon.sulrail.bridge.chat;
 
 import com.codemon.sulrail.bridge.chat.payload.ChatMessagePayload;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.RedisSystemException;
@@ -16,9 +14,8 @@ import org.springframework.data.redis.stream.StreamMessageListenerContainer;
 import org.springframework.data.redis.stream.Subscription;
 import org.springframework.stereotype.Service;
 
-import java.net.InetAddress;
-import java.net.UnknownHostException;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 
@@ -48,36 +45,41 @@ public class ChatConsumerManager {
     public void subscribe(Long roomId) {
         String streamKey = createStreamKey(roomId);
 
-        // TODO: redis stream container 에서 구독 정보를 따로 관리할 수 있는 것이 확인된다면 subscriptions를 없애주세요.
-        subscriptions.computeIfAbsent(streamKey, key -> {
-            try {
-                createConsumerGroupIfNotExists(streamKey);
-                chatStreamMessageListenerContainer.receive(
-                        Consumer.from(streamKey, InetAddress.getLocalHost().getHostName()),
-                        StreamOffset.create(streamKey, ReadOffset.lastConsumed()),
-                        new ChatConsumer(streamKey, redisTemplate)
-                );
-            } catch (UnknownHostException e) {
-                throw new RuntimeException(e);
-            }
-            return null;
+        // TODO: 그룹은 UUID로 생성되고 있으므로, 서버 종료 후에는 추적하기 어렵습니다. 따라서 서버 종료 시 모든 그룹 삭제 로직이 필요합니다.
+        //  Idle 그룹은 redis 명령어로 가져올 수 있으며, 이에 대한 삭제 로직도 어딘가 구현되어야 합니다.
+        subscriptionInfos.computeIfAbsent(streamKey, key -> {
+            String groupName = UUID.randomUUID().toString();
+            createConsumerGroupIfNotExists(streamKey, groupName);
+
+            Consumer consumer = Consumer.from(groupName, streamKey);
+            Subscription subscription = chatStreamMessageListenerContainer.receive(
+                    consumer,
+                    StreamOffset.create(streamKey, ReadOffset.lastConsumed()),
+                    new ChatConsumer(consumer, redisTemplate)
+            );
+
+            return new SubscriptionInfo(consumer, subscription);
         });
     }
 
     public void unsubscribe(Long roomId) {
         String streamKey = createStreamKey(roomId);
 
-        subscriptions.computeIfPresent(streamKey, (key, subscription) -> {
-            subscription.cancel();
+        subscriptionInfos.computeIfPresent(streamKey, (key, subscriptionInfo) -> {
+            subscriptionInfo.subscription.cancel();
+
+            String groupName = subscriptionInfo.consumer.getGroup();
+            redisTemplate.opsForStream().destroyGroup(streamKey, groupName);
+
             return null;
         });
     }
 
-    private void createConsumerGroupIfNotExists(String streamKey){
+    private void createConsumerGroupIfNotExists(String streamKey, String groupName) {
         try {
             try {
                 redisConnectionFactory.getConnection().streamCommands()
-                        .xGroupCreate(streamKey.getBytes(), streamKey, ReadOffset.from("0-0"), true);
+                        .xGroupCreate(streamKey.getBytes(), groupName, ReadOffset.latest(), true);
             } catch (RedisSystemException exception) {
                 log.warn(exception.getCause().getMessage());
             }
@@ -90,4 +92,9 @@ public class ChatConsumerManager {
     private String createStreamKey(Long chatRoomId) {
         return roomPrefix + chatRoomId;
     }
+
+    private record SubscriptionInfo (
+            Consumer consumer,
+            Subscription subscription
+    ){  }
 }
