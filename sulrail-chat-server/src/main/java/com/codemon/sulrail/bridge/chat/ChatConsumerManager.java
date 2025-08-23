@@ -23,16 +23,27 @@ import java.util.concurrent.ConcurrentHashMap;
 
 
 @Service
-@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class ChatConsumerManager {
     private final RedisConnectionFactory redisConnectionFactory;
-    private final StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessagePayload>> chatStreamMessageListenerContainer;
-    private final Map<String, Subscription> subscriptions = new ConcurrentHashMap<>();
     private final RedisTemplate<String, String> redisTemplate;
+    private final StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessagePayload>> chatStreamMessageListenerContainer;
 
-    @Value("${stream.prefix.chat}")
-    private String roomPrefix;
+    private final Map<String, SubscriptionInfo> subscriptionInfos;
+    private final String roomPrefix;
+
+    protected ChatConsumerManager(
+            RedisConnectionFactory redisConnectionFactory,
+            RedisTemplate<String, String> redisTemplate,
+            StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessagePayload>> chatStreamMessageListenerContainer,
+            @Value("${stream.prefix.chat}") String roomPrefix) {
+        this.redisConnectionFactory = redisConnectionFactory;
+        this.redisTemplate = redisTemplate;
+        this.chatStreamMessageListenerContainer = chatStreamMessageListenerContainer;
+
+        this.subscriptionInfos = new ConcurrentHashMap<>();
+        this.roomPrefix = roomPrefix;
+    }
 
     public void subscribe(Long roomId) {
         String streamKey = createStreamKey(roomId);
