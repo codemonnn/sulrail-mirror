@@ -1,5 +1,6 @@
 package com.codemon.sulrail.chat.application;
 
+import com.codemon.sulrail.bridge.chat.ChatConsumerManager;
 import com.codemon.sulrail.chat.persistence.ParticipantRepository;
 import com.codemon.sulrail.chat.persistence.StompSubscriptionRepository;
 import com.codemon.sulrail.bridge.chat.ChatProducer;
@@ -28,6 +29,7 @@ public class ChatService {
     private final StompSubscriptionRepository stompSubscriptionRepository;
     private final ChatMessageRepository chatMessageRepository;
     private final ChatRoomRepository chatRoomRepository;
+    private final ChatConsumerManager chatConsumerManager;
 
     @Transactional
     public boolean subscribe(String subscriptionId, Long memberId, Long chatRoomId) {
@@ -39,6 +41,8 @@ public class ChatService {
 
         StompSubscription stompSubscription = new StompSubscription(subscriptionId, memberId, chatRoomId);
         stompSubscriptionRepository.save(stompSubscription);
+
+        chatConsumerManager.subscribe(chatRoomId);
 
         return true;
     }
