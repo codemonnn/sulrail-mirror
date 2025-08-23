@@ -37,27 +37,20 @@ public class ChatConsumerManager {
     public void subscribe(Long roomId) {
         String streamKey = createStreamKey(roomId);
 
-        if (subscriptions.containsKey(streamKey)) {
-            return;
-        }
-
-        Subscription subscription;
-        try {
-            createConsumerGroupIfNotExists(streamKey);
-            subscription = chatStreamMessageListenerContainer.receive(
-                    Consumer.from(streamKey, InetAddress.getLocalHost().getHostName()),
-                    StreamOffset.create(streamKey, ReadOffset.lastConsumed()),
-                    new ChatConsumer(streamKey, redisTemplate)
-            );
-        } catch (UnknownHostException e) {
-            throw new RuntimeException(e);
-        }
-
         // TODO: redis stream container 에서 구독 정보를 따로 관리할 수 있는 것이 확인된다면 subscriptions를 없애주세요.
-        Subscription raceCheck = subscriptions.putIfAbsent(streamKey, subscription);
-        if (raceCheck != null) {
-            subscription.cancel();
-        }
+        subscriptions.computeIfAbsent(streamKey, key -> {
+            try {
+                createConsumerGroupIfNotExists(streamKey);
+                chatStreamMessageListenerContainer.receive(
+                        Consumer.from(streamKey, InetAddress.getLocalHost().getHostName()),
+                        StreamOffset.create(streamKey, ReadOffset.lastConsumed()),
+                        new ChatConsumer(streamKey, redisTemplate)
+                );
+            } catch (UnknownHostException e) {
+                throw new RuntimeException(e);
+            }
+            return null;
+        });
     }
 
     public void unsubscribe(Long roomId) {
