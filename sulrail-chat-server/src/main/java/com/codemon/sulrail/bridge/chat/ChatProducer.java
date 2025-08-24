@@ -5,6 +5,7 @@ import com.codemon.sulrail.chat.domain.MessageType;
 import com.codemon.sulrail.bridge.chat.payload.ChatMessagePayload;
 import com.codemon.sulrail.util.TimeParser;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.connection.RedisStreamCommands;
 import org.springframework.data.redis.connection.stream.ObjectRecord;
 import org.springframework.data.redis.connection.stream.RecordId;
 import org.springframework.data.redis.connection.stream.StreamRecords;
@@ -35,14 +36,8 @@ public class ChatProducer {
                 .ofObject(chatMessagePayload)
                 .withStreamKey(streamKey);
 
-        RecordId id = redisTemplate.opsForStream()
-                .add(record);
-        /*
-        HACK: 모든 컨슈머가 메시지를 소비하였는지 확인하는 로직을 사용하기에는 구조가 적합하지 않다고 생각하여, 단순히 trim만 사용합니다.
-              메시지는 영속화되고 있으므로 문제의 소지는 작다고 판단됩니다. 추후에 더 좋은 방법이 생각나면 개선하겠습니다.
-              이대로 사용한다고 하여도, count 를 환경변수로 두는게 좋을 것 같습니다.
-         */
-        redisTemplate.opsForStream().trim(streamKey, 1000);
+        RedisStreamCommands.XAddOptions options = RedisStreamCommands.XAddOptions.maxlen(1000).approximateTrimming(true);
+        RecordId id = redisTemplate.opsForStream().add(record, options);
 
         return new ProduceResult(TimeParser.parseTimestamp(id.getTimestamp()), id.getSequence());
     }
