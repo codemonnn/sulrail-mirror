@@ -3,6 +3,7 @@ package com.codemon.sulrail.bridge.chat;
 import com.codemon.sulrail.bridge.chat.payload.ChatMessagePayload;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.RedisSystemException;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.stream.Consumer;
@@ -25,7 +26,7 @@ public class ChatConsumerManager {
     private final RedisConnectionFactory redisConnectionFactory;
     private final RedisTemplate<String, String> redisTemplate;
     private final StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessagePayload>> chatStreamMessageListenerContainer;
-
+    private final ApplicationEventPublisher applicationEventPublisher;
     private final Map<String, SubscriptionInfo> subscriptionInfos;
     private final String roomPrefix;
 
@@ -33,13 +34,14 @@ public class ChatConsumerManager {
             RedisConnectionFactory redisConnectionFactory,
             RedisTemplate<String, String> redisTemplate,
             StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessagePayload>> chatStreamMessageListenerContainer,
-            @Value("${stream.prefix.chat}") String roomPrefix) {
+            @Value("${stream.prefix.chat}") String roomPrefix,
+            ApplicationEventPublisher applicationEventPublisher) {
         this.redisConnectionFactory = redisConnectionFactory;
         this.redisTemplate = redisTemplate;
         this.chatStreamMessageListenerContainer = chatStreamMessageListenerContainer;
-
         this.subscriptionInfos = new ConcurrentHashMap<>();
         this.roomPrefix = roomPrefix;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     public void subscribe(Long roomId) {
@@ -55,7 +57,7 @@ public class ChatConsumerManager {
             Subscription subscription = chatStreamMessageListenerContainer.receive(
                     consumer,
                     StreamOffset.create(streamKey, ReadOffset.lastConsumed()),
-                    new ChatConsumer(consumer, redisTemplate)
+                    new ChatConsumer(consumer, redisTemplate, applicationEventPublisher)
             );
 
             return new SubscriptionInfo(consumer, subscription);
