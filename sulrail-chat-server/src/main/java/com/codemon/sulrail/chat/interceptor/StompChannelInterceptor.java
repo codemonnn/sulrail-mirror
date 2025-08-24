@@ -1,7 +1,6 @@
 package com.codemon.sulrail.chat.interceptor;
 
 import com.codemon.sulrail.chat.application.ChatService;
-import com.codemon.sulrail.bridge.chat.ChatConsumerManager;
 import com.codemon.sulrail.auth.persistence.BlackAccessTokenRepository;
 import com.codemon.sulrail.auth.util.JwtService;
 import com.codemon.sulrail.security.application.dto.JwtStatus;
@@ -30,7 +29,6 @@ import java.util.List;
 public class StompChannelInterceptor implements ChannelInterceptor {
     private final JwtService jwtService;
     private final ChatService chatService;
-    private final ChatConsumerManager chatConsumerManager;
     private final BlackAccessTokenRepository blackAccessTokenRepository;
 
     @Value("${jwt.access.header}")
@@ -60,12 +58,8 @@ public class StompChannelInterceptor implements ChannelInterceptor {
             Long roomId = parseChatRoomId(accessor.getDestination());
 
             Boolean success = chatService.subscribe(subscriptionId, memberId, roomId);
-            if (success) {
-                chatConsumerManager.subscribe(roomId);
-            }
-            else {
-                log.info("STOMP 구독 불가능");
-            }
+
+            log.info("STOMP 구독 실패");
 
             return success ? message : null;
         }

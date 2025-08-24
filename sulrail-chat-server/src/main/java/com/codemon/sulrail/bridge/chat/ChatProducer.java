@@ -22,6 +22,8 @@ public class ChatProducer {
     }
 
     public ProduceResult produceChatMessage(Long roomId, Long senderId, String content) {
+        String streamKey = roomStreamPrefix + roomId.toString();
+
         ChatMessagePayload chatMessagePayload = ChatMessagePayload.builder()
                 .senderId(senderId)
                 .chatRoomId(roomId)
@@ -31,10 +33,16 @@ public class ChatProducer {
 
         ObjectRecord<String, ChatMessagePayload> record = StreamRecords.newRecord()
                 .ofObject(chatMessagePayload)
-                .withStreamKey(roomStreamPrefix + roomId.toString());
+                .withStreamKey(streamKey);
 
         RecordId id = redisTemplate.opsForStream()
                 .add(record);
+        /*
+        HACK: 모든 컨슈머가 메시지를 소비하였는지 확인하는 로직을 사용하기에는 구조가 적합하지 않다고 생각하여, 단순히 trim만 사용합니다.
+              메시지는 영속화되고 있으므로 문제의 소지는 작다고 판단됩니다. 추후에 더 좋은 방법이 생각나면 개선하겠습니다.
+              이대로 사용한다고 하여도, count 를 환경변수로 두는게 좋을 것 같습니다.
+         */
+        redisTemplate.opsForStream().trim(streamKey, 1000);
 
         return new ProduceResult(TimeParser.parseTimestamp(id.getTimestamp()), id.getSequence());
     }
