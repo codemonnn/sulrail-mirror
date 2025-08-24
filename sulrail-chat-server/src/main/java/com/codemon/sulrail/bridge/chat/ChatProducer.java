@@ -3,16 +3,13 @@ package com.codemon.sulrail.bridge.chat;
 import com.codemon.sulrail.bridge.chat.result.ProduceResult;
 import com.codemon.sulrail.chat.domain.MessageType;
 import com.codemon.sulrail.bridge.chat.payload.ChatMessagePayload;
+import com.codemon.sulrail.util.TimeParser;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.connection.stream.ObjectRecord;
 import org.springframework.data.redis.connection.stream.RecordId;
 import org.springframework.data.redis.connection.stream.StreamRecords;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
-
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 
 @Component
 public class ChatProducer {
@@ -39,6 +36,6 @@ public class ChatProducer {
         RecordId id = redisTemplate.opsForStream()
                 .add(record);
 
-        return new ProduceResult(LocalDateTime.ofInstant(Instant.ofEpochMilli(id.getTimestamp()), ZoneId.systemDefault()), id.getSequence());
+        return new ProduceResult(TimeParser.parseTimestamp(id.getTimestamp()), id.getSequence());
     }
 }
