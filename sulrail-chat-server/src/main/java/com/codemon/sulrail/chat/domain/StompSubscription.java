@@ -10,7 +10,7 @@ import org.springframework.data.redis.core.RedisHash;
 @Getter
 @Setter
 @AllArgsConstructor
-public class Subscription {
+public class StompSubscription {
     @Id
     private String subscriptionId;
     private Long memberId;
