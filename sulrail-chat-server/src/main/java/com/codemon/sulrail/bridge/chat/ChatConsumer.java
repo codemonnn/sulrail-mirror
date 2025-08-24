@@ -1,8 +1,12 @@
 package com.codemon.sulrail.bridge.chat;
 
+import com.codemon.sulrail.bridge.chat.event.ChatEvent;
 import com.codemon.sulrail.bridge.chat.payload.ChatMessagePayload;
+import com.codemon.sulrail.chat.domain.MessageType;
+import com.codemon.sulrail.util.TimeParser;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.connection.stream.ObjectRecord;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.stream.StreamListener;
@@ -12,11 +16,20 @@ import org.springframework.data.redis.stream.StreamListener;
 public class ChatConsumer implements StreamListener<String, ObjectRecord<String, ChatMessagePayload>> {
     private final String streamKey;
     private final RedisTemplate<String, String> redisTemplate;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public void onMessage(ObjectRecord<String, ChatMessagePayload> message) {
-        ChatMessagePayload chatMessagePayload = message.getValue();
+        ChatMessagePayload payload = message.getValue();
 
+        ChatEvent chatEvent = ChatEvent.builder()
+                .type(MessageType.CHAT)
+                .roomId(payload.getChatRoomId())
+                .senderId(payload.getSenderId())
+                .content(payload.getContent())
+                .sentAt(TimeParser.parseTimestamp(message.getId().getTimestamp()))
+                .build();
+        eventPublisher.publishEvent(chatEvent);
 
         redisTemplate.opsForStream().acknowledge(streamKey, message);
     }

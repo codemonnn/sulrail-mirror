@@ -5,6 +5,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.RedisSystemException;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.stream.Consumer;
@@ -30,6 +31,7 @@ public class ChatConsumerManager {
     private final StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessagePayload>> chatStreamMessageListenerContainer;
     private final Map<String, Subscription> subscriptions = new ConcurrentHashMap<>();
     private final RedisTemplate<String, String> redisTemplate;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Value("${stream.prefix.chat}")
     private String roomPrefix;
@@ -47,7 +49,7 @@ public class ChatConsumerManager {
             subscription = chatStreamMessageListenerContainer.receive(
                     Consumer.from(streamKey, InetAddress.getLocalHost().getHostName()),
                     StreamOffset.create(streamKey, ReadOffset.lastConsumed()),
-                    new ChatConsumer(streamKey, redisTemplate)
+                    new ChatConsumer(streamKey, redisTemplate, eventPublisher)
             );
         } catch (UnknownHostException e) {
             throw new RuntimeException(e);
