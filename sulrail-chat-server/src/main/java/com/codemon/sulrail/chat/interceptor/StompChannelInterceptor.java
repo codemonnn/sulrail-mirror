@@ -63,8 +63,9 @@ public class StompChannelInterceptor implements ChannelInterceptor {
             if (success) {
                 chatConsumerManager.subscribe(roomId);
             }
-
-            log.info("STOMP 구독 실패");
+            else {
+                log.info("STOMP 구독 불가능");
+            }
 
             return success ? message : null;
         }
