@@ -9,7 +9,7 @@ node {
   dir('sulrail-api-server') {
 
     stage('Clean Up Docker Container And Image') {
-      sh 'docker-compose down'
+      sh 'docker-compose down || true'
       sh 'docker image rm codemon-sulrail-api || true'
     }
 
