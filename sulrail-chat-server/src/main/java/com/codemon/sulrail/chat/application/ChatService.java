@@ -1,6 +1,7 @@
 package com.codemon.sulrail.chat.application;
 
 import com.codemon.sulrail.bridge.chat.ChatConsumerManager;
+import com.codemon.sulrail.chat.event.NotifyChatEvent;
 import com.codemon.sulrail.chat.persistence.ParticipantRepository;
 import com.codemon.sulrail.chat.persistence.StompSubscriptionRepository;
 import com.codemon.sulrail.bridge.chat.ChatProducer;
@@ -15,6 +16,7 @@ import com.codemon.sulrail.chat.persistence.ChatRoomRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +32,7 @@ public class ChatService {
     private final ChatMessageRepository chatMessageRepository;
     private final ChatRoomRepository chatRoomRepository;
     private final ChatConsumerManager chatConsumerManager;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
     public boolean subscribe(String subscriptionId, Long memberId, Long chatRoomId) {
@@ -65,6 +68,8 @@ public class ChatService {
         chatRoom.receiveLastMessage(chatMessage.getContent(), chatMessage.getSentAt());
         chatRoomRepository.save(chatRoom);
 
+        publishNotifyEvent(roomId, senderId, content);
+
         return true;
     }
 
@@ -86,5 +91,16 @@ public class ChatService {
         stompSubscriptionRepository.delete(stompSubscription);
 
         return true;
+    }
+
+    private void publishNotifyEvent(Long roomId, Long senderId, String content) {
+        NotifyChatEvent event = NotifyChatEvent.builder()
+                .roomId(roomId)
+                .senderId(senderId)
+                .content(content)
+                .type(MessageType.CHAT)
+                .build();
+
+        applicationEventPublisher.publishEvent(event);
     }
 }
