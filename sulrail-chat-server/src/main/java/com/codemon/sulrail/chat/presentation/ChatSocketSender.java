@@ -1,6 +1,6 @@
 package com.codemon.sulrail.chat.presentation;
 
-import com.codemon.sulrail.bridge.chat.event.ChatEvent;
+import com.codemon.sulrail.bridge.chat.event.ChatReceiveEvent;
 import com.codemon.sulrail.chat.presentation.dto.ChatReceiveFrame;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ public class ChatSocketSender {
 
     @Async
     @EventListener
-    public void sendChatFrame(ChatEvent event) {
+    public void sendChatFrame(ChatReceiveEvent event) {
         ChatReceiveFrame frame = new ChatReceiveFrame(
                 event.senderId(),
                 event.content(),

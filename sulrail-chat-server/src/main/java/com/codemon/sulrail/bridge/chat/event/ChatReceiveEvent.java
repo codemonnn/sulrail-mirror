@@ -6,7 +6,7 @@ import lombok.Builder;
 import java.time.LocalDateTime;
 
 @Builder
-public record ChatEvent(
+public record ChatReceiveEvent(
         Long roomId,
         Long senderId,
         String content,
