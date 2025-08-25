@@ -1,6 +1,6 @@
 package com.codemon.sulrail.bridge.chat;
 
-import com.codemon.sulrail.bridge.chat.event.ChatEvent;
+import com.codemon.sulrail.bridge.chat.event.ChatReceiveEvent;
 import com.codemon.sulrail.bridge.chat.payload.ChatMessagePayload;
 import com.codemon.sulrail.chat.domain.MessageType;
 import com.codemon.sulrail.util.TimeParser;
@@ -25,14 +25,14 @@ public class ChatConsumer implements StreamListener<String, ObjectRecord<String,
     public void onMessage(ObjectRecord<String, ChatMessagePayload> message) {
         ChatMessagePayload payload = message.getValue();
 
-        ChatEvent chatEvent = ChatEvent.builder()
+        ChatReceiveEvent chatReceiveEvent = ChatReceiveEvent.builder()
                 .type(MessageType.CHAT)
                 .roomId(payload.getChatRoomId())
                 .senderId(payload.getSenderId())
                 .content(payload.getContent())
                 .sentAt(TimeParser.parseTimestamp(message.getId().getTimestamp()))
                 .build();
-        eventPublisher.publishEvent(chatEvent);
+        eventPublisher.publishEvent(chatReceiveEvent);
 
         redisTemplate.opsForStream().acknowledge(consumer.getGroup(), message);
     }
