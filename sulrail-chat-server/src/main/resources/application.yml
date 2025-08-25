@@ -54,3 +54,4 @@ logging:
 stream:
   prefix:
     chat: "chat:room:"
+    notification: "notification"
