@@ -80,15 +80,10 @@ public class ChatConsumerManager {
 
     private void createConsumerGroupIfNotExists(String streamKey, String groupName) {
         try {
-            try {
-                redisConnectionFactory.getConnection().streamCommands()
-                        .xGroupCreate(streamKey.getBytes(), groupName, ReadOffset.latest(), true);
-            } catch (RedisSystemException exception) {
-                log.warn(exception.getCause().getMessage());
-            }
-        }
-        catch (RedisSystemException ex){
-            log.error(ex.getMessage());
+            redisConnectionFactory.getConnection().streamCommands()
+                    .xGroupCreate(streamKey.getBytes(), groupName, ReadOffset.latest(), true);
+        } catch (RedisSystemException exception) {
+            log.warn(exception.getCause().getMessage());
         }
     }
 
