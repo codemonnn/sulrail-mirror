@@ -67,7 +67,7 @@ public class StompChannelInterceptor implements ChannelInterceptor {
         if (accessor.getCommand().equals(StompCommand.UNSUBSCRIBE)) {
             String subscriptionId = accessor.getSubscriptionId();
 
-            chatService.visit(subscriptionId);
+            chatService.unsubscribe(subscriptionId);
 
             log.info("STOMP 구독 해제");
 

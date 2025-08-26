@@ -21,7 +21,9 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -36,6 +38,8 @@ public class ChatService {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final ServerInstanceIdProvider serverInstanceIdProvider;
 
+    private final Map<Long, Object> roomLocks = new ConcurrentHashMap<>();
+
     @Transactional
     public boolean subscribe(String subscriptionId, Long memberId, Long chatRoomId) {
         Boolean existing = participantRepository.existsByChatRoomIdAndMemberIdAndIsLeftFalse(chatRoomId, memberId);
@@ -47,7 +51,7 @@ public class ChatService {
         StompSubscription stompSubscription = new StompSubscription(subscriptionId, serverInstanceIdProvider.getId(), memberId, chatRoomId);
         stompSubscriptionRepository.save(stompSubscription);
 
-        chatConsumerManager.subscribe(chatRoomId);
+        updateStreamSubscription(chatRoomId);
 
         return true;
     }
@@ -76,7 +80,7 @@ public class ChatService {
     }
 
     @Transactional
-    public boolean visit(String subscriptionId) {
+    public boolean unsubscribe(String subscriptionId) {
         Optional<StompSubscription> optionalSubscription = stompSubscriptionRepository.findById(subscriptionId);
         if (optionalSubscription.isEmpty()) {
             return false;
@@ -92,7 +96,24 @@ public class ChatService {
         participant.visit();
         stompSubscriptionRepository.delete(stompSubscription);
 
+        updateStreamSubscription(stompSubscription.getChatRoomId());
+
         return true;
+    }
+
+    private Object getLock(Long roomId) {
+        return roomLocks.computeIfAbsent(roomId, k -> new Object());
+    }
+
+    private void updateStreamSubscription(Long roomId) {
+        synchronized (getLock(roomId)) {
+            boolean stompSubscribeExists = stompSubscriptionRepository.existsByServerInstanceIdAndChatRoomId(serverInstanceIdProvider.getId(), roomId);
+            if (stompSubscribeExists) {
+                chatConsumerManager.subscribe(roomId);
+            } else {
+                chatConsumerManager.unsubscribe(roomId);
+            }
+        }
     }
 
     private void publishNotifyEvent(Long roomId, Long senderId, String content) {
