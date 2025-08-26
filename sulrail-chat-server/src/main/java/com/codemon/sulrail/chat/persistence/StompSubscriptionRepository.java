@@ -6,5 +6,4 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface StompSubscriptionRepository extends CrudRepository<StompSubscription, String> {
-    boolean existsByServerInstanceIdAndChatRoomId(String serverInstanceId, Long chatRoomId);
 }
