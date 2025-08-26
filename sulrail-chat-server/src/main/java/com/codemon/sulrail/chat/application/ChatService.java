@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Service
@@ -38,19 +39,23 @@ public class ChatService {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final ServerInstanceIdProvider serverInstanceIdProvider;
 
+    private final Map<Long, Set<String>> chatRoomSubscribers = new ConcurrentHashMap<>();
     private final Map<Long, Object> roomLocks = new ConcurrentHashMap<>();
 
     @Transactional
-    public boolean subscribe(String subscriptionId, Long memberId, Long chatRoomId) {
+    public boolean subscribe(String sessionId, Long memberId, Long chatRoomId) {
         Boolean existing = participantRepository.existsByChatRoomIdAndMemberIdAndIsLeftFalse(chatRoomId, memberId);
         if (!existing) {
-            log.info("존재하지 않는 참가자의 구독 요청: subs={} member={} chatRoom={}", subscriptionId, memberId, chatRoomId);
+            log.info("존재하지 않는 참가자의 구독 요청: sessionId={} member={} chatRoom={}", sessionId, memberId, chatRoomId);
             return false;
         }
 
-        StompSubscription stompSubscription = new StompSubscription(subscriptionId, serverInstanceIdProvider.getId(), memberId, chatRoomId);
+        StompSubscription stompSubscription = new StompSubscription(sessionId, serverInstanceIdProvider.getId(), memberId, chatRoomId);
         stompSubscriptionRepository.save(stompSubscription);
 
+        chatRoomSubscribers
+                .computeIfAbsent(chatRoomId, k -> ConcurrentHashMap.newKeySet())
+                .add(sessionId);
         updateStreamSubscription(chatRoomId);
 
         return true;
@@ -80,8 +85,8 @@ public class ChatService {
     }
 
     @Transactional
-    public boolean unsubscribe(String subscriptionId) {
-        Optional<StompSubscription> optionalSubscription = stompSubscriptionRepository.findById(subscriptionId);
+    public boolean unsubscribe(String sessionId) {
+        Optional<StompSubscription> optionalSubscription = stompSubscriptionRepository.findById(sessionId);
         if (optionalSubscription.isEmpty()) {
             return false;
         }
@@ -96,6 +101,10 @@ public class ChatService {
         participant.visit();
         stompSubscriptionRepository.delete(stompSubscription);
 
+        chatRoomSubscribers.computeIfPresent(stompSubscription.getChatRoomId(), (key, subscribers) -> {
+            subscribers.remove(sessionId);
+            return subscribers.isEmpty() ? null : subscribers;
+        });
         updateStreamSubscription(stompSubscription.getChatRoomId());
 
         return true;
@@ -107,7 +116,7 @@ public class ChatService {
 
     private void updateStreamSubscription(Long roomId) {
         synchronized (getLock(roomId)) {
-            boolean stompSubscribeExists = stompSubscriptionRepository.existsByServerInstanceIdAndChatRoomId(serverInstanceIdProvider.getId(), roomId);
+            boolean stompSubscribeExists = chatRoomSubscribers.containsKey(roomId);
             if (stompSubscribeExists) {
                 chatConsumerManager.subscribe(roomId);
             } else {
