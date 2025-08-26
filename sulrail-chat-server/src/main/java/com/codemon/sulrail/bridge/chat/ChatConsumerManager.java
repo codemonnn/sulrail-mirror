@@ -28,19 +28,19 @@ public class ChatConsumerManager {
     private final StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessagePayload>> chatStreamMessageListenerContainer;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final Map<String, SubscriptionInfo> subscriptionInfos;
-    private final String roomPrefix;
+    private final String roomStreamPrefix;
 
     protected ChatConsumerManager(
             RedisConnectionFactory redisConnectionFactory,
             RedisTemplate<String, String> redisTemplate,
             StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessagePayload>> chatStreamMessageListenerContainer,
-            @Value("${stream.prefix.chat}") String roomPrefix,
+            @Value("${stream.prefix.chat}") String roomStreamPrefix,
             ApplicationEventPublisher applicationEventPublisher) {
         this.redisConnectionFactory = redisConnectionFactory;
         this.redisTemplate = redisTemplate;
         this.chatStreamMessageListenerContainer = chatStreamMessageListenerContainer;
         this.subscriptionInfos = new ConcurrentHashMap<>();
-        this.roomPrefix = roomPrefix;
+        this.roomStreamPrefix = roomStreamPrefix;
         this.applicationEventPublisher = applicationEventPublisher;
     }
 
@@ -92,7 +92,7 @@ public class ChatConsumerManager {
     }
 
     private String createStreamKey(Long chatRoomId) {
-        return roomPrefix + chatRoomId;
+        return roomStreamPrefix + chatRoomId;
     }
 
     private record SubscriptionInfo (
