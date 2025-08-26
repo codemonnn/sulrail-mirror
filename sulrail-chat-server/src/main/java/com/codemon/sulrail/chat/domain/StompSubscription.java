@@ -13,6 +13,7 @@ import org.springframework.data.redis.core.RedisHash;
 public class StompSubscription {
     @Id
     private String subscriptionId;
+    private String serverInstanceId;
     private Long memberId;
     private Long chatRoomId;
 }

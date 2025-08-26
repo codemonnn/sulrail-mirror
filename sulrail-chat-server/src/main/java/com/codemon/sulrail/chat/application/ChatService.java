@@ -13,6 +13,7 @@ import com.codemon.sulrail.chat.domain.Participant;
 import com.codemon.sulrail.chat.domain.StompSubscription;
 import com.codemon.sulrail.chat.persistence.ChatMessageRepository;
 import com.codemon.sulrail.chat.persistence.ChatRoomRepository;
+import com.codemon.sulrail.infra.server.ServerInstanceIdProvider;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +34,7 @@ public class ChatService {
     private final ChatRoomRepository chatRoomRepository;
     private final ChatConsumerManager chatConsumerManager;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final ServerInstanceIdProvider serverInstanceIdProvider;
 
     @Transactional
     public boolean subscribe(String subscriptionId, Long memberId, Long chatRoomId) {
@@ -42,7 +44,7 @@ public class ChatService {
             return false;
         }
 
-        StompSubscription stompSubscription = new StompSubscription(subscriptionId, memberId, chatRoomId);
+        StompSubscription stompSubscription = new StompSubscription(subscriptionId, serverInstanceIdProvider.getId(), memberId, chatRoomId);
         stompSubscriptionRepository.save(stompSubscription);
 
         chatConsumerManager.subscribe(chatRoomId);
