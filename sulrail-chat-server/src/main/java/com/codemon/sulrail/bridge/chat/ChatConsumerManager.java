@@ -93,7 +93,7 @@ public class ChatConsumerManager {
     }
 
     private String createGroupName(Long chatRoomId) {
-        return String.format("%s-%s", serverInstanceIdProvider.getId(), chatRoomId);
+        return String.format("%s:%s", serverInstanceIdProvider.getId(), chatRoomId);
     }
 
     private String createStreamKey(Long chatRoomId) {
