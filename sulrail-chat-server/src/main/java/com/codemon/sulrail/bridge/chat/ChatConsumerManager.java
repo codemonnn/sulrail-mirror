@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.RedisSystemException;
-import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.stream.Consumer;
 import org.springframework.data.redis.connection.stream.ObjectRecord;
 import org.springframework.data.redis.connection.stream.ReadOffset;
@@ -16,6 +15,7 @@ import org.springframework.data.redis.stream.StreamMessageListenerContainer;
 import org.springframework.data.redis.stream.Subscription;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -24,7 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 public class ChatConsumerManager {
     private final ServerInstanceIdProvider serverInstanceIdProvider;
-    private final RedisConnectionFactory redisConnectionFactory;
     private final RedisTemplate<String, String> redisTemplate;
     private final StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessagePayload>> chatStreamMessageListenerContainer;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -33,13 +32,11 @@ public class ChatConsumerManager {
 
     protected ChatConsumerManager(
             ServerInstanceIdProvider serverInstanceIdProvider,
-            RedisConnectionFactory redisConnectionFactory,
             RedisTemplate<String, String> redisTemplate,
             StreamMessageListenerContainer<String, ObjectRecord<String, ChatMessagePayload>> chatStreamMessageListenerContainer,
             @Value("${stream.prefix.chat}") String roomStreamPrefix,
             ApplicationEventPublisher applicationEventPublisher) {
         this.serverInstanceIdProvider = serverInstanceIdProvider;
-        this.redisConnectionFactory = redisConnectionFactory;
         this.redisTemplate = redisTemplate;
         this.chatStreamMessageListenerContainer = chatStreamMessageListenerContainer;
         this.subscriptionInfos = new ConcurrentHashMap<>();
@@ -51,7 +48,7 @@ public class ChatConsumerManager {
         String streamKey = createStreamKey(roomId);
 
         subscriptionInfos.computeIfAbsent(streamKey, key -> {
-            String groupName = createGroupName(roomId);
+            String groupName = String.format("%s:%s", serverInstanceIdProvider.getId(), roomId);
             createConsumerGroupIfNotExists(streamKey, groupName);
 
             Consumer consumer = Consumer.from(groupName, streamKey);
@@ -69,7 +66,12 @@ public class ChatConsumerManager {
         String streamKey = createStreamKey(roomId);
 
         subscriptionInfos.computeIfPresent(streamKey, (key, subscriptionInfo) -> {
-            subscriptionInfo.subscription.cancel();
+            try {
+                subscriptionInfo.subscription.cancel();
+                subscriptionInfo.subscription.await(Duration.ofSeconds(1));
+            } catch (InterruptedException exception) {
+                log.warn(exception.getCause().getMessage());
+            }
 
             String groupName = subscriptionInfo.consumer.getGroup();
             redisTemplate.opsForStream().destroyGroup(streamKey, groupName);
@@ -80,15 +82,10 @@ public class ChatConsumerManager {
 
     private void createConsumerGroupIfNotExists(String streamKey, String groupName) {
         try {
-            redisConnectionFactory.getConnection().streamCommands()
-                    .xGroupCreate(streamKey.getBytes(), groupName, ReadOffset.latest(), true);
+            redisTemplate.opsForStream().createGroup(streamKey, ReadOffset.latest(), groupName);
         } catch (RedisSystemException exception) {
             log.warn(exception.getCause().getMessage());
         }
-    }
-
-    private String createGroupName(Long chatRoomId) {
-        return String.format("%s:%s", serverInstanceIdProvider.getId(), chatRoomId);
     }
 
     private String createStreamKey(Long chatRoomId) {
