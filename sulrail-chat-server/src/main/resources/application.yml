@@ -19,7 +19,7 @@ spring:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT}
     mongodb:
-      uri: mongodb+srv://${MONGO_USERNAME}:${MONGO_PASSWORD}@sulrail-chat-cluster.siiic7g.mongodb.net/${MONGO_DATABASE}?retryWrites=true&w=majority&appName=sulrail-chat-cluster
+      uri: mongodb+srv://${MONGO_USERNAME}:${MONGO_PASSWORD}@sulrail-cluster.2i2vpu4.mongodb.net/${MONGO_DATABASE}?retryWrites=true&w=majority&appName=sulrail-cluster
 
 jwt:
   access:
