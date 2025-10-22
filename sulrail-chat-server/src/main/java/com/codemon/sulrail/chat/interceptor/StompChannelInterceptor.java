@@ -53,21 +53,23 @@ public class StompChannelInterceptor implements ChannelInterceptor {
                 return message;
             }
 
-            String subscriptionId = accessor.getSubscriptionId();
+            String sessionId = accessor.getSessionId();
             Long memberId = Long.parseLong(accessor.getUser().getName());
             Long roomId = parseChatRoomId(accessor.getDestination());
 
-            Boolean success = chatService.subscribe(subscriptionId, memberId, roomId);
+            Boolean success = chatService.subscribe(sessionId, memberId, roomId);
 
-            log.info("STOMP 구독 실패");
+            if (!success) {
+                log.info("STOMP 구독 실패");
+            }
 
             return success ? message : null;
         }
 
         if (accessor.getCommand().equals(StompCommand.UNSUBSCRIBE)) {
-            String subscriptionId = accessor.getSubscriptionId();
+            String sessionId = accessor.getSessionId();
 
-            chatService.visit(subscriptionId);
+            chatService.unsubscribe(sessionId);
 
             log.info("STOMP 구독 해제");
 
